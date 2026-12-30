@@ -87,7 +87,13 @@ def compile_layout(nodes,pins,devices,passive,initial,pads,probes=None,*,compact
     def records(kind,name,items):
         array(kind,name,map(record,items),1)
     symbolic = compact and probes is None and not branches and index=='int16_t'
-    if symbolic:lines.append('#define V7_SYMBOLIC 1')
+    if symbolic:
+        lines.append('#define V7_SYMBOLIC 1')
+        if nz and max(map(len,rows))<=32:
+            masks = {sum(1<<(slots[col[j],col[t]]-head[col[j]]) for t in range(j+1,b))
+                     for a,b in zip(head,head[1:]) for j in range(a,b)}
+            if max(Counter(map(int.bit_count,masks)).values())<=256:
+                lines.append(f'#define V7_PATHS {len(masks)}')
     else:
         array(index,'head',head)
         array(index,'col',col)

@@ -21,17 +21,25 @@ typedef struct {int p,w,d,g,s,dg,ds,gs;} Device;
 #define V7_MODEL(i) net[i].w
 #endif
 
-typedef struct {double x,y,z,id,qd,qg,qs,w,dd,dg,ds,gd,gg,gs,sd,sg,ss;} Bias;
+typedef struct {double id,qd,qg,qs,w,dd,dg,ds,gd,gg,gs,sd,sg,ss;} Bias;
 enum {SLOT_BITS=NZ<=32767?16:32};
 typedef struct {signed int dg:SLOT_BITS,ds:SLOT_BITS,gs:SLOT_BITS;unsigned int off:1,s:NC<=32768?15:31;} Link;
 typedef struct {
-    double v[NC],load[NC],r[NC],q[NC],q0[NC],dx[NN?NN:1];
+    double last[NC],v[NC],load[NC],r[NC],q[NC],q0[NC];
+    union {double dx[NN?NN:1],dc[NC];bool changed[NC];};
     double d[NC],l[NZ+1];
 #ifdef V7_SYMBOLIC
     int16_t row[NN+1],column[NZ+1];
     union { double u[NZ+1]; struct V7Edge {int16_t to,next;} edge[NZ+1]; };
 #else
     double u[NZ+1];
+#endif
+    bool fresh;
+#if defined(V7_PATHS) && (defined(__GNUC__) || defined(__clang__))
+#define V7_WALK
+    uint16_t first[32];
+    uint8_t path[NZ];
+    uint32_t mask[V7_PATHS];
 #endif
     int worst;
     Bias stamp[NF?NF:1];
@@ -98,6 +106,29 @@ static bool setup(Circuit *a,double cap,int matched){
         for(int j=head[i];j<head[i+1];j++)
             if(col[j]>=NN||col[j]<=(j==head[i]?i:col[j-1]))return false;
     }
+#ifdef V7_WALK
+    int n=0;
+    for(int width=0;width<32;width++){
+        int start=a->first[width]=n;
+        for(int i=0;i<NN;i++){
+            if(head[i+1]-head[i]>32)return false;
+            int j=head[i+1]-1-width;
+            if(j<head[i])continue;
+            int k=col[j],r=start;
+            uint32_t bits=0;
+            for(int t=head[k],p=j+1;p<head[i+1];p++){
+                while(t<head[k+1]&&col[t]!=col[p])t++;
+                if(t==head[k+1]||t-head[k]>=32)return false;
+                bits|=UINT32_C(1)<<(t-head[k]);
+            }
+            while(r<n&&a->mask[r]!=bits)r++;
+            if(r==V7_PATHS||r-start>255)return false;
+            if(r==n)a->mask[n++]=bits;
+            a->path[j]=r-start;
+        }
+    }
+    if(n!=V7_PATHS)return false;
+#endif
     a->slope=NAN;
     for(int j=0;j<ND;j++){
         Geometry g=geometry[j];
@@ -124,26 +155,21 @@ static bool setup(Circuit *a,double cap,int matched){
 }
 
 static bool update(Circuit *a,int j,double h){
-    Bias *b=a->stamp+j;
-    double x=a->v[net[j].d],y=a->v[net[j].g],z=a->v[a->link[j].s];
-    if(b->x==x&&b->y==y&&b->z==z&&a->slope==h)return true;
+    int d=net[j].d,g=net[j].g,s=a->link[j].s;
+    if(!(a->changed[d]|a->changed[g]|a->changed[s]))return true;
     const IdealMos *m=&a->models[V7_MODEL(j)];
-    IdealPins in={y,x,z,0.};
+    IdealPins in={a->v[g],a->v[d],a->v[s],0.};
     IdealPoint t;
     if(!ideal_eval(m,in,&t))return false;
-    if(t.overdrive<=0.){
-        a->link[j].off=true;
-        b->x=x;b->y=y;b->z=z;
-        return true;
-    }
+    if(t.overdrive<=0.){a->link[j].off=true;return true;}
     IdealMatrix c;
     if(!ideal_charge_gradient(m,in,&c))return false;
     a->link[j].off=false;
-    double d=t.dId.d*1e3,g=t.dId.g*1e3,s=t.dId.s*1e3;
-    *b=(Bias){x,y,z,t.dc.d*1e3,t.q.d*1e15,t.q.g*1e15,t.q.s*1e15,t.heat*1e3,
-        d+h*(c.d.d*1e15),g+h*(c.d.g*1e15),s+h*(c.d.s*1e15),
+    double dd=t.dId.d*1e3,dg=t.dId.g*1e3,ds=t.dId.s*1e3;
+    a->stamp[j]=(Bias){t.dc.d*1e3,t.q.d*1e15,t.q.g*1e15,t.q.s*1e15,t.heat*1e3,
+        dd+h*(c.d.d*1e15),dg+h*(c.d.g*1e15),ds+h*(c.d.s*1e15),
         h*(c.g.d*1e15),h*(c.g.g*1e15),h*(c.g.s*1e15),
-        h*(c.s.d*1e15)-d,h*(c.s.g*1e15)-g,h*(c.s.s*1e15)-s};
+        h*(c.s.d*1e15)-dd,h*(c.s.g*1e15)-dg,h*(c.s.s*1e15)-ds};
     return true;
 }
 
@@ -152,25 +178,29 @@ static inline void cross(Circuit *a,int i,int j,int k,double ij,double ji){
     if(k>=0&&k<NZ){a->u[k]+=i<j?ij:ji;a->l[k]+=i<j?ji:ij;}
 }
 
-static bool assemble_id4(Circuit *a,double h){
-    memset(a->r,0,sizeof a->r);
+static bool stamp_id4(Circuit *a,double h){
     memset(a->q,0,sizeof a->q);
     memset(a->u,0,sizeof a->u);
     memset(a->l,0,sizeof a->l);
-    for(int i=0;i<NC;i++)a->d[i]=a->load[i]*h;
+    for(int i=0;i<NC;i++){
+        a->d[i]=a->load[i]*h;
+        a->changed[i]=a->slope!=h||a->last[i]!=a->v[i];
+        a->last[i]=a->v[i];
+    }
     double heat=0.;
     int failed=0;
 #ifdef _OPENMP
 #pragma omp parallel for schedule(static) reduction(|:failed) num_threads(4)
 #endif
     for(int j=0;j<NF;j++)failed|=!update(a,j,h);
+    memset(a->dc,0,sizeof a->dc);
     a->slope=failed?NAN:h;
     if(failed)return false;
     for(int j=0;j<NF;j++){
         if(a->link[j].off)continue;
         const Bias *b=a->stamp+j;
         int d=net[j].d,g=net[j].g,s=a->link[j].s;
-        a->r[d]+=b->id;a->r[s]-=b->id;
+        a->dc[d]+=b->id;a->dc[s]-=b->id;
         a->q[d]+=b->qd;a->q[g]+=b->qg;a->q[s]+=b->qs;
         heat+=b->w;
         a->d[d]+=b->dd;a->d[g]+=b->gg;a->d[s]+=b->ss;
@@ -182,30 +212,39 @@ static bool assemble_id4(Circuit *a,double h){
         const Branch *b=branches+j;
         int x=b->i,y=b->j;
         double v=a->v[x]-a->v[y],i=b->g*v,q=b->c*v,t=b->g+b->c*h;
-        a->r[x]+=i;a->r[y]-=i;
+        a->dc[x]+=i;a->dc[y]-=i;
         a->q[x]+=q;a->q[y]-=q;
         heat+=i*v;
         a->d[x]+=t;a->d[y]+=t;
         cross(a,x,y,b->k,-t,-t);
     }
     a->heat=heat;
+    for(int i=0;i<NN;i++){
+        double u=a->load[i]*a->v[i];
+        a->q[i]+=u;a->q[GND]-=u;
+    }
+    return isfinite(heat);
+}
+
+static bool assemble_id4(Circuit *a,double h){
+    if(!a->fresh||memcmp(&a->slope,&h,sizeof h)||memcmp(a->last,a->v,sizeof a->v)){
+        a->fresh=stamp_id4(a,h);
+        if(!a->fresh)return false;
+    }
     double peak=0.,sum=0.;
     for(int i=0;i<NC;i++){
-        if(i<NN){
-            double u=a->load[i]*a->v[i];
-            a->q[i]+=u;a->q[GND]-=u;
-        }
-        a->r[i]+=(a->q[i]-a->q0[i])*h;
+        a->r[i]=a->dc[i]+(a->q[i]-a->q0[i])*h;
         if(!isfinite(a->r[i])||!isfinite(a->q[i]))return false;
         if(i<NN&&fabs(a->r[i])>peak){peak=fabs(a->r[i]);a->worst=i;}
         sum+=a->q[i];
     }
     a->kcl=peak;
     a->gauss=fabs(sum);
-    return isfinite(heat);
+    return true;
 }
 
 static bool eliminate(Circuit *a){
+    a->fresh=false;
     V7_INDEX(a);
     double *d=a->d,*u=a->u,*l=a->l,*x=a->dx;
     for(int i=0;i<NN;i++)x[i]=-a->r[i];
@@ -218,9 +257,15 @@ static bool eliminate(Circuit *a){
             int k=col[j];
             d[k]-=v*u[j];
             x[k]-=v*x[i];
-            for(int t=head[k],p=j+1;p<end;t++){
+            int p=j+1;
+#ifdef V7_WALK
+            for(uint32_t m=a->mask[a->first[end-j-1]+a->path[j]];m;m&=m-1){
+                int t=head[k]+__builtin_ctzl(m);
+#else
+            for(int t=head[k];p<end;t++){
                 if(t==head[k+1])return false;
                 if(col[t]!=col[p])continue;
+#endif
                 u[t]-=v*u[p];
                 l[t]-=w*l[p++];
             }

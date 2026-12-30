@@ -148,9 +148,29 @@ $$J_{ij}=s_i\,10^3\,\frac{\partial I_D}{\partial V_j}+h\,10^{15}\,\frac{\partial
 
 Here the derivatives use SI values and the numerical value of $h$ uses inverse picoseconds. The DC and charge terms are recomputed when their arguments change. A zero channel stamp still leaves the previous accepted charge in the node equation. The previous charge changes only after convergence.
 
+### Reusing electrical state
+
+Think of a node shared by twenty gates. A voltage change at that node can affect all twenty devices. [The solver](../src/nodal.h) records the previous voltage once in `last`. On each rebuild, `changed[i]` tests whether $V_i$ or $h$ changed by C floating-point comparison. A transistor needs evaluation if any of its three active terminals changed. This keeps the original equality rule, including equality of the two signs of zero. Setup and failed device evaluations set `slope` to NaN to force a complete evaluation.
+
+For fixed topology, geometry and loads, the DC vector, charge vector, heat and Jacobian depend on $(V,h)$. `fresh` allows reuse of the assembled values when the entire voltage vector and $h$ match byte for byte. Requiring identical bytes also detects changes in the sign of zero. Every call computes $r_i=I_{i,DC}+h(Q_i-Q_i^{old})$ again, including the KCL and charge checks. For example, accepting a step replaces $Q_i^{old}$ with $Q_i$. The next displacement term at the same voltage becomes zero.
+
+The three scratch arrays share storage in time order. Device evaluation finishes reading `changed` before accumulation writes `dc`. Elimination clears `fresh` before overwriting the matrix and writing the Newton correction `dx`. A retry after elimination must assemble again. [The test](../tests/nodal.c) varies charge history, forces an evaluation failure, changes the timestep and perturbs each node in both geometries. It compares the result with a fresh assembly.
+
 [Ordering](../tools/order.py) minimizes the product of current row and column degrees with degree sum and label as tie breakers. Eliminating a node connects its remaining neighbors. `head[i]:head[i+1]` identifies the sorted column indices for row i above the diagonal. Opposing matrix entries share a position in separate upper and lower arrays. Tied terminals accumulate on the diagonal. Driven pins contribute to the residual through known voltages.
 
-The Schur update uses the sorted rows as two forward cursors. For pivot i and neighbor j, compute $v=L_{ji}(1/D_i)$ and $w=U_{ij}(1/D_i)$. The existing pivot guard advances when both scaled factors are zero. Otherwise each subsequent neighbor k of i must already occur in row j by clique closure. Advance the destination cursor until its column matches k, then subtract $vU_{ik}$ from $U_{jk}$ and $wL_{ki}$ from $L_{kj}$. Advance both cursors after the match. Strictly increasing indices make the next match unique. Exhausting the destination first signals a malformed pattern.
+### Finding Schur destinations once
+
+For pivot $i$ and neighbor $j$, compute $v=L_{ji}(1/D_i)$ and $w=U_{ij}(1/D_i)$. The pivot guard advances when both scaled factors are zero. Otherwise each subsequent neighbor $k$ of $i$ must occur in row $j$ by clique closure. Subtract $vU_{ik}$ from $U_{jk}$ and $wL_{ki}$ from $L_{kj}$ in increasing order of $k$.
+
+Each source slot has a fixed list of destinations. Let $S$ contain the columns after $j$ in row $i$. Let $t_j(k)$ give the zero-based position of column $k$ within row $j$. Encode the list as
+
+$$M(i,j)=\sum_{k\in S} 2^{t_j(k)}.$$
+
+Strict ordering makes the positions distinct. The lowest set bit selects the next destination. Clearing it advances to the next column in the original order. The empty suffix gives mask zero. As a small example, take row $i$ with columns $(3,6,9)$ and row 3 with columns $(4,6,7,9)$. For $j=3$ the mask is $2^1+2^3=10$. The two updates land at positions 1 and 3.
+
+[The generator](../tools/id4.py) counts distinct masks. [Setup](../src/nodal.h) reconstructs them from the graph and checks the count. Group masks by their number of set bits $b=|S|$. The solver already knows $b$ from the end of the source row. For slot `p`, `mask[first[b]+path[p]]` uses a one-byte index within that group. ID4-3G has 5,870 slots, 980 masks and at most 88 masks per group. The three arrays use $5870+4(980)+2(32)=9854$ bytes before alignment.
+
+`V7_PATHS` requires a nonempty symbolic pattern, at most 32 entries per row and at most 256 masks per group. `V7_WALK` enables the bit scan on GCC and Clang. Other builds merge the two sorted rows directly, advancing the destination cursor until its column matches each source column. Exhausting that row early signals a malformed pattern. [The regression](../tests/nodal.c) expands every selected mask against the source and destination columns.
 
 Even a zero multiplicand can change a sign bit. Under round-to-nearest, $(-0)-(-0)=+0$. [The regression](../tests/nodal.c) seeds both destination coefficients with negative zero and applies a negative factor to a positive zero. It checks both signs after elimination. The test translation unit enables assertions even when the compiler predefines NDEBUG. Reverse substitution accumulates the maximum absolute correction for Newton damping. The build disables floating-point contraction.
 
@@ -166,7 +186,7 @@ The Newton solve uses at most 24 assemblies per tick. It rejects a nonfinite or 
 | [`_tree`](../blocks/arithmetic.py) | Combine adjacent pairs per level. An unmatched last member advances unchanged. This preserves gate order and the depth of every path. |
 | [`_chain`](../blocks/arithmetic.py) | At stage i use propagate P, generate G and incoming carry C. A half adder computes P XOR C and P AND C. The next carry is G OR (P AND C). An incrementer has G = 0 and starts with C = 1. |
 | [`_capture`](../blocks/control.py) | Each D input receives active AND mux(select, step, data). The step input can hold the old bit or advance a counter. Reset suppresses the D input through active. |
-| [`Bias`](../src/nodal.h) | One stamp per device. The key is the exact tuple (drain voltage, gate voltage, source voltage, inverse timestep). Geometry is fixed for its lifetime. The circuit shares the inverse timestep in `slope`. Setup and failed device evaluation invalidate that key. The payload holds current, three charges, heat and the nine Jacobian entries. |
+| [`Bias`](../src/nodal.h) | One stamp per device. The key is the exact tuple (drain voltage, gate voltage, source voltage, inverse timestep). Geometry is fixed for its lifetime. All stamps share the node voltages in `last` and the inverse timestep in `slope`. Setup and failed device evaluation invalidate that key. The payload holds current, three charges, heat and the nine Jacobian entries. |
 | [`Link`](../src/nodal.h) | Indices dg, ds and gs identify pairs of off-diagonal entries. Each uses 16 signed bits through 32,767 slots and 32 bits above that threshold. The cached source uses 15 bits for up to 32,768 nodes and 31 bits above that threshold. The off bit suppresses the current stamp at cutoff. Stored charge from the preceding step still enters the residual. Independent stamps can run in parallel. The reduction follows device order. |
 | [`sense`, `capture`](../cpu_mna.c) | Scan each little-endian bus from the highest bit down. At each pin double the accumulated unsigned word and add one if its voltage exceeds 0.5 V. Every prefix fits in 64 bits. The running minimum of the absolute distances to 0.5 V covers all four buses in any visitation order. |
 | [`ite`](../verify/boolean.py) | A binary decision diagram selects between two functions. Equal branches collapse. Each variable and ordered branch pair has one node. Caching the triple of condition and two choices reuses the decision. |
