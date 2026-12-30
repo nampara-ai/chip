@@ -18,9 +18,42 @@ static void apply(const Circuit *c,const double *x,double *y){
         }
     }
 }
+static void cache(int matched){
+    assert(setup(&a,.1,matched)&&assemble_id4(&a,3.));
+    a.q0[0]=1.;
+    b=a;
+    assert(eliminate(&b));
+    assert(assemble_id4(&a,3.)&&assemble_id4(&b,3.));
+    assert(!memcmp(a.r,b.r,sizeof a.r)&&!memcmp(a.d,b.d,sizeof a.d));
+    assert(!memcmp(a.u,b.u,sizeof a.u)&&!memcmp(a.l,b.l,sizeof a.l));
+    a.v[VDD]=NAN;
+    a.v[CLK]=1.;
+    assert(!assemble_id4(&a,6.)&&isnan(a.slope));
+    a.v[VDD]=1.;
+    a.v[CLK]=-0.;
+    for(int i=-3;i<NC;i++){
+        double h=i<-1?6.:3.;
+        if(i>=0)a.v[i]=.73;
+        b=a;
+        b.slope=NAN;
+        assert(assemble_id4(&a,h)&&assemble_id4(&b,h));
+        assert(!memcmp(a.r,b.r,sizeof a.r)&&!memcmp(a.q,b.q,sizeof a.q)&&a.heat==b.heat);
+        assert(!memcmp(a.d,b.d,sizeof a.d)&&!memcmp(a.u,b.u,sizeof a.u)&&!memcmp(a.l,b.l,sizeof a.l));
+        if(i>=0)a.v[i]=V7_INITIAL(i);
+    }
+}
 int main(void){
     assert(setup(&a,.1,1));
     V7_INDEX(&a);
+#ifdef V7_WALK
+    for(int i=0;i<NN;i++)for(int j=head[i];j<head[i+1];j++){
+        int k=col[j],p=j+1;
+        uint32_t m=a.mask[a.first[head[i+1]-p]+a.path[j]];
+        for(int t=head[k];t<head[k+1];t++,m>>=1)
+            if(m&1){assert(p<head[i+1]&&col[t]==col[p]);p++;}
+        assert(!m&&p==head[i+1]);
+    }
+#endif
     int i=0;
     while(i<NN&&head[i+1]-head[i]<2)i++;
     assert(i<NN);
@@ -34,6 +67,7 @@ int main(void){
     double worst=0.,residual=0.;
     int count=0;
     for(int matched=0;matched<=1;matched++){
+        cache(matched);
         assert(setup(&a,.1,matched));
         assert(id4_solve(&a,0.));
         for(int k=0;k<64;k++){

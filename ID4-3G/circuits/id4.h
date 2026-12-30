@@ -1,5 +1,6 @@
 enum { NN=1003, NC=1016, NF=2626, NZ=5870, ND=12, NR=0, GND=NN, VDD, CLK, CLKB, RESET, I0 };
 #define V7_SYMBOLIC 1
+#define V7_PATHS 980
 static const uint64_t initial[]={
 0x1c71fff7aa6e3eaaULL,0x9ddfff5fc71c71c7ULL,0x9ce70f39ce1fffffULL,0xf0f1e739c3ce7387ULL,
 0x1a2b6a001d7fd2a8ULL,0xf6f5575757501917ULL,0xdf7d7df7f7df7d7dULL,0x3a7d3915fdf5f7ddULL,
