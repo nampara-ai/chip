@@ -2,10 +2,17 @@ import re
 from math import inf
 
 def _pins(c,names,*width):
-    return [c.input(name,*width) for name in names.split()]
+    if width:return [c.input(name,*width) for name in names.split()]
+    return [c.input(k,int(w)) if w else c.input(k) for k,_,w in (n.partition(':') for n in names.split())]
 
 def _outputs(c,names,values):
     for name,value in zip(names.split(),values,strict=True):c.output(name,value)
+
+def _bench(factory,name,spec,build,outputs,*args):
+    c=factory(name)
+    result=build(c,*_pins(c,spec),*args)
+    _outputs(c,outputs,result if ' ' in outputs else [result])
+    return c
 
 def _rise(c,drive,expected,ps=4500,before=None):
     c.test(dict(drive,clk=0),before or {},ps)
@@ -23,21 +30,15 @@ class Circuit:
     def __init__(self,name):
         if not re.fullmatch('[a-z][a-z0-9_]*',name):raise ValueError(name)
         self.name=name
-        self.inputs=[self.lo,self.hi]
-        self.outputs=[]
-        self.ports={}
-        self.pads={}
+        self.inputs,self.outputs=[self.lo,self.hi],[]
+        self.ports,self.pads={},{}
         self.nodes=set(self.inputs)
         self.fets=[]
-        self.res=[]
-        self.capacitors=[]
-        self.diodes=[]
+        self.res,self.capacitors,self.diodes=[],[],[]
         self.probes={}
-        self.samples=[]
-        self.state={}
+        self.samples,self.state=[],{}
         self.idx=0
-        self.exclusive=[]
-        self.clocks={}
+        self.exclusive,self.clocks=[],{}
     def node(self):
         self.idx+=1
         x=f'x{self.idx}'
@@ -112,8 +113,7 @@ class Circuit:
         return y
     def _stack(self,gates,out,series,parallel,rail,supply,width):
         if not gates:raise ValueError()
-        y=out or self.node()
-        drain=y
+        drain=y=out or self.node()
         for i,gate in enumerate(gates):
             source=rail if i+1==len(gates) else self.node()
             parallel(y,gate,supply)
@@ -132,8 +132,7 @@ class Circuit:
         series(u,b,rail,w)
         series(y,c,rail)
         parallel(v,c,supply,s)
-        parallel(y,a,v,s)
-        parallel(y,b,v,s)
+        for x in a,b:parallel(y,x,v,s)
         return y
     def aoi(self,a,b,c):
         return self._compound(a,b,c,self.n,self.p,self.lo,self.hi,1.3,2.)
@@ -146,14 +145,12 @@ class Circuit:
         return self.nand(self.nand(a,t),self.nand(b,t))
     def xnor(self,a,b):return self.inv(self.xor(a,b))
     def sr(self,s,r,out=None):
-        q=out or self.node()
-        qb=self.node()
+        q,qb=out or self.node(),self.node()
         self.nor(qb,r,out=q)
         self.nor(q,s,out=qb)
         return q,qb
     def latch(self,d,en,out=None):
-        y=out or self.node()
-        x=self.node()
+        y,x=out or self.node(),self.node()
         self.tg(d,x,en)
         self.buf(x,y)
         self.tg(y,x,self.inv(en))

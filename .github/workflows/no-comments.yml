@@ -14,3 +14,9 @@ jobs:
           persist-credentials: false
       - name: Check source files
         run: python3 -I -B .github/check_comments.py
+      - name: Check ID4-3G catalog, packaged files and switch network
+        working-directory: ID4-3G
+        run: |
+          make sdk-check
+          python3 -B -c 'from tools.sdk import verify; print(verify())'
+          python3 -B -m tests.switch_id4

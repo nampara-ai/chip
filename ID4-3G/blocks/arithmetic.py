@@ -1,7 +1,7 @@
-from itertools import product
+from itertools import product,repeat
 from functools import reduce
 from operator import and_,or_,xor
-from blocks.core import Circuit,_pins,_outputs
+from blocks.core import Circuit,_pins,_outputs,_bench
 
 def _transpose(rows,width):
     return [sum(((v>>k)&1)<<i for i,v in enumerate(rows)) for k in range(width)]
@@ -85,19 +85,18 @@ def encoder(c,bits):
 
 def priority_encoder(c,bits):
     if len(bits)<2:raise ValueError("priority width")
-    width=(len(bits)-1).bit_length()
-    level=[([],b) for b in list(bits)+[c.lo]*((1<<width)-len(bits))]
-    while len(level)>1:
-        pairs=zip(level[::2],level[1::2])
-        level=[([c.mux(vh,a,b) for a,b in zip(lo,hi)]+[vh],c.or_(vl,vh)) for (lo,vl),(hi,vh) in pairs]
-    return level[0]
+    def pair(low,high):
+        (lo,vl),(hi,vh)=low,high
+        return [c.mux(vh,a,b) for a,b in zip(lo,hi)]+[vh],c.or_(vl,vh)
+    n=1<<(len(bits)-1).bit_length()
+    return _reduce(pair,[([],b) for b in list(bits)+[c.lo]*(n-len(bits))])
 
 def zero(c,bits):
     return c.inv(_reduce(c.or_,bits))
 
 def magnitude(c,a,b):
     _width(a,b)
-    changes=[c.xor(x,y) for x,y in zip(a,b)]
+    changes=list(map(c.xor,a,b))
     lt=c.lo
     for different,y in zip(changes,b):
         lt=c.mux(different,lt,y)
@@ -114,25 +113,22 @@ def full_adder(c,a,b,cin):
 
 def carry_terms(c,a,b):
     _width(a,b)
-    return [c.xor(x,y) for x,y in zip(a,b)],[c.and_(x,y) for x,y in zip(a,b)]
+    return list(map(c.xor,a,b)),list(map(c.and_,a,b))
 
 def _chain(c,propagate,generate,carry):
-    _width(propagate,generate)
+    if generate is not None:_width(propagate,generate)
     result=[]
-    for p,g in zip(propagate,generate):
-        result.append(c.xor(p,carry))
-        carry=c.or_(g,c.and_(p,carry))
+    for p,g in zip(propagate,repeat(None) if generate is None else generate):
+        value,carry=half_adder(c,p,carry)
+        if generate is not None:carry=c.or_(g,carry)
+        result.append(value)
     return result,carry
 
 def ripple_adder(c,a,b,carry=None):
     return _chain(c,*carry_terms(c,a,b),c.lo if carry is None else carry)
 
 def _increment(c,bits,carry):
-    result=[]
-    for bit in bits:
-        value,carry=half_adder(c,bit,carry)
-        result.append(value)
-    return result,carry
+    return _chain(c,bits,None,carry)
 
 def _steps(c,bits,carry,propagate=lambda x:x):
     for i,bit in enumerate(bits):
@@ -149,10 +145,7 @@ def subtractor(c,a,b,borrow=None):
 
 def bitwise(c,a,b):
     _width(a,b)
-    return ([c.and_(x,y) for x,y in zip(a,b)],
-            [c.or_(x,y) for x,y in zip(a,b)],
-            [c.xor(x,y) for x,y in zip(a,b)],
-            [c.inv(x) for x in a])
+    return list(map(c.and_,a,b)),list(map(c.or_,a,b)),list(map(c.xor,a,b)),list(map(c.inv,a))
 
 def _barrel(c,bits,amount,right,wrap,fill):
     n=len(bits)
@@ -160,8 +153,7 @@ def _barrel(c,bits,amount,right,wrap,fill):
     for j,active in enumerate(amount):
         k=1<<j
         def source(i):
-            if wrap:return bits[i%n]
-            return bits[i] if 0<=i<n else fill
+            return bits[i%n] if wrap or 0<=i<n else fill
         bits=[c.mux(active,bit,c.mux(right,source(i-k),source(i+k))) for i,bit in enumerate(bits)]
     return bits
 
@@ -187,8 +179,7 @@ def bcd_adjust(c,digit,carry,subtract=None):
     change=c.or_(carry,high)
     plus=change if subtract is None else c.and_(change,add)
     minus=c.lo if subtract is None else c.and_(change,subtract)
-    corrected,_=ripple_adder(c,digit,[c.lo,change,plus,minus])
-    return corrected,change
+    return ripple_adder(c,digit,[c.lo,change,plus,minus])[0],change
 
 def arithmetic(c,a,b,subtract,carry_in):
     operand=[c.xor(bit,subtract) for bit in b]
@@ -292,13 +283,11 @@ def exhaustive():
 
 def cases(factory=Circuit):
     c=factory("mux_demux")
-    data,select,drive=c.input("data",8),c.input("select",3),c.input("drive")
+    data,select,drive=_pins(c,"data:8 select:3 drive")
     c.output("line",multiplexer(c,data,select))
     c.output("lanes",demultiplexer(c,drive,select))
-    for k,v in product(range(8),range(2)):
-        n=(0x96 if v else 0x69)
-        c.test(dict(data=n,select=k,drive=v),dict(line=n>>k&1,lanes=v<<k),ps=5500)
-    yield c
+    yield _vectors(c,((0x96 if v else 0x69,k,v) for k,v in product(range(8),range(2))),
+                   lambda n,k,v:(n>>k&1,v<<k),5500)
 
     c=factory("binary_decoders")
     enable=c.input("enable")
@@ -311,9 +300,7 @@ def cases(factory=Circuit):
         c.test(dict(addresses,enable=e),{name+"_select":e<<v for name,v in addresses.items()},ps=5500)
     yield c
 
-    c=factory("encoders")
-    request=c.input("request",8)
-    _outputs(c,"index valid priority any_request",_encoders(c,request))
+    c=_bench(factory,"encoders","request:8",_encoders,"index valid priority any_request")
     yield _vectors(c,[(n,) for n in (0,1,2,4,8,16,32,64,128,3,10,37,90,255)],_encoder_reference)
 
     c=factory("magnitude_zero")
@@ -329,26 +316,24 @@ def cases(factory=Circuit):
 
     pairs=[(0,0,0),(0,0,1),(1,2,1),(3,1,0),(5,6,1),(7,1,0),(8,8,1),(15,0,1),(15,1,0),(15,15,1),(9,7,1),(0,15,1)]
     c=factory("ripple_generate_propagate")
-    a,b,ci=c.input("a",4),c.input("b",4),c.input("cin")
+    a,b,ci=_pins(c,"a:4 b:4 cin")
     p,g=carry_terms(c,a,b)
     s,co=_chain(c,p,g,ci)
     _ports(c,dict(propagate=p,generate=g,total=s+[co]))
     yield _vectors(c,pairs,lambda x,y,t:(x^y,x&y,x+y+t),10000)
 
     c=factory("twos_complement_subtractor")
-    a,b,borrow=c.input("a",4),c.input("b",4),c.input("borrow_in")
+    a,b,borrow=_pins(c,"a:4 b:4 borrow_in")
     d,bout=subtractor(c,a,b,borrow)
     _ports(c,dict(negated=twos_complement(c,a),difference=d,borrow=bout))
     vectors=pairs+[(2,9,1),(6,6,0),(4,15,0),(10,11,1),(13,14,0),(12,3,1),(5,12,0),(15,15,0)]
     yield _vectors(c,vectors,lambda x,y,t:((-x)&15,(x-y-t)&15,int(x<y+t)),10000)
 
-    c=factory("bitwise_array")
-    _outputs(c,"and or xor not",bitwise(c,*_pins(c,"a b",4)))
+    c=_bench(factory,"bitwise_array","a:4 b:4",bitwise,"and or xor not")
     yield _vectors(c,((0,0),(0,15),(15,0),(15,15),(5,10),(9,7),(3,6)),lambda x,y:(x&y,x|y,x^y,15^x),4000)
 
     c=factory("barrel_shift_rotate")
-    data,count=c.input("word",4),c.input("amount",2)
-    right,signed,link=_pins(c,"right arithmetic link")
+    data,count,right,signed,link=_pins(c,"word:4 amount:2 right arithmetic link")
     c.output("shifted",shifter(c,data,count,right,signed))
     c.output("rotated",rotator(c,data,count,right))
     word,carry=rotate_link(c,data,link,count,right)
@@ -356,22 +341,18 @@ def cases(factory=Circuit):
     inputs=(((9 if m else 6)^k,k,r,m,(r+m+k)&1) for r,k,m in product(range(2),range(4),range(2)))
     yield _vectors(c,inputs,lambda *args:_barrel_reference(*args,4))
 
-    c=factory("bcd_adjust")
-    _outputs(c,"adjusted decimal_flag",bcd_adjust(c,c.input("digit",4),*_pins(c,"carry_or_borrow subtract")))
+    c=_bench(factory,"bcd_adjust","digit:4 carry_or_borrow subtract",bcd_adjust,"adjusted decimal_flag")
     for x in range(-10,20):
-        negative=int(x<0)
-        c.test(dict(digit=x&15,carry_or_borrow=int(x<0 or x>=16),subtract=negative),
-               dict(adjusted=x%10,decimal_flag=int(x<0 or x>=10)),ps=10000)
+        c.test(dict(digit=x&15,carry_or_borrow=int(not 0<=x<16),subtract=int(x<0)),
+               dict(adjusted=x%10,decimal_flag=int(not 0<=x<10)),ps=10000)
     yield c
 
     c=factory("alu_flag_latches")
-    a,b=_pins(c,"a b",4)
-    sub,ci,en=_pins(c,"subtract carry_in enable")
+    a,b,sub,ci,en=_pins(c,"a:4 b:4 subtract carry_in enable")
     result,flags=arithmetic(c,a,b,sub,ci)
     stored=flag_latches(c,flags,en)
     names=("carry_link","zero","sign","overflow","borrow")
-    _ports(c,dict(result=result,live=flags))
-    for name,pin in zip(names,stored,strict=True):c.output(name,pin)
+    _outputs(c,"result live "+" ".join(names),(result,flags,*stored))
     state={}
     vectors=[(0,0,0,0),(7,1,0,0),(8,8,0,0),(0,1,1,0),(8,1,1,0),(0,15,1,1),(15,0,0,1),(2,1,1,0),(7,8,1,0),(15,15,1,0)]
     for x,y,s,t in vectors:

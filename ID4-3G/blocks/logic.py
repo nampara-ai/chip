@@ -6,8 +6,7 @@ def gates(c,a,b,x):
 
 def jk(c,j,k,clk,reset):
     q=c.node()
-    d=c.mux(q,j,c.inv(k))
-    return c.dff(c.and_(d,c.inv(reset)),clk,q)
+    return c.dff(c.and_(c.mux(q,j,c.inv(k)),c.inv(reset)),clk,q)
 
 def toggle(c,t,clk,reset):
     q=c.node()
@@ -15,11 +14,7 @@ def toggle(c,t,clk,reset):
 
 def shift_register(c,bit,clk,reset,length=4):
     clear=c.inv(reset)
-    result=[]
-    for _ in range(length):
-        bit=c.dff(c.and_(bit,clear),clk)
-        result.append(bit)
-    return result
+    return [(bit:=c.dff(c.and_(bit,clear),clk)) for _ in range(length)]
 
 def cycle(c,drive,expected,ps=4000):
     _rise(c,drive,expected,ps)

@@ -1,25 +1,26 @@
-from blocks.core import Circuit,_pins,_outputs,_rise
+from blocks.core import Circuit,_pins,_outputs,_rise,_bench
 from blocks.arithmetic import decoder,priority_encoder,_reduce,_ports,_steps
 
 
 def _any(c,terms):
-    row=list(terms)
-    return _reduce(c.or_,row) if row else c.lo
+    return _reduce(c.or_,row) if (row:=list(terms)) else c.lo
 
 
 def _match(c,bits,number):
     if number<0 or number>=1<<len(bits):raise ValueError(number)
-    terms=[q if number>>i&1 else c.inv(q) for i,q in enumerate(bits)]
-    return _reduce(c.and_,terms) if terms else c.hi
+    return _reduce(c.and_,[q if number>>i&1 else c.inv(q) for i,q in enumerate(bits)]) if len(bits) else c.hi
+
+
+def _capture(c,q,data,clk,active,select,steps):
+    for (state,step),d in zip(steps,data,strict=True):
+        c.dff(c.and_(active,c.mux(select,step,d)),clk,state)
+    return q
 
 
 def instruction_register(c,data,clk,load,reset):
     if not data:raise ValueError('width')
     q=c.bus(len(data))
-    run=c.inv(reset)
-    for state,d in zip(q,data):
-        c.dff(c.and_(run,c.mux(load,state,d)),clk,state)
-    return q
+    return _capture(c,q,data,clk,c.inv(reset),load,zip(q,q))
 
 
 def instruction_decoder(c,op,enable=None):
@@ -37,10 +38,7 @@ def microcode_rom(c,address,words,width):
 def microprogram_counter(c,target,clk,run,jump,reset):
     if not target:raise ValueError('width')
     q=c.bus(len(target))
-    active=c.inv(reset)
-    for (state,step),t in zip(_steps(c,q,run),target):
-        c.dff(c.and_(active,c.mux(jump,step,t)),clk,state)
-    return q
+    return _capture(c,q,target,clk,c.inv(reset),jump,_steps(c,q,run))
 
 
 def timing_sequencer(c,clk,run,reset,stages=4):
@@ -84,14 +82,11 @@ def interrupt_controller(c,requests,enables,global_enable):
     if len(requests)!=len(enables) or len(requests)<2:raise ValueError('width')
     pending=[c.and_(r,e,global_enable) for r,e in zip(requests,enables)]
     vector,valid=priority_encoder(c,pending)
-    grants=decoder(c,vector,valid)[:len(requests)]
-    return valid,vector,grants
+    return valid,vector,decoder(c,vector,valid)[:len(requests)]
 
 
 def _clear_latch(c,d,en,clear,out=None):
-    s=c.and_(d,en,c.inv(clear))
-    r=c.or_(clear,c.and_(c.inv(d),en))
-    return c.sr(s,r,out)[0]
+    return c.sr(c.and_(d,en,c.inv(clear)),c.or_(clear,c.and_(c.inv(d),en)),out)[0]
 
 
 def _clear_dff(c,d,clk,clear,out=None):
@@ -124,8 +119,7 @@ def prescaler(c,clk,run,reset,divisor):
     count=c.nor(reset,c.and_(terminal,run))
     for state,step in _steps(c,q,run):
         c.dff(c.and_(count,step),clk,state)
-    tick=c.dff(c.and_(run,terminal,c.inv(reset)),clk)
-    return q,tick
+    return q,c.dff(c.and_(run,terminal,c.inv(reset)),clk)
 
 
 def timer(c,clk,preset,load,run,periodic,reset):
@@ -135,15 +129,13 @@ def timer(c,clk,preset,load,run,periodic,reset):
     counting=c.and_(run,_any(c,q))
     hit=c.and_(run,_match(c,q,1))
     reload_=c.or_(load,c.and_(hit,periodic))
-    for (state,step),d in zip(_steps(c,q,counting,c.inv),preset):
-        c.dff(c.and_(active,c.mux(reload_,step,d)),clk,state)
-    tick=c.dff(c.and_(active,hit,c.inv(load)),clk)
-    return q,tick
+    _capture(c,q,preset,clk,active,reload_,_steps(c,q,counting,c.inv))
+    return q,c.dff(c.and_(active,hit,c.inv(load)),clk)
 
 
-def _instruction(factory=Circuit):
+def cases(factory=Circuit):
     c=factory('instruction_decode')
-    op=instruction_register(c,c.input('d',4),*_pins(c,'clk load rst'))
+    op=instruction_register(c,*_pins(c,'d:4 clk load rst'))
     c.output('ir',op)
     c.output('select',instruction_decoder(c,op,c.input('en')))
     _rise(c,dict(rst=1,en=1,load=1,d=15),dict(ir=0,select=1))
@@ -151,16 +143,13 @@ def _instruction(factory=Circuit):
         _rise(c,dict(rst=0,d=value),dict(ir=value,select=1<<value))
     _rise(c,dict(d=3,load=0),dict(ir=15,select=32768))
     c.test(dict(en=0),dict(ir=15,select=0))
-    return c
+    yield c
 
-
-def _microcode(factory=Circuit):
     c=factory('microprogram')
-    pc=microprogram_counter(c,c.input('target',3),*_pins(c,'clk run jump rst'))
+    pc=microprogram_counter(c,*_pins(c,'target:3 clk run jump rst'))
     words=[1,2,4,8,18,36,24,49]
     word=microcode_rom(c,pc,words,6)
-    control=control_gates(c,word,*_pins(c,'phase en inhibit'))
-    _ports(c,dict(pc=pc,word=word,control=control))
+    _ports(c,dict(pc=pc,word=word,control=control_gates(c,word,*_pins(c,'phase en inhibit'))))
     _rise(c,dict(rst=1,run=1,phase=1,en=1),dict(pc=0,word=1,control=1))
     for i in range(1,9):
         addr=i%8
@@ -169,38 +158,30 @@ def _microcode(factory=Circuit):
     _rise(c,dict(jump=0,run=0,target=1),dict(pc=5,word=36,control=36))
     for phase,en,stop in [(1,1,1),(0,1,0),(1,0,0),(1,1,0)]:
         c.test(dict(phase=phase,en=en,inhibit=stop),dict(pc=5,word=36,control=36 if phase and en and not stop else 0))
-    return c
+    yield c
 
-
-def _sequencer(factory=Circuit):
-    c=factory('timing_sequencer')
-    c.output('step',timing_sequencer(c,*_pins(c,'clk run rst')))
+    c=_bench(factory,'timing_sequencer','clk run rst',timing_sequencer,'step')
     _rise(c,dict(rst=1),dict(step=1))
     q=1
     for run in [1,1,1,0,1,1,0,1]:
         if run:q=((q<<1)|(q>>3))&15
         _rise(c,dict(run=run,rst=0),dict(step=q))
-    return c
+    yield c
 
-
-def _clock(factory=Circuit):
     c=factory('phase_splitter')
     low,high=phase_generator(c,c.input('clk'))
     _ports(c,dict(p0=low,p1=high))
     c.exclusive.append(('p0','p1'))
     c.output('low',clock_distribution(c,low))
     c.output('high',clock_distribution(c,high))
-    for clk in [0,1,0,1,0,1,0]:
+    for clk in (0,1,0,1,0,1,0):
         c.test(dict(clk=clk),dict(p0=1-clk,p1=clk,low=15*(1-clk),high=15*clk),2800)
-    return c
+    yield c
 
-
-def _interrupt(factory=Circuit):
     c=factory('interrupt_controller')
-    mask=interrupt_enables(c,c.input('mask',4),*_pins(c,'write rst'))
-    req=c.input('request',4)
-    irq,vector,grants=interrupt_controller(c,req,mask,c.input('en'))
-    _ports(c,dict(saved=mask,irq=irq,vector=vector,grants=grants))
+    mask=interrupt_enables(c,*_pins(c,'mask:4 write rst'))
+    irq=interrupt_controller(c,c.input('request',4),mask,c.input('en'))
+    _outputs(c,'saved irq vector grants',(mask,*irq))
     c.test(dict(rst=1,en=1),dict(saved=0,irq=0,vector=0,grants=0))
     for m in (15,6):
         c.test(dict(rst=0,write=1,mask=m,request=0),dict(saved=m,irq=0,vector=0,grants=0),4000)
@@ -210,12 +191,9 @@ def _interrupt(factory=Circuit):
             v=max(0,pending.bit_length()-1)
             c.test(dict(request=r,mask=m^15),dict(saved=m,irq=int(bool(pending)),vector=v,grants=(1<<v if pending else 0)))
     c.test(dict(en=0),dict(saved=6,irq=0,vector=0,grants=0))
-    return c
+    yield c
 
-
-def _reset(factory=Circuit):
-    c=factory('reset_synchronizer')
-    c.output('rst',reset_synchronizer(c,*_pins(c,'async clk')))
+    c=_bench(factory,'reset_synchronizer','async clk',reset_synchronizer,'rst')
     c.test({'async':1},dict(rst=1))
     for _ in range(2):
         _rise(c,{'async':0},dict(rst=1))
@@ -223,10 +201,8 @@ def _reset(factory=Circuit):
         _rise(c,{},dict(rst=0))
         c.test({'async':1},dict(rst=1))
         c.test({'async':0},dict(rst=1))
-    return c
+    yield c
 
-
-def _ripple(factory=Circuit):
     c=factory('ripple_counter')
     counter=getattr(c,'_ripple',ripple_counter)
     c.output('count',counter(c,*_pins(c,'clk rst')))
@@ -234,25 +210,20 @@ def _ripple(factory=Circuit):
     for i in range(1,20):
         _rise(c,dict(rst=0),dict(count=i%16),7500)
     c.test(dict(rst=1),dict(count=0))
-    return c
+    yield c
 
-
-def _prescaler(factory=Circuit):
-    c=factory('prescaler')
-    _outputs(c,'count tick',prescaler(c,*_pins(c,'clk run rst'),5))
+    c=_bench(factory,'prescaler','clk run rst',prescaler,'count tick',5)
     _rise(c,dict(rst=1),dict(count=0,tick=0))
     q=0
     for run in (1,1,0,1,1,1,1,1,1,1,1,1):
         t=int(run and q==4)
         q=(q+run)%5
         _rise(c,dict(rst=0,run=run),dict(count=q,tick=t))
-    return c
+    yield c
 
-
-def _timer(factory=Circuit):
     c=factory('timer')
-    preset=c.input('preset',4)
-    _outputs(c,'count tick',timer(c,c.input('clk'),preset,*_pins(c,'load run periodic rst')))
+    data,clk,*control=_pins(c,'preset:4 clk load run periodic rst')
+    _outputs(c,'count tick',timer(c,clk,data,*control))
     _rise(c,dict(rst=1),dict(count=0,tick=0))
     q=0
     for n,load,run,repeat in [(3,1,1,0),(3,0,1,0),(3,0,0,0),(3,0,1,0),(3,0,1,0),(3,0,1,0),
@@ -260,9 +231,4 @@ def _timer(factory=Circuit):
         t=int(q==1 and run and not load)
         q=n if load or (t and repeat) else max(q-run,0)
         _rise(c,dict(preset=n,load=load,run=run,periodic=repeat,rst=0),dict(count=q,tick=t))
-    return c
-
-
-def cases(factory=Circuit):
-    for build in (_instruction,_microcode,_sequencer,_clock,_interrupt,_reset,_ripple,_prescaler,_timer):
-        yield build(factory)
+    yield c

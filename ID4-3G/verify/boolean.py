@@ -1,5 +1,5 @@
 from collections import OrderedDict
-from functools import lru_cache
+from functools import cache
 from itertools import chain
 
 class Logic:
@@ -15,7 +15,7 @@ class Boolean(Logic):
         self.nodes=[(float("inf"),i,i) for i in (0,1)]
         self.table={}
         self.variables=0
-        self.ite=lru_cache(None)(self.branch)
+        self.ite=cache(self.branch)
     def node(self,i,a,b):
         if a==b:return a
         key=i,a,b

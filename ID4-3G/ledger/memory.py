@@ -53,16 +53,11 @@ def pull_down(c,out,gate,drive=1):
     return nmos_pass(c,c.lo,gate,out,drive)
 
 def cmos_pair(c,gate,out=None,wn=1,wp=1):
-    q=out or c.node()
-    pull_up(c,q,gate,wp)
-    pull_down(c,q,gate,wn)
-    return q
+    return pull_down(c,pull_up(c,out or c.node(),gate,wp),gate,wn)
 
 def transmission_gate(c,source,enable,out=None,enable_bar=None,drive=1):
-    q=out or c.node()
-    nmos_pass(c,source,enable,q,drive)
-    pmos_pass(c,source,enable_bar or c.inv(enable),q,drive)
-    return q
+    q=nmos_pass(c,source,enable,out,drive)
+    return pmos_pass(c,source,enable_bar or c.inv(enable),q,drive)
 
 def storage_gate(c,node,drive=1):
     c.mos(1,c.lo,node,c.lo,drive)
@@ -79,11 +74,8 @@ def word_lines(c,address,enable,drive=3):
     if not address:raise ValueError(address)
     pairs=[(c.inv(a),a) for a in address]
     match=cache(c.and_)
-    rows=[]
-    for index in range(1<<len(address)):
-        terms=[p[index>>j&1] for j,p in enumerate(pairs)]
-        rows.append(cmos_pair(c,c.nand(enable,*_tree(match,terms,2)),wn=drive,wp=drive))
-    return rows
+    return [cmos_pair(c,c.nand(enable,*_tree(match,row[::-1],2)),wn=drive,wp=drive)
+            for row in product(*reversed(pairs))]
 
 def precharge(c,bit,precharge_bar,complement=None,drive=2):
     pull_up(c,bit,precharge_bar,drive)
@@ -94,13 +86,12 @@ def precharge(c,bit,precharge_bar,complement=None,drive=2):
 
 def write_driver(c,data,write,bit,complement=None,drive=4):
     inv=c.inv(data)
-    drive_high=c.nand(data,write)
-    drive_low=c.nand(inv,write)
-    pull_up(c,bit,drive_high,drive)
-    pull_down(c,bit,c.inv(drive_low),drive)
+    high,low=c.nand(data,write),c.nand(inv,write)
+    pull_up(c,bit,high,drive)
+    pull_down(c,bit,c.inv(low),drive)
     if complement is not None:
-        pull_up(c,complement,drive_low,drive)
-        pull_down(c,complement,c.inv(drive_high),drive)
+        pull_up(c,complement,low,drive)
+        pull_down(c,complement,c.inv(high),drive)
     return bit
 
 def sense_amplifier(c,bit,complement,sense):
@@ -117,11 +108,9 @@ def sense_amplifier(c,bit,complement,sense):
 def sram_cell(c,word,bit,complement,initial=0):
     if initial not in (0,1):raise ValueError(initial)
     q,qb=c.bus(2)
-    for x,y,line in ((q,qb,bit),(qb,q,complement)):
+    for x,y,line,value in ((q,qb,bit,initial),(qb,q,complement,1-initial)):
         cmos_pair(c,y,x,wn=SRAM_PULL_DOWN,wp=SRAM_PULL_UP)
-        nmos_pass(c,line,word,x,SRAM_ACCESS)
-    c.seed(q,initial)
-    c.seed(qb,1-initial)
+        c.seed(nmos_pass(c,line,word,x,SRAM_ACCESS),value)
     return q,qb
 
 def _bitlines(c,load):
@@ -135,8 +124,7 @@ def scratchpad(c,address,data,select,pre,write,sense,initial=None):
     if not data or len(initial)!=n or any(not 0<=x<1<<len(data) for x in initial):raise ValueError((data,initial))
     words=word_lines(c,address,select)
     pre_bar=c.inv(pre)
-    columns=[]
-    q=[]
+    columns,q=[],[]
     for d in data:
         a,b=_bitlines(c,12)
         precharge(c,a,pre_bar,b,3)
@@ -149,13 +137,11 @@ def scratchpad(c,address,data,select,pre,write,sense,initial=None):
 def dynamic_cell(c,write_data,write,read_bit,read,capacitance=12):
     node=nmos_pass(c,write_data,write)
     c.cap(node,c.lo,capacitance)
-    discharge=pull_down(c,c.node(),node,2)
-    nmos_pass(c,discharge,read,read_bit,2)
+    nmos_pass(c,pull_down(c,c.node(),node,2),read,read_bit,2)
     return node
 
 def dynamic_register(c,data,write,pre,read):
-    outputs=[]
-    gates=[]
+    outputs,gates=[],[]
     pre_bar=c.inv(pre)
     for d in data:
         line=precharge(c,c.node(),pre_bar)
@@ -193,8 +179,7 @@ def dram_column(c,address,data,select,pre,write,sense):
     half_precharge(c,bit,complement,pre)
     write_driver(c,data,write,bit,complement)
     restoring_sense(c,bit,complement,sense)
-    cells=[dram_cell(c,w,bit) for w in words]
-    return bit,complement,cells
+    return bit,complement,[dram_cell(c,w,bit) for w in words]
 
 def instruction_rom(c,address,select,pre,words,width=8,fuses=False):
     if width<1 or len(words)!=1<<len(address) or any(not 0<=v<1<<width for v in words):raise ValueError((words,width))
@@ -308,7 +293,7 @@ def sense_case():
 
 def dynamic_case():
     c=Circuit('dynamic_register_3t')
-    q,gates=dynamic_register(c,c.input('d',4),*_pins(c,'write pre read'))
+    q,gates=dynamic_register(c,*_pins(c,'d:4 write pre read'))
     c.output('q',q,load=1)
     for j,node in enumerate(gates):c.output('storage'+str(j),node)
     for data in (0,15,5,10,3,12):
@@ -368,8 +353,7 @@ def dram_case():
         c.test(drive,dict(bit=bit,bar=bar,**stored),ticks*TICK)
     for addr,v in ((0,1),(1,0),(2,1),(3,1),(0,0),(1,1)):
         key=f'cell{addr}'
-        for phase in ('write','sense'):
-            writing=phase=='write'
+        for phase,writing in (('write',True),('sense',False)):
             step(345,mid,mid,addr=addr,d=v if writing else 1-v,pre=1,select=0,write=0,sense=0)
             step(80,mid,mid,pre=0)
             if writing:
@@ -386,8 +370,7 @@ def dram_case():
 
 def rom_case(fuses=False):
     c=Circuit('prom_fuse_8x8' if fuses else 'mask_rom_8x8')
-    addr=c.input('addr',3)
-    select,pre=_pins(c,'select pre')
+    addr,select,pre=_pins(c,'addr:3 select pre')
     data=(0x90,0xa4,0x91,0xa8,0x16,0xa9,0xff,0xf0)
     if fuses:
         image=FuseImage(8,8)

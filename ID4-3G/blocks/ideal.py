@@ -53,10 +53,8 @@ class Solver:
                 raise ValueError((kind,body))
             a,b=self.index[d],self.index[s]
             off=self.index[g]*(-1 if kind=='n' else 1)
-            if a!=b:
-                for row in ((off,-a,b),(off,a,-b)):
-                    if any(-v in row for v in row):continue
-                    self.clauses.append(tuple(dict.fromkeys(row)))
+            for x,y in ((-a,b),(a,-b)):
+                if a!=b and -off not in (x,y):self.clauses.append(tuple(dict.fromkeys((off,x,y))))
 
     def _pins(self,name):
         if name in self.c.ports:return self.c.ports[name]
@@ -69,14 +67,12 @@ class Solver:
         for name,value in known.items():
             pins=self._pins(name)
             if not isinstance(value,int) or not 0<=value<1<<len(pins):raise ValueError((name,value))
-            for i,p in enumerate(pins):
-                given.append(self.index[p]*(1 if value>>i&1 else -1))
+            for i,p in enumerate(pins):given.append(self.index[p]*(1 if value>>i&1 else -1))
         return given
 
     def _query(self,query):
         if query is None:query=self.c.pads or self.c.outputs
-        if isinstance(query,str):query=[query]
-        return {k:self._pins(k) for k in query}
+        return {k:self._pins(k) for k in ([query] if isinstance(query,str) else query)}
 
     def consistent(self,known):
         return _search(self.clauses,self._known(known)) is not None

@@ -32,21 +32,15 @@ API(tick) int tick(int limit){
         int status=advance(&bus);
         if(status<0)return status;
         if(step>FETCH_TICK){
-            double *row=trace[(step-FETCH_TICK-1)%1000];
-            row[0]=bus.clock;
-            row[1]=cpu.a.v[probe];
-            row[2]=cpu.a.r[VDD]*.001;
-            row[3]=cpu.a.kcl*.001;
-            row[4]=cpu.a.gauss*1.e-15;
-            row[5]=cpu.a.heat*.001;
+            double row[]={bus.clock,cpu.a.v[probe],cpu.a.r[VDD]*.001,cpu.a.kcl*.001,
+                cpu.a.gauss*1.e-15,cpu.a.heat*.001};
+            memcpy(trace[(step-FETCH_TICK-1)%1000],row,sizeof row);
         }
         step++;
         if(status){
             State s=snapshot();
-            observed[0]=packed(s);
-            observed[1]=(unsigned)s.ram;
-            observed[2]=(unsigned)(s.ram>>32);
-            observed[3]=cpu.code;
+            unsigned state[]={packed(s),(unsigned)s.ram,(unsigned)(s.ram>>32),cpu.code};
+            memcpy(observed,state,sizeof state);
             double result[]={cpu.supply,cpu.external,cpu.heat,cpu.dq,cpu.error,cpu.window,
                 cpu.margin-.3,cpu.a.peak*.001,cpu.a.peak_q*1.e-15,(double)cpu.index,cpu.cycle_pc,(double)(step-1)};
             memcpy(report,result,sizeof result);

@@ -58,6 +58,11 @@ static inline void wire_header_order(WireHeader *h){
     wire_order(h,4,4);
     wire_order((unsigned char *)h+16,4,8);
 }
+static inline bool wire_read(WireHeader *h){
+    if(!wire_binary(stdin)||!fread(h,sizeof *h,1,stdin))return false;
+    wire_header_order(h);
+    return true;
+}
 static inline void wire_sample_order(WireSample *s){wire_order(s,6,8);}
 
 static inline bool wire_header_ok(const WireHeader *h){

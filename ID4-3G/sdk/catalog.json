@@ -1,0 +1,2241 @@
+{
+  "schema": "id4.sdk/1",
+  "guide": "sdk/README.md",
+  "parts": {
+    "mosfet": {
+      "family": "devices",
+      "purpose": "Connect one reversible channel to a drain, gate and source. Polarity selects the carrier type.",
+      "law": "u(x)=max(0,p*(Vg-Vx)-Vt), Id=p*k*(u(s)**2-u(d)**2)/2",
+      "note": "Use p=+1 for NMOS or -1 for PMOS and k=mu*Cox*W/L. The builder ties the bulk to its rail. Width and length scale the reference geometry. Positive channel current Id enters the named drain.",
+      "builder": "ledger.network.Circuit.mos",
+      "signature": "(self, p, d, g, s, w=1, length=1)",
+      "source": "ledger/network.py#L40-L45",
+      "bench": "pass_and_cmos"
+    },
+    "nmos": {
+      "family": "devices",
+      "purpose": "Open an electron channel when the gate rises sufficiently above the lower channel terminal.",
+      "law": "Vov=Vg-min(Vd,Vs)-0.35 V, k=mu_n*Cox*W/L",
+      "note": "Positive overdrive enables conduction. The nominal unit is 500 nm wide and 100 nm long. Increasing drive scales width, current capacity and gate charge.",
+      "builder": "ledger.network.Circuit.nmos",
+      "signature": "(self, d, g, s, drive=1, length=1)",
+      "source": "ledger/network.py#L47-L48",
+      "bench": "pass_and_cmos"
+    },
+    "pmos": {
+      "family": "devices",
+      "purpose": "Open a hole channel when the gate falls sufficiently below the higher channel terminal.",
+      "law": "Vov=max(Vd,Vs)-Vg-0.35 V, k=mu_p*Cox*W/L",
+      "note": "The nominal 1000 nm width compensates for half the electron mobility. For a source at VDD and a lower drain, conducting drain current is negative.",
+      "builder": "ledger.network.Circuit.pmos",
+      "signature": "(self, d, g, s, drive=1, length=1)",
+      "source": "ledger/network.py#L50-L51",
+      "bench": "pass_and_cmos"
+    },
+    "cmos": {
+      "family": "devices",
+      "purpose": "Use one gate signal to drive a complementary pair with independently sized pull-up and pull-down paths.",
+      "law": "Id_n + Id_p + dQout/dt + Iload_out = 0",
+      "note": "Both drains share out. At settled logic levels the pair inverts. The wn and wp scale factors change drive and loading. During the edge both devices can conduct.",
+      "builder": "ledger.memory.cmos_pair",
+      "signature": "(c, gate, out=None, wn=1, wp=1)",
+      "source": "ledger/memory.py#L55-L56",
+      "bench": "pass_and_cmos"
+    },
+    "nmos_pass": {
+      "family": "devices",
+      "purpose": "Join two signal nodes through a high-enabled NMOS access device.",
+      "law": "Vhigh_limit = Vgate - Vt",
+      "note": "A 1 V gate charges an initially low, lightly loaded node toward 0.65 V through the channel. The gate also couples charge into the node. Preserve that analog voltage for the next stage.",
+      "builder": "ledger.memory.nmos_pass",
+      "signature": "(c, source, gate, out=None, drive=1)",
+      "source": "ledger/memory.py#L43-L44",
+      "bench": "pass_and_cmos"
+    },
+    "pmos_pass": {
+      "family": "devices",
+      "purpose": "Join two signal nodes through a low-enabled PMOS access device.",
+      "law": "Vlow_limit = Vgate_bar + Vt",
+      "note": "A 0 V gate discharges an initially high node toward 0.35 V by channel conduction. A high level passes strongly. Actual voltage depends on stored charge and load.",
+      "builder": "ledger.memory.pmos_pass",
+      "signature": "(c, source, gate_bar, out=None, drive=1)",
+      "source": "ledger/memory.py#L46-L47",
+      "bench": "pass_and_cmos"
+    },
+    "transmission_gate": {
+      "family": "devices",
+      "purpose": "Pass either logic level in either direction through parallel complementary channels.",
+      "law": "Ipath = In + Ip, enable_bar = !enable",
+      "note": "Supply an inverse enable or let the builder generate it. Disabling both paths can leave charge on an isolated node. Competing drivers can produce real contention.",
+      "builder": "ledger.memory.transmission_gate",
+      "signature": "(c, source, enable, out=None, enable_bar=None, drive=1)",
+      "source": "ledger/memory.py#L58-L60",
+      "bench": "transmission_gate"
+    },
+    "pull_up": {
+      "family": "devices",
+      "purpose": "Charge an existing output toward VDD through a PMOS controlled by gate_bar.",
+      "law": "Vov = VDD - Vgate_bar - Vt for Vout <= VDD",
+      "note": "A low gate activates the load. The parameter drive scales the width. Check the opposite pull-down control before enabling this path.",
+      "builder": "ledger.memory.pull_up",
+      "signature": "(c, out, gate_bar, drive=1)",
+      "source": "ledger/memory.py#L49-L50",
+      "bench": "active_loads"
+    },
+    "pull_down": {
+      "family": "devices",
+      "purpose": "Discharge an existing output toward VSS through a gate-controlled NMOS.",
+      "law": "Vov = Vgate - VSS - Vt for Vout >= VSS",
+      "note": "A high gate activates the load. With both rail paths off the voltage depends on previous charge, capacitive coupling and the rest of the network.",
+      "builder": "ledger.memory.pull_down",
+      "signature": "(c, out, gate, drive=1)",
+      "source": "ledger/memory.py#L52-L53",
+      "bench": "active_loads"
+    },
+    "storage_gate": {
+      "family": "devices",
+      "purpose": "Store charge at the common gates of two devices whose channel ends are tied to their respective rails.",
+      "law": "Qg(V) = Cn*max(0,V-VSS-Vt) - Cp*max(0,VDD-V-Vt)",
+      "note": "Cn and Cp are the two gate-channel capacitances. The slope changes at VSS+Vt and VDD-Vt. Add every other capacitive contribution at this node when calculating a held voltage.",
+      "builder": "ledger.memory.storage_gate",
+      "signature": "(c, node, drive=1)",
+      "source": "ledger/memory.py#L62-L65",
+      "bench": "gate_charge"
+    },
+    "capacitor": {
+      "family": "devices",
+      "purpose": "Couple two distinct nodes through equal and opposite plate charges.",
+      "law": "C=fF*1e-15 F, Qa=C*(Va-Vb), Qb=-Qa, E=C*(Va-Vb)**2/2",
+      "note": "Pass a positive finite value in femtofarads. Use volts, coulombs and seconds for Iab=(Qa_new-Qa_old)/dt. Both plate potentials may change during the same step.",
+      "builder": "blocks.core.Circuit.cap",
+      "signature": "(self, a, b, fF)",
+      "source": "blocks/core.py#L95-L96",
+      "bench": "capacitive_coupling"
+    },
+    "bootstrap": {
+      "family": "devices",
+      "purpose": "Lift a sampled gate above the supply by stepping a coupled clock after disconnecting the sample switch.",
+      "law": "F(Vnew)-F(Vold)=Ccouple*dVclk, F(V)=(Ccouple+Cload+Cshunt)*V+Qg(V)",
+      "note": "Charge through the NMOS first, isolate, then raise clock. The relation assumes the access channel stays off. The default 10 fF coupling and 2 fF load allow a transient above 1 V.",
+      "builder": "ledger.memory.bootstrap",
+      "signature": "(c, sample, clock, capacitance=10, load=2)",
+      "source": "ledger/memory.py#L67-L71",
+      "bench": "bootstrap"
+    },
+    "inverter": {
+      "family": "logic",
+      "purpose": "Restore a logic level with opposite polarity using one complementary pair.",
+      "law": "y = !a",
+      "note": "The NMOS pulls down for high a and the PMOS pulls up for low a. Use the optional out node to close a feedback loop. Slew follows the actual load.",
+      "builder": "blocks.core.Circuit.inv",
+      "signature": "(self, a, out=None)",
+      "source": "blocks/core.py#L99-L103",
+      "bench": "combinational"
+    },
+    "nand": {
+      "family": "logic",
+      "purpose": "Pull the output low only when every input is high.",
+      "law": "y = !AND(x[0],...,x[n-1])",
+      "note": "At least one input is required. The builder puts n NMOS devices in series and n PMOS devices in parallel. It multiplies each series width by n.",
+      "builder": "blocks.core.Circuit.nand",
+      "signature": "(self, *args, out=None)",
+      "source": "blocks/core.py#L123-L124",
+      "bench": "combinational"
+    },
+    "nor": {
+      "family": "logic",
+      "purpose": "Pull the output high only when every input is low.",
+      "law": "y = !OR(x[0],...,x[n-1])",
+      "note": "Supply at least one input. The n PMOS devices in series each get n times the unit width. Parallel NMOS devices provide the discharge paths.",
+      "builder": "blocks.core.Circuit.nor",
+      "signature": "(self, *args, out=None)",
+      "source": "blocks/core.py#L125-L126",
+      "bench": "combinational"
+    },
+    "and_gate": {
+      "family": "logic",
+      "purpose": "Assert a positive output when every input is high.",
+      "law": "y = AND(x[0],...,x[n-1])",
+      "note": "A NAND drives an inverter. Include the internal NAND output as a separate charge-bearing node when analyzing delay.",
+      "builder": "blocks.core.Circuit.and_",
+      "signature": "(self, *x)",
+      "source": "blocks/core.py#L127-L127",
+      "bench": "combinational"
+    },
+    "or_gate": {
+      "family": "logic",
+      "purpose": "Assert a positive output when at least one input is high.",
+      "law": "y = OR(x[0],...,x[n-1])",
+      "note": "A NOR drives an inverter. The NOR pull-up stack controls recovery when the last high input falls.",
+      "builder": "blocks.core.Circuit.or_",
+      "signature": "(self, *x)",
+      "source": "blocks/core.py#L128-L128",
+      "bench": "combinational"
+    },
+    "xor": {
+      "family": "logic",
+      "purpose": "Detect a difference between two bits using four NAND gates.",
+      "law": "t=!(a&b), y=!((!(a&t)) & (!(b&t))) = a^b",
+      "note": "The shared first NAND feeds two paths. Input changes close together can cause a transient even when the final parity stays constant.",
+      "builder": "blocks.core.Circuit.xor",
+      "signature": "(self, a, b)",
+      "source": "blocks/core.py#L143-L145",
+      "bench": "combinational"
+    },
+    "xnor": {
+      "family": "logic",
+      "purpose": "Detect equality between two bits.",
+      "law": "y = !(a^b)",
+      "note": "An inverter follows the XOR network. For whole-word equality, combine the per-bit matches across all positions.",
+      "builder": "blocks.core.Circuit.xnor",
+      "signature": "(self, a, b)",
+      "source": "blocks/core.py#L146-L146",
+      "bench": "combinational"
+    },
+    "aoi": {
+      "family": "logic",
+      "purpose": "Combine a two-input product with a third input and invert the result in one CMOS network.",
+      "law": "y = !((a & b) | c)",
+      "note": "The pull-down has a series pair in parallel with a single device. The pull-up is its dual. The last argument alone can force a low output.",
+      "builder": "blocks.core.Circuit.aoi",
+      "signature": "(self, a, b, c)",
+      "source": "blocks/core.py#L137-L138",
+      "bench": "combinational"
+    },
+    "oai": {
+      "family": "logic",
+      "purpose": "Combine a two-input sum with a third input and invert the result in one CMOS network.",
+      "law": "y = !((a | b) & c)",
+      "note": "The PMOS series pair sits in parallel with the third PMOS. A low final input can force a high output. The NMOS network supplies the complementary path.",
+      "builder": "blocks.core.Circuit.oai",
+      "signature": "(self, a, b, c)",
+      "source": "blocks/core.py#L139-L140",
+      "bench": "combinational"
+    },
+    "tri_state": {
+      "family": "logic",
+      "purpose": "Let a buffered signal drive a shared node under an active-high enable.",
+      "law": "enabled => y=a, disabled => driver=high impedance",
+      "note": "The buffer feeds a transmission gate. A released line can retain charge or follow another driver. High impedance describes the driver state.",
+      "builder": "blocks.core.Circuit.tri",
+      "signature": "(self, a, enable, out=None)",
+      "source": "blocks/core.py#L110-L113",
+      "bench": "tri_state"
+    },
+    "mux2": {
+      "family": "routing",
+      "purpose": "Select one of two individual signal bits.",
+      "law": "y = (!sel & a) | (sel & b)",
+      "note": "Selection zero passes a. Selection one passes b. The implementation uses a complemented select and three NAND gates with an actively driven output.",
+      "builder": "blocks.core.Circuit.mux",
+      "signature": "(self, sel, a, b)",
+      "source": "blocks/core.py#L141-L142",
+      "bench": "mux_demux"
+    },
+    "mux": {
+      "family": "routing",
+      "purpose": "Pick a single bit from an indexed table of signal nodes.",
+      "law": "y=inputs[j], j=sum(select[i]*2**i)",
+      "note": "Supply exactly 2**len(select) inputs. Each stage chooses between adjacent pairs, starting with select bit zero. An empty selector addresses the sole input.",
+      "builder": "blocks.arithmetic.multiplexer",
+      "signature": "(c, inputs, select)",
+      "source": "blocks/arithmetic.py#L64-L68",
+      "bench": "mux_demux"
+    },
+    "demux": {
+      "family": "routing",
+      "purpose": "Route one input to the addressed output and drive the remaining outputs low.",
+      "law": "y[i] = value & (i == address)",
+      "note": "The input acts as the decoder enable. When value is low all output positions read zero for every address.",
+      "builder": "blocks.arithmetic.demultiplexer",
+      "signature": "(c, value, select)",
+      "source": "blocks/arithmetic.py#L78-L79",
+      "bench": "mux_demux"
+    },
+    "row_decoder": {
+      "family": "routing",
+      "purpose": "Select a row from an array of 2**n rows.",
+      "law": "row[i] = enable & (i == sum(select[k]*2**k))",
+      "note": "The optional enable defaults high. Use word_lines when the selected row also needs a sized physical driver. Change the address with the array disabled to avoid transient row selection.",
+      "builder": "blocks.arithmetic.decoder",
+      "signature": "(c, select, enable=None)",
+      "source": "blocks/arithmetic.py#L70-L76",
+      "bench": "binary_decoders"
+    },
+    "column_decoder": {
+      "family": "routing",
+      "purpose": "Turn a binary column address into individual column selects.",
+      "law": "column[i] = enable & (address == i)",
+      "note": "Each selector bit doubles the line count. The result contains control nodes. Connect those nodes to the pass devices or multiplexers for the actual column data.",
+      "builder": "blocks.arithmetic.decoder",
+      "signature": "(c, select, enable=None)",
+      "source": "blocks/arithmetic.py#L70-L76",
+      "bench": "binary_decoders"
+    },
+    "register_decoder": {
+      "family": "routing",
+      "purpose": "Produce the write strobes for an indexed register bank.",
+      "law": "write_i = enable & (destination == i)",
+      "note": "Wire enable to the common write request. At a stable address, precisely one strobe is high during a write. Hold the address stable around the active capture edge.",
+      "builder": "blocks.arithmetic.decoder",
+      "signature": "(c, select, enable=None)",
+      "source": "blocks/arithmetic.py#L70-L76",
+      "bench": "binary_decoders"
+    },
+    "opcode_decoder": {
+      "family": "routing",
+      "purpose": "Give each binary opcode its own control line.",
+      "law": "op[i] = enable & (opcode == i)",
+      "note": "Four input bits give sixteen output lines in numeric order. A missing enable means continuous decode. Gate side effects until the decoded word settles.",
+      "builder": "blocks.arithmetic.decoder",
+      "signature": "(c, select, enable=None)",
+      "source": "blocks/arithmetic.py#L70-L76",
+      "bench": "binary_decoders"
+    },
+    "encoder": {
+      "family": "routing",
+      "purpose": "Compress a one-hot input vector into a binary index and a validity bit.",
+      "law": "index = bitwise_OR(i for all asserted bits[i]), valid = OR(bits)",
+      "note": "Use at least two inputs. Multiple asserted positions combine their indices and may create a spurious code. Use valid to distinguish zero input from position zero.",
+      "builder": "blocks.arithmetic.encoder",
+      "signature": "(c, bits)",
+      "source": "blocks/arithmetic.py#L81-L84",
+      "bench": "encoders"
+    },
+    "priority_encoder": {
+      "family": "routing",
+      "purpose": "Return the largest asserted input index and a validity bit.",
+      "law": "index = max({i | bits[i]=1} union {0}), valid = OR(bits)",
+      "note": "The selection tree favors the upper half at each level. It pads unused inputs with zeros up to the next power of two. Ignore index when valid is low.",
+      "builder": "blocks.arithmetic.priority_encoder",
+      "signature": "(c, bits)",
+      "source": "blocks/arithmetic.py#L86-L92",
+      "bench": "encoders"
+    },
+    "magnitude": {
+      "family": "routing",
+      "purpose": "Compare two nonempty unsigned words of equal width.",
+      "law": "(lt,eq,gt) = (a<b, a==b, a>b)",
+      "note": "The scan starts at bit zero. Each higher differing bit overrides the earlier comparison. For equal inputs only eq is asserted.",
+      "builder": "blocks.arithmetic.magnitude",
+      "signature": "(c, a, b)",
+      "source": "blocks/arithmetic.py#L97-L104",
+      "bench": "magnitude_zero"
+    },
+    "zero_detector": {
+      "family": "routing",
+      "purpose": "Determine whether every bit in a word is clear.",
+      "law": "zero = !OR(bits)",
+      "note": "The reduction tree pairs adjacent terms and forwards a lone remainder. It accepts any positive width. Evaluate once the input bus has settled.",
+      "builder": "blocks.arithmetic.zero",
+      "signature": "(c, bits)",
+      "source": "blocks/arithmetic.py#L94-L95",
+      "bench": "magnitude_zero"
+    },
+    "sr_latch": {
+      "family": "storage",
+      "purpose": "Store a single bit using two cross-coupled NOR gates.",
+      "law": "q=!(qb | r), qb=!(q | s)",
+      "note": "Set and reset are active high. Both low retain a settled state. Both high force both outputs low. Simultaneous release from that condition has an indeterminate final bit.",
+      "builder": "blocks.core.Circuit.sr",
+      "signature": "(self, s, r, out=None)",
+      "source": "blocks/core.py#L147-L151",
+      "bench": "sr_latch"
+    },
+    "d_latch": {
+      "family": "storage",
+      "purpose": "Track data while enable is high and preserve the last settled bit when enable falls.",
+      "law": "q' = mux(en,q,d)",
+      "note": "A transmission gate admits data and a second gate closes the feedback loop through a buffer. Allow data to settle before closing the latch.",
+      "builder": "blocks.core.Circuit.latch",
+      "signature": "(self, d, en, out=None)",
+      "source": "blocks/core.py#L152-L157",
+      "bench": "data_storage"
+    },
+    "d_flip_flop": {
+      "family": "storage",
+      "purpose": "Transfer a bit on a rising clock edge through two complementary level-sensitive latches.",
+      "law": "low = !(clk | lag), high = clk & lag, q' = d sampled before the rising edge",
+      "note": "Two buffers generate lag. The first latch is transparent during low and the second during high. The SDK starts a fresh phase pair after each group of three flip-flops on a clock.",
+      "builder": "ledger.network.Circuit.dff",
+      "signature": "(self, d, clk, out=None)",
+      "source": "ledger/network.py#L27-L32",
+      "bench": "data_storage"
+    },
+    "jk_flip_flop": {
+      "family": "storage",
+      "purpose": "Capture a bit with independent set and clear inputs and a toggle mode.",
+      "law": "q' = !reset & ((j & !q) | (!k & q))",
+      "note": "For JK at a rising edge, 00 holds, 10 sets, 01 clears and 11 toggles. An asserted synchronous reset wins over all four choices.",
+      "builder": "blocks.logic.jk",
+      "signature": "(c, j, k, clk, reset)",
+      "source": "blocks/logic.py#L7-L9",
+      "bench": "jk_t_shift"
+    },
+    "t_flip_flop": {
+      "family": "storage",
+      "purpose": "Toggle a stored bit on enabled rising edges.",
+      "law": "q' = !reset & (q ^ t)",
+      "note": "Holding t high gives one output cycle per two rising clock edges after initialization. Reset clears the bit on a rising edge.",
+      "builder": "blocks.logic.toggle",
+      "signature": "(c, t, clk, reset)",
+      "source": "blocks/logic.py#L11-L13",
+      "bench": "jk_t_shift"
+    },
+    "shift_register": {
+      "family": "storage",
+      "purpose": "Advance a serial bit through a chain of rising-edge storage stages.",
+      "law": "q'[0]=!reset & bit, q'[i]=!reset & q[i-1] for i>0",
+      "note": "Choose a positive length. The default has four stages. A sampled input appears at stage zero on the first edge and at stage three on the fourth.",
+      "builder": "blocks.logic.shift_register",
+      "signature": "(c, bit, clk, reset, length=4)",
+      "source": "blocks/logic.py#L15-L17",
+      "bench": "jk_t_shift"
+    },
+    "sram_6t": {
+      "family": "storage",
+      "purpose": "Store a complementary pair in two cross-coupled CMOS inverters and expose it through two access devices.",
+      "law": "hold => q=!qb and qb=!q, word=1 joins (q,qb) to (bit,complement)",
+      "note": "Use initial 0 or 1. The pull-down, access and pull-up drive factors are 4, 2 and 1. A precharged bit line can raise a stored low during a read.",
+      "builder": "ledger.memory.sram_cell",
+      "signature": "(c, word, bit, complement, initial=0)",
+      "source": "ledger/memory.py#L108-L114",
+      "bench": "sram_scratchpad_16x4"
+    },
+    "dram_1t1c": {
+      "family": "storage",
+      "purpose": "Store one bit as voltage on a capacitor behind a word-line access transistor.",
+      "law": "Qcell=Ccell*(Vcell-VSS), dQnode/dt=-Ichannel_out",
+      "note": "The default capacitor is 30 fF. Node charge also includes device and shunt contributions. Reading shares charge with the line and requires restoration for repeated access.",
+      "builder": "ledger.memory.dram_cell",
+      "signature": "(c, word, bit, capacitance=30, drive=2)",
+      "source": "ledger/memory.py#L153-L156",
+      "bench": "dram_1t1c"
+    },
+    "dram_3t": {
+      "family": "storage",
+      "purpose": "Write a capacitive node and let its voltage control a separate two-transistor read path.",
+      "law": "Qcap=C*(Vstore-VSS), discharge enabled when read & stored_high",
+      "note": "The default storage capacitor is 12 fF. Precharge read_bit externally. A stored high can discharge that line during read. The returned node is the storage gate.",
+      "builder": "ledger.memory.dynamic_cell",
+      "signature": "(c, write_data, write, read_bit, read, capacitance=12)",
+      "source": "ledger/memory.py#L137-L141",
+      "bench": "dynamic_register_3t"
+    },
+    "dynamic_register": {
+      "family": "storage",
+      "purpose": "Store one dynamic cell per input bit and return both the sensed word and its storage nodes.",
+      "law": "pre=1 and read=0 => line approaches VDD, out[i]=!line[i]",
+      "note": "Each cell has a 10 fF read-line load in addition to its storage capacitor. Release precharge before enabling read. The output inverter restores positive data polarity.",
+      "builder": "ledger.memory.dynamic_register",
+      "signature": "(c, data, write, pre, read)",
+      "source": "ledger/memory.py#L143-L151",
+      "bench": "dynamic_register_3t"
+    },
+    "half_adder": {
+      "family": "alu",
+      "purpose": "Add two single bits and expose a sum and a carry.",
+      "law": "sum=a^b, carry=a&b, a+b=sum+2*carry",
+      "note": "The first output is the low bit. Use the second output as the carry into a more significant stage.",
+      "builder": "blocks.arithmetic.half_adder",
+      "signature": "(c, a, b)",
+      "source": "blocks/arithmetic.py#L106-L107",
+      "bench": "half_full_adders"
+    },
+    "full_adder": {
+      "family": "alu",
+      "purpose": "Add two bits and a carry from the preceding position.",
+      "law": "p=a^b, sum=p^cin, cout=(a&b) | (p&cin)",
+      "note": "Two half adders feed an OR gate. Both paths contribute to cout. The exact bit identity is a+b+cin=sum+2*cout.",
+      "builder": "blocks.arithmetic.full_adder",
+      "signature": "(c, a, b, cin)",
+      "source": "blocks/arithmetic.py#L109-L112",
+      "bench": "half_full_adders"
+    },
+    "carry_terms": {
+      "family": "alu",
+      "purpose": "Calculate each bit position's carry propagate and generate signals.",
+      "law": "P[i]=a[i]^b[i], G[i]=a[i]&b[i]",
+      "note": "Use equal positive widths. The first returned array contains propagate signals and the second contains generate signals. An incoming carry affects the next stage exactly when P is high.",
+      "builder": "blocks.arithmetic.carry_terms",
+      "signature": "(c, a, b)",
+      "source": "blocks/arithmetic.py#L114-L116",
+      "bench": "ripple_generate_propagate"
+    },
+    "ripple_adder": {
+      "family": "alu",
+      "purpose": "Add equal-width words by passing each stage's carry to the next higher bit.",
+      "law": "c[i+1]=G[i] | (P[i]&c[i]), sum[i]=P[i]^c[i]",
+      "note": "Carry defaults to zero. The return values are the low n sum bits and c[n]. A long chain of propagate bits can delay the final carry.",
+      "builder": "blocks.arithmetic.ripple_adder",
+      "signature": "(c, a, b, carry=None)",
+      "source": "blocks/arithmetic.py#L127-L128",
+      "bench": "accumulator_feedback"
+    },
+    "twos_complement": {
+      "family": "alu",
+      "purpose": "Negate a nonempty word at its original width.",
+      "law": "result = (-a) mod 2**n = ((a ^ (2**n-1))+1) mod 2**n",
+      "note": "Invert every bit and increment. The most negative signed value maps to its own bit pattern. This builder discards the final carry.",
+      "builder": "blocks.arithmetic.twos_complement",
+      "signature": "(c, a)",
+      "source": "blocks/arithmetic.py#L138-L140",
+      "bench": "twos_complement_subtractor"
+    },
+    "subtractor": {
+      "family": "alu",
+      "purpose": "Subtract a word and an optional incoming borrow.",
+      "law": "diff=(a-b-borrow) mod 2**n, borrow_out=(a < b+borrow)",
+      "note": "The adder receives inverted b and the complement of borrow. Invert the final carry to recover borrow_out. An omitted borrow means zero.",
+      "builder": "blocks.arithmetic.subtractor",
+      "signature": "(c, a, b, borrow=None)",
+      "source": "blocks/arithmetic.py#L142-L144",
+      "bench": "twos_complement_subtractor"
+    },
+    "bitwise_array": {
+      "family": "alu",
+      "purpose": "Produce four word-wide logic results in parallel.",
+      "law": "outputs = (a & b, a | b, a ^ b, a ^ (2**n-1))",
+      "note": "Both operands must have the same nonzero width. The final word inverts a. Each lane operates independently of all other bit positions.",
+      "builder": "blocks.arithmetic.bitwise",
+      "signature": "(c, a, b)",
+      "source": "blocks/arithmetic.py#L146-L148",
+      "bench": "bitwise_array"
+    },
+    "shifter": {
+      "family": "alu",
+      "purpose": "Shift an entire word by a binary distance in either direction.",
+      "law": "y[i]=bits[i+distance] for right shifts or bits[i-distance] for left shifts, with out-of-range bits filled",
+      "note": "Stage j moves 2**j positions when amount[j] is set. Arithmetic right shifts copy the original sign into vacated positions. Every other mode inserts zeros.",
+      "builder": "blocks.arithmetic.shifter",
+      "signature": "(c, bits, amount, right, arithmetic=None)",
+      "source": "blocks/arithmetic.py#L160-L163",
+      "bench": "barrel_shift_rotate"
+    },
+    "rotator": {
+      "family": "alu",
+      "purpose": "Bring every bit that leaves one end of the word back in at the opposite end.",
+      "law": "y[i] = bits[(i+delta) mod n], delta=distance for right and -distance for left",
+      "note": "Choose a positive width n. The stage structure supports non-power-of-two widths. A right rotation by n+1 produces a right rotation by one.",
+      "builder": "blocks.arithmetic.rotator",
+      "signature": "(c, bits, amount, right)",
+      "source": "blocks/arithmetic.py#L165-L166",
+      "bench": "barrel_shift_rotate"
+    },
+    "rotate_link": {
+      "family": "alu",
+      "purpose": "Include the carry or link bit in the rotation ring.",
+      "law": "ring = bits followed by link, new[i]=ring[(i+delta) mod (n+1)]",
+      "note": "Positive delta rotates right. Return the first n positions and the new link at index n. A one-place left rotation sends the old top bit into link.",
+      "builder": "blocks.arithmetic.rotate_link",
+      "signature": "(c, bits, link, amount, right)",
+      "source": "blocks/arithmetic.py#L168-L171",
+      "bench": "barrel_shift_rotate"
+    },
+    "bcd_adjust": {
+      "family": "alu",
+      "purpose": "Correct the four low bits of a decimal digit operation and report the decimal carry or borrow.",
+      "law": "change=carry | (!subtract & (digit>9)), corrected=(digit+change*(6-12*subtract)) mod 16",
+      "note": "Supply the binary carry after addition or the binary borrow after subtraction. The decimal interpretation assumes valid decimal input digits. Omitted subtract selects addition.",
+      "builder": "blocks.arithmetic.bcd_adjust",
+      "signature": "(c, digit, carry, subtract=None)",
+      "source": "blocks/arithmetic.py#L173-L182",
+      "bench": "bcd_adjust"
+    },
+    "add_subtract": {
+      "family": "alu",
+      "purpose": "Use one adder for word addition and subtraction and expose five status bits.",
+      "law": "b_eff=b ^ (subtract*(2**n-1)), total=a+b_eff+(carry_in ^ subtract), y=total mod 2**n",
+      "note": "On subtraction carry_in is the incoming borrow. Flags are carry, zero, sign, signed overflow and borrow. The borrow flag is subtract & !carry.",
+      "builder": "blocks.arithmetic.arithmetic",
+      "signature": "(c, a, b, subtract, carry_in)",
+      "source": "blocks/arithmetic.py#L184-L190",
+      "bench": "alu_flag_latches"
+    },
+    "flag_latches": {
+      "family": "alu",
+      "purpose": "Hold a group of five status bits under one shared level enable.",
+      "law": "flags_out'[i]=mux(enable,flags_out[i],flags[i]) for i=0..4",
+      "note": "Exactly five input nodes are required. The builder preserves their order. When driven by add_subtract this is C,Z,N,V,B. The ID4 four-flag interface uses Z,C,N,V.",
+      "builder": "blocks.arithmetic.flag_latches",
+      "signature": "(c, flags, enable)",
+      "source": "blocks/arithmetic.py#L192-L194",
+      "bench": "alu_flag_latches"
+    },
+    "carry_link_latch": {
+      "family": "alu",
+      "purpose": "Preserve the extra bit from an addition or a shift for use by the next operation.",
+      "law": "C' = mux(en,C,d)",
+      "note": "Drive d from the selected carry or outgoing shift bit. Close en before the next data change. Initialize the cell by enabling it with d at the desired starting value.",
+      "builder": "blocks.core.Circuit.latch",
+      "signature": "(self, d, en, out=None)",
+      "source": "blocks/core.py#L152-L157",
+      "bench": "alu_flag_latches"
+    },
+    "zero_latch": {
+      "family": "alu",
+      "purpose": "Keep the most recent enabled zero test available to branch logic.",
+      "law": "Z' = mux(en,Z,d), d = (result == 0) when driven by zero_detector",
+      "note": "Connect d to the already computed predicate. A disabled latch retains the earlier test through operations that preserve the zero flag.",
+      "builder": "blocks.core.Circuit.latch",
+      "signature": "(self, d, en, out=None)",
+      "source": "blocks/core.py#L152-L157",
+      "bench": "alu_flag_latches"
+    },
+    "sign_latch": {
+      "family": "alu",
+      "purpose": "Retain the sign bit of an enabled operation.",
+      "law": "N' = mux(en,N,d), d = result[n-1] for an n-bit signed word",
+      "note": "The latch stores the raw high bit. A signed less-than test after subtraction can combine N with the separately held overflow bit.",
+      "builder": "blocks.core.Circuit.latch",
+      "signature": "(self, d, en, out=None)",
+      "source": "blocks/core.py#L152-L157",
+      "bench": "alu_flag_latches"
+    },
+    "overflow_latch": {
+      "family": "alu",
+      "purpose": "Keep a signed overflow indication until the next enabled update.",
+      "law": "V' = mux(en,V,d), d = !(sign_a ^ sign_b_eff) & (sign_a ^ sign_result) for addition of effective operands",
+      "note": "Use the complemented second operand for subtraction. Drive the latch with the computed overflow condition. The outgoing unsigned carry has a separate role.",
+      "builder": "blocks.core.Circuit.latch",
+      "signature": "(self, d, en, out=None)",
+      "source": "blocks/core.py#L152-L157",
+      "bench": "alu_flag_latches"
+    },
+    "borrow_latch": {
+      "family": "alu",
+      "purpose": "Record whether a subtraction required borrowing from a more significant position.",
+      "law": "B' = mux(en,B,d), d = subtract & !carry_out for add_subtract",
+      "note": "For a chained subtraction, pass the retained borrow to the higher word's borrow input. Gate updates with en when other instructions must preserve it.",
+      "builder": "blocks.core.Circuit.latch",
+      "signature": "(self, d, en, out=None)",
+      "source": "blocks/core.py#L152-L157",
+      "bench": "alu_flag_latches"
+    },
+    "accumulator": {
+      "family": "datapath",
+      "purpose": "Store a four-bit operand or write an ALU result back into the same register.",
+      "law": "acc' = 0 on reset, otherwise mux(load,acc,mux(writeback,data,feedback))",
+      "note": "Supply two four-bit words. Writeback selects the source and load enables capture at the rising edge. An optional output bus allows the feedback path to be wired before construction.",
+      "builder": "blocks.datapath.accumulator",
+      "signature": "(c, data, feedback, writeback, load, clk, reset, out=None)",
+      "source": "blocks/datapath.py#L23-L25",
+      "bench": "accumulator_feedback"
+    },
+    "temporary_register": {
+      "family": "datapath",
+      "purpose": "Hold an operand stable while the external data bus changes.",
+      "law": "q' = mux(load,q,data) on the rising edge unless reset clears q",
+      "note": "Width follows data. An optional output bus must have the same width. Leaving reset unconnected removes the reset gate.",
+      "builder": "blocks.datapath.register",
+      "signature": "(c, data, load, clk, reset=None, out=None)",
+      "source": "blocks/datapath.py#L14-L21",
+      "bench": "accumulator_feedback"
+    },
+    "register_file": {
+      "family": "datapath",
+      "purpose": "Build a register bank with one decoded write port and two combinational read ports.",
+      "law": "R[i]'=mux(write & (i==destination),R[i],data) unless reset, reads=(R[source],R[index])",
+      "note": "The three address buses share a positive width n and select among 2**n words. Reset clears every word at a rising edge. A read reflects a write after the new state propagates.",
+      "builder": "blocks.datapath.register_file",
+      "signature": "(c, data, destination, source, index, write, clk, reset)",
+      "source": "blocks/datapath.py#L38-L42",
+      "bench": "general_index_file"
+    },
+    "memory_data_register": {
+      "family": "datapath",
+      "purpose": "Capture a word in transit between the local bus and memory.",
+      "law": "q'=0 on reset, otherwise mux(read | write,q,mux(read,bus,memory))",
+      "note": "The rising edge captures memory during a read and the bus during a write. If read and write are high together, memory wins. Both low hold the previous word.",
+      "builder": "blocks.datapath.memory_data_register",
+      "signature": "(c, bus, memory, read, write, clk, reset)",
+      "source": "blocks/datapath.py#L44-L45",
+      "bench": "memory_data_io"
+    },
+    "io_latches": {
+      "family": "datapath",
+      "purpose": "Hold the values driven onto an output port between writes.",
+      "law": "port'[i] = mux(write,port[i],data[i])",
+      "note": "A high write level makes every latch transparent. Return write low after the data stabilizes. The port requires at least one data bit.",
+      "builder": "blocks.datapath.io_latches",
+      "signature": "(c, data, write)",
+      "source": "blocks/datapath.py#L52-L54",
+      "bench": "memory_data_io"
+    },
+    "memory_address_register": {
+      "family": "datapath",
+      "purpose": "Keep a memory address fixed during a transaction.",
+      "law": "address' = mux(load,address,data) unless reset clears it",
+      "note": "Width follows the supplied data bus. Capture occurs at a rising clock edge. Supply the optional reset to establish address zero synchronously.",
+      "builder": "blocks.datapath.register",
+      "signature": "(c, data, load, clk, reset=None, out=None)",
+      "source": "blocks/datapath.py#L14-L21",
+      "bench": "address_pointer_bank_page"
+    },
+    "bank_register": {
+      "family": "datapath",
+      "purpose": "Retain an independently selected memory bank while the low address changes.",
+      "law": "bank' = mux(load,bank,data) unless reset clears it",
+      "note": "Connect only the desired bank bits to data. This generic clocked register stores exactly that width. The downstream decoder determines which bank becomes active.",
+      "builder": "blocks.datapath.register",
+      "signature": "(c, data, load, clk, reset=None, out=None)",
+      "source": "blocks/datapath.py#L14-L21",
+      "bench": "address_pointer_bank_page"
+    },
+    "page_register": {
+      "family": "datapath",
+      "purpose": "Preserve a page selector across accesses within the page.",
+      "law": "page' = mux(load,page,data) unless reset clears it",
+      "note": "Use a separate load signal to change pages independently of the page offset. The caller supplies the selector width and combines the result with other address fields.",
+      "builder": "blocks.datapath.register",
+      "signature": "(c, data, load, clk, reset=None, out=None)",
+      "source": "blocks/datapath.py#L14-L21",
+      "bench": "address_pointer_bank_page"
+    },
+    "address_registers": {
+      "family": "datapath",
+      "purpose": "Capture a data pointer, bank and page from one shared input bus.",
+      "law": "pointer_input=bus, bank_input=page_input=bus[0..upper_width-1]",
+      "note": "The selectors take the least significant bits even when used as upper address fields. Their write enables are independent. Synchronous reset clears all three. Return order is pointer, bank, page.",
+      "builder": "blocks.datapath.address_registers",
+      "signature": "(c, bus, address_write, bank_write, page_write, clk, reset, upper_width=2)",
+      "source": "blocks/datapath.py#L47-L50",
+      "bench": "address_pointer_bank_page"
+    },
+    "program_counter": {
+      "family": "flow",
+      "purpose": "Store a program address and expose the next sequential address and its wrap indication.",
+      "law": "s=(pc+1+skip) mod 2**n, pc'=0 on reset, otherwise mux(run,pc,mux(jump,s,target))",
+      "note": "Width follows target. Return order is pc, successor, wrap. The sequential path keeps computing during a hold or jump. The rising edge captures the chosen value.",
+      "builder": "blocks.datapath.program_counter",
+      "signature": "(c, target, run, jump, skip, clk, reset)",
+      "source": "blocks/datapath.py#L81-L85",
+      "bench": "program_flow"
+    },
+    "incrementer": {
+      "family": "flow",
+      "purpose": "Form the next sequential address with optional single-instruction skip.",
+      "law": "total=pc+1+skip, successor=total mod 2**n, wrap=(total>=2**n)",
+      "note": "An omitted skip counts by one. Assert skip to count by two. The wrap bit describes overflow out of the most significant position.",
+      "builder": "blocks.datapath.incrementer",
+      "signature": "(c, pc, skip=None)",
+      "source": "blocks/datapath.py#L56-L61",
+      "bench": "program_flow"
+    },
+    "branch_skip": {
+      "family": "flow",
+      "purpose": "Choose and optionally invert a status predicate, then qualify a branch or skip request.",
+      "law": "passed=[Z,C,N,V,B,N^V,(N^V)|Z,1][condition] ^ invert, taken=passed & branch, omitted=passed & skip & !branch",
+      "note": "Use a five-bit flag bus in Z,C,N,V,B order and a three-bit condition. A branch request takes priority when both requests are asserted. Outputs follow the equation order.",
+      "builder": "blocks.datapath.conditional_branch",
+      "signature": "(c, flags, condition, invert, branch, skip)",
+      "source": "blocks/datapath.py#L63-L68",
+      "bench": "program_flow"
+    },
+    "next_pc": {
+      "family": "flow",
+      "purpose": "Resolve reset, hold, jump and sequential advance before driving a program register.",
+      "law": "s=(pc+1+skip) mod 2**n, d=0 on reset, otherwise mux(run,pc,mux(jump,s,target))",
+      "note": "This combinational builder returns d, s and the sequential carry. A low run signal holds pc unless reset is active. The generic builder accepts an already computed jump target.",
+      "builder": "blocks.datapath.next_pc",
+      "signature": "(c, pc, target, run, jump, skip, reset)",
+      "source": "blocks/datapath.py#L75-L79",
+      "bench": "program_flow"
+    },
+    "jump_target": {
+      "family": "flow",
+      "purpose": "Select an absolute, indirect, return or relative address.",
+      "law": "target=[immediate,indirect,stack_top,(sequential+immediate) mod 2**n][select]",
+      "note": "Use a two-bit selector and equally wide addresses. For a negative relative offset, sign-extend the immediate to n bits before calling. The addition starts at sequential.",
+      "builder": "blocks.datapath.branch_target",
+      "signature": "(c, sequential, immediate, indirect, stack_top, select)",
+      "source": "blocks/datapath.py#L70-L72",
+      "bench": "jump_target"
+    },
+    "call_stack": {
+      "family": "flow",
+      "purpose": "Keep nested return addresses in a finite stack of clocked registers.",
+      "law": "top=0 if sp==0 else words[sp-1], accepted push writes words[sp] before sp advances",
+      "note": "Outputs are pointer, top, empty, full and accepted pop. Capture the return address from top before the pop edge. Full pushes, empty pops and simultaneous push/pop requests hold state.",
+      "builder": "blocks.datapath.call_stack",
+      "signature": "(c, address, push, pop, clk, reset, depth=3)",
+      "source": "blocks/datapath.py#L108-L113",
+      "bench": "hardware_call_stack"
+    },
+    "stack_pointer": {
+      "family": "flow",
+      "purpose": "Count occupied stack slots and generate a write strobe for each slot.",
+      "law": "up=push & !pop & !full & !reset, down=pop & !push & !empty & !reset, sp'=0 on reset else sp+up-down",
+      "note": "Depth must be positive. The pointer represents every occupancy from zero through depth. Return order is pointer, write strobes, accepted pop, empty, full.",
+      "builder": "blocks.datapath.stack_pointer",
+      "signature": "(c, push, pop, clk, reset, depth)",
+      "source": "blocks/datapath.py#L101-L106",
+      "bench": "hardware_call_stack"
+    },
+    "instruction_register": {
+      "family": "control",
+      "purpose": "Latch a complete instruction and hold it stable during decode.",
+      "law": "ir' = 0 on reset, otherwise mux(load,ir,data)",
+      "note": "Use a nonempty instruction bus. A rising edge captures all enabled bits together. Synchronous reset wins over load.",
+      "builder": "blocks.control.instruction_register",
+      "signature": "(c, data, clk, load, reset)",
+      "source": "blocks/control.py#L20-L23",
+      "bench": "instruction_decode"
+    },
+    "instruction_decoder": {
+      "family": "control",
+      "purpose": "Raise the instruction control line associated with the current opcode.",
+      "law": "line[i] = enable & (op == i) for 0 <= i < 2**len(op)",
+      "note": "The opcode must contain at least one bit. If enable is omitted, decode remains active. Output indices follow the unsigned opcode value.",
+      "builder": "blocks.control.instruction_decoder",
+      "signature": "(c, op, enable=None)",
+      "source": "blocks/control.py#L26-L28",
+      "bench": "instruction_decode"
+    },
+    "microcode_rom": {
+      "family": "control",
+      "purpose": "Translate a microaddress into a fixed control word using decoded rows and OR trees.",
+      "law": "out[j] = OR(row[i] for i where bit j of words[i] is 1)",
+      "note": "Provide one nonnegative word per address, each smaller than 2**width. Empty OR trees receive a buffered low level. Reading is combinational.",
+      "builder": "blocks.control.microcode_rom",
+      "signature": "(c, address, words, width)",
+      "source": "blocks/control.py#L31-L35",
+      "bench": "microprogram"
+    },
+    "microprogram_counter": {
+      "family": "control",
+      "purpose": "Select the next microinstruction by holding, stepping or jumping.",
+      "law": "uPC'=0 on reset, otherwise mux(jump,(uPC+run) mod 2**n,target)",
+      "note": "A jump loads target even with run low. Reset has highest priority. Width follows the nonempty target bus.",
+      "builder": "blocks.control.microprogram_counter",
+      "signature": "(c, target, clk, run, jump, reset)",
+      "source": "blocks/control.py#L38-L41",
+      "bench": "microprogram"
+    },
+    "control_gating": {
+      "family": "control",
+      "purpose": "Expose selected control bits during a permitted clock phase.",
+      "law": "strobe=phase & enable & !inhibit, y[i]=word[i] & strobe",
+      "note": "Inhibit forces every line low. The network is combinational. Keep the control word and qualifiers stable through the active phase.",
+      "builder": "blocks.control.control_gates",
+      "signature": "(c, word, phase, enable, inhibit)",
+      "source": "blocks/control.py#L54-L56",
+      "bench": "microprogram"
+    },
+    "timing_sequencer": {
+      "family": "control",
+      "purpose": "Circulate a single active timing bit through a ring of flip-flops.",
+      "law": "q'[i]=mux(run,q[i],q[(i-1) mod stages]) when reset is low",
+      "note": "A rising clock edge with reset high seeds stage zero and clears all others. A high run input then advances the single high bit around the ring.",
+      "builder": "blocks.control.timing_sequencer",
+      "signature": "(c, clk, run, reset, stages=4)",
+      "source": "blocks/control.py#L44-L51",
+      "bench": "timing_sequencer"
+    },
+    "phase_generator": {
+      "family": "control",
+      "purpose": "Split a clock into two mutually inhibited phases with a settling interval between them.",
+      "law": "low=!(clk | delay(high)), high=!(!clk | delay(low))",
+      "note": "Each feedback delay contains two buffers. The low phase follows the low half-cycle and the high phase follows the high half-cycle. Check actual nonoverlap under the intended loading.",
+      "builder": "blocks.control.phase_generator",
+      "signature": "(c, clk)",
+      "source": "blocks/control.py#L59-L63",
+      "bench": "phase_splitter"
+    },
+    "clock_distribution": {
+      "family": "control",
+      "purpose": "Fan out a clock through a balanced binary tree of noninverting buffers.",
+      "law": "leaf_count=2**depth, path_length=depth buffers",
+      "note": "Depth starts at one. Every leaf has the same logical depth. Unequal capacitive loading can change arrival times even when the connection wires are ideal.",
+      "builder": "blocks.control.clock_distribution",
+      "signature": "(c, clk, depth=2)",
+      "source": "blocks/control.py#L66-L71",
+      "bench": "phase_splitter"
+    },
+    "interrupt_controller": {
+      "family": "control",
+      "purpose": "Arbitrate enabled interrupt requests and grant the highest active index.",
+      "law": "pending[i]=requests[i] & enables[i] & global_enable, valid=OR(pending), grants[i]=valid & (vector==i)",
+      "note": "Supply equal buses of at least two bits. Outputs are valid, winning index and one-hot grants. An empty pending set yields all zeros. Hold requests externally until accepted.",
+      "builder": "blocks.control.interrupt_controller",
+      "signature": "(c, requests, enables, global_enable)",
+      "source": "blocks/control.py#L81-L85",
+      "bench": "interrupt_controller"
+    },
+    "interrupt_enables": {
+      "family": "control",
+      "purpose": "Store one enable bit for each interrupt source.",
+      "law": "enable'[i] = mux(write | reset,enable[i],bits[i] & !reset)",
+      "note": "These latches track the input during write. Active-high reset opens every latch and forces its data low even when write is low.",
+      "builder": "blocks.control.interrupt_enables",
+      "signature": "(c, bits, write, reset)",
+      "source": "blocks/control.py#L74-L78",
+      "bench": "interrupt_controller"
+    },
+    "reset_synchronizer": {
+      "family": "control",
+      "purpose": "Assert reset asynchronously and release it through successive rising-edge samples.",
+      "law": "asynchronous=1 clears all stages, otherwise q'[0]=1 and q'[i]=q[i-1], reset_out=!q[last]",
+      "note": "Use at least two stages. After a full clear, release takes that many qualified rising edges. A physical metastability failure rate requires a separate stochastic model.",
+      "builder": "blocks.control.reset_synchronizer",
+      "signature": "(c, asynchronous, clk, stages=2)",
+      "source": "blocks/control.py#L97-L102",
+      "bench": "reset_synchronizer"
+    },
+    "mask_rom": {
+      "family": "memory",
+      "purpose": "Read a fixed instruction word by conditionally discharging precharged bit lines.",
+      "law": "selected row i discharges column j when ((words[i] >> j) & 1) == 0",
+      "note": "Provide 2**len(address) words. Precharge high with select low, release precharge, then enable select. Default columns carry 12 fF loads and use fixed NMOS pull-downs at zero positions.",
+      "builder": "ledger.memory.instruction_rom",
+      "signature": "(c, address, select, pre, words, width=8, fuses=False)",
+      "source": "ledger/memory.py#L184-L199",
+      "bench": "mask_rom_8x8"
+    },
+    "prom": {
+      "family": "memory",
+      "purpose": "Build a read-only transistor array from an already programmed fuse image.",
+      "law": "image_after_pulse[row] = image_before_pulse[row] | links",
+      "note": "FuseImage starts at zero. A zero retains a 60 ohm ground link and a one omits that link. The builder snapshots the image. Rebuild the circuit after programming more bits.",
+      "builder": "ledger.memory.prom",
+      "signature": "(c, address, select, pre, image)",
+      "source": "ledger/memory.py#L201-L203",
+      "bench": "prom_fuse_8x8"
+    },
+    "scratchpad": {
+      "family": "memory",
+      "purpose": "Build a differential SRAM array with word-line drivers, write paths and sense amplifiers.",
+      "law": "rows=2**len(address), columns=len(data), selected_word=contents[address] during a settled read",
+      "note": "Return values are sensed data, cell pairs, word lines and bit-line pairs. Precharge with select low, then release precharge. For a write, drive data before selecting the row. For a read, develop a differential before enabling sense.",
+      "builder": "ledger.memory.scratchpad",
+      "signature": "(c, address, data, select, pre, write, sense, initial=None)",
+      "source": "ledger/memory.py#L121-L135",
+      "bench": "sram_scratchpad_16x4"
+    },
+    "word_lines": {
+      "family": "memory",
+      "purpose": "Decode a binary address and drive the matching physical row.",
+      "law": "wl[i]=enable & AND(address[j] == ((i >> j) & 1) for each j)",
+      "note": "Supply at least one address bit. The tree shares common partial products. The final complementary drivers use the requested drive factor, which defaults to three.",
+      "builder": "ledger.memory.word_lines",
+      "signature": "(c, address, enable, drive=3)",
+      "source": "ledger/memory.py#L73-L78",
+      "bench": "sram_scratchpad_16x4"
+    },
+    "precharge": {
+      "family": "memory",
+      "purpose": "Pull a bit line high and optionally equalize it with a complementary line.",
+      "law": "precharge_bar=0 => Vbit and Vcomplement approach VDD",
+      "note": "The control is active low. When a complement is present, a PMOS also links the pair during charging. Release the control before a write driver pulls either line low.",
+      "builder": "ledger.memory.precharge",
+      "signature": "(c, bit, precharge_bar, complement=None, drive=2)",
+      "source": "ledger/memory.py#L80-L85",
+      "bench": "sram_scratchpad_16x4"
+    },
+    "write_driver": {
+      "family": "memory",
+      "purpose": "Drive a memory data line and optionally its complement during a write window.",
+      "law": "write=1 => bit=data and complement=!data, write=0 => drivers released",
+      "note": "The default drive factor is four. The function returns the primary bit node. Set data before activating the word line and release the word line before disabling the driver.",
+      "builder": "ledger.memory.write_driver",
+      "signature": "(c, data, write, bit, complement=None, drive=4)",
+      "source": "ledger/memory.py#L87-L95",
+      "bench": "sram_scratchpad_16x4"
+    },
+    "sense_amplifier": {
+      "family": "memory",
+      "purpose": "Amplify a small difference between bit lines into a pair of logic outputs.",
+      "law": "sense=0 => (y,yb)=(0,0), after resolution y=(Vbit>Vcomplement) and yb=!y",
+      "note": "Develop a nonzero differential before enabling the common tail device. Positive feedback regenerates the difference. Equal inputs leave the decision indeterminate. Read the separate output nodes after settling.",
+      "builder": "ledger.memory.sense_amplifier",
+      "signature": "(c, bit, complement, sense)",
+      "source": "ledger/memory.py#L97-L106",
+      "bench": "sense_amplifier"
+    },
+    "dram_column": {
+      "family": "memory",
+      "purpose": "Store one bit per addressed row on a shared dynamic memory column.",
+      "law": "rows=2**len(address), decision=sign(Vbit-Vcomplement) after charge sharing",
+      "note": "Return values are bit, complement and cell nodes. The pair has 24 fF loads and the cells use 30 fF capacitors. Precharge near half supply, select a row, then sense while the cell remains connected to restore charge.",
+      "builder": "ledger.memory.dram_column",
+      "signature": "(c, address, data, select, pre, write, sense)",
+      "source": "ledger/memory.py#L176-L182",
+      "bench": "dram_1t1c"
+    },
+    "restoring_sense": {
+      "family": "memory",
+      "purpose": "Regenerate a bit-line differential directly on the two lines and recharge the selected cell.",
+      "law": "sense=1 and Vbit>Vcomplement => (Vbit,Vcomplement) approaches (VDD,VSS)",
+      "note": "Reversing the initial differential reverses the final rails. Keep precharge off during amplification. Disconnect the selected cell after restoration and before the next equalization.",
+      "builder": "ledger.memory.restoring_sense",
+      "signature": "(c, bit, complement, sense)",
+      "source": "ledger/memory.py#L158-L164",
+      "bench": "dram_1t1c"
+    },
+    "half_precharge": {
+      "family": "memory",
+      "purpose": "Bias and equalize a differential memory pair near half the supply.",
+      "law": "Vref approximately (VDD+VSS)/2 under balanced drive and load",
+      "note": "An active-high pre signal connects a switched divider through transmission gates and equalizes the pair. Both divider resistors are 300 ohms. The returned reference node can move with load.",
+      "builder": "ledger.memory.half_precharge",
+      "signature": "(c, bit, complement, pre)",
+      "source": "ledger/memory.py#L166-L174",
+      "bench": "dram_1t1c"
+    },
+    "timer": {
+      "family": "memory",
+      "purpose": "Count down a preset value and issue a registered expiry signal, with optional automatic reload.",
+      "law": "hit=run & (q==1), tick'=hit & !load & !reset, q'=0 on reset else mux(load | (hit & periodic),max(0,q-run),preset)",
+      "note": "A load suppresses the expiry signal on the same edge. A zero count stays zero until loaded. In periodic mode a preset of one can keep tick asserted across successive enabled edges.",
+      "builder": "blocks.control.timer",
+      "signature": "(c, clk, preset, load, run, periodic, reset)",
+      "source": "blocks/control.py#L125-L133",
+      "bench": "timer"
+    },
+    "prescaler": {
+      "family": "memory",
+      "purpose": "Emit a registered tick every divisor enabled rising edges.",
+      "law": "q'=0 on reset else (q+run) mod divisor, tick'=!reset & run & (q==divisor-1)",
+      "note": "Choose a divisor of at least two. The counter uses bit_length(divisor-1) bits. Reset initializes the count to zero. A pause holds the count and clears the next tick.",
+      "builder": "blocks.control.prescaler",
+      "signature": "(c, clk, run, reset, divisor)",
+      "source": "blocks/control.py#L115-L122",
+      "bench": "prescaler"
+    },
+    "ripple_counter": {
+      "family": "memory",
+      "purpose": "Build a binary counter from cascaded transmission-gate toggle stages.",
+      "law": "settled q'=(q+1) mod 2**width per input rising edge with reset low",
+      "note": "An inverted input clock drives the first falling-edge stage. Each later stage toggles on a falling transition of the preceding bit. Allow the ripple to settle before interpreting the word.",
+      "builder": "ledger.timing.ripple_counter",
+      "signature": "(c, clk, reset, width=4)",
+      "source": "ledger/timing.py#L18-L27",
+      "bench": "ripple_counter"
+    },
+    "data_bus": {
+      "family": "interconnect",
+      "purpose": "Let one selected four-bit source drive a common data bus.",
+      "law": "enabled => bus=words[select], disabled with park => bus=0",
+      "note": "Supply one four-bit word per address. The default parking transistors pull released lines low. Disabling park leaves the bus undriven when all sources release it.",
+      "builder": "ledger.routing.data_bus",
+      "signature": "(c, words, select, enable, park=True)",
+      "source": "ledger/routing.py#L25-L28",
+      "bench": "ideal_interconnect"
+    },
+    "address_bus": {
+      "family": "interconnect",
+      "purpose": "Route a selected eight-bit address onto shared address lines.",
+      "law": "bus[j]=words[select][j] for j=0..7 while enable=1",
+      "note": "Use 2**len(select) equally sized address words. With park enabled, disabling the bus discharges the lines toward zero. Allow the decoder and output stages to settle before using the address.",
+      "builder": "ledger.routing.address_bus",
+      "signature": "(c, words, select, enable, park=True)",
+      "source": "ledger/routing.py#L31-L34",
+      "bench": "ideal_interconnect"
+    },
+    "control_lines": {
+      "family": "interconnect",
+      "purpose": "Give multiple consumers access to one group of ideal control wires.",
+      "law": "tap[k][i] and drivers[i] identify the same electrical node",
+      "note": "Provide existing signal nodes and positive fanout. Each tap is a separate list of node names. Loads connected at any tap contribute to the same electrical node.",
+      "builder": "ledger.routing.control_lines",
+      "signature": "(c, drivers, fanout=2)",
+      "source": "ledger/routing.py#L7-L10",
+      "bench": "ideal_interconnect"
+    },
+    "loaded_bus": {
+      "family": "interconnect",
+      "purpose": "Route a selected word over a shared bus with explicit per-line capacitance and pull-down resistance.",
+      "law": "bare RC decay V(t)=V0*exp(-t/(R*C)), backward Euler Vnext=Vnow/(1+dt/(R*C))",
+      "note": "The default 80 kilohm resistor and 3 fF capacitor give a bare time constant of 240 ps. Driver charge and attached loads also affect the simulated transient. The data width follows the source words.",
+      "builder": "blocks.datapath.shared_bus",
+      "signature": "(c, words, select, enable, bias=80000.0)",
+      "source": "blocks/datapath.py#L131-L138",
+      "bench": "internal_interconnect"
+    },
+    "loaded_control_lines": {
+      "family": "interconnect",
+      "purpose": "Distribute buffered control signals through separate resistive and capacitive branches.",
+      "law": "Isource_to_tap=(Vroot-Vtap)/R, Qload=C*(Vtap-VSS)",
+      "note": "Each driver feeds one root buffer. Each tap adds a 60 ohm resistor and a 2 fF capacitor by default. The bare branch time constant is 0.12 ps. Shared root loading couples the responses.",
+      "builder": "blocks.datapath.control_lines",
+      "signature": "(c, drivers, fanout=2, resistance=60.0, load=2.0)",
+      "source": "blocks/datapath.py#L115-L125",
+      "bench": "internal_interconnect"
+    },
+    "resistor": {
+      "family": "interconnect",
+      "purpose": "Connect two distinct nodes with a passive conductance.",
+      "law": "Iab=(Va-Vb)/R, P=(Va-Vb)**2/R",
+      "note": "Supply a positive finite resistance in ohms. The solver adds equal and opposite currents to the two nodes. A direct ideal connection uses a shared node name.",
+      "builder": "blocks.core.Circuit.resistor",
+      "signature": "(self, a, b, ohms)",
+      "source": "blocks/core.py#L97-L98",
+      "bench": "internal_interconnect"
+    },
+    "alu_feedback": {
+      "family": "interconnect",
+      "purpose": "Combine a temporary operand register, bypass path, four-bit adder and feedback accumulator.",
+      "law": "operand=mux(bypass,temp,data), total=acc+operand, result=total mod 16, carry=(total>=16)",
+      "note": "Return order is accumulator, temporary word, operand, result, carry. Store loads temp. With load high, writeback selects the sum over input data. The adder sees the old temp at capture unless bypass selects live data.",
+      "builder": "blocks.datapath.alu_path",
+      "signature": "(c, data, load, store, writeback, bypass, clk, reset)",
+      "source": "blocks/datapath.py#L30-L36",
+      "bench": "accumulator_feedback"
+    },
+    "alu_bypass": {
+      "family": "interconnect",
+      "purpose": "Feed an ALU directly from current data or from a previously stored operand.",
+      "law": "operand[i]=mux(bypass,temporary[i],data[i])",
+      "note": "Both words must have the same positive width. A high bypass selects current data. The temporary register keeps its stored value until its own write. This path is combinational.",
+      "builder": "blocks.datapath.alu_bypass",
+      "signature": "(c, temporary, data, bypass)",
+      "source": "blocks/datapath.py#L27-L28",
+      "bench": "accumulator_feedback"
+    },
+    "id4_execute": {
+      "family": "id4",
+      "purpose": "Compute the next register words, flags, program address and memory controls for one eight-bit instruction.",
+      "law": "opcode=instruction>>4, arg=instruction & 15, rd=arg>>2, rs=arg & 3, store=(opcode==12)",
+      "note": "Return order is next registers, ZCNV flags, next PC, taken, memory address arg, current R0 and store. LDI and LD write R0. Supply the memory read word externally and commit the resulting state on the appropriate edge.",
+      "builder": "ledger.logic.id4_execute",
+      "signature": "(c, instruction, registers, memory_read, flags, pc)",
+      "source": "ledger/logic.py#L38-L51",
+      "bench": "id4_execute"
+    },
+    "id4_pc": {
+      "family": "id4",
+      "purpose": "Advance an eight-bit ID4 program counter or take a signed relative branch from its current address.",
+      "law": "taken=(op==15) | ((op==13)&Z) | ((op==14)&C), pc'=(pc+mux(taken,1,sign_extend_4(imm))) mod 256",
+      "note": "The four flag inputs are Z,C,N,V. The offset ranges from -8 through +7. A taken offset of zero holds the address. Return values are the new address and taken.",
+      "builder": "ledger.logic.id4_pc",
+      "signature": "(c, pc, opcode, imm, flags)",
+      "source": "ledger/logic.py#L29-L35",
+      "bench": "id4_execute"
+    },
+    "id4_alu": {
+      "family": "id4",
+      "purpose": "Decode a four-bit ID4 operation and compute a result, updated flags and a register write enable.",
+      "law": "write=(1<=op<=11), update_ZN=(1<=op<=8 or op==11), update_C=(op in {1,2,7,8}), update_V=(op in {1,2})",
+      "note": "Operation order from 1 through 11 is ADD, SUB, AND, OR, XOR, NOT, SHL, SHR, LDI, MOV, LD. Flag order is Z,C,N,V. For SUB, C=(a>=b). The output result is zero whenever write is low.",
+      "builder": "ledger.logic.id4_alu",
+      "signature": "(c, opcode, a, b, imm, mem, flags)",
+      "source": "ledger/logic.py#L11-L26",
+      "bench": "id4_execute"
+    }
+  },
+  "benches": {
+    "combinational": {
+      "inputs": {
+        "abc": 3
+      },
+      "outputs": {
+        "y": 9
+      },
+      "nodes": 39,
+      "mosfets": 68,
+      "frames": 8,
+      "ticks": 8000,
+      "fingerprint": "e7e4daf5beac2b83936a2ca45d306631d39088bd72abcd009638bac8f646dac1",
+      "trace_sha256": {
+        "matched": "0353f033b327209057eca490082823966ee40afe4a7ad48a8ba0fe8cfce8aba0",
+        "nominal": "b9e1bbf8bd265561287f933e285d3a5740aac226feb4fc3ab3baf5a9b9569fcd"
+      }
+    },
+    "tri_state": {
+      "inputs": {
+        "d": 1,
+        "en": 1,
+        "external": 1
+      },
+      "outputs": {
+        "y": 1
+      },
+      "nodes": 9,
+      "mosfets": 8,
+      "frames": 8,
+      "ticks": 32000,
+      "fingerprint": "befbd041af6127ca4c4ca5fb1c502e8a144802c336df1579b90b7b97fa80ee9b",
+      "trace_sha256": {
+        "matched": "de20fd31d68a73e713a4b26b83a4cafbfdb812fe22888cf407543c737df52ae1",
+        "nominal": "7bdf19de6ab62a21bd5c206b83934417daa7f14d0deda6b102b3d21bd1c81b97"
+      }
+    },
+    "sr_latch": {
+      "inputs": {
+        "s": 1,
+        "r": 1
+      },
+      "outputs": {
+        "pair": 2
+      },
+      "nodes": 8,
+      "mosfets": 8,
+      "frames": 6,
+      "ticks": 6000,
+      "fingerprint": "fd80edc0ec9be20b54bf32a7aa1393eb469d5dcf2c22ce84f6dbff1c84c3d8a4",
+      "trace_sha256": {
+        "matched": "82522d0ad11182993879c015a8b3c89c86f1c4ebb07c75b4c6ba00c219c8dcf7",
+        "nominal": "d0884ba3f6685067c1e7f359980faffc9c09c8ae8dd8ef17c2114cabf28e2ef9"
+      }
+    },
+    "data_storage": {
+      "inputs": {
+        "d": 1,
+        "en": 1,
+        "clk": 1
+      },
+      "outputs": {
+        "latch": 1,
+        "edge": 1
+      },
+      "nodes": 32,
+      "mosfets": 60,
+      "frames": 8,
+      "ticks": 2737,
+      "fingerprint": "d9aa0d0a7bf83fbb6ddaa4884f71ac4dc212b558c4d99399c0be556c9b72bfac",
+      "trace_sha256": {
+        "matched": "59e3f1197e8cb777dd57c93f9d58eb9d8e50f9eb46c0b7f217e30e34dc1956bc",
+        "nominal": "eeda2dff6335aee0b5f96ae0d2a0ae30caa5b49e10861b4d75961f4d18fd94b5"
+      }
+    },
+    "jk_t_shift": {
+      "inputs": {
+        "j": 1,
+        "k": 1,
+        "t": 1,
+        "rst": 1,
+        "clk": 1
+      },
+      "outputs": {
+        "jk": 1,
+        "toggle": 1,
+        "stages": 4
+      },
+      "nodes": 134,
+      "mosfets": 278,
+      "frames": 27,
+      "ticks": 9237,
+      "fingerprint": "a953e20d4306fbfd0ab6f3f738f889b13aeef49214b05d57aa317effa61cd516",
+      "trace_sha256": {
+        "matched": "0ebb544cb91707695654af1232ce86117847607440919845d05935ec45da0115",
+        "nominal": "08c4932ca6f6001d53902ebb26bca16041e120f2e2777c17cd6d7c0e618f799e"
+      }
+    },
+    "mux_demux": {
+      "inputs": {
+        "data": 8,
+        "select": 3,
+        "drive": 1
+      },
+      "outputs": {
+        "line": 1,
+        "lanes": 8
+      },
+      "nodes": 108,
+      "mosfets": 188,
+      "frames": 16,
+      "ticks": 16000,
+      "fingerprint": "ff52a3a9ac5dffa546b37e82c1c001a30a10b1ad95b5dc7e66cc98eab7d985fd",
+      "trace_sha256": {
+        "matched": "5658fbe93730042c8a8b3537666b6fbe8509c32a5c6631ca6d1708da32ff561c",
+        "nominal": "47b586014a0385914511e4e2a7c5a7b2296bb5cd8b79855874e7a237a079c7eb"
+      }
+    },
+    "binary_decoders": {
+      "inputs": {
+        "enable": 1,
+        "row": 2,
+        "column": 2,
+        "register": 3,
+        "opcode": 4
+      },
+      "outputs": {
+        "row_select": 4,
+        "column_select": 4,
+        "register_select": 8,
+        "opcode_select": 16
+      },
+      "nodes": 193,
+      "mosfets": 358,
+      "frames": 18,
+      "ticks": 18000,
+      "fingerprint": "4648422dcffdcc6e0a7ba5b142d8b3f9030f97d81d3b98ce65065c9f3216ebd3",
+      "trace_sha256": {
+        "matched": "1ee2cc4ddb659accc9dc817438d573fcd2b722f50b682c38fd4053f4840eb8a1",
+        "nominal": "4343806046c7366facbca7f30acf5a702e3a9afa985895947d41f88753080389"
+      }
+    },
+    "encoders": {
+      "inputs": {
+        "request": 8
+      },
+      "outputs": {
+        "index": 3,
+        "valid": 1,
+        "priority": 3,
+        "any_request": 1
+      },
+      "nodes": 107,
+      "mosfets": 194,
+      "frames": 14,
+      "ticks": 14000,
+      "fingerprint": "9757bf87d73a5fac26c523b1eed3d837c33946cce6cdb6337635f759d7e80584",
+      "trace_sha256": {
+        "matched": "d286266bb07b0538d2eeac00a17f5c5c20a7fbc9331b906bb5f6a2854c5ba2f5",
+        "nominal": "715ea69d2d304b5718dd97d45074781ac123bfa9e23782a87726ce411102ea9f"
+      }
+    },
+    "magnitude_zero": {
+      "inputs": {
+        "a": 4,
+        "b": 4
+      },
+      "outputs": {
+        "lt": 1,
+        "eq": 1,
+        "gt": 1,
+        "zero": 1
+      },
+      "nodes": 92,
+      "mosfets": 164,
+      "frames": 11,
+      "ticks": 11000,
+      "fingerprint": "f3c7a2f49507f8f7cf0e278df789f35e5d84626d29647d1ff0b7d271efe5a76f",
+      "trace_sha256": {
+        "matched": "44678c903218a385f21f2d87a702c0f4edd0ca5b6d7fdc803038dbe5b6c3b701",
+        "nominal": "92cac72dab583f4d93b304b0d00d962995d06a1e053132f8d416b1f0504546d3"
+      }
+    },
+    "half_full_adders": {
+      "inputs": {
+        "a": 1,
+        "b": 1,
+        "cin": 1
+      },
+      "outputs": {
+        "half": 2,
+        "full": 2
+      },
+      "nodes": 41,
+      "mosfets": 72,
+      "frames": 8,
+      "ticks": 8000,
+      "fingerprint": "59318073bafd84ce9a9806636b1f8f7009bc6c0976bda3e0b3d53a5ec9a7b098",
+      "trace_sha256": {
+        "matched": "4d66506ff8ad0b25973e3daf9522ccaaa6d2fadfba76ba99444b95db5d009812",
+        "nominal": "f469ac9c3ca56ad6ff33ca04a633d7e18ba095ac9ee8f308dc5aafe8c23ab0c9"
+      }
+    },
+    "ripple_generate_propagate": {
+      "inputs": {
+        "a": 4,
+        "b": 4,
+        "cin": 1
+      },
+      "outputs": {
+        "propagate": 4,
+        "generate": 4,
+        "total": 5
+      },
+      "nodes": 111,
+      "mosfets": 200,
+      "frames": 12,
+      "ticks": 12000,
+      "fingerprint": "ee0953a93f61868487ea42a4a21f8f2aa50731de9b9e884c6ac87a36e1194eaf",
+      "trace_sha256": {
+        "matched": "d8d38eee4bf02dc95c319250f4a2909101b787d856b444ebedaadd2d61adfa8f",
+        "nominal": "7ef74124a8efc8e032b4cf99b187686bc08979de78a1f6ae44304bec215880f4"
+      }
+    },
+    "twos_complement_subtractor": {
+      "inputs": {
+        "a": 4,
+        "b": 4,
+        "borrow_in": 1
+      },
+      "outputs": {
+        "negated": 4,
+        "difference": 4,
+        "borrow": 1
+      },
+      "nodes": 165,
+      "mosfets": 308,
+      "frames": 20,
+      "ticks": 20000,
+      "fingerprint": "90c908c1c34dbce2ed57fd41a62e92779fcf8e5242bc244518796fe7d81458d3",
+      "trace_sha256": {
+        "matched": "55ebb3d4739e4e79c9d64d03026ecadbb0779fbcd3627d6205422c498b8533f3",
+        "nominal": "7b95e520e4c14e5bb18333837362c85af75d0471ec93e520c93cb92c4cf3af48"
+      }
+    },
+    "bitwise_array": {
+      "inputs": {
+        "a": 4,
+        "b": 4
+      },
+      "outputs": {
+        "and": 4,
+        "or": 4,
+        "xor": 4,
+        "not": 4
+      },
+      "nodes": 70,
+      "mosfets": 120,
+      "frames": 7,
+      "ticks": 7000,
+      "fingerprint": "810c86ac3cf4c140ef33e6c0487b7deb9a525c2b0c46f3262a792cf519fe8e7c",
+      "trace_sha256": {
+        "matched": "4ff19eeb9baa15dfebe8e785edd36b35afa5e87703f9528a6312b495a5271342",
+        "nominal": "d879e43e508ed660107924d3d546682ec59adfb7a684d1efc67a6e43df01fd2f"
+      }
+    },
+    "barrel_shift_rotate": {
+      "inputs": {
+        "word": 4,
+        "amount": 2,
+        "right": 1,
+        "arithmetic": 1,
+        "link": 1
+      },
+      "outputs": {
+        "shifted": 4,
+        "rotated": 4,
+        "through_link": 5
+      },
+      "nodes": 381,
+      "mosfets": 740,
+      "frames": 16,
+      "ticks": 16000,
+      "fingerprint": "03cf8034f6045856625acf7f7f3c99b306d8a4de38ad6d0d1780eead2fa8d91c",
+      "trace_sha256": {
+        "matched": "c42f6df47375522a4b71cb9acd82e1125d8e58adafe91470510974cbb27e554e",
+        "nominal": "6a5dfca9cab187b2317b0d774705ada92cd445f7c72421fdfbb043ba046b659f"
+      }
+    },
+    "bcd_adjust": {
+      "inputs": {
+        "digit": 4,
+        "carry_or_borrow": 1,
+        "subtract": 1
+      },
+      "outputs": {
+        "adjusted": 4,
+        "decimal_flag": 1
+      },
+      "nodes": 127,
+      "mosfets": 238,
+      "frames": 30,
+      "ticks": 30000,
+      "fingerprint": "190ca8b42959d06a0e93dbc7a768767c24935a8eda5231916cc3e067853fd469",
+      "trace_sha256": {
+        "matched": "816f143783030210336004ed45cdd38fbb7d4b264df4f936f487bf31cfa317e4",
+        "nominal": "b61e4e61df30255ea3832b5adecbc14b32f5805295fc7956363d003ab7e9ca40"
+      }
+    },
+    "alu_flag_latches": {
+      "inputs": {
+        "a": 4,
+        "b": 4,
+        "subtract": 1,
+        "carry_in": 1,
+        "enable": 1
+      },
+      "outputs": {
+        "result": 4,
+        "live": 5,
+        "carry_link": 1,
+        "zero": 1,
+        "sign": 1,
+        "overflow": 1,
+        "borrow": 1
+      },
+      "nodes": 217,
+      "mosfets": 418,
+      "frames": 29,
+      "ticks": 29000,
+      "fingerprint": "eb520ce5ad31d8e3daaf4652d79c3bd5b6e1dcaa2768714d258685c743d878f6",
+      "trace_sha256": {
+        "matched": "a66703c9ba82501bc9a6cb2d35855ce0525d11fffee1a29c874e823b47c08fb0",
+        "nominal": "bfafefa9a1f8c6d668372fb7989b8d1f05aca563bbfa32450608db7604bf60ac"
+      }
+    },
+    "instruction_decode": {
+      "inputs": {
+        "d": 4,
+        "clk": 1,
+        "load": 1,
+        "rst": 1,
+        "en": 1
+      },
+      "outputs": {
+        "ir": 4,
+        "select": 16
+      },
+      "nodes": 211,
+      "mosfets": 418,
+      "frames": 37,
+      "ticks": 17737,
+      "fingerprint": "f4cb930cf73606eeaec10d72f79b6f4d9f32056d6eb6a3be609f5d1a7b1845ac",
+      "trace_sha256": {
+        "matched": "e4bb6cdb598b173f7912fd5c7b939d7dce831a53a51c8b56cf1341995d71e8c2",
+        "nominal": "68a4773cc87cad63162b9b25f65980e3c2861e1807605937e6224b3ee674855f"
+      }
+    },
+    "microprogram": {
+      "inputs": {
+        "target": 3,
+        "clk": 1,
+        "run": 1,
+        "jump": 1,
+        "rst": 1,
+        "phase": 1,
+        "en": 1,
+        "inhibit": 1
+      },
+      "outputs": {
+        "pc": 3,
+        "word": 6,
+        "control": 6
+      },
+      "nodes": 213,
+      "mosfets": 414,
+      "frames": 30,
+      "ticks": 14737,
+      "fingerprint": "b874548e82718cff7b7e00c4af21383460401a94189adeafabf43abe176f6a67",
+      "trace_sha256": {
+        "matched": "6c67dda069a89d31d8cd9a1e2d6e9f066066e4c4fe1786959cf95e1b63494303",
+        "nominal": "73374ad2c1d29e7977b38b1edf5c9e84b618e9438414ef7f84794a626ec7b3ce"
+      }
+    },
+    "timing_sequencer": {
+      "inputs": {
+        "clk": 1,
+        "run": 1,
+        "rst": 1
+      },
+      "outputs": {
+        "step": 4
+      },
+      "nodes": 112,
+      "mosfets": 230,
+      "frames": 18,
+      "ticks": 8737,
+      "fingerprint": "bfb480377f0553fdfb286d3d6f9612b9642fc1ab44480b0a1fbb3be2874288b1",
+      "trace_sha256": {
+        "matched": "47b0b89f32f4ea3921fde8c2e6234c69471cbf7a60927ba0851fc94b0cb566a0",
+        "nominal": "67b5a48dcfd7f13b4a2837e303b670d01b4cfb33493dee81465e670ade7d1de2"
+      }
+    },
+    "phase_splitter": {
+      "inputs": {
+        "clk": 1
+      },
+      "outputs": {
+        "p0": 1,
+        "p1": 1,
+        "low": 4,
+        "high": 4
+      },
+      "nodes": 40,
+      "mosfets": 74,
+      "frames": 7,
+      "ticks": 3237,
+      "fingerprint": "9d8bf808b26e45f184dd0a59552e53c0deaaa38ddee437f5a92c0b89da2b0a06",
+      "trace_sha256": {
+        "matched": "6326e7781ebea17fc0c69e0b038482b3dde9a43c9e1b83f933f8e8efa39fb4ca",
+        "nominal": "9135cde60b402a72ddc0fc3573a66dc462e07f3639e4ac279548610129d9bf23"
+      }
+    },
+    "interrupt_controller": {
+      "inputs": {
+        "mask": 4,
+        "write": 1,
+        "rst": 1,
+        "request": 4,
+        "en": 1
+      },
+      "outputs": {
+        "saved": 4,
+        "irq": 1,
+        "vector": 2,
+        "grants": 4
+      },
+      "nodes": 105,
+      "mosfets": 192,
+      "frames": 38,
+      "ticks": 38000,
+      "fingerprint": "bb618b35900e7b680b5823c58b97fffa5d396a580bd1ffe81bc2e7cfc730c7f2",
+      "trace_sha256": {
+        "matched": "7e11360cacbc821ec9ab9c976191d8ea94d6d6af43ba958280d18dd8b79e4e9d",
+        "nominal": "5eda982394b0fdceaea65b43df0c09cbfbb9110af06ab170d50d6b664ed344b3"
+      }
+    },
+    "reset_synchronizer": {
+      "inputs": {
+        "async": 1,
+        "clk": 1
+      },
+      "outputs": {
+        "rst": 1
+      },
+      "nodes": 78,
+      "mosfets": 148,
+      "frames": 17,
+      "ticks": 5737,
+      "fingerprint": "c1af7cecca7d6c430ebe926ea69abda84e862fb9480a850b1c574e836b388d76",
+      "trace_sha256": {
+        "matched": "74e2b2a85b40c3821696ae819b6099da1a678ab45c3f92dbac68652350168f40",
+        "nominal": "74c6c5930f90b7e6b7a4b02abb1e25a4734d673686bc8a4c2d4666a68b3e11f3"
+      }
+    },
+    "ripple_counter": {
+      "inputs": {
+        "clk": 1,
+        "rst": 1
+      },
+      "outputs": {
+        "count": 4
+      },
+      "nodes": 38,
+      "mosfets": 84,
+      "frames": 40,
+      "ticks": 18737,
+      "fingerprint": "b4593d982294ae560d224b820890ca82790c89483a2c00855a8adfac98cf0c09",
+      "trace_sha256": {
+        "matched": "231770a7b555b9430154841065ce91e2717c167e89b7accd84fd1d44aee97511",
+        "nominal": "93b549747d567e6902bf0873689042ae83e6956e4b8a303268b6c6577473d50a"
+      }
+    },
+    "prescaler": {
+      "inputs": {
+        "clk": 1,
+        "run": 1,
+        "rst": 1
+      },
+      "outputs": {
+        "count": 3,
+        "tick": 1
+      },
+      "nodes": 128,
+      "mosfets": 262,
+      "frames": 26,
+      "ticks": 12737,
+      "fingerprint": "136e732c014c1d65904837fbef89e331d5331117912040cbe5c121211b17e3a0",
+      "trace_sha256": {
+        "matched": "052d1fe8700c9d8476f2327d3dc24639b1e28539bb60c6ec117823270820ac4a",
+        "nominal": "6a04ef5235cb7009c697bff278fba5321953856dcc8119a5ab0065f400f27950"
+      }
+    },
+    "timer": {
+      "inputs": {
+        "preset": 4,
+        "clk": 1,
+        "load": 1,
+        "run": 1,
+        "periodic": 1,
+        "rst": 1
+      },
+      "outputs": {
+        "count": 4,
+        "tick": 1
+      },
+      "nodes": 212,
+      "mosfets": 422,
+      "frames": 30,
+      "ticks": 14737,
+      "fingerprint": "91f2a84e60973d838046d7449dfbc4aa8a2227455d216370f74c014eb436a3a4",
+      "trace_sha256": {
+        "matched": "e05c57d74588ebdd0fac771c07b844ea1784a2c70e51603f3f0e087611439c1c",
+        "nominal": "1ea90ddb58a6f378ff89ae5dd96c3b9e227aba5eb15971cf3f18f10f5b25a9dc"
+      }
+    },
+    "accumulator_feedback": {
+      "inputs": {
+        "data": 4,
+        "load": 1,
+        "store": 1,
+        "writeback": 1,
+        "bypass": 1,
+        "clk": 1,
+        "rst": 1
+      },
+      "outputs": {
+        "acc": 4,
+        "temporary": 4,
+        "operand": 4,
+        "sum": 4,
+        "carry": 1
+      },
+      "nodes": 373,
+      "mosfets": 754,
+      "frames": 18,
+      "ticks": 8737,
+      "fingerprint": "fef1a56b73abc407ca1d0d21fd6f7c0f9f2e750baee6f52b654a81029dfdaabf",
+      "trace_sha256": {
+        "matched": "e7f30e709cc1bbfdf80bde36a627ddb0acef4c1a598518de9c210231d975f36b",
+        "nominal": "82d4f116f00a983d47f1d128f9aa13511b404ed2f021393f452b0224bb4e5e91"
+      }
+    },
+    "general_index_file": {
+      "inputs": {
+        "data": 4,
+        "destination": 2,
+        "source": 2,
+        "index": 2,
+        "write": 1,
+        "clk": 1,
+        "rst": 1
+      },
+      "outputs": {
+        "word": 4,
+        "offset": 4
+      },
+      "nodes": 613,
+      "mosfets": 1260,
+      "frames": 21,
+      "ticks": 9737,
+      "fingerprint": "be050d2bd2ef9484cd5a1957cc6e988965c9ce5813ef42a2cdaafe5fd54060f2",
+      "trace_sha256": {
+        "matched": "8a349ccb2bcd4a1911e3c50509b03765d4400d7e0077f6f2ef77ca69e23b840b",
+        "nominal": "06bd70dbd2868a76ad730541fc549af248c40b14ce3fea5b2385c243a379d0e9"
+      }
+    },
+    "memory_data_io": {
+      "inputs": {
+        "bus": 4,
+        "memory": 4,
+        "read": 1,
+        "write": 1,
+        "clk": 1,
+        "rst": 1,
+        "strobe": 1
+      },
+      "outputs": {
+        "mdr": 4,
+        "io": 4
+      },
+      "nodes": 177,
+      "mosfets": 348,
+      "frames": 14,
+      "ticks": 6737,
+      "fingerprint": "14d43f154df2e345c23391aa0200e77da8154bca95c6e9d10ec54b53c059368c",
+      "trace_sha256": {
+        "matched": "5737bf1d86f94bf3b6b03128f1f056fad72dea154dfcc130d1f2cffe99e52867",
+        "nominal": "ed2796c3281360f009babdd254bcdf8ecfbad3798fcf121adc8100edebb81127"
+      }
+    },
+    "address_pointer_bank_page": {
+      "inputs": {
+        "data": 4,
+        "address": 1,
+        "bank": 1,
+        "page": 1,
+        "clk": 1,
+        "rst": 1
+      },
+      "outputs": {
+        "pointer": 4,
+        "bank_select": 2,
+        "page_select": 2,
+        "data_address": 6,
+        "code_address": 6
+      },
+      "nodes": 217,
+      "mosfets": 444,
+      "frames": 21,
+      "ticks": 7237,
+      "fingerprint": "8759e54d587c607462ae8bb01a1bad410f5d1b95bff48a371a82de11ce2a4469",
+      "trace_sha256": {
+        "matched": "9b3f3c29bd5b74ea477e574fd4a905846029039c0b70d7b960133918f6e87e71",
+        "nominal": "4202321badaae9697a82199da62cb46fd15815bac93b747d11f8cab8e9af1102"
+      }
+    },
+    "internal_interconnect": {
+      "inputs": {
+        "acc": 4,
+        "mdr": 4,
+        "index": 4,
+        "alu": 4,
+        "fetch": 6,
+        "pointer": 6,
+        "control": 5
+      },
+      "outputs": {
+        "data_control": 5,
+        "address_control": 5,
+        "data": 4,
+        "address": 6
+      },
+      "nodes": 176,
+      "mosfets": 298,
+      "frames": 17,
+      "ticks": 68000,
+      "fingerprint": "06e6d931291d01245f1280aef067b3826f3c6bb90ef660cf3e43809c357a1a0b",
+      "trace_sha256": {
+        "matched": "071b2aa642318b0ddaf08eb14c29466c4068ec90093461746ec8a66963b3f205",
+        "nominal": "e675611a9e9d72c31691dfad7fb52bd0788984d806df5af3aabbd6ad1baf8c36"
+      }
+    },
+    "program_flow": {
+      "inputs": {
+        "flags": 5,
+        "condition": 3,
+        "invert": 1,
+        "branch": 1,
+        "skip": 1,
+        "target": 6,
+        "run": 1,
+        "clk": 1,
+        "rst": 1
+      },
+      "outputs": {
+        "passed": 1,
+        "taken": 1,
+        "omitted": 1,
+        "pc": 6,
+        "successor": 6,
+        "wrap": 1
+      },
+      "nodes": 358,
+      "mosfets": 696,
+      "frames": 26,
+      "ticks": 12737,
+      "fingerprint": "e6717a4410141d6e9cdd6ccc882ea4b5c19f1a58e8b7e29fa4cb507424367618",
+      "trace_sha256": {
+        "matched": "1c9b3ab1245573ee4e9979f81f6c2407169400dc63ea7d3257ac31496fa8a5cb",
+        "nominal": "832a0230704ce060d0cd96ea22bba7ae0f497036189f15e3c920f77dd9c36d10"
+      }
+    },
+    "jump_target": {
+      "inputs": {
+        "successor": 6,
+        "immediate": 6,
+        "indirect": 6,
+        "stack_top": 6,
+        "select": 2
+      },
+      "outputs": {
+        "target": 6
+      },
+      "nodes": 304,
+      "mosfets": 552,
+      "frames": 12,
+      "ticks": 12000,
+      "fingerprint": "a74aa79916561683abdaa66f1d3fdb84027ceda36355bc6dd7e55163d79d3654",
+      "trace_sha256": {
+        "matched": "863d4c7081d68ea08db84006272676be78125579c04709104f2237700cc876ce",
+        "nominal": "f5db65e9e148aefbee98ab020286f9031b57e1ae8d82f9b2b60f4782f4b33e28"
+      }
+    },
+    "hardware_call_stack": {
+      "inputs": {
+        "address": 6,
+        "push": 1,
+        "pop": 1,
+        "clk": 1,
+        "rst": 1
+      },
+      "outputs": {
+        "pointer": 2,
+        "top": 6,
+        "empty": 1,
+        "full": 1,
+        "return_valid": 1
+      },
+      "nodes": 699,
+      "mosfets": 1454,
+      "frames": 30,
+      "ticks": 14737,
+      "fingerprint": "d2038f921e59952020c4ff5e98d05e0f28ee32a1c4798e43eaa0f05bfbf1d16c",
+      "trace_sha256": {
+        "matched": "63c2a3a8371f144ace731d795d3b6483402592be8900bf0237e00fd5e45ac4d2",
+        "nominal": "71755c542e69717875b527578ad9545d547a4f6ee0d5845733f6c63de8deee5a"
+      }
+    },
+    "pass_and_cmos": {
+      "inputs": {
+        "d": 1,
+        "enable": 1
+      },
+      "outputs": {
+        "inv": 1,
+        "n": 1,
+        "p": 1,
+        "tg": 1
+      },
+      "nodes": 9,
+      "mosfets": 8,
+      "frames": 4,
+      "ticks": 2160,
+      "fingerprint": "ed96fc941e25712bb43f2ae04b5eff8c5c34c96cbcde5a2fabe1c34f664ea4b7",
+      "trace_sha256": {
+        "matched": "3a3ff6118d51923b889d96537f4ac3ea24360fadbf561cb04679b52843eb8a63",
+        "nominal": "f75e040bede5f16669ad31d9f890dade359cab47d05d5d8a1b8ed82c604438c8"
+      }
+    },
+    "transmission_gate": {
+      "inputs": {
+        "link": 1,
+        "a_data": 1,
+        "a_enable": 1,
+        "b_data": 1,
+        "b_enable": 1
+      },
+      "outputs": {
+        "a": 1,
+        "b": 1
+      },
+      "nodes": 12,
+      "mosfets": 12,
+      "frames": 16,
+      "ticks": 6480,
+      "fingerprint": "93ed86f40fd4ba9a45c611555501dbba8e0dca5b156175a1bbfdd1a6efda6ba6",
+      "trace_sha256": {
+        "matched": "78bb3012927788896909ec530954ac5c8925eda0604b0ffddede653463d21699",
+        "nominal": "2bbd1dd7b30ca226fc2f34982da6f65bd005346c54d024fc0ec830ff2c5753f4"
+      }
+    },
+    "active_loads": {
+      "inputs": {
+        "pull_up": 1,
+        "pull_down": 1
+      },
+      "outputs": {
+        "line": 1
+      },
+      "nodes": 6,
+      "mosfets": 4,
+      "frames": 8,
+      "ticks": 5040,
+      "fingerprint": "315d095ee11e65b7e702158aa3e5975a2be3c1c529d057210ee8635c3a4590b3",
+      "trace_sha256": {
+        "matched": "458987a3eaedb750ce9b72767eba97e1b1b5971594dfaaebec5e8cbebeb82d7a",
+        "nominal": "99643d90141f0ca3c55eb2b1a03984deccdfed34afa990a5610df0bd5718a692"
+      }
+    },
+    "capacitive_coupling": {
+      "inputs": {
+        "l": 1,
+        "r": 1
+      },
+      "outputs": {
+        "a": 1,
+        "b": 1
+      },
+      "nodes": 6,
+      "mosfets": 0,
+      "frames": 6,
+      "ticks": 1800,
+      "fingerprint": "cd43d181659a2a1d03aa7b2ed641b7928e3c80801e8a5497f379bcfeb171546b",
+      "trace_sha256": {
+        "matched": "3acc2f09217bb206123117ce4b9a627d9bd1186ba1e0643a5f2450f288cb08aa",
+        "nominal": "3acc2f09217bb206123117ce4b9a627d9bd1186ba1e0643a5f2450f288cb08aa"
+      }
+    },
+    "gate_charge": {
+      "inputs": {
+        "d": 1,
+        "sample": 1
+      },
+      "outputs": {
+        "q": 1,
+        "bar": 1
+      },
+      "nodes": 7,
+      "mosfets": 8,
+      "frames": 6,
+      "ticks": 20040,
+      "fingerprint": "2404a517f5e8bb0d262c6296e88df4df809409f88f7993f29d467e4a66ebfe38",
+      "trace_sha256": {
+        "matched": "368d63c0e8be2ef37638565f330ba5f96a2ec139051a2565d15c08c958c9ba62",
+        "nominal": "9a48b4f40511ef36ec08a5cb0e4184233ecbf3287c668fc858a46c3e1dd24d39"
+      }
+    },
+    "bootstrap": {
+      "inputs": {
+        "sample": 1,
+        "clock": 1
+      },
+      "outputs": {
+        "gate": 1
+      },
+      "nodes": 5,
+      "mosfets": 3,
+      "frames": 16,
+      "ticks": 7680,
+      "fingerprint": "6c3f3ace7cf5883da53816137944ec697c8b3a2cdb10a94b7b4f8bdddea62f40",
+      "trace_sha256": {
+        "matched": "1b9bc8bb2834d49024cce6994db3d5b9191dbc0e9283813de4dddd3ef5132943",
+        "nominal": "1a253c9639c184b3d322be23db9edd0bb4ab05bd8dc81d8ed52f70f172e040b8"
+      }
+    },
+    "sense_amplifier": {
+      "inputs": {
+        "d": 1,
+        "db": 1,
+        "sense": 1
+      },
+      "outputs": {
+        "y": 1,
+        "yb": 1,
+        "bl": 1,
+        "blb": 1
+      },
+      "nodes": 14,
+      "mosfets": 15,
+      "frames": 8,
+      "ticks": 3720,
+      "fingerprint": "d2f6f1967fee2ecf1380a93fe0d340b090e4577be720eb1a51784f8c1a507a45",
+      "trace_sha256": {
+        "matched": "483509f92fc5fd1ae0099ac183b6738cb40bc6138900f630f4bbfaa11ba2bbe3",
+        "nominal": "18543c2bbe74b472a5d9d7df75d1d444f729a5075a4a59fef5283d6a222a2630"
+      }
+    },
+    "dynamic_register_3t": {
+      "inputs": {
+        "d": 4,
+        "write": 1,
+        "pre": 1,
+        "read": 1
+      },
+      "outputs": {
+        "q": 4,
+        "storage0": 1,
+        "storage1": 1,
+        "storage2": 1,
+        "storage3": 1
+      },
+      "nodes": 26,
+      "mosfets": 26,
+      "frames": 54,
+      "ticks": 36000,
+      "fingerprint": "b032b1cd3ef4af77db32531ddb5981460f9fcd46be673bba8aa68579b593ef84",
+      "trace_sha256": {
+        "matched": "df269f00537f8cdadbac5536c125078c3b4b4da7b554ba53ab689464895423ba",
+        "nominal": "5546151f7c2341da0d020eb52343fcd14f7315e52489d9a3146e132e730d89ef"
+      }
+    },
+    "dram_1t1c": {
+      "inputs": {
+        "addr": 2,
+        "d": 1,
+        "select": 1,
+        "pre": 1,
+        "write": 1,
+        "sense": 1
+      },
+      "outputs": {
+        "bit": 1,
+        "bar": 1,
+        "cell0": 1,
+        "cell1": 1,
+        "cell2": 1,
+        "cell3": 1
+      },
+      "nodes": 48,
+      "mosfets": 78,
+      "frames": 72,
+      "ticks": 12000,
+      "fingerprint": "cf6f1644e0f911cb4a93ee78a7d193fb99fb5a0fdd375f94cde980cdc985b071",
+      "trace_sha256": {
+        "matched": "70fc9e2bf2f196bba1ab937a6ae4972d17cb36ef4585a03c076006c04442e73e",
+        "nominal": "e5cddc667890a14b736cab3a4220d159a0ebfb7b7740e21001582763de7593fc"
+      }
+    },
+    "sram_scratchpad_16x4": {
+      "inputs": {
+        "addr": 4,
+        "d": 4,
+        "select": 1,
+        "pre": 1,
+        "write": 1,
+        "sense": 1
+      },
+      "outputs": {
+        "q": 4,
+        "wl": 16,
+        "bl": 4,
+        "blb": 4,
+        "storage": 64
+      },
+      "nodes": 299,
+      "mosfets": 714,
+      "frames": 220,
+      "ticks": 40000,
+      "fingerprint": "05b0ba800415c41dff500d3dad698ccf6fec33d624a4cfe63734d374f5e6589b",
+      "trace_sha256": {
+        "matched": "19d431a76b819eaedc0653d9194f59ea8da898ac5370b56a391f566d9b0993e0",
+        "nominal": "0f4fa57e69131a5848905b5381e16622cfaea2c834cd2f9007ac4860325dd1b6"
+      }
+    },
+    "mask_rom_8x8": {
+      "inputs": {
+        "addr": 3,
+        "select": 1,
+        "pre": 1
+      },
+      "outputs": {
+        "q": 8
+      },
+      "nodes": 79,
+      "mosfets": 170,
+      "frames": 48,
+      "ticks": 12000,
+      "fingerprint": "993de35e5b478f2d5d8627d14108d2f31c1a9121446d673b651dee163e8459cc",
+      "trace_sha256": {
+        "matched": "52c3dfc3d5fa96ec9e9c9299142f04d118b651aa00ef3807cca85ea54d6c4dcf",
+        "nominal": "38feef7230bdd3d5b7b7e8fd64427a0e655b9daac80e37ea9d46926eb3d6c269"
+      }
+    },
+    "prom_fuse_8x8": {
+      "inputs": {
+        "addr": 3,
+        "select": 1,
+        "pre": 1
+      },
+      "outputs": {
+        "q": 8
+      },
+      "nodes": 143,
+      "mosfets": 200,
+      "frames": 48,
+      "ticks": 12000,
+      "fingerprint": "2af34efdf64c862776ba2c8885734a127aae23c63498a0605be21f55927eadd7",
+      "trace_sha256": {
+        "matched": "0e7a13b3164838dc61cb50e3f653abe6a36d9e755123f5220184c5a2caa8dc4e",
+        "nominal": "f188c5d38f2d2b7fbbb89f44205ff62ae5531234153380cab0ce328c3be25bd5"
+      }
+    },
+    "ideal_interconnect": {
+      "inputs": {
+        "acc": 4,
+        "mem": 4,
+        "index": 4,
+        "alu": 4,
+        "pc": 8,
+        "ptr": 8,
+        "cmd": 5
+      },
+      "outputs": {
+        "command": 10,
+        "data": 4,
+        "address": 8
+      },
+      "nodes": 176,
+      "mosfets": 326,
+      "frames": 32,
+      "ticks": 32000,
+      "fingerprint": "5e1aa6937fc78153845b750e9d4e23489df4eedd8b006b5d4f58cb27a4e6bf1a",
+      "trace_sha256": {
+        "matched": "67bfa67aebe7a6ced37bad0dfcd69714ea021136985385929f8c2f6e81fcd325",
+        "nominal": "374a917a4b87a77c0788e953cc3ec2543fd525d9f8819ff6459f6e6c05cc10ad"
+      }
+    },
+    "id4_execute": {
+      "inputs": {
+        "instruction": 8,
+        "registers": 16,
+        "memory": 4,
+        "flags": 4,
+        "pc": 8
+      },
+      "outputs": {
+        "next_registers": 16,
+        "next_flags": 4,
+        "next_pc": 8,
+        "taken": 1,
+        "address": 4,
+        "write_data": 4,
+        "store": 1
+      },
+      "nodes": 1615,
+      "mosfets": 3146,
+      "frames": 19,
+      "ticks": 19000,
+      "fingerprint": "3bccead6b2393c4bff02b1f308405e6a3a9b82256687f0cc6ef26238f87bbb4e",
+      "trace_sha256": {
+        "matched": "fe58319ffb2b3c14c3407c66a53822408788f754296729edd2bc0c7f7d2b97c5",
+        "nominal": "ccee956c8c0462d5a6d42290035499fd2bf60516c6a59153e70cd8a87ccb059a"
+      }
+    }
+  },
+  "devices": {
+    "CONTROL": 222,
+    "PC": 440,
+    "REGFILE": 566,
+    "SRAM": 832,
+    "ALU": 408,
+    "FLAGS": 158
+  },
+  "source_sha256": {
+    "Makefile": "89c11d25e3e2aa16e96488e4deea9cc24fa2df0030454ab34d9aaeaf22d62588",
+    "Virtual-Chip-7.html": "0096ce23a49f72ffb03d78a186bc397a1a08cb15a94c9be4df85cf6ffdbf216f",
+    "blocks/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "blocks/arithmetic.py": "bf5b989d8ec2af320d4e29643a731e47968fce4e1600e5186ad331fad6368923",
+    "blocks/control.py": "b73744a8787fb21f1275ecc4f8d6b59b542a94e04f5cdea55a30fd66aa292af0",
+    "blocks/core.py": "879eae2894108f948d8757ad36bb914288aadf1e54a55ccc4e8049e11992e5e8",
+    "blocks/datapath.py": "93281d9a6a6408c2ae54a7771480bf8d03ee90c310a05dd01b20d6f67ecb1235",
+    "blocks/ideal.py": "3413838aab428dec77c6edb7db5509734e9f10aa4c9870638f10546fd73cfc3c",
+    "blocks/logic.py": "639e283531e5e7677abbcc35bf495768697252441f1edb68e36cb3cc76457962",
+    "blocks/storage.py": "a93cb2fa4c4458906d178be3a24180c3db2ef75668326a1ae5bde7f80a9de9a2",
+    "circuits/id4.h": "ddd25d1b4364dd70031c682b451d036b873feda2444b8b704a301457da95b9d3",
+    "cpu_bus.h": "1c6858952c946b195e517940b7fd9858e7d85f8352cfb9d4819879dc19e1e31e",
+    "cpu_feeder.c": "0734b71d11965f996a7b5f04f1e88d6e759a5d5a5d37276ecaf9c7f7dfd3dfaf",
+    "cpu_mna.c": "31f645356d27ee3924c685821fa301dcc11a9adac35a008e6a61a5db3fb1b674",
+    "device/ideal.h": "45c075f27eee402c8eb13f76b84037d5331fbf923e5355637a8469c436ea2ba3",
+    "fanout.c": "8ece1c30a9230c640176c968e00a114ecf28e0089c09b280470f9d170207e3e8",
+    "feeder.c": "efa79e8b9e3ae3c6c5c36d8aeea758e572ab69a2e437bea7ccd71138b1ceca82",
+    "ledger/__init__.py": "6958b3632340637915d95f22fd2857a75739c388d94192c78715c41015653181",
+    "ledger/__main__.py": "c6a1ed23c24bcdbe1f1b68981472b5eebb1ee8f49f85a683dbc22dd3a5a1cebc",
+    "ledger/audit.py": "56c8df8acf3cf4afe331d9794fd378623bc49c0cb89280967c908685416dd217",
+    "ledger/backend.py": "bb1b9618999fabf39dc9d029931c43eeb42ffbe92b9eae7c3b98767d0d17dffe",
+    "ledger/benches.py": "eb0319907e0168215733fd905c649c29c97d202141790d65ecc05b1f858188a1",
+    "ledger/catalog.py": "c3217b8e57f0aefd5df73535d08fd00c82ee6c6f51253fdf09b6c8257824d67e",
+    "ledger/compat.py": "7a934c5a36e348d904e4a365a5750d150512417fcc5d3408825c58bbb90375c7",
+    "ledger/driver.c": "99c47ffe9a2922e362ac8568d6a1ed11a089e9cf7fcb764058020ab1a4ba2a2d",
+    "ledger/formal.py": "0470868e486c316b328129dda00592ffc370c077ce72984e57600c328ff8ecc2",
+    "ledger/identities.py": "d1009b8a04374114e1b5318b02efde9c65a50fa1b33caf1468328fcd41ca4de0",
+    "ledger/logic.py": "f3ce022c3c77a694348ad558ff932ed2545bfc481b24d36cf165339da79b2dea",
+    "ledger/memory.py": "de1117676a737a61b0e978df9c4e2f6e3c2edb415fe305b079bc785413fdfb38",
+    "ledger/memory_test.py": "68e0f2dba50ed5fd2673c5d48209970873cc42263a983cb19a39c4e288a39885",
+    "ledger/network.py": "64210fd0e4ca53af9b786d0ea1886c740a9d689eed1e3ba864ccfed48202047d",
+    "ledger/physics.py": "c0579570a113446a482461f34e4edc0508b007791fd6d75a576e477bee919267",
+    "ledger/physics_test.py": "7504316b0e025d1e69ccac21ab4e37dffc38229d4ceb9f2d4d7740bb32364f5f",
+    "ledger/probe.c": "8efeef5c83fee13aed7d503c2545af2c97be49d77a36efc4775ea0ae51b10cb3",
+    "ledger/replay.c": "36d02cb7abf9dbacee3d988159819ef70a3edbce50630ad301952ffac9cf8b81",
+    "ledger/routing.py": "84250cb859c001e111763fb32af6d1008b2f811efdd47d8bdab099abe89400f3",
+    "ledger/sdk_test.py": "b3ca3b226e82ef9cc684bb941de1f3b2214189656db33e7679509113f4699d44",
+    "ledger/timing.py": "38912bef2831ccf63af19486eab604f7c89041cf592854c244c34f144d9de425",
+    "ledger/transient.py": "29b4d5f58100ecd07d4995253428aa295c68a8e0562741fedce086a0703f1583",
+    "locked.c": "a5a08a4328f36cc717ec10cdd61bd40ae66fc1566196baa52eaa454c2dd46bbc",
+    "sdk/README.md": "cfed18736a7ffc5992545677c7b310130f97797488bcb9af16ee4d02ba78abf4",
+    "src/args.h": "8db0c0a334043ddd17d6d7728c31fd3d1c4d8a54acd0e7cf28f5d5fc8c436dda",
+    "src/locked.h": "4f2cd5e50cf3cdd2b09a713b1f7ceb4953beaf822f689c42fd6e4770592744f3",
+    "src/nodal.h": "5f16276398ca88113edc84fabad32e2d1cc773608e121f751a8184c3d9b06884",
+    "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "tests/fanout.py": "d2f16490e0da59b959c6500192c356f8676589a6b37c2a9b9ed3a34c3a266953",
+    "tests/id4.py": "79b415a6d7ba576ba67d5cdadc0f50c4bf43750e14764c5078378a58d8036a6a",
+    "tests/id4_parallel.py": "33e1fc0c4d014f0da34c9b92c24c3a23c01b927cd112cd38c5cea1d104738089",
+    "tests/id4_web.py": "0fe174147ba2fb7b643818baa116a0386c04f1061589f7747d339e269d55987a",
+    "tests/locked.py": "d61a5ade359204af76b02f14d8a722a90b994fc18ca9db3fce03770491dd8df1",
+    "tests/nodal.c": "3b328db75e3bee07609e3821c3b44c753f9342113af23a4073b8848219433cbb",
+    "tests/refine.c": "d7cf24ad64dc7a3b9557931dc7906430df1071322bb907a34234f08f3347a18c",
+    "tests/refine.py": "f728493ab3ce2cfcebad0e9f8365ae4a43f937d41b61f02685df4e6810a0d309",
+    "tests/switch_id4.py": "1b6d4ead516340128e6d0ec28060dd5eb980f9ddd94ef2f787e0a6f8cce636b7",
+    "tests/wire.py": "1329ea366312963d92ff5a0724f29a5766fbd5d16bb582e0600d3e8ff6a10768",
+    "tools/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "tools/atlas.py": "6990f38eaf610ccb81744b596f8bbfb74ec3661d4ae48e8a89a52b707af84790",
+    "tools/harvard.py": "74747e0720500314f81c652b8f0c1f7b8306618077586e1809bf7ee5e25c42a8",
+    "tools/id4.py": "559d1ebffd37d59c6a09ab33b96aa011f9a19b90b48faf9ffbf930135127c2b4",
+    "tools/id4_web.py": "e4b0123897eb55bc3222c54f3a4dcf32744e36a870708b9c9a47706164faebe1",
+    "tools/order.py": "1feb83351391881a0110f01798b30b6053b612ae649016bb1d960726b62fcc69",
+    "tools/sdk.py": "453b461ed96b2e4afd5161ae380e9af0d73e2bfc7aecb2453c1624e26737c2d0",
+    "transistor.c": "1d03ecbd2cc5af6bc2750b2a0960debca2aba7059af9945a9f0611ce678119d2",
+    "verify/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "verify/boolean.py": "f0a2967309c0c250b4de0381b7f584c0ec625b78521e2474dd828610e6ccc21d",
+    "verify/id4.py": "6898d7b43029598fd5c2f8d2c3483162039bdd002494512b3e3b7871ebb23603",
+    "web/id4.c": "eced94bf2f3f0481faa686fff86d80d25e838e273c0b30cb985bea20011629b5",
+    "web/id4.html": "7657b71f1f7d75bd48e861fb9bb6175d8ced24aaafafd39514be2e583c01cf1c",
+    "wire_proto.h": "e851af79b45b28b90781a4d862452136737bb928bf59646c40fc30cbc3b7af89"
+  }
+}

@@ -1,5 +1,5 @@
 import json
-from itertools import product, repeat
+from itertools import count, product, repeat
 from math import prod
 from fractions import Fraction as Q
 from .physics import (PS, NM, DT, PERIOD, TICKS, FULL_RAMP, SLEW, CORE, MEMORY_6, MEMORY_4_5,
@@ -65,13 +65,9 @@ def equal(a, b, *where):
 
 
 def proofs():
-    count = 0
-
+    sequence = count()
     def prove(lhs, rhs):
-        nonlocal count
-        residue = Polynomial.of(lhs) - rhs
-        equal(residue.terms, {}, count)
-        count += 1
+        equal((Polynomial.of(lhs)-rhs).terms, {}, next(sequence))
 
     u, v, w, f, e, x = variables('uvwfex')
     t = u+v
@@ -124,7 +120,7 @@ def proofs():
     prove((c+k)*(c*old**2+k*new**2)-(c*old+k*new)**2, c*k*(new-old)**2)
     boosted = old*(c+k)+k*clock
     prove(c*boosted+k*(boosted-clock*(c+k)), (c+k)**2*old)
-    return count
+    return next(sequence)
 
 
 def device_checks():
@@ -144,28 +140,21 @@ def device_checks():
             z = m.evaluate(v)
             expect = CUTOFF if max(left, right) <= 0 else TRIODE if min(left, right) > 0 else SATURATION
             equal(z.region, expect)
-            equal(sum(z.dc), 0)
-            equal(sum(z.charge), 0)
-            equal(sum(z.d_id), 0)
-            equal(z.heat, z.dc.dot(v))
-            equal(z.heat >= 0, True)
+            for row in z.dc,z.charge,z.d_id: equal(sum(row), 0)
+            equal((z.heat,z.heat>=0), (z.dc.dot(v),True))
             equal(m.evaluate(Pins(*(x+Q(13, 7) for x in v))), z)
             equal(m.evaluate(v._replace(b=0)), z)
             rev = m.evaluate(v.flip())
-            equal(rev.dc, z.dc.flip())
-            equal(rev.charge, z.charge.flip())
+            equal((rev.dc,rev.charge), (z.dc.flip(),z.charge.flip()))
             equal(rev.d_id, tuple(-a for a in z.d_id.flip()))
             comp = mirror.evaluate(Pins(*(1-x for x in v)))
             equal(comp.dc, tuple(-a for a in z.dc))
             equal(comp.charge, tuple(-a*mirror.cg/m.cg for a in z.charge))
             if z.d_charge is None:
                 equal(z.overdrive, 0)
-                try:
-                    z.jacobian()
-                except ValueError:
-                    pass
-                else:
-                    raise AssertionError(z)
+                try: z.jacobian()
+                except ValueError: pass
+                else: raise AssertionError(z)
                 equal(z.jacobian(cutoff_tangent=True), (ZERO,)*4)
             else:
                 grad = z.jacobian()
@@ -174,8 +163,7 @@ def device_checks():
                 equal(rev.d_charge, tuple(z.d_charge[i].flip() for i in (0,2,1,3)))
             for i in range(5):
                 sl = m.channel_by_drop(v, Q(i,4))
-                equal(0 <= sl.xi <= 1, True)
-                equal(sl.y, m.length*sl.xi)
+                equal((0<=sl.xi<=1,sl.y), (True,m.length*sl.xi))
                 if sl.speed is None:
                     equal((z.region, i), (SATURATION,4))
                 else:
@@ -208,26 +196,23 @@ def time_checks():
           (CORE_HZ,6_000_000_000,4_500_000_000,112_500_000_000))
     equal((SLEW, FULL_RAMP), (15*DT,25*DT))
     for lane in CORE,MEMORY_6,MEMORY_4_5,LINK:
-        equal(lane.at(0), VM)
-        equal(lane.at(lane.slew/2), HIGH)
-        equal(lane.at(-lane.slew/2), LOW)
+        for k,y in enumerate((LOW,VM,HIGH),-1): equal(lane.at(k*lane.slew/2),y)
         for i in range(7):
             equal(lane.phase(i,7).at(2*i*lane.ui/7), VM)
     nmos = v7(1,matched=False)
     prev = None
     charge = 0
-    flat = Q(2,3)*nmos.cg*(VDD-nmos.threshold)
-    plateau = Q(2,3)*nmos.cg/FULL_RAMP
+    scale = Q(2,3)*nmos.cg
+    flat, plateau = scale*(VDD-nmos.threshold), scale/FULL_RAMP
     for k in range(1001):
         t = DT*k
-        equal(CORE.at(t+PERIOD*(2**65+17)),CORE.at(t))
-        equal(CORE.at(t+PERIOD/2),VDD-CORE.at(t))
+        center = CORE.at(t)
+        equal(CORE.at(t+PERIOD*(2**65+17)),center)
+        equal(CORE.at(t+PERIOD/2),VDD-center)
         v = edge(t,0,0,1) if k<500 else edge(t,500*DT,1,0)
         z = nmos.evaluate(Pins(v,1,0))
         disp,total = z.transient(prev)
-        equal(sum(total),0)
-        equal(sum(z.charge),0)
-        equal(sum(disp),0)
+        for row in total,z.charge,disp: equal(sum(row),0)
         charge += disp.g*DT
         equal(charge,z.charge.g)
         if k<9 or k>517:
@@ -238,8 +223,7 @@ def time_checks():
         else:
             slope = plateau if k<=25 else -plateau
             equal(disp.g,slope/4 if k in (9,517) else slope)
-        equal(disp.d*5,-2*disp.g)
-        equal(disp.s*5,-3*disp.g)
+        equal((disp.d*5,disp.s*5),(-2*disp.g,-3*disp.g))
         prev = z
     equal(charge,0)
     return 1001

@@ -3,15 +3,10 @@ from fractions import Fraction as Q
 from typing import NamedTuple, Optional
 
 
-PS = Q(1, 10**12)
-NM = Q(1, 10**9)
-FF = Q(1, 10**15)
+PS, NM, FF = Q(1, 10**12), Q(1, 10**9), Q(1, 10**15)
 EPSILON_0 = Q('8.8541878128e-12')
-VSS = Q(0)
-VDD = Q(1)
-VM = Q(1, 2)
-LOW = Q(1, 5)
-HIGH = Q(4, 5)
+VSS, VDD, VM = Q(0), Q(1), Q(1, 2)
+LOW, HIGH = Q(1, 5), Q(4, 5)
 CORE_HZ = 3_000_000_000
 TICKS = 1000
 PERIOD = Q(1, CORE_HZ)
@@ -38,6 +33,12 @@ def positive(x):
     if x <= 0:
         raise ValueError(x)
     return x
+
+
+def _exact(obj, required, signed):
+    for fields, convert in ((required, positive), (signed, rational)):
+        for key in fields.split():
+            object.__setattr__(obj, key, convert(getattr(obj, key)))
 
 
 class Pins(NamedTuple):
@@ -127,9 +128,7 @@ class Mos:
     def __post_init__(self):
         if type(self.p) is not int or self.p not in (-1, 1):
             raise ValueError(self.p)
-        for k in ('width', 'mobility', 'length', 'oxide', 'eps_r'):
-            object.__setattr__(self, k, positive(getattr(self, k)))
-        object.__setattr__(self, 'threshold', rational(self.threshold))
+        _exact(self, 'width mobility length oxide eps_r', 'threshold')
         if self.threshold < 0:
             raise ValueError(self.threshold)
 
@@ -148,33 +147,28 @@ class Mos:
     def evaluate(self, pins):
         g, d, s, b = map(rational, pins)
         p = self.p
-        left = p*(g-s)-self.threshold
-        right = p*(g-d)-self.threshold
-        m = max(left, right)
-        swapped = p*(d-s) < 0
+        left, right = p*(g-s)-self.threshold, p*(g-d)-self.threshold
+        swapped = left < right
+        m = right if swapped else left
         if m <= 0:
             return Point(CUTOFF, swapped, m, Q(1), VSS, VSS, VSS, ZERO, ZERO, ZERO,
                          None if m == 0 else (ZERO,)*4)
         u, v = max(left, VSS), max(right, VSS)
-        n = min(u, v)
-        region = SATURATION if n == 0 else TRIODE
-        current = p*self.k*channel_current(u, v)
-        grad = Pins(self.k*(u-v), self.k*v, -self.k*u)
+        n, t, k, cg = min(u, v), u+v, self.k, self.cg
+        current = p*k*channel_current(u, v)
+        grad = Pins(k*(u-v), k*v, -k*u)
 
-        t = u+v
-        scale = self.cg*2/15
+        scale = 2*cg/(15*t**3)
         def end(a, b):
-            qa = -p*scale*drain_polynomial(a, b)/t**2
-            da = scale*gradient_u(a, b)/t**3
-            db = scale*gradient_v(a, b)/t**3
-            return qa, Pins(-da-db, db, da)
+            da, db = scale*gradient_u(a, b), scale*gradient_v(a, b)
+            return -p*scale*t*drain_polynomial(a, b), Pins(-da-db, db, da)
 
         qd, jd = end(u, v)
         qs, js = end(v, u)
         js = js.flip()
-        qg = p*self.cg*2*(u*u+u*v+v*v)/(3*t)
+        qg = p*cg*2*(u*u+u*v+v*v)/(3*t)
         jg = Pins(*(-a-b for a, b in zip(jd, js, strict=True)))
-        return Point(region, swapped, m, n/m, self.k*(m-n), self.k*n, current*(d-s),
+        return Point(TRIODE if n else SATURATION, swapped, m, n/m, k*(m-n), k*n, current*(d-s),
                      Pins(VSS, current, -current), Pins(qg, qd, qs), grad, (jg, jd, js, ZERO))
 
     def channel_by_drop(self, pins, fraction):
@@ -186,19 +180,16 @@ class Mos:
         source = v.d if z.swapped else v.s
         if z.region == CUTOFF:
             return Channel(f, f*self.length, source, VSS, VSS, VSS, (v.g-source)/self.oxide)
-        u = z.overdrive
-        a = min(abs(v.d-v.s), u)
-        xi = f*(2*u-a*f)/(2*u-a)
-        w = u-f*a
-        potential = source+self.p*f*a
+        u, a = z.overdrive, z.overdrive*(1-z.eta)
+        w, potential = u-f*a, source+self.p*f*a
+        xi = f*(u+w)/(2*u-a)
         field = -self.p*a*(2*u-a)/(2*self.length*w) if w else None
         speed = self.mobility*abs(field) if w else None
         return Channel(xi, xi*self.length, potential, -self.p*self.cox*w, field, speed,
                        (v.g-potential)/self.oxide)
 
 
-UNIT_N = Q(13,20)
-UNIT_L = Q(3,20)
+UNIT_N, UNIT_L = Q(13,20), Q(3,20)
 
 
 def dimensions(kind, width, length):
@@ -243,8 +234,7 @@ class Capacitor:
     voltage: Q = VSS
 
     def __post_init__(self):
-        object.__setattr__(self, 'c', positive(self.c))
-        object.__setattr__(self, 'voltage', rational(self.voltage))
+        _exact(self, 'c', 'voltage')
 
     @property
     def charge(self):
@@ -283,9 +273,7 @@ class Lane:
     delay: Q = VSS
 
     def __post_init__(self):
-        object.__setattr__(self, 'rate', positive(self.rate))
-        object.__setattr__(self, 'slew', positive(self.slew))
-        object.__setattr__(self, 'delay', rational(self.delay))
+        _exact(self, 'rate slew', 'delay')
         if self.ramp > self.ui or type(self.pattern) is not str or not self.pattern or set(self.pattern)-set('01'):
             raise ValueError(self)
 
@@ -302,11 +290,10 @@ class Lane:
         return self.rate/2
 
     def at(self, time):
-        t = rational(time)-self.delay
-        i = (t+self.ui/2)//self.ui
-        n = len(self.pattern)
+        ui, ramp, n = self.ui, self.ramp, len(self.pattern)
+        i, offset = divmod(rational(time)-self.delay+ui/2, ui)
         a, b = int(self.pattern[(i-1) % n]), int(self.pattern[i % n])
-        return edge(t, i*self.ui-self.ramp/2, a, b, self.ramp)
+        return edge(offset, (ui-ramp)/2, a, b, ramp)
 
     def phase(self, index, count):
         if type(index) is not int or type(count) is not int or not 0 <= index < count:
@@ -326,12 +313,11 @@ def cpu_pins(step, previous, instruction):
     for op in (previous, instruction):
         if type(op) is not int or not 0 <= op < 256:
             raise ValueError(op)
-    t = step*DT
-    phase = (t-RISE_TICK*DT) % PERIOD
-    reset = edge(t, FETCH_TICK*DT+ROM_DELAY, 1, 0)
-    mix = VDD if phase <= READ_TICK*DT else edge(phase, READ_TICK*DT+ROM_DELAY, 0, 1)
+    phase = (step-RISE_TICK) % TICKS
+    reset = edge((step-FETCH_TICK)*DT, ROM_DELAY, 1, 0)
+    mix = VDD if phase <= READ_TICK else edge((phase-READ_TICK)*DT, ROM_DELAY, 0, 1)
     word = tuple((1-mix)*((previous >> i) & 1)+mix*((instruction >> i) & 1) for i in range(8))
-    return CORE.at(phase), reset, *word
+    return CORE.at(phase*DT), reset, *word
 
 
 @dataclass(frozen=True)
@@ -351,8 +337,7 @@ class Branch:
     conductance: Q = VSS
 
     def __post_init__(self):
-        for k in ('capacitance', 'conductance'):
-            object.__setattr__(self, k, rational(getattr(self, k)))
+        _exact(self, '', 'capacitance conductance')
         if self.a == self.b or min(self.capacitance, self.conductance) < 0:
             raise ValueError(self)
 
@@ -368,15 +353,12 @@ class Nodal:
 
 def assemble(fets, branches, voltages, previous=None, dt=DT):
     v = tuple(map(rational, voltages))
-    if not v:
-        raise ValueError(v)
     n = len(v)
+    if not n:
+        raise ValueError(v)
     h = VSS if previous is None else 1/positive(dt)
-    q = [VSS]*n
-    i = [VSS]*n
-    j = {}
-    heat = VSS
-    threshold = []
+    q, i = [VSS]*n, [VSS]*n
+    j, heat, threshold = {}, VSS, []
 
     def add(row, col, value):
         if value:
@@ -404,11 +386,12 @@ def assemble(fets, branches, voltages, previous=None, dt=DT):
     for e in branches:
         validate((e.a, e.b))
         voltage = v[e.a]-v[e.b]
-        heat += e.conductance*voltage**2
+        dq, di = e.capacitance*voltage, e.conductance*voltage
+        heat += di*voltage
         y = e.conductance+h*e.capacitance
-        for row, col in ((e.a, e.b), (e.b, e.a)):
-            q[row] += e.capacitance*(v[row]-v[col])
-            i[row] += e.conductance*(v[row]-v[col])
+        for row, col, qr, ir in ((e.a, e.b, dq, di), (e.b, e.a, -dq, -di)):
+            q[row] += qr
+            i[row] += ir
             add(row, row, y)
             add(row, col, -y)
     if previous is not None:
@@ -433,15 +416,13 @@ class Equations:
         storage = rational(storage)
         if storage < 0:
             raise ValueError(storage)
-        internal = sorted(circuit.nodes-set(circuit.inputs))
-        labels = (*internal, *circuit.inputs)
+        labels = (*sorted(circuit.nodes-set(circuit.inputs)), *circuit.inputs)
         indices = {name: i for i, name in enumerate(labels)}
         ground = indices[circuit.lo]
         shunt = [VSS]*ground
         devices = []
         for p,d,g,s,b,scale,span in transistors(circuit):
-            model = geometry(p,scale,span,matched)
-            devices.append(Fet(model, *(indices[node] for node in (g, d, s, b))))
+            devices.append(Fet(geometry(p,scale,span,matched), indices[g], indices[d], indices[s], indices[b]))
             for x in (indices[d], indices[s]):
                 if x < ground:
                     shunt[x] += scale*storage

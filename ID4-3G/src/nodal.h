@@ -13,18 +13,14 @@ typedef struct {int p,w,d,g,s,dg,ds,gs;} Device;
 #include "../circuits/id4.h"
 #endif
 
-typedef struct {
-    double x,y,z;
-    double id,qd,qg,qs,w;
-    double qdd,qdg,qds,qgd,qgg,qgs,qsd,qsg,qss;
-    double idd,idg,ids;
-} Bias;
+typedef struct {double x,y,z,h,id,qd,qg,qs,w,dd,dg,ds,gd,gg,gs,sd,sg,ss;} Bias;
+typedef struct {int dg,ds,gs;bool off;} Link;
 typedef struct {
     double v[NC],load[NC],r[NC],q[NC],q0[NC],dx[NN?NN:1];
     double d[NC],u[NZ+1],l[NZ+1];
     int worst;
     Bias stamp[NF?NF:1];
-    struct {int dg,ds,gs;} link[NF?NF:1];
+    Link link[NF?NF:1];
     IdealMos models[ND?ND:1];
     double kcl,gauss,heat,peak,peak_q,input,work;
     uint64_t solves,updates;
@@ -47,8 +43,7 @@ static bool setup(Circuit *a,double cap,int matched){
     memset(a,0,sizeof *a);
     for(int j=0;j<ND;j++){
         Geometry g=geometry[j];
-        double width=matched?750.:(g.p<0?1000.:500.);
-        double mu=matched?.03:(g.p<0?.0225:.045);
+        double width=matched?750.:g.p<0?1000.:500.,mu=matched?.03:g.p<0?.0225:.045;
         if(!ideal_mos(&a->models[j],g.p,g.width*width*1.e-9,g.length*100.e-9,2.e-9,3.9,mu,.35))return false;
     }
     for(int j=0;j<NF;j++){
@@ -57,10 +52,9 @@ static bool setup(Circuit *a,double cap,int matched){
 #ifndef V7_COMPACT_LAYOUT
         if(net[j].p!=geometry[w].p)return false;
 #endif
-        a->link[j].dg=slot(d,g);
-        a->link[j].ds=slot(d,s);
-        a->link[j].gs=slot(g,s);
-        if(a->link[j].dg<0||a->link[j].ds<0||a->link[j].gs<0)return false;
+        Link k={slot(d,g),slot(d,s),slot(g,s),true};
+        if(k.dg<0||k.ds<0||k.gs<0)return false;
+        a->link[j]=k;
         a->stamp[j].x=NAN;
         if(d<NN)a->load[d]+=cap*geometry[w].width;
         if(s<NN)a->load[s]+=cap*geometry[w].width;
@@ -73,19 +67,25 @@ static bool setup(Circuit *a,double cap,int matched){
     return true;
 }
 
-static bool update(Circuit *a,int j){
+static bool update(Circuit *a,int j,double h){
     Bias *b=a->stamp+j;
     double x=a->v[net[j].d],y=a->v[net[j].g],z=a->v[net[j].s];
-    if(b->x==x&&b->y==y&&b->z==z)return true;
+    if(b->x==x&&b->y==y&&b->z==z&&b->h==h)return true;
     const IdealMos *m=&a->models[net[j].w];
     IdealPins in={y,x,z,0.};
     IdealPoint t;
-    IdealMatrix c={0};
-    if(!ideal_eval(m,in,&t))return false;
-    if(t.overdrive>0.&&!ideal_charge_gradient(m,in,&c))return false;
-    *b=(Bias){x,y,z,t.dc.d*1e3,t.q.d*1e15,t.q.g*1e15,t.q.s*1e15,t.heat*1e3,
-        c.d.d*1e15,c.d.g*1e15,c.d.s*1e15,c.g.d*1e15,c.g.g*1e15,c.g.s*1e15,c.s.d*1e15,c.s.g*1e15,c.s.s*1e15,
-        t.dId.d*1e3,t.dId.g*1e3,t.dId.s*1e3};
+    IdealMatrix c;
+    if(!ideal_eval(m,in,&t)||(t.overdrive>0.&&!ideal_charge_gradient(m,in,&c)))return false;
+    a->link[j].off=t.overdrive<=0.;
+    if(a->link[j].off){
+        b->x=x;b->y=y;b->z=z;b->h=h;
+        return true;
+    }
+    double d=t.dId.d*1e3,g=t.dId.g*1e3,s=t.dId.s*1e3;
+    *b=(Bias){x,y,z,h,t.dc.d*1e3,t.q.d*1e15,t.q.g*1e15,t.q.s*1e15,t.heat*1e3,
+        d+h*(c.d.d*1e15),g+h*(c.d.g*1e15),s+h*(c.d.s*1e15),
+        h*(c.g.d*1e15),h*(c.g.g*1e15),h*(c.g.s*1e15),
+        h*(c.s.d*1e15)-d,h*(c.s.g*1e15)-g,h*(c.s.s*1e15)-s};
     return true;
 }
 
@@ -107,20 +107,19 @@ static bool assemble_id4(Circuit *a,double h){
 #ifdef _OPENMP
 #pragma omp parallel for schedule(static) reduction(|:failed) num_threads(4)
 #endif
-    for(int j=0;j<NF;j++)failed|=!update(a,j);
+    for(int j=0;j<NF;j++)failed|=!update(a,j,h);
     if(failed)return false;
     for(int j=0;j<NF;j++){
+        if(a->link[j].off)continue;
         const Bias *b=a->stamp+j;
         int d=net[j].d,g=net[j].g,s=net[j].s;
         a->r[d]+=b->id;a->r[s]-=b->id;
         a->q[d]+=b->qd;a->q[g]+=b->qg;a->q[s]+=b->qs;
         heat+=b->w;
-        a->d[d]+=b->idd+h*b->qdd;
-        a->d[g]+=h*b->qgg;
-        a->d[s]+=h*b->qss-b->ids;
-        cross(a,d,g,a->link[j].dg,b->idg+h*b->qdg,h*b->qgd);
-        cross(a,d,s,a->link[j].ds,b->ids+h*b->qds,h*b->qsd-b->idd);
-        cross(a,g,s,a->link[j].gs,h*b->qgs,h*b->qsg-b->idg);
+        a->d[d]+=b->dd;a->d[g]+=b->gg;a->d[s]+=b->ss;
+        cross(a,d,g,a->link[j].dg,b->dg,b->gd);
+        cross(a,d,s,a->link[j].ds,b->ds,b->sd);
+        cross(a,g,s,a->link[j].gs,b->gs,b->sg);
     }
     for(int j=0;j<NR;j++){
         const Branch *b=branches+j;
@@ -199,7 +198,7 @@ static bool id4_solve(Circuit *a,double h){
         }
         if(!eliminate(a))return false;
         double m=.3;
-        for(int i=0;i<NN;i++)m=fmax(m,fabs(a->dx[i]));
+        for(int i=0;i<NN;i++)if(fabs(a->dx[i])>m)m=fabs(a->dx[i]);
         double scale=.3/m;
         for(int i=0;i<NN;i++)a->v[i]+=a->dx[i]*scale;
     }

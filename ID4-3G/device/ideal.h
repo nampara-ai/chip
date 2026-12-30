@@ -91,10 +91,9 @@ static inline bool ideal_charge_gradient(const IdealMos *m,IdealPins v,IdealMatr
     bool rev=a<b;
     double e=rev?(a>0.?a/b:0.):(b>0.?b/a:0.);
     double t=1.+e,f=(2./15.)*m->cg/(t*t*t);
-    double dd=f*e*((3.*e+9.)*e+8.);
-    double ds=f*((2.*e+6.)*e+2.);
-    double sd=f*e*((2.*e+6.)*e+2.);
-    double ss=f*((8.*e+9.)*e+3.);
+    double a12=(2.*e+6.)*e+2.;
+    double dd=f*e*((3.*e+9.)*e+8.),ds=f*a12;
+    double sd=f*e*a12,ss=f*((8.*e+9.)*e+3.);
     IdealPins d=rev?(IdealPins){-sd-ss,ss,sd,0.}:(IdealPins){-dd-ds,dd,ds,0.};
     IdealPins s=rev?(IdealPins){-dd-ds,ds,dd,0.}:(IdealPins){-sd-ss,sd,ss,0.};
     IdealPins g={-d.g-s.g,-d.d-s.d,-d.s-s.s,0.};
@@ -144,8 +143,7 @@ static inline bool ideal_drive(IdealDrive *out,const IdealMos *m,IdealPins rails
 }
 
 static inline double ideal_edge(double phase,enum IdealShape shape){
-    if(phase<=0.)return 0.;
-    if(phase>=1.)return 1.;
+    if(phase<=0.||phase>=1.)return phase>=1.;
     return shape==IDEAL_LINEAR?phase:.5*(1.-cos(acos(-1.)*phase));
 }
 
@@ -175,21 +173,19 @@ static inline size_t ideal_bias_count(const IdealDrive *d){
 }
 
 static inline bool ideal_compile(const IdealDrive *d,IdealBias *table,size_t count){
-    if(!d||!table||!count||ideal_bias_count(d)!=count)return false;
+    if(!table||!count||ideal_bias_count(d)!=count)return false;
     for(size_t i=0;i<count;i++)if(!ideal_bias(d,i/d->steps,(uint32_t)(i%d->steps),table+i))return false;
     return true;
 }
 
 static inline bool ideal_at(const IdealDrive *d,const IdealBias *table,size_t count,const char *bits,
         size_t n,uint64_t step,const IdealBias **out){
-    if(!d||!table||!out||!d->steps||!count||count!=ideal_bias_count(d)||(!bits&&n))return false;
+    if(!table||!out||!count||count!=ideal_bias_count(d)||(!bits&&n))return false;
     uint64_t k=step/d->steps;
-    size_t pair=0;
-    if(d->mode!=IDEAL_CLOCK){
-        if((k<n&&bits[k]!='1'&&bits[k]!='0')||(k>0&&k-1<n&&bits[k-1]!='1'&&bits[k-1]!='0'))return false;
-        pair=(k<n&&bits[k]=='1');
-        if(d->mode==IDEAL_NRZ&&k>0&&k-1<n&&bits[k-1]=='1')pair+=2;
-    }
+    if(d->mode==IDEAL_CLOCK)n=0;
+    unsigned curr=k<n?(unsigned)(bits[k]-'0'):0,prev=k&&k<=n?(unsigned)(bits[k-1]-'0'):0;
+    if((curr|prev)>1)return false;
+    size_t pair=d->mode==IDEAL_NRZ?2*prev+curr:curr;
     *out=table+pair*d->steps+step%d->steps;
     return true;
 }

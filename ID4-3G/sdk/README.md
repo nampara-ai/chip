@@ -1,0 +1,221 @@
+# ID4-3G · SDK field guide
+
+**[112 components](Parts.md) · [Machine index](catalog.json) · [Circuit](../circuits/id4.h) · [Offline instrument](../Virtual-Chip-7.html)**
+
+ID4-3G is a programmable four-bit processor built from a network of ideal MOSFETs. The program supplies voltages at the instruction pins. The circuit determines its next address, register values, flags and memory contents.
+
+| To find | Start here | Follow through |
+|---|---|---|
+| A part or builder | [Parts](Parts.md) | Signature, electrical contract, implementation and fixture |
+| A particular transistor | [Device lookup](#device-lookup) | Macro invocation, terminal names, model and functional unit |
+| A voltage or current | [Electrical model](#electrical-model) | [Exact reference](../ledger/physics.py), [C evaluator](../device/ideal.h), [assembly](../src/nodal.h) |
+| A bad instruction | [Clock and state](#clock-and-state) | [Bus](../cpu_bus.h), [capture](../cpu_mna.c), [independent instruction reference](../verify/id4.py) |
+| A change to the design | [Release practice](#release-practice) | Regeneration, independent checks and recovery |
+
+## First run
+
+Start in `ID4-3G/`. For an offline run, open the bundled HTML file in a browser with WebAssembly. The source build uses C17, the system math library, Make and CPython 3.11 or newer. The following shell commands use a Unix shell.
+
+```sh
+make id4
+printf '\227\244\021' | build/cpu_mna --rom - --cycles 3 --csv run.csv
+```
+
+The three bytes are `97 A4 11`. They load 7 into R0, copy R0 into R1, then add R1 to R0. The final R0 is E in hexadecimal. R1 remains 7. The packed register word is 126 in decimal. N and V are set because the signed sum exceeds +7. The CSV contains 3,356 samples including the reset prefix. Per-cycle records and a summary go to standard error.
+
+### Build a part
+
+```python
+from ledger import Circuit, kit, check
+
+c = Circuit('example')
+x = c.input('x')
+c.output('y', kit['inverter'](c, x), load=2)
+for level in (0, 1, 0):
+    c.test({'x': level}, {'y': 1-level})
+for matched in (True, False):
+    print(check(c, matched))
+```
+
+Declare every input before adding samples. A scalar input returns a node name. An explicit width returns a list, with the least significant bit first. Output loads use femtofarads. Unspecified inputs retain their last target. Use `analog` for voltages and a pair of inclusive bounds for an expected scalar. Sample durations are positive multiples of 1/3 ps. An ordinary digital expectation accepts low at or below 0.2 V and high at or above 0.8 V.
+
+```sh
+python3 -B -m tools.atlas inverter
+python3 -B -m ledger check inverter --nominal
+python3 -B -m ledger model inverter > model.json
+python3 -B -m ledger emit inverter > example.c
+cc -std=c17 -O3 -ffp-contract=off example.c -lm -o example
+python3 -B -m ledger vectors inverter | ./example --trace > example.csv
+```
+
+A component name resolves to its complete test fixture. Several components can share one fixture. `model` describes the exact equations. `emit` writes self-contained C. `vectors` emits each duration in ticks followed by input targets in declaration order. Use `python3 -B -m ledger emit id4` to export the full ROM-driven processor. The catalog's `id4_execute` fixture tests the combinational transition separately.
+
+## Device lookup
+
+```sh
+python3 -B -m tools.atlas M1028
+python3 -B -m tools.atlas --net RAM0_0
+python3 -B -m tools.atlas --devices > devices.jsonl
+```
+
+Each device ID is the zero-based position in the expanded netlist, with at least four digits. M1028 is the NMOS pull-down at RAM0_0. Its gate is n487 and its source and bulk connect to VSS. Find the listed `line` in [id4.h](../circuits/id4.h), then the `definition` and zero-based `offset` in that macro. A literal record points directly to its own line. Line numbers start at 1. Use the source hashes in [catalog.json](catalog.json) to identify the exact revision. Device ordinals and macro names are local to that topology.
+
+Each `path` is a call chain of function names and one-based source lines inside [tools/id4.py](../tools/id4.py). Follow M1028 from `build` to `memory` to the pull-down in `inv`. Run `--net RAM0_0` to see all seven devices touching that node. Use `--net n487` to follow the feedback path through the other inverter. Bulk labels describe the rail convention. The C solver can supply zero at the isolated body for either polarity because current, charge and the derivatives are independent of its potential.
+
+A record is `[m,d,g,s]`. The first index selects the geometry table. The others index the drain, gate and source in `labels`. Polarity selects the isolated body connection. Nodes 0 through NN−1 are unknowns. The remaining nodes are prescribed boundary voltages. The full processor has 1,003 unknowns and 13 driven nodes, including two rails, CLK, CLKB, RESET and eight instruction pins.
+
+### How the compressed circuit expands
+
+1. [Net.build](../tools/id4.py) emits devices in their physical connection order. The compiler keeps this order through every subsequent step.
+2. The compiler examines windows of 28, 24, 16, 12, 8, 6, 4 and 2 devices. It preserves each geometry index and names each distinct terminal by first appearance. Two windows match when they have the same model sequence and the same equality relations between terminals.
+3. For a shape with at least six nonoverlapping occurrences, a macro stores the pattern once. Any terminal with the same node number in every instance becomes a literal. Each invocation supplies the remaining node numbers in first-use order. A window can cross functional units. Its meaning comes from its expanded records.
+4. The C preprocessor restores the original ordered array. Each occurrence has its own device stamp. Connected terminals share a node voltage. Each node retains the sum of its terminal and capacitor charges at the last accepted step. [The indexer](../tools/atlas.py) independently substitutes every macro argument and compares every resulting record with the circuit builder.
+5. Public `ledger.emit(c)` retains the legacy layout for existing header consumers. `ledger.source(c)` emits an entire translation unit. The compact form derives the sparse matrix locations at setup. Binary initial values can occupy bytes. Nonbinary initial conditions retain double precision.
+
+## Electrical model
+
+### Terminals and units
+
+The rational reference uses SI units. The C evaluator also uses SI units. The solver uses V, ps, mA, fC, fF, mS, mW and fJ. Thus 1 fC/ps is 1 mA and 1 V·fC is 1 fJ. The trace converts current to amperes and charge to coulombs. A positive terminal current enters the device. C and Python terminal tuples use gate, drain, source, body. Net records use the order given above.
+
+| Geometry at unit drive | NMOS width | PMOS width | NMOS mobility | PMOS mobility |
+|---|---:|---:|---:|---:|
+| Matched | 750 nm | 750 nm | 0.030 | 0.030 |
+| Nominal | 500 nm | 1,000 nm | 0.045 | 0.0225 |
+
+Mobility is in m²/(V·s). The reference length is 100 nm, oxide thickness 2 nm, relative permittivity 3.9 and threshold magnitude 0.35 V. Width scales with drive. Each internal source or drain attachment adds 0.1 fF times its width scale to ground by default. A shared diffusion node accumulates all its attachments. Explicit capacitors can also couple two moving nodes.
+
+### One equation for both directions
+
+Let $p=+1$ for NMOS and $p=-1$ for PMOS. Let $C_{ox}=\epsilon_0\epsilon_r/t_{ox}$, $C_g=C_{ox}WL$ and $k=\mu C_{ox}W/L$. Define the clipped source and drain overdrives
+
+$$u=\max(0,p(V_G-V_S)-V_T),\quad v=\max(0,p(V_G-V_D)-V_T).$$
+
+The nominal drain current is $I_D=pk(u^2-v^2)/2$. Source current is its opposite. Gate and bulk DC currents vanish. Channel heat is $I_D(V_D-V_S)$. Swapping source and drain exchanges the two overdrives. Both zero means cutoff, one positive means saturation, and both positive means triode. The C implementation uses a region-specific factorization to control rounding.
+
+For $u+v>0$, define $P(a,b)=2a^3+4a^2b+6ab^2+3b^3$. The Ward-Dutton partition is
+
+$$Q_D=-\frac{2p C_g P(u,v)}{15(u+v)^2},\quad Q_S=-\frac{2p C_g P(v,u)}{15(u+v)^2},\quad Q_G=-(Q_D+Q_S),\quad Q_B=0.$$
+
+The exact evaluator uses the common factor $2 C_g/[15(u+v)^3]$ in the charge derivatives. Multiplying by $u+v$ gives the partition coefficient. It computes $Q_G$ independently as $2p C_g(u^2+uv+v^2)/[3(u+v)]$ so that the charge sum also checks the partition. It detects source reversal by comparing the two **unclipped** overdrives. Their difference is $p(V_D-V_S)$.
+
+For the active channel let $m=\max(u,v)$, $\eta=\min(u,v)/m$ and $a=m(1-\eta)$. In `channel_by_drop`, an input fraction $f$ of the channel voltage drop corresponds to local overdrive $w=m-fa$ and position $y/L=f(m+w)/(2m-a)$. At saturation this parametrizes the conducting segment up to pinch-off. The ideal field and carrier speed are singular at $w=0$ and the exact model returns `None` for both.
+
+At cutoff all channel charges vanish. At the exact onset of inversion the charge derivative can be undefined. The rational model reports that boundary explicitly. The transient solver uses the cutoff tangent there. The isolated body has zero body effect. This model omits leakage, velocity saturation, process variation and distributed interconnect parasitics. Internal nodes can overshoot the rails during charge redistribution. The solver preserves those excursions.
+
+### From charge to a clocked circuit
+
+For each unconstrained node $i$, backward Euler solves
+
+$$r_i=\sum I_{i,DC}(V)+h[Q_i(V)-Q_i^{old}]=0,\qquad h=1/\Delta t.$$
+
+DC initialization uses $h=0$. The processor solves the DC operating point. A generic fixture assembles its declared initial voltages once to seed charge history. A changed fixture target ramps from the present voltage to the new target over 25 ticks. A locked clock overrides that input ramp. A resistor contributes $G(V_i-V_j)$ and a capacitor contributes $C(V_i-V_j)$ to current and charge respectively, with an opposite contribution at the other terminal. The local Jacobian in drain, gate, source order uses $s=(1,0,-1)$ and
+
+$$J_{ij}=s_i\,10^3\,\frac{\partial I_D}{\partial V_j}+h\,10^{15}\,\frac{\partial Q_i}{\partial V_j}.$$
+
+Here the derivatives use SI values and the numerical value of $h$ uses inverse picoseconds. The DC and charge terms are recomputed when their arguments change. A zero channel stamp still leaves the previous accepted charge in the node equation. The previous charge changes only after convergence.
+
+[Ordering](../tools/order.py) minimizes the product of current row and column degrees with degree sum and label as tie breakers. Eliminating a node connects its remaining neighbors. `head[i]:head[i+1]` identifies the sorted column indices for row i above the diagonal. Opposing matrix entries share a position in separate upper and lower arrays. Tied terminals accumulate on the diagonal. Driven pins contribute to the residual through known voltages.
+
+The Newton solve uses at most 24 assemblies per tick. It rejects a nonfinite or tiny pivot below $10^{-18}$ mS in magnitude and limits the largest voltage correction to 0.3 V. Acceptance requires a maximum internal residual of $5\times10^{-13}$ A. The energy balance per accepted step is the work supplied by VDD and input pins, less dissipated heat and $\sum_i V_i\Delta Q_i$. The charge-work term uses the endpoint voltage. It differs from the change in stored capacitor energy for a finite time step.
+
+## Reading the compact forms
+
+| Name | How to expand it |
+|---|---|
+| [`_pins`, `_bench`](../blocks/core.py) | Read a pin list left to right. A bare name is a scalar and `a:4` creates four pins unless a common width is supplied. The fixture calls the builder with these inputs and binds output groups in declaration order. |
+| [`_tree`](../blocks/arithmetic.py) | Combine adjacent pairs per level. An unmatched last member advances unchanged. This preserves gate order and the depth of every path. |
+| [`_chain`](../blocks/arithmetic.py) | At stage i use propagate P, generate G and incoming carry C. A half adder computes P XOR C and P AND C. The next carry is G OR (P AND C). An incrementer has G = 0 and starts with C = 1. |
+| [`_capture`](../blocks/control.py) | Each D input receives active AND mux(select, step, data). The step input can hold the old bit or advance a counter. Reset suppresses the D input through active. |
+| [`Bias`](../src/nodal.h) | One stamp per device. The key is the exact tuple (drain voltage, gate voltage, source voltage, inverse timestep). Geometry is fixed for its lifetime. The payload holds current, three charges, heat and the nine Jacobian entries. |
+| [`Link`](../src/nodal.h) | Indices dg, ds and gs identify pairs of off-diagonal entries. The off bit suppresses the current stamp at cutoff. Stored charge from the preceding step still enters the residual. Independent stamps can run in parallel. The reduction follows device order. |
+| [`Reading`](../cpu_mna.c) | A bit vector and its minimum analog distance from the decision voltage. Capture uses both. |
+| [`ite`](../verify/boolean.py) | A binary decision diagram selects between two functions. Equal branches collapse. Each variable and ordered branch pair has one node. Caching the triple of condition and two choices reuses the decision. |
+
+### The switch test in 193 bit planes
+
+[The switch verifier](../tests/switch_id4.py) packs one test into 193 bits. In ascending order the fields have widths 8, 1, 28, 64, 28 and 64 for instruction, reset, previous registers including PC and flags, previous RAM, expected registers and expected RAM. Each column becomes an integer containing the same bit from every test. Gates operate on these integers in parallel. The analog solver independently advances time.
+
+A tile pads up to 256 rows of 256 bits with zeroes. Bit (row r, column c) has address $256r+c$. For $s=1,2,4,8,16,32,64,128$, swap the corresponding row and column bits of that address. A pair with the row bit clear and column bit set has separation $255s$. The division in `_swaps` creates the repeating mask for the lower member of every such pair. XOR identifies unequal bits and flips both members when needed. Eight passes send every address to $256c+r$. Discard the unused planes and concatenate tiles in input order.
+
+## Clock and state
+
+The model advances 1,000 integer ticks per 3 GHz period. A tick is 1/3 ps. The 50% crossings occur at ticks 250 and 750 modulo 1,000. A 25-tick linear ramp spans 15 ticks from 20% to 80%, or 5 ps. `phase_at` sets phase zero at the rising midpoint.
+
+| Event | Timing | Observation |
+|---|---|---|
+| Reset capture | Tick 355 | PC, flags and four registers must read zero. SRAM starts at zero on a cold boot. RESET preserves SRAM. |
+| Reset release | Ticks 400 through 425 | RESET ramps from 1 V to 0 V |
+| ROM transition | Phase 150 through 175 | The external 256-byte image drives the next instruction |
+| Readiness check | Phases 106 through 987 | The solver watches the 28 next-state pins and RAM levels |
+| Instruction capture | Tick 355 + 1,000 × n, n ≥ 1 | Captured PC, registers and flags must agree with the prepared state |
+
+The decision boundary is 0.5 V. Capture requires a distance of at least 0.3 V from that boundary. The reported `margin_V` subtracts 0.3 V from the minimum captured distance. The initial `data_ready_ps` corresponds to phase 106. A change on the 28 next-state bits or a margin violation on those bits or in RAM moves the timestamp to the following tick. A RAM transition by itself leaves the timestamp unchanged. This represents modeled timing. Wall-clock throughput depends on the host.
+
+[Locked lanes](../src/locked.h) separately expose 6 GHz and 4.5 GHz strobes, 12 and 9 Gbit/s DDR signals and a 225 Gbit/s NRZ pair. The pair's alternating-pattern Nyquist rate is 112.5 GHz. Fractional edge position comes from integer phase arithmetic. Use temporal subdivision when a transition needs more samples. These are stimulus generators. The CPU reads its ROM through the eight instruction pins.
+
+### Instruction card
+
+Bytes have a high opcode nibble and low operand nibble. Register format uses bits 3–2 for destination D and 1–0 for source S. Arithmetic wraps modulo 16. Flags in increasing bit order are zero, carry, negative and signed overflow. Unlisted flags retain their values.
+
+| High nibble | Operation | Flags |
+|---|---|---|
+| 0 | Advance | None |
+| 1, 2 | D gets D + S or D − S | Z C N V. Subtraction sets C when no borrow occurs |
+| 3, 4, 5, 6 | AND, OR, XOR with S, complement D | Z N |
+| 7, 8 | Logical left or right by one | Z C N. C receives the departing bit |
+| 9, A | Load immediate into R0, copy S into D | None |
+| B, C | Read RAM into R0, store R0 into RAM | Load updates Z N |
+| D, E, F | Branch on Z, on C, or always | None |
+
+Ordinary execution increments the eight-bit PC. Taken branches add the signed low nibble to the current PC modulo 256. F0 loops at the same address while the clock keeps running. A program image contains 1 to 256 bytes. The remaining ROM positions read zero.
+
+## Release practice
+
+Run these commands from the chip directory with Python assertions enabled.
+
+```sh
+python3 -B -m tools.id4
+make id4-web
+make sdk-refresh
+make sdk-full
+make sdk-fingerprints
+make id4-parallel
+make id4-browser
+make sdk-package
+```
+
+The web rebuild requires Zig with a wasm32-wasi target. Set `ZIG` to its executable. OpenMP support is required for the parallel comparison. The offline browser regression uses Python Playwright with Chromium. The prebuilt HTML runs independently of these build tools.
+
+| Check | Scope |
+|---|---|
+| `make sdk-check` | Catalog source hashes, signatures, coverage, fixtures, wiring and rendered pages |
+| `make sdk-math` | Rational identities, terminal gradients, circuit conservation, switch proofs, SDK and memory tests |
+| `make sdk-replay` | Native and exported traces in both geometries against the published reconstruction digests |
+| `make sdk-fingerprints` | Four processor runs and all 94 fixture runs checked against the frozen binary64 traces |
+| `make sdk-circuits` | Each registered fixture in both geometries with settling and energy checks |
+| `make id4-test` | Bus integrity, clock, fanout, ISA, switch topology and physical startup |
+| `make id4-full` | Complete program suite with independent architectural state comparisons |
+| `make id4-refine` | Convergence comparison at 1,000, 2,000, 4,000 and 8,000 intervals per cycle |
+
+Switch proofs concern ideal logic under their stated phase and held-state assumptions. Electrical checks compare sampled solutions within the specified model. The original historical archive has separate identifiers in [compat.py](../ledger/compat.py). The recovery point for this edition is [fde0b6c](https://github.com/nampara-ai/chip/tree/fde0b6c46cc80e02755b041a098ba27008900acb/ID4-3G). Restore it to a separate directory with `git archive fde0b6c ID4-3G | tar -x -C /path/to/empty-directory`.
+
+### Reproducing the electrical comparison
+
+`make sdk-fingerprints` is an additional strict replay. The native and exported CPUs run the same eight-instruction probe in both geometries. The next two ROMs divide 14 by 3 and 13 by 2 through repeated subtraction, with the remainder and quotient stored at RAM addresses 14 and 15. The runs cover 254,943,744 binary64 values including startup. [replay.c](../ledger/replay.c) emits node voltages, charges and current residuals followed by heat, KCL, Gauss and five accumulated work and energy fields in declaration order.
+
+For each of the 47 fixtures, [compat.py](../ledger/compat.py) builds an instrumented standalone C program once. Each geometry produces a separate stream. At every tick [driver.c](../ledger/driver.c) emits V, Q and residual vectors in solver order, followed by peak internal residual for that tick, total charge residual, channel and resistor power, external input power, charge work and energy error. Use solver units. The initial charge seed is excluded. The expected length in doubles is `ticks*(3*nodes+6)`. The 94 streams contain 875,783,514 values. The verifier consumes them incrementally.
+
+Each digest covers the little-endian binary64 bytes in order. The `trace_sha256` values and processor fingerprints are frozen references from the reconstructed release line, verified against fde0b6c. The indexer verifies the set of fixture references before regenerating the catalog. A different compiler or math environment may produce a rounding difference. Inspect the failing fixture and geometry before considering any reference change. Keep the original reference for comparison.
+
+### Maintaining the index
+
+[catalog.json](catalog.json) supplies the registry that [ledger/catalog.py](../ledger/catalog.py) loads. Each public key maps to six maintained fields. `family` groups related parts, `builder` selects a qualified callable from a fixed set of scopes, `bench` selects the exercising circuit, `purpose` explains the role, `law` states the rule and `note` records use and limitations. The loader rejects duplicate JSON keys. A new part needs an entry and a fixture that calls its builder.
+
+The V7 contract fingerprint in [tools/atlas.py](../tools/atlas.py) freezes the original 112 ordered names, families, benches, qualified builders and signatures. Each line contains those five values separated by single spaces and ends with LF. The digest uses UTF-8 and SHA-256. Update the fingerprint deliberately when versioning the API.
+
+Run `make sdk-refresh` and review the diff. The indexer derives the links, signatures, counts and fixture inputs from source and from the circuits actually exercised. It preserves the frozen measurements. Read each changed contract against its code. Automation verifies structural agreement. A person still reviews the meaning of the prose.
+
+`parts` gives the callable, Python signature, implementation span relative to the chip root and the `bench` key. `benches` gives port widths, counts and a digest of the exported layout, serialized stimulus and expected observations. `devices` counts transistors by CPU unit. `source_sha256` records the inventoried project inputs including this guide, with the two catalog outputs excluded. The emitted device stream uses one JSON object per line. Keep the JSON, guide and executable sources together when transporting the kit.
+
+A failed catalog check prevents package replacement. The package builder stages a new archive and reads every member back before replacing the prior archive. Keep the published commit and SDK ZIP as a paired recovery point.

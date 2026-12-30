@@ -27,13 +27,13 @@ class Switches:
         self.state=net.group['pc']+net.group['r']+net.group['flags']
         self.ram=net.group['ram']
         assert len(self.state)==28 and len(self.ram)==64 and len(net.keep)==184
-        def inverse(q):
-            return one(g for p,d,g,s,_,_ in net.fets if p==1 and d==q and s=='VSS')
+        nmos=[(i,d,g,s) for i,(p,d,g,s,_,_) in enumerate(net.fets) if p==1]
+        def inverse(q):return one(g for _,d,g,s in nmos if d==q and s=='VSS')
         def cell(q):
-            j,g,s=one((i,g,s) for i,(p,d,g,s,_,_) in enumerate(net.fets) if p==1 and d==q and s!='VSS')
+            j,g,s=one((i,g,s) for i,d,g,s in nmos if d==q and s!='VSS')
             self.omit.add(j)
             return g,s
-        self.master={q:one(d for p,d,g,s,_,_ in net.fets if p==1 and g=='CLKB' and s==net.en[q]) for q in self.state}
+        self.master={q:one(d for _,d,g,s in nmos if g=='CLKB' and s==net.en[q]) for q in self.state}
         self.slave={q:inverse(q) for q in self.state}
         self.access={}
         self.omit=set()
@@ -141,9 +141,8 @@ def symbolic(w):
     state=pc+[registers[i*4+j] for j in range(4) for i in range(4)]+flags
     nxt,mem=expected(b,code,reset,state,ram)
     w.prove(b,code,reset,state,ram,nxt,mem)
-    n=len(b.nodes)
     b.ite.cache_clear()
-    return 1<<b.variables,n
+    return 1<<b.variables,len(b.nodes)
 
 
 def vector(c,code,reset=0):
@@ -162,7 +161,8 @@ def suite():
     r=random.Random(7613681)
     for name,image,k in cases():
         c=CPU()
-        for _ in range(k):yield vector(c,image.ljust(256,b'\0')[c.pc])
+        rom=image.ljust(256,b'\0')
+        for _ in range(k):yield vector(c,rom[c.pc])
     for op,d,s in product(range(1,9),range(4),range(4)):
         for a,b,f in product(range(16),range(16) if d!=s else range(1),range(8) if d!=s else range(16)):
             c=CPU()
@@ -180,18 +180,17 @@ def suite():
         yield vector(c,code,int(index==0))
 
 
+_swaps=[(255*s,((1<<65536)-1)//((1+(1<<s))*(1+(1<<(256*s))))<<s) for s in (1,2,4,8,16,32,64,128)]
+
 def transpose(rows):
-    n=len(rows)
-    arrays=[bytearray((n+7)//8) for _ in range(193)]
-    for j in range(0,n,8):
-        chunk=rows[j:j+8]
-        for k in range(0,193,8):
-            x=sum(((v>>k)&255)<<(8*i) for i,v in enumerate(chunk))
-            for shift,mask in ((7,0x00aa00aa00aa00aa),(14,0x0000cccc0000cccc),(28,0x00000000f0f0f0f0)):
-                q=(x^(x>>shift))&mask
-                x=x^q^(q<<shift)
-            for i in range(min(8,193-k)):arrays[k+i][j>>3]=(x>>(8*i))&255
-    return [int.from_bytes(row,'little') for row in arrays]
+    tiles=[]
+    for j in range(0,len(rows),256):
+        x=int.from_bytes(b''.join((v&((1<<193)-1)).to_bytes(32,'little') for v in rows[j:j+256]),'little')
+        for shift,mask in _swaps:
+            q=(x^(x>>shift))&mask
+            x^=q^(q<<shift)
+        tiles.append(x.to_bytes(8192,'little'))
+    return [int.from_bytes(b''.join(t[k:k+32] for t in tiles),'little') for k in range(0,193*32,32)]
 
 
 def concrete(w):
@@ -221,11 +220,11 @@ def verify():
     checked=concrete(w)
     assert count==1<<101 and checked==254137
     broken=Net()
-    broken.fets=[m for m in broken.fets if not (m[1]==broken.group['wb'][0] and m[0]==-1)]
+    node=broken.group['wb'][0]
+    broken.fets=[m for m in broken.fets if (m[0],m[1])!=(-1,node)]
     assert len(broken.fets)<len(net.fets)
-    damaged=Switches(broken)
-    try:symbolic(damaged)
-    except AssertionError as e:detected=e.args[0]==('floating',broken.group['wb'][0])
+    try:symbolic(Switches(broken))
+    except AssertionError as e:detected=e.args[0]==('floating',node)
     else:detected=False
     assert detected,'open circuit'
     return dict(transistors=len(net.fets),cases=checked,symbolic=count,bdd_nodes=nodes,

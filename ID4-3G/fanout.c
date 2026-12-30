@@ -1,7 +1,7 @@
 #include "device/ideal.h"
 #include <stdio.h>
 
-typedef struct {IdealMos n,p;double scale;int fanout;} Chain;
+typedef struct {IdealMos fet[2];double scale;int fanout;} Chain;
 typedef struct {double qd,qg,i,d,g,dd,dg,gd,gg;} Stamp;
 typedef struct {double a,b,qa,qb;} State;
 typedef struct {double t[3],kcl;} Edge;
@@ -9,12 +9,11 @@ typedef struct {double t[3],kcl;} Edge;
 static bool stamp(const Chain *c,double in,double out,Stamp *z){
     *z=(Stamp){0};
     for(int p=0;p<=1;p++){
-        const IdealMos *m=p?&c->p:&c->n;
+        const IdealMos *m=c->fet+p;
         IdealPins v={in,out,p,p};
         IdealPoint x;
         IdealMatrix j={0};
-        if(!ideal_eval(m,v,&x))return false;
-        if(!ideal_charge_gradient(m,v,&j)&&x.overdrive!=0.)return false;
+        if(!ideal_eval(m,v,&x)||(!ideal_charge_gradient(m,v,&j)&&x.overdrive!=0.))return false;
         z->i+=x.dc.d;z->g+=x.dId.g;z->d+=x.dId.d;
         z->qd+=x.q.d;z->qg+=x.q.g;
         z->dd+=j.d.d;z->dg+=j.d.g;z->gd+=j.g.d;z->gg+=j.g.g;
@@ -49,23 +48,21 @@ static bool step(const Chain *c,double in,double dt,State *s,Edge *e){
 }
 
 static bool edge(const Chain *c,double slew,double dt,bool rise,Edge *e){
-    State s={rise?0.:1.,rise?1.:0.,0.,0.};
+    State s={.a=!rise,.b=rise};
     *e=(Edge){0};
     if(!step(c,s.b,0.,&s,e))return false;
-    double ramp=slew/.6;
-    int crossing=0;
+    double ramp=slew/.6,prev=0.;
+    int crossings=0;
     for(int k=1;k*dt<=ramp+50.e-12*c->scale;k++){
-        double t=k*dt,y=fmin(1.,t/ramp);
-        double prev=rise?s.a:1.-s.a;
-        if(!step(c,rise?1.-y:y,dt,&s,e))return false;
-        double value=rise?s.a:1.-s.a;
-        while(crossing<3){
-            double mark=.2+.3*crossing;
-            if(value<mark)break;
-            if(!(prev<mark&&value>prev))return false;
-            e->t[crossing++]=((k-1)+(mark-prev)/(value-prev))*dt;
+        double u=fmin(1.,k*dt/ramp);
+        if(!step(c,rise?1.-u:u,dt,&s,e))return false;
+        double v=rise?s.a:1.-s.a;
+        for(double mark=.2+.3*crossings;mark<=v;mark=.2+.3*crossings){
+            if(!(prev<mark&&v>prev))return false;
+            e->t[crossings++]=(k-1+(mark-prev)/(v-prev))*dt;
+            if(crossings==3)return true;
         }
-        if(crossing==3)return true;
+        prev=v;
     }
     return false;
 }
@@ -73,8 +70,10 @@ static bool edge(const Chain *c,double slew,double dt,bool rise,Edge *e){
 static bool run(int l,int fanout,bool matched,int refinement,bool fixed){
     double r=l/100.,scale=r*r,dt=scale/(3.e12*refinement),slew=5.e-12*(fixed?1.:scale);
     Chain c={.scale=scale,.fanout=fanout};
-    if(!ideal_mos(&c.n,1,(matched?750.:500.)*r*1.e-9,l*1.e-9,2.e-9,3.9,matched?.03:.045,.35)||
-       !ideal_mos(&c.p,-1,(matched?750.:1000.)*r*1.e-9,l*1.e-9,2.e-9,3.9,matched?.03:.0225,.35))return false;
+    for(int i=0;i<2;i++){
+        double w=(matched?750.:i?1000.:500.)*r,mu=matched?.03:i?.0225:.045;
+        if(!ideal_mos(c.fet+i,1-2*i,w*1.e-9,l*1.e-9,2.e-9,3.9,mu,.35))return false;
+    }
     Edge up,dn;
     if(!edge(&c,slew,dt,true,&up)||!edge(&c,slew,dt,false,&dn))return false;
     printf("{\"length_nm\":%d,\"fanout\":%d,\"matched\":%d,\"refinement\":%d,\"fixed\":%d,"

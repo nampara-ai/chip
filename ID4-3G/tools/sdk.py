@@ -15,16 +15,22 @@ def inventory():
         'blocks':'__init__ arithmetic control core datapath ideal logic storage',
         'verify':'__init__ boolean id4',
         'tests':'__init__ fanout id4 id4_parallel id4_web locked refine switch_id4 wire',
-        'tools':'__init__ harvard id4 id4_web order sdk'
+        'tools':'__init__ atlas harvard id4 id4_web order sdk'
     }
     names = [f'{folder}/{module}.py' for folder,spec in groups.items() for module in spec.split()]
     names.extend('ledger/driver.c ledger/probe.c ledger/replay.c cpu_bus.h wire_proto.h feeder.c transistor.c cpu_feeder.c cpu_mna.c fanout.c locked.c web/id4.c web/id4.html device/ideal.h circuits/id4.h src/args.h src/nodal.h src/locked.h tests/nodal.c tests/refine.c Makefile Virtual-Chip-7.html'.split())
-    if len(names)!=67 or len(set(names))!=len(names):
+    names.extend(['sdk/catalog.json','sdk/Parts.md','sdk/README.md'])
+    if len(names)!=71 or len(set(names))!=len(names):
         raise ValueError(len(names))
     return sorted(names)
 
 
 def package():
+    if not __package__:
+        import sys
+        sys.path.insert(0,str(ROOT))
+    from tools.atlas import main
+    main([],quiet=True)
     directory = ROOT/'build'
     directory.mkdir(exist_ok=True)
     with TemporaryDirectory(dir=directory) as tmp:
@@ -42,7 +48,13 @@ def assemble(target):
             info.create_system = 3
             info.external_attr = 0o100644 << 16
             archive.writestr(info,(ROOT/path).read_bytes(),ZIP_DEFLATED,compresslevel=9)
+    return verify(target)
+
+
+def verify(target=ROOT/ARCHIVE):
+    paths = inventory()
     with ZipFile(target) as archive:
+        if archive.namelist()!=['ID4-3G/'+p for p in paths]:raise ValueError('SDK inventory')
         for path in paths:
             if archive.read('ID4-3G/'+path)!=(ROOT/path).read_bytes():
                 raise ValueError(path)

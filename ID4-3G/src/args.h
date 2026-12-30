@@ -6,6 +6,10 @@
 #include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdio.h>
+
+static inline FILE *csv_open(const char *path){return path&&strcmp(path,"-")?fopen(path,"w"):stdout;}
+static inline bool csv_done(FILE *f){return !f||(f==stdout?!fflush(f):!fclose(f));}
 
 static inline bool count_arg(const char *s,uint64_t *out,uint64_t limit){
     if(!s||!*s||s[strspn(s,"0123456789")])return false;
@@ -17,14 +21,15 @@ static inline bool count_arg(const char *s,uint64_t *out,uint64_t limit){
 }
 
 static inline bool unsigned_arg(const char *s,uint64_t *out){return count_arg(s,out,0);}
-static inline bool real_arg(const char *s,double *out){
+static inline bool number_arg(const char *s,double *out,bool unit){
     char *end;
     errno=0;
     double x=strtod(s,&end);
-    if(s==end||*end||errno||!isfinite(x))return false;
+    if(s==end||*end||!isfinite(x)||(unit?x<0.||x>1.:errno!=0))return false;
     *out=x;
     return true;
 }
+static inline bool real_arg(const char *s,double *out){return number_arg(s,out,false);}
 
 #if defined(__unix__) || defined(__APPLE__)
 #include <sys/stat.h>
@@ -64,13 +69,8 @@ static inline bool parse_args(int argc,char **argv,const Option *options){
             while(j<3&&o->labels[j]&&strcmp(o->labels[j],s))j++;
             if(j==3||!o->labels[j])return false;
             *o->choice=j;
-        }else if(o->real){
-            if(!real_arg(s,o->real))return false;
-        }else if(o->unit){
-            char *end;
-            double x=strtod(s,&end);
-            if(s==end||*end||!(x>=0.&&x<=1.))return false;
-            *o->unit=x;
+        }else if(o->real||o->unit){
+            if(!number_arg(s,o->real?o->real:o->unit,!o->real))return false;
         }else{
             uint64_t n;
             if(!count_arg(s,&n,o->limit))return false;

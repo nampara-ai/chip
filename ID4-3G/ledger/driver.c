@@ -26,6 +26,9 @@ int main(int argc,char **argv){
     };
     if(!parse_args(argc,argv,options)||(trace&&quiet))return 64;
     if(!setup(&a,.1,matched)||!assemble_id4(&a,0.))return 1;
+#ifdef V7_CAPTURE
+    if(!quiet||!wire_binary(stdout))return 8;
+#endif
     if(trace)trace_header();
     memcpy(begin,a.v,sizeof begin);
     memcpy(target,a.v,sizeof target);
@@ -68,6 +71,11 @@ int main(int argc,char **argv){
             external+=input/3.;
             work+=dq;
             if(trace)trace_row(total);
+#ifdef V7_CAPTURE
+            double stats[]={a.kcl,a.gauss,a.heat,input,dq,error};
+            if(fwrite(a.v,sizeof a.v,1,stdout)!=1||fwrite(a.q,sizeof a.q,1,stdout)!=1||
+               fwrite(a.r,sizeof a.r,1,stdout)!=1||fwrite(stats,sizeof stats,1,stdout)!=1)return 8;
+#endif
             heat+=a.heat/3.;
             supply+=a.r[VDD]/3.;
         }

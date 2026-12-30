@@ -6,30 +6,32 @@ typedef struct {
     unsigned pc,reg,flags;
 } State;
 typedef struct {
-    Circuit a;
     Rom rom;
     double supply,external,heat,dq,error,settled,margin,window,lo,hi;
     uint64_t index;
     unsigned cycle_pc,code,sample,ready;
+    Circuit a;
 } Core;
 static Core cpu;
 
-static uint64_t bits(const int *bus,int n){
-    uint64_t b=0;
-    for(int i=0;i<n;i++)if(cpu.a.v[bus[i]]>.5)b|=UINT64_C(1)<<i;
-    return b;
+typedef struct {uint64_t bits;double margin;} Reading;
+static Reading sense(const int *bus,int n){
+    Reading x={0,1.};
+    for(int i=0;i<n;i++){
+        double d=cpu.a.v[bus[i]]-.5;
+        x.bits|=(uint64_t)(d>0.)<<i;
+        if(fabs(d)<x.margin)x.margin=fabs(d);
+    }
+    return x;
 }
-static double confidence(const int *bus,int n){
-    double v=1.;
-    for(int i=0;i<n;i++)v=fmin(v,fabs(cpu.a.v[bus[i]]-.5));
-    return v;
-}
+static double confidence(const int *bus,int n){return sense(bus,n).margin;}
 static State snapshot(void){
-    return (State){bits(pin_ram,64),(unsigned)bits(pin_pc,8),(unsigned)bits(pin_r,16),(unsigned)bits(pin_flags,4)};
+    return (State){sense(pin_ram,64).bits,(unsigned)sense(pin_pc,8).bits,
+                   (unsigned)sense(pin_r,16).bits,(unsigned)sense(pin_flags,4).bits};
 }
 static unsigned packed(State s){return s.pc|(s.reg<<8)|(s.flags<<24);}
 static bool start(double cap,bool matched){
-    memset(&cpu,0,sizeof cpu);
+    memset(&cpu,0,offsetof(Core,a));
     cpu.margin=.5;
     cpu.hi=1.;
     if(!setup(&cpu.a,cap,matched)||!id4_solve(&cpu.a,0.))return false;
@@ -44,36 +46,34 @@ static void begin_cycle(State s){
     cpu.ready=0;
     cpu.a.peak=cpu.a.peak_q=0.;
 }
-static bool integrate(const CpuBusSample *b,double h){
+static int advance_at(const CpuBusSample *b,int phase,int scale){
+    double h=3.*scale;
     Circuit *a=&cpu.a;
     a->v[CLK]=b->clock;
     a->v[CLKB]=1.-b->clock;
     a->v[RESET]=b->reset;
     memcpy(a->v+I0,b->instr,sizeof b->instr);
-    if(!id4_solve(a,h))return false;
+    if(!id4_solve(a,h))return -1;
     for(int j=0;j<NC;j++){
         double v=a->v[j];
-        cpu.lo=fmin(cpu.lo,v);
-        cpu.hi=fmax(cpu.hi,v);
+        if(v<cpu.lo)cpu.lo=v;
+        if(v>cpu.hi)cpu.hi=v;
     }
     cpu.supply+=a->r[VDD]/h;
     cpu.external+=a->input/h;
     cpu.heat+=a->heat/h;
     cpu.dq+=a->work;
     cpu.error+=(a->r[VDD]+a->input-a->heat)/h-a->work;
-    return true;
-}
-static int advance_at(const CpuBusSample *b,int phase,int scale){
-    if(!integrate(b,3.*scale))return -1;
     if(phase==175*scale){
-        cpu.code=(unsigned)bits(pin_instr,8);
-        if(confidence(pin_instr,8)<.3)return -2;
+        Reading op=sense(pin_instr,8);
+        cpu.code=(unsigned)op.bits;
+        if(op.margin<.3)return -2;
     }
     if(phase>READ_TICK*scale&&phase<=987*scale&&b->step>(uint64_t)FETCH_TICK*scale){
-        unsigned d=(unsigned)bits(pin_din,28);
-        bool stable=confidence(pin_din,28)>=.3&&confidence(pin_ram,64)>=.3;
-        if(d!=cpu.sample||!stable)cpu.window=(phase+1)/(3.*scale);
-        cpu.sample=d;
+        Reading d=sense(pin_din,28);
+        bool stable=d.margin>=.3&&confidence(pin_ram,64)>=.3;
+        if(d.bits!=cpu.sample||!stable)cpu.window=(phase+1)/h;
+        cpu.sample=(unsigned)d.bits;
         cpu.ready=phase==987*scale;
         if(cpu.ready&&!stable)return -3;
     }
@@ -134,20 +134,16 @@ int main(int argc,char **argv){
     if(!start(cap,matched))return 1;
     WireHeader h;
     if(pipe){
-        if(!wire_binary(stdin)||!wire_binary(stdout)||fread(&h,sizeof h,1,stdin)!=1)return 65;
-        wire_header_order(&h);
-        if(h.total_steps<FETCH_TICK+1000)return 65;
+        if(!wire_binary(stdout)||!wire_read(&h)||h.total_steps<FETCH_TICK+1000)return 65;
         cycles=(h.total_steps-FETCH_TICK)/1000;
         WireHeader want=bus_header(cycles);
         if(memcmp(&h,&want,sizeof h))return 65;
     }else{
-        if(!strcmp(image,"-")&&!wire_binary(stdin))return 65;
-        if(!load_rom(&cpu.rom,image))return 65;
+        if((!strcmp(image,"-")&&!wire_binary(stdin))||!load_rom(&cpu.rom,image))return 65;
         h=bus_header(cycles);
     }
     if(!summary){
-        csv=path&&strcmp(path,"-")?fopen(path,"w"):stdout;
-        if(!csv)return 73;
+        if(!(csv=csv_open(path)))return 73;
         fputs("step,time_s,clk_V,reset_V,VDD_V,VSS_V,IDD_A,heat_W,kcl_A,gauss_C",csv);
         ports(true);
     }
@@ -173,12 +169,11 @@ int main(int argc,char **argv){
             report(s);energy+=cpu.supply;input+=cpu.external;
         }
         begin_cycle(s);
-        if(step<h.total_steps){
-            if(pipe){if(fputc(s.pc,stdout)==EOF||fflush(stdout))return 74;}
-            else address(&cpu.rom,(uint8_t)s.pc);
-        }
+        if(step==h.total_steps)break;
+        if(!pipe)address(&cpu.rom,(uint8_t)s.pc);
+        else if(fputc(s.pc,stdout)==EOF||fflush(stdout))return 74;
     }
-    if(csv&&(fflush(csv)||(csv!=stdout&&fclose(csv))))return 74;
+    if(!csv_done(csv))return 74;
     if(pipe&&(fgetc(stdin)!=EOF||ferror(stdin)))return 65;
     fprintf(stderr,"{\"ok\":1,\"cycles\":%" PRIu64 ",\"steps\":%" PRIu64 ",\"nodes\":%d,\"transistors\":%d,\"matched\":%d,"
             "\"storage_fF\":%.14g,\"newton\":%" PRIu64 ",\"max_ready_ps\":%.14g,\"mean_vdd_fJ\":%.14g,\"mean_inputs_fJ\":%.14g,"

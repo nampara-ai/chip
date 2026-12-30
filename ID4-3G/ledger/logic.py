@@ -1,6 +1,6 @@
 from blocks.arithmetic import arithmetic, bitwise, decoder, ripple_adder, zero
 from blocks.datapath import choose, select_word
-from blocks.core import _outputs
+from blocks.core import _outputs,_pins
 
 
 def _words(width, *words):
@@ -11,28 +11,19 @@ def _words(width, *words):
 def id4_alu(c, opcode, a, b, imm, mem, flags):
     _words(4, opcode, a, b, imm, mem, flags)
     op = decoder(c, opcode)
-    old_z, old_c, old_n, old_v = flags
     total, (carry, _, _, overflow, _) = arithmetic(c, a, b, op[2], c.lo)
-    left = [c.lo, *a[:3]]
-    right = [*a[1:], c.lo]
-    idle = [c.lo] * 4
-    result = select_word(c, [
-        idle, total, total, *bitwise(c, a, b), left, right,
-        imm, b, mem, idle, idle, idle, idle
-    ], opcode)
+    idle = [c.lo]*4
+    routes = [idle,total,total,*bitwise(c,a,b),[c.lo,*a[:3]],[*a[1:],c.lo],imm,b,mem]
+    result = select_word(c,routes+[idle]*4,opcode)
     math = c.or_(op[1], op[2])
     shift = c.or_(op[7], op[8])
-    logic = c.or_(op[3], op[4], op[5], op[6])
+    logic = c.or_(*op[3:7])
     set_zn = c.or_(math, shift, logic, op[11])
     write = c.or_(set_zn, op[9], op[10])
-    link = c.mux(shift, old_c, c.mux(op[8], a[3], a[0]))
-    status = [
-        c.mux(set_zn, old_z, zero(c, result)),
-        c.mux(math, link, carry),
-        c.mux(set_zn, old_n, result[3]),
-        c.mux(math, old_v, overflow)
-    ]
-    return result, status, write
+    link = c.mux(shift,flags[1],c.mux(op[8],a[3],a[0]))
+    hold = flags[0],link,flags[2],flags[3]
+    live = zero(c,result),carry,result[3],overflow
+    return result,list(map(c.mux,(set_zn,math)*2,hold,live)),write
 
 
 def id4_pc(c, pc, opcode, imm, flags):
@@ -64,8 +55,7 @@ def id4_case():
     from ledger.network import Circuit
     from verify.id4 import CPU, pack
     c = Circuit("id4_execute")
-    instruction, registers = c.input("instruction", 8), c.input("registers", 16)
-    memory, status, pc = c.input("memory", 4), c.input("flags", 4), c.input("pc", 8)
+    instruction,registers,memory,status,pc = _pins(c,"instruction:8 registers:16 memory:4 flags:4 pc:8")
     words = [registers[i:i+4] for i in range(0, 16, 4)]
     result, *control = id4_execute(c, instruction, words, memory, status, pc)
     c.output("next_registers", [x for word in result for x in word])

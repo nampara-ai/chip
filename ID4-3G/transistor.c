@@ -17,15 +17,12 @@ static void values(FILE *f,IdealPins v){
     fprintf(f,",%.17g,%.17g,%.17g,%.17g",v.g,v.d,v.s,v.b);
 }
 
-static void header(FILE *f){
-    fputs("step,time_s,bit_val,region,Vg_V,Vd_V,Vs_V,Vb_V,Ig_dc_A,Id_dc_A,Is_dc_A,Ib_dc_A,"
+static const char header[]="step,time_s,bit_val,region,Vg_V,Vd_V,Vs_V,Vb_V,Ig_dc_A,Id_dc_A,Is_dc_A,Ib_dc_A,"
           "Ig_disp_A,Id_disp_A,Is_disp_A,Ib_disp_A,Ig_tot_A,Id_tot_A,Is_tot_A,Ib_tot_A,"
-          "Qg_C,Qd_C,Qs_C,Qb_C,kcl_err_A,gauss_err_C,heat_W\n",f);
-}
+          "Qg_C,Qd_C,Qs_C,Qb_C,kcl_err_A,gauss_err_C,heat_W\n";
 
 int main(int argc,char **argv){
-    bool inspect=false,summary=false;
-    bool pmos=false;
+    bool inspect=false,summary=false,pmos=false;
     const char *path=NULL;
     const Option options[]={
         {"--inspect",.flag=&inspect},{"--summary-only",.flag=&summary},
@@ -36,15 +33,10 @@ int main(int argc,char **argv){
     IdealMos m;
     if(!ideal_mos(&m,pmos?-1:1,pmos?1000.e-9:500.e-9,100.e-9,2.e-9,3.9,pmos?.0225:.045,.35))return 64;
     WireHeader h;
-    if(!wire_binary(stdin)||fread(&h,sizeof h,1,stdin)!=1)return 65;
-    wire_header_order(&h);
-    if(!wire_header_ok(&h))return 65;
-    FILE *csv=NULL;
-    if(!summary){
-        csv=path&&strcmp(path,"-")?fopen(path,"w"):stdout;
-        if(!csv)return 73;
-        header(csv);
-    }
+    if(!wire_read(&h)||!wire_header_ok(&h))return 65;
+    FILE *csv=summary?NULL:csv_open(path);
+    if(!summary&&!csv)return 73;
+    if(csv&&fputs(header,csv)<0)return 74;
     if(inspect)fputs("step time_ps gate_V region gate_uA drain_uA source_uA kcl_A\n",stderr);
     uint64_t n=h.total_steps+1,regime[3]={0};
     double max_g=0.,min_g=0.,max_d=0.,min_d=0.,kcl=0.,gauss=0.;
@@ -87,7 +79,7 @@ int main(int argc,char **argv){
     }
     double up=u.x+u.r,down=d.x+d.r,net=g.x+g.r,heat=hjoule.x+hjoule.r;
     if(fgetc(stdin)!=EOF||ferror(stdin)||!isfinite(heat)||!isfinite(net)||!isfinite(up)||!isfinite(down))return 65;
-    if(csv&&(fflush(csv)||(csv!=stdout&&fclose(csv))))return 74;
+    if(!csv_done(csv))return 74;
     fprintf(stderr,"{\"samples\":%" PRIu64 ",\"frequency_hz\":%.17g,\"dt_s\":%.17g,"
             "\"cutoff\":%" PRIu64 ",\"triode\":%" PRIu64 ",\"saturation\":%" PRIu64 ","
             "\"max_gate_A\":%.17g,\"min_gate_A\":%.17g,\"max_drain_A\":%.17g,\"min_drain_A\":%.17g,"

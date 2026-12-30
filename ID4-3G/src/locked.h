@@ -51,23 +51,18 @@ static inline double locked_voltage(const LockedPlan *p,uint64_t cycle,uint32_t 
     int64_t center=(pos+2*denom+denom/2)/denom-2;
     int64_t n=pattern.count;
     int64_t i=((int64_t)(cycle%pattern.count)*edges+center+2*n)%n;
-    char next=pattern.bits[i];
+    char prev=pattern.bits[i?i-1:n-1],next=pattern.bits[i];
     int64_t signed_offset=pos-center*denom;
-    char prev=pattern.bits[i?i-1:n-1];
     if(bit)*bit=(signed_offset<0?prev:next)=='1';
     if(next==prev)return next=='1';
     if(next=='0')signed_offset=-signed_offset;
     double scale=slew*edges*(double)denom;
     if(p->shape==LOCKED_LINEAR){
         double t=400.*(double)signed_offset;
-        if(t>=scale)return 1.;
-        if(t<=-scale)return 0.;
-        return (scale+t)/(2.*scale);
+        return t>=scale?1.:t<=-scale?0.:(scale+t)/(2.*scale);
     }
     double u=(2000./3.)*asin(.6)*(double)signed_offset/scale;
-    if(u>=acos(0.))return 1.;
-    if(u<=-acos(0.))return 0.;
-    return .5+.5*sin(u);
+    return u>=acos(0.)?1.:u<=-acos(0.)?0.:.5+.5*sin(u);
 }
 
 static inline double locked_lane(const LockedPlan *p,uint64_t cycle,uint32_t step,uint32_t phase,
@@ -84,19 +79,14 @@ static inline bool locked_read(const LockedPlan *p,uint64_t cycle,uint32_t step,
         LockedVoltages *out){
     if(!p||!out||phase>=p->phases||step>=p->steps||!p->memory.count||!p->link.count)return false;
     const LockedPattern clock={"10",2};
-    LockedVoltages v={.vdd=1.,.vss=0.,.vm=.5};
-    v.core=locked_lane(p,cycle,step,0,2,p->core_ps,clock);
-    v.route=v.core;
-    v.strobe6=locked_lane(p,cycle,step,phase,4,p->memory_ps,clock);
-    v.strobe45=locked_lane(p,cycle,step,phase,3,p->memory_ps,clock);
-    v.ddr12=locked_lane(p,cycle,step,phase,4,p->memory_ps,p->memory);
-    v.ddr9=locked_lane(p,cycle,step,phase,3,p->memory_ps,p->memory);
-    v.nyquist=locked_lane(p,cycle,step,0,75,p->link_ps,clock);
-    v.txp=locked_lane(p,cycle,step,0,75,p->link_ps,p->link);
-    v.txn=1.-v.txp;
-    v.rxp=v.txp;
-    v.rxn=v.txn;
-    *out=v;
+    double core=locked_lane(p,cycle,step,0,2,p->core_ps,clock);
+    double tx=locked_lane(p,cycle,step,0,75,p->link_ps,p->link);
+    *out=(LockedVoltages){1.,0.,.5,core,core,
+        locked_lane(p,cycle,step,phase,4,p->memory_ps,clock),
+        locked_lane(p,cycle,step,phase,3,p->memory_ps,clock),
+        locked_lane(p,cycle,step,phase,4,p->memory_ps,p->memory),
+        locked_lane(p,cycle,step,phase,3,p->memory_ps,p->memory),
+        locked_lane(p,cycle,step,0,75,p->link_ps,clock),tx,1.-tx,tx,1.-tx};
     return true;
 }
 #endif

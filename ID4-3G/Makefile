@@ -7,7 +7,7 @@ STRICT = $(BASE) $(CFLAGS) -Wall -Wextra -Wpedantic -Werror
 ID4 = cpu_mna.c cpu_bus.h wire_proto.h circuits/id4.h src/args.h src/nodal.h src/locked.h device/ideal.h
 BINS = feeder transistor locked fanout cpu_feeder cpu_mna
 
-.PHONY: all clean test id4 id4-test id4-full id4-refine id4-parallel id4-web id4-browser sdk-math sdk-replay sdk-circuits sdk-test sdk-full sdk-package
+.PHONY: all clean test id4 id4-test id4-full id4-refine id4-parallel id4-web id4-browser sdk-math sdk-replay sdk-circuits sdk-test sdk-full sdk-package sdk-refresh sdk-check sdk-fingerprints
 
 all: id4
 
@@ -52,13 +52,22 @@ id4-web: build/id4.wasm
 id4-browser: id4
 	$(PY) -m tests.id4_web
 
-sdk-math:
+sdk-refresh:
+	$(PY) -m tools.atlas --refresh
+
+sdk-check:
+	$(PY) -m tools.atlas
+
+sdk-math: sdk-check
 	$(PY) -m blocks.ideal
 	$(PY) -m ledger proof
 	$(PY) -m unittest ledger.sdk_test
 
 sdk-replay:
 	$(PY) -m ledger.compat
+
+sdk-fingerprints: sdk-check
+	$(PY) -m ledger.compat --fingerprints
 
 sdk-circuits:
 	$(PY) -m ledger test

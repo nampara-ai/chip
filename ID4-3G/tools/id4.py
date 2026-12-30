@@ -1,6 +1,6 @@
-from collections import Counter
+from collections import Counter, defaultdict
 from pathlib import Path
-from itertools import accumulate, chain, combinations, permutations
+from itertools import accumulate, chain, combinations, compress, count, permutations
 import json
 if __package__:
     from .order import directed
@@ -37,6 +37,40 @@ def pattern(unknown,active,pins,*,with_scatter=True):
     return order,ids,adj,first,col,slots,start,scatter
 
 
+def record(row):
+    return '{'+','.join(map(str,row))+'}'
+
+
+def cells(devices):
+    rows = list(devices)
+    rules = {}
+    for width in (28,24,16,12,8,6,4,2):
+        groups = defaultdict(list)
+        for i in range(len(rows)-width+1):
+            run = rows[i:i+width]
+            if not all(type(row) is tuple for row in run):continue
+            ports = {}
+            body = tuple((m,*(ports.setdefault(x,len(ports)) for x in pins)) for m,*pins in run)
+            groups[body].append((i,tuple(ports)))
+        for body,hits in sorted(groups.items(),key=lambda item:-len(item[1])):
+            if len(hits)<6:break
+            picks = []
+            for i,pins in hits:
+                if picks and i<picks[-1][0]+width:continue
+                if all(type(r) is tuple for r in rows[i:i+width]):picks.append((i,pins))
+            if len(picks)<6:continue
+            name = 'V7_C'+str(len(rules))
+            vary = [len(set(col))>1 for col in zip(*(pins for _,pins in picks))]
+            seq = count()
+            args = ['x'+str(next(seq)) if slot else str(pin) for slot,pin in zip(vary,picks[0][1])]
+            def bind(pins):return ','.join(map(str,compress(pins,vary)))
+            rhs = ','.join(record((m,*(args[j] for j in nodes))) for m,*nodes in body)
+            rules[name] = f"#define {name}({bind(args)}) {rhs}"
+            for i,pins in picks:
+                rows[i:i+width] = [name+'('+bind(pins)+')']+[None]*(width-1)
+    return rules,(record(r) if type(r) is tuple else r for r in rows if r)
+
+
 def compile_layout(nodes,pins,devices,passive,initial,pads,probes=None,*,compact=True):
     pins,devices,passive = map(tuple,(pins,devices,passive))
     unknown = nodes-set(pins)
@@ -58,7 +92,7 @@ def compile_layout(nodes,pins,devices,passive,initial,pads,probes=None,*,compact
             lines.append(','.join(values[i:i+width])+',')
         lines.append('};')
     def records(kind,name,items):
-        array(kind,name,('{' + ','.join(map(str,row)) + '}' for row in items),1)
+        array(kind,name,map(record,items),1)
     array(index,'head',head)
     array(index,'col',col)
     binary = compact and all(type(v) is int and v in (0,1) for v in initial.values())
@@ -67,7 +101,10 @@ def compile_layout(nodes,pins,devices,passive,initial,pads,probes=None,*,compact
     records('Geometry','geometry',models)
     if compact:
         lines.append('#define V7_COMPACT_LAYOUT 1')
-        records(f'struct {{ {index} w,d,g,s; }}','net',net)
+        rules,rows_text = cells(net) if probes is None else ({},map(record,net))
+        lines.extend(rules.values())
+        array(f'struct {{ {index} w,d,g,s; }}','net',rows_text,1)
+        lines.extend('#undef '+name for name in rules)
     else:
         def legacy(p,m,d,g,s):
             return p,m,d,g,s,slots.get((d,g),nz),slots.get((d,s),nz),slots.get((g,s),nz)
@@ -152,8 +189,7 @@ class Net:
 
     def decode(self,addr,w=1):
         if len(addr)>2:
-            lo=self.decode(addr[:2],2)
-            hi=self.decode(addr[2:],2)
+            lo,hi=self.decode(addr[:2],2),self.decode(addr[2:],2)
             return [self.both(a,b,w=w) for b in hi for a in lo]
         return [self.both(*[x if (i>>j)&1 else self.bar(x,3) for j,x in enumerate(addr)],w=w) for i in range(1<<len(addr))]
 
@@ -172,8 +208,7 @@ class Net:
         self.tg(u,y,'CLK')
         self.inv(y,q,w)
         self.tg(self.inv(q),y,'CLKB')
-        self.keep[q]=0
-        self.keep[y]=1
+        self.keep[q],self.keep[y]=0,1
         self.en[q]=d
 
     def add(self,a,b,carry):
@@ -201,29 +236,24 @@ class Net:
                 self.inv(u,q)
                 self.m(1,q,wl,bl[j],2)
                 self.m(1,u,wl,blb[j],2)
-                self.keep[q]=0
-                self.keep[u]=1
+                self.keep[q],self.keep[u]=0,1
         self.group['ram']=sum(rows,[])
         return [self.select(sel,col,2) for col in zip(*rows)]
 
     def build(self):
-        g='VSS'
-        rst='RESET'
+        g,_,_,_,rst,*instr=self.pins
         run=self.bar(rst,4)
-        instr=self.pins[5:]
-        addr=instr[:4]
-        op=self.decode(instr[4:],3)
+        addr,op=instr[:4],self.decode(instr[4:],3)
         pc=self.bus('PC',8)
         r=[self.bus('R%d_'%i,4) for i in range(4)]
-        z,c,n,o=self.bus('F',4)
-        self.group.update(instr=instr,pc=pc,r=sum(r,[]),flags=[z,c,n,o])
+        flags=self.bus('F',4)
+        self.group.update(instr=instr,pc=pc,r=sum(r,[]),flags=flags)
         math=self.either(op[1],op[2],w=3)
         shift=self.either(op[7],op[8],w=2)
-        logic=self.either(*op[3:7])
-        zn=self.either(math,shift,logic,op[11],w=2)
+        zn=self.either(math,shift,self.either(*op[3:7]),op[11],w=2)
         load=self.either(op[9],op[11],op[12])
         wr=self.either(zn,op[9],op[10],w=3)
-        branch=self.either(op[15],self.both(op[13],z),self.both(op[14],c),w=2)
+        branch=self.either(op[15],self.both(op[13],flags[0]),self.both(op[14],flags[1]),w=2)
         self.unit='PC'
         delta=[self.either(self.bar(branch),addr[0])]+[self.both(branch,x) for x in addr[1:]]
         target=self.add(pc,delta+[delta[3]]*4,g)[0]
@@ -231,8 +261,7 @@ class Net:
         self.unit='REGFILE'
         ra=self.decode([self.both(self.bar(load),x) for x in addr[2:]],3)
         rb=self.decode(addr[:2],3)
-        a=[self.select(ra,col,2) for col in zip(*r)]
-        b=[self.select(rb,col,2) for col in zip(*r)]
+        a,b=([self.select(port,col,2) for col in zip(*r)] for port in (ra,rb))
         self.group.update(a=a,b=b)
         self.unit='SRAM'
         mem=self.memory(addr,self.both(run,op[12]),r[0])
@@ -241,10 +270,10 @@ class Net:
         sums,carry,prev=self.add(a,[self.buf(self.xor(sub,x)) for x in b],sub)
         overflow=self.xor(carry,prev)
         cy=self.mux(shift,carry,self.mux(op[7],a[0],a[3]))
-        sel=[math,op[3],op[4],op[5],op[6],op[7],op[8],op[9],op[10],op[11],self.bar(wr)]
+        sel=[math,*op[3:12],self.bar(wr)]
         wb=[]
-        for i,(x,y) in enumerate(zip(a,b)):
-            choices=[sums[i],self.both(x,y),self.either(x,y),self.xor(x,y),self.bar(x),a[i-1] if i else g,a[i+1] if i<3 else g,addr[i],y,mem[i],g]
+        for x,y,t,l,h,k,m in zip(a,b,sums,[g,*a[:3]],[*a[1:],g],addr,mem,strict=True):
+            choices=[t,self.both(x,y),self.either(x,y),self.xor(x,y),self.bar(x),l,h,k,y,m,g]
             wb.append(self.both(run,self.select(sel,choices),w=3))
         self.group['wb']=wb
         self.unit='REGFILE'
@@ -252,9 +281,9 @@ class Net:
             enable=self.either(rst,self.both(wr,e),w=2)
             for q,d in zip(row,wb):self.ff(q,d,enable,w=2)
         self.unit='FLAGS'
-        for q,d,e in zip((z,c,n,o),(self.gate(*wb,k=-1),cy,wb[3],overflow),(zn,self.either(math,shift),zn,math)):
+        for q,d,e in zip(flags,(self.gate(*wb,k=-1),cy,wb[3],overflow),(zn,self.either(math,shift),zn,math)):
             self.ff(q,self.both(run,d),self.either(rst,e))
-        self.group['din']=[self.en[x] for x in pc+sum(r,[])+[z,c,n,o]]
+        self.group['din']=[self.en[x] for x in pc+self.group['r']+flags]
 
     def initial(self):
         volt={p:int(p in ('VDD','CLKB','RESET')) for p in self.pins}
