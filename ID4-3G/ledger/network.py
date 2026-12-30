@@ -17,6 +17,8 @@ def ticks(ps):
 
 
 class Circuit(Topology):
+    _limit = float('inf')
+
     def __init__(self, name):
         super().__init__(name)
         self.seeds = {}
@@ -40,9 +42,7 @@ class Circuit(Topology):
             raise ValueError(p)
         width = physics.positive(str(w))
         length = physics.positive(str(length))*physics.UNIT_L
-        if p==1:
-            return self.n(d,g,s,physics.UNIT_N*width,length)
-        return self.p(d,g,s,width,length)
+        return self.n(d,g,s,physics.UNIT_N*width,length) if p==1 else self.p(d,g,s,width,length)
 
     def nmos(self,d,g,s,drive=1,length=1):
         return self.mos(1,d,g,s,drive,length)
@@ -50,33 +50,12 @@ class Circuit(Topology):
     def pmos(self,d,g,s,drive=1,length=1):
         return self.mos(-1,d,g,s,drive,length)
 
-    def input(self, name, width=None):
-        if self.samples or name in self.ports or width is not None and (type(width) is not int or width<1):
-            raise ValueError((name,width))
-        group = self.bus(width or 1)
-        self.ports[name] = group
-        self.inputs.extend(group)
-        self.state[name] = 0
-        return group if width is not None else group[0]
-
     def output(self, name, value, load=0.):
-        group = bits(value)
-        if not group or name in self.pads or not self.nodes.issuperset(group) or load<0 or not isfinite(load):
-            raise ValueError((name,value,load))
-        self.pads[name] = group
-        self.outputs.extend(group)
-        if load:
-            for node in group:
-                if node!=self.lo:
-                    self.cap(node,self.lo,load)
-        return value
+        return super().output(name,value,load)
 
     def test(self, drive, observe, ps=PERIOD):
-        values = {}
-        for name, word in drive.items():
-            if name not in self.ports or not isinstance(word,int) or not 0<=word<1<<len(self.ports[name]):
-                raise ValueError((name,word))
-            values[name] = [word>>i&1 for i in range(len(self.ports[name]))]
+        values = {name:[word>>i&1 for i in range(len(self.ports[name]))]
+                  for name,word in self._words(drive).items()}
         self.analog(values,observe,ps)
         self.state.update(drive)
         return self

@@ -66,6 +66,14 @@ def handshake():
             p=subprocess.run(['build/cpu_mna','--pipe','--summary-only'],input=q,capture_output=True)
             assert p.returncode==65,(offset,p.stderr)
         assert subprocess.run(['build/cpu_mna','--pipe','--summary-only'],input=binary[:-1],capture_output=True).returncode==65
+        if sys.platform!='win32':
+            alias=path/'alias'
+            alias.hardlink_to(program)
+            assert subprocess.run(['build/cpu_mna',*args,'--csv',alias],capture_output=True).returncode==64
+            try:run(program,cycles,'--csv',alias)
+            except ValueError:pass
+            else:raise AssertionError('overwrote ROM')
+            assert program.read_bytes()==rom
         for bad in [b'',bytes(257)]:
             program.write_bytes(bad)
             assert subprocess.run(['build/cpu_mna',*args,'--summary-only'],capture_output=True).returncode

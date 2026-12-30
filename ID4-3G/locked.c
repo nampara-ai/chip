@@ -2,54 +2,6 @@
 #include "src/args.h"
 #include <stdio.h>
 
-typedef struct {
-    uint64_t start,cycles;
-    uint32_t subdivide,phases;
-    enum LockedEdge shape;
-    double core,memory,link;
-    const char *mbits,*lbits,*path;
-    bool summary;
-} Config;
-
-static bool options(int argc,char **argv,Config *c,LockedPlan *p){
-    *c=(Config){0,2,1,1,LOCKED_LINEAR,5.,5.,1.,"10","10",NULL,false};
-    for(int i=1;i<argc;i++){
-        const char *key=argv[i];
-        if(!strcmp(key,"--summary-only")){
-            c->summary=true;
-            continue;
-        }
-        if(++i>=argc)return false;
-        const char *v=argv[i];
-        if(!strcmp(key,"--csv"))c->path=v;
-        else if(!strcmp(key,"--memory")||!strcmp(key,"--memory-bits"))c->mbits=v;
-        else if(!strcmp(key,"--link")||!strcmp(key,"--link-bits"))c->lbits=v;
-        else if(!strcmp(key,"--edge")){
-            if(!strcmp(v,"linear"))c->shape=LOCKED_LINEAR;
-            else if(!strcmp(v,"cosine"))c->shape=LOCKED_COSINE;
-            else return false;
-        }else if(!strcmp(key,"--core-ps")){
-            if(!real_arg(v,&c->core))return false;
-        }else if(!strcmp(key,"--memory-ps")){
-            if(!real_arg(v,&c->memory))return false;
-        }else if(!strcmp(key,"--link-ps")){
-            if(!real_arg(v,&c->link))return false;
-        }else{
-            uint64_t n;
-            if(!unsigned_arg(v,&n))return false;
-            if(!strcmp(key,"--cycles"))c->cycles=n;
-            else if(!strcmp(key,"--start-cycle"))c->start=n;
-            else if(n>UINT32_MAX)return false;
-            else if(!strcmp(key,"--phases"))c->phases=(uint32_t)n;
-            else if(!strcmp(key,"--subdivide"))c->subdivide=(uint32_t)n;
-            else return false;
-        }
-    }
-    if(!locked_plan(p,c->subdivide,c->phases,c->shape,c->core,c->memory,c->link,c->mbits,c->lbits))return false;
-    return !(c->summary&&c->path)&&c->cycles&&c->cycles<=UINT64_MAX-c->start&&
-        c->cycles<=(UINT64_MAX/p->phases-1)/p->steps;
-}
-
 static bool row(FILE *csv,uint64_t cycle,uint32_t step,uint32_t phase,double t,LockedVoltages v){
     return fprintf(csv,"%" PRIu64 ",%" PRIu32 ",%" PRIu32 ",%.17g,%.17g,%.17g,%.17g,%.17g,%.17g,"
                 "%.17g,%.17g,%.17g,%.17g,%.17g,%.17g,%.17g,%.17g,%.17g\n",
@@ -58,20 +10,36 @@ static bool row(FILE *csv,uint64_t cycle,uint32_t step,uint32_t phase,double t,L
 }
 
 int main(int argc,char **argv){
-    Config c;
+    uint64_t start=0,cycles=2;
+    uint32_t subdivide=1,phases=1;
+    int shape=LOCKED_LINEAR;
+    double core=5.,memory=5.,link=1.;
+    const char *mbits="10",*lbits="10",*path=NULL;
+    bool summary=false;
+    const Option options[]={
+        {"--summary-only",.flag=&summary},{"--csv",.text=&path},
+        {"--memory",.text=&mbits},{"--memory-bits",.text=&mbits},
+        {"--link",.text=&lbits},{"--link-bits",.text=&lbits},
+        {"--edge",.choice=&shape,.labels={"linear","cosine"}},
+        {"--core-ps",.real=&core},{"--memory-ps",.real=&memory},{"--link-ps",.real=&link},
+        {"--cycles",.count=&cycles},{"--start-cycle",.count=&start},
+        {"--subdivide",.small=&subdivide},{"--phases",.small=&phases},{0}
+    };
     LockedPlan p;
-    if(!options(argc,argv,&c,&p))return 64;
+    if(!parse_args(argc,argv,options)||(summary&&path)||!cycles||cycles>UINT64_MAX-start||
+       !locked_plan(&p,subdivide,phases,shape,core,memory,link,mbits,lbits)||
+       cycles>(UINT64_MAX/p.phases-1)/p.steps)return 64;
     FILE *csv=NULL;
-    if(!c.summary){
-        csv=c.path&&strcmp(c.path,"-")?fopen(c.path,"w"):stdout;
+    if(!summary){
+        csv=path&&strcmp(path,"-")?fopen(path,"w"):stdout;
         if(!csv)return 73;
         if(fputs("cycle,step,phase,elapsed_s,VDD_V,VSS_V,VM_V,core_V,route_V,strobe6_V,strobe45_V,"
                  "ddr12_V,ddr9_V,nyquist_V,txp_V,txn_V,rxp_V,rxn_V\n",csv)<0)return 74;
     }
     uint64_t samples=0;
     double dt=1./(3.e9*p.steps),skew=0.,loss=0.,imbalance=0.;
-    for(uint64_t tick=0;tick<=c.cycles*p.steps;tick++){
-        uint64_t cycle=c.start+tick/p.steps;
+    for(uint64_t tick=0;tick<=cycles*p.steps;tick++){
+        uint64_t cycle=start+tick/p.steps;
         uint32_t step=(uint32_t)(tick%p.steps);
         for(uint32_t phase=0;phase<p.phases;phase++){
             LockedVoltages v;
@@ -90,7 +58,7 @@ int main(int argc,char **argv){
             "\"nyquist_hz\":112500000000,\"link_bps\":225000000000,\"power_hz\":0,"
             "\"dt_s\":%.17g,\"edge\":\"%s\",\"core_ps\":%.17g,\"memory_ps\":%.17g,\"link_ps\":%.17g,"
             "\"route_error_V\":%.17g,\"link_loss_V\":%.17g,\"differential_error_V\":%.17g}\n",
-            c.start,c.cycles,p.steps,p.phases,samples,dt,c.shape==LOCKED_LINEAR?"linear":"cosine",
-            c.core,c.memory,c.link,skew,loss,imbalance);
+            start,cycles,p.steps,p.phases,samples,dt,shape==LOCKED_LINEAR?"linear":"cosine",
+            core,memory,link,skew,loss,imbalance);
     return 0;
 }

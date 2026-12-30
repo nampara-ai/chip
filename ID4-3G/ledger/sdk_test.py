@@ -7,13 +7,20 @@ import unittest
 from fractions import Fraction as Q
 from pathlib import Path
 from . import Circuit,kit,lock,check,simulate,source,stimulus,TICK,ticks
-from .backend import compile_c
+from .backend import compile_c,emit
 from .compat import processor
 from .memory import cases
 from .physics import CORE,DT,RISE_TICK,VM,geometry,v7
 
 
 class SDK(unittest.TestCase):
+    def test_index_width(self):
+        c = Circuit('wide')
+        c.bus(32767-len(c.nodes))
+        self.assertIn('int16_t head[]',emit(c))
+        c.node()
+        self.assertIn('int head[]',emit(c))
+
     def test_geometry(self):
         c = Circuit('devices')
         sizes = [(p,w,1) for p in (1,-1) for w in range(1,16)]

@@ -1,20 +1,27 @@
-from collections import deque
+from collections import OrderedDict
 from functools import lru_cache
 from itertools import chain
 
-class Boolean:
+class Logic:
+    def equals(self,bits,index):
+        x=self.neg(0)
+        for i,v in enumerate(bits):
+            x=self.both(x,v if index>>i&1 else self.neg(v))
+        return x
+
+
+class Boolean(Logic):
     def __init__(self):
-        self.nodes=[(1000,0,0),(1000,1,1)]
+        self.nodes=[(float("inf"),i,i) for i in (0,1)]
         self.table={}
         self.variables=0
         self.ite=lru_cache(None)(self.branch)
     def node(self,i,a,b):
         if a==b:return a
         key=i,a,b
-        if key not in self.table:
-            self.table[key]=len(self.nodes)
-            self.nodes.append(key)
-        return self.table[key]
+        index=self.table.setdefault(key,len(self.nodes))
+        if index==len(self.nodes):self.nodes.append(key)
+        return index
     def var(self):
         self.variables+=1
         return self.node(self.variables,0,1)
@@ -24,51 +31,59 @@ class Boolean:
         if y==1 and z==0:return x
         n=self.nodes
         k=min(n[x][0],n[y][0],n[z][0])
-        a,b,c=((n[i][1],n[i][2]) if n[i][0]==k else (i,i) for i in (x,y,z))
-        return self.node(k,self.ite(a[0],b[0],c[0]),self.ite(a[1],b[1],c[1]))
+        lo,hi=zip(*(n[i][1:] if n[i][0]==k else (i,i) for i in (x,y,z)))
+        return self.node(k,self.ite(*lo),self.ite(*hi))
     def neg(self,x):return self.ite(x,0,1)
     def both(self,x,y):return self.ite(x,y,0)
     def either(self,x,y):return self.ite(x,1,y)
     def diff(self,x,y):return self.ite(x,self.neg(y),y)
-    def equals(self,bits,index):
-        x=1
-        for i,v in enumerate(bits):
-            x=self.both(x,v if index>>i&1 else self.neg(v))
-        return x
+
+
+def topology(nodes,edges):
+    adjacent={q:[] for q in nodes}
+    gates=set()
+    for edge in edges:
+        d,s,g,_=edge
+        for q in d,s,g:adjacent[q].append(edge)
+        gates.add(g)
+    return adjacent,sorted(gates)
+
+
+def propagate(b,graph,pins,held):
+    adjacent,gates=graph
+    known=dict.fromkeys(adjacent,(0,0))
+    todo=OrderedDict()
+    def feed(q,l,h):
+        if not (l or h):return
+        a,z=known[q]
+        pair=b.either(a,l),b.either(z,h)
+        if pair==known[q]:return
+        if b.both(*pair):raise ValueError(('contention',q))
+        known[q]=pair
+        todo[q]=None
+    for q,v in pins.items():feed(q,b.neg(v),v)
+    control={q:(b.neg(v),v) for q,v in held.items()}
+    todo.update(dict.fromkeys(held))
+    while todo:
+        q,_=todo.popitem(last=False)
+        for d,s,g,k in adjacent[q]:
+            on=control.get(g,known[g])[k]
+            if not on:continue
+            a,z=known[d],known[s]
+            if a==z:continue
+            feed(d,b.both(on,z[0]),b.both(on,z[1]))
+            feed(s,b.both(on,a[0]),b.both(on,a[1]))
+    for q in gates:
+        if b.either(*known[q])!=b.neg(0):raise ValueError(('undriven gate',q))
+    return known
+
 
 def settle(b,c,driven,held,want):
-    known={x:[0,0] for x in c.nodes}
-    adjacent={x:[] for x in c.nodes}
-    gates=set()
-    for k,(d,g,s,body),*rest in c.fets:
-        assert k in ('p','n') and body==(c.lo if k=='n' else c.hi)
-        edge=(d,s,g,int(k=='n'))
-        for x in (d,s,g):adjacent[x].append(edge)
-        gates.add(g)
-    todo=deque()
-    dirty=set()
-    def send(x,lo,hi):
-        old=known[x]
-        a=b.either(old[0],lo)
-        z=b.either(old[1],hi)
-        if a==old[0] and z==old[1]:return
-        if b.both(a,z):raise ValueError(('contention',x))
-        known[x]=[a,z]
-        if x not in dirty:todo.append(x);dirty.add(x)
-    for x,v in driven.items():send(x,b.neg(v),v)
-    controls={x:[b.neg(v),v] for x,v in held.items()}
-    for x in held:todo.append(x);dirty.add(x)
-    while todo:
-        x=todo.popleft()
-        dirty.remove(x)
-        for d,s,g,k in adjacent[x]:
-            on=controls.get(g,known[g])[k]
-            if on==0:continue
-            u,v=known[d],known[s]
-            if u==v:continue
-            send(d,b.both(on,v[0]),b.both(on,v[1]))
-            send(s,b.both(on,u[0]),b.both(on,u[1]))
-    for g in gates:
-        if b.either(*known[g])!=1:raise ValueError(('undriven gate',g))
+    def edges():
+        for k,(d,g,s,body),*_ in c.fets:
+            if k not in ('p','n') or body!=(c.lo if k=='n' else c.hi):
+                raise ValueError(('switch',k,body))
+            yield d,s,g,k=='n'
+    known=propagate(b,topology(c.nodes,edges()),driven,held)
     for x,v in chain(held.items(),want.items()):
-        if known[x]!=[b.neg(v),v]:raise ValueError(('wrong signal',c.labels.get(x,x),known[x],v))
+        if known[x]!=(b.neg(v),v):raise ValueError(('wrong signal',c.labels.get(x,x),list(known[x]),v))

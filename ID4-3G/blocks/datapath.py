@@ -1,24 +1,18 @@
-from itertools import product
-from blocks.core import Circuit
-from blocks.arithmetic import decoder,multiplexer,ripple_adder,BitParallel,_compare,_ports
+from blocks.core import Circuit,_pins,_outputs,_rise
+from blocks.arithmetic import decoder,multiplexer,ripple_adder,BitParallel,_compare,_ports,_increment,_steps,_table,_width
 from blocks.logic import cycle
 
-def _same(*buses):
-    n=len(buses[0])
-    if not n or any(len(bus)!=n for bus in buses):raise ValueError("width")
-    return n
-
 def choose(c,sel,a,b):
-    _same(a,b)
+    _width(a,b)
     return [c.mux(sel,x,y) for x,y in zip(a,b)]
 
 def select_word(c,words,address):
-    _same(*words)
+    _width(*words)
     return [multiplexer(c,column,address) for column in zip(*words)]
 
 def register(c,data,load,clk,reset=None,out=None):
     q=c.bus(len(data)) if out is None else out
-    _same(data,q)
+    _width(data,q)
     enable=c.inv(reset) if reset is not None else None
     for old,new in zip(q,data):
         d=c.mux(load,old,new)
@@ -41,7 +35,7 @@ def alu_path(c,data,load,store,writeback,bypass,clk,reset):
     return q,temporary,operand,result,carry
 
 def register_file(c,data,destination,source,index,write,clk,reset):
-    _same(destination,source,index)
+    _width(destination,source,index)
     strobes=decoder(c,destination,write)
     words=[register(c,data,strobe,clk,reset) for strobe in strobes]
     return select_word(c,words,source),select_word(c,words,index)
@@ -65,10 +59,8 @@ def incrementer(c,pc,skip=None):
     bit=pc[0]
     bits=[c.inv(bit) if skip is None else c.xnor(bit,skip)]
     carry=bit if skip is None else c.or_(bit,skip)
-    for bit in pc[1:]:
-        bits.append(c.xor(bit,carry))
-        carry=c.and_(bit,carry)
-    return bits,carry
+    tail,carry=_increment(c,pc[1:],carry)
+    return bits+tail,carry
 
 def conditional_branch(c,flags,condition,invert,branch,skip):
     if len(flags)!=5 or len(condition)!=3:raise ValueError("condition width")
@@ -107,10 +99,8 @@ def stack_transition(c,pointer,push,pop,reset,depth):
     strobes=[c.and_(up,s) for s in positions[:depth]]
     toggle=c.or_(up,down)
     active=c.inv(reset)
-    result=[]
-    for i,q in enumerate(pointer):
-        result.append(c.and_(active,c.xor(q,toggle)))
-        if i+1<len(pointer):toggle=c.and_(toggle,c.xor(q,down))
+    steps=_steps(c,pointer,toggle,lambda q:c.xor(q,down))
+    result=[c.and_(active,step) for _,step in steps]
     return result,strobes,down,empty,full
 
 def stack_pointer(c,push,pop,clk,reset,depth):
@@ -140,25 +130,23 @@ def control_lines(c,drivers,fanout=2,resistance=60.,load=2.):
         taps.append(branch)
     return taps
 
+def _drivers(c,words,select,enable,wires):
+    for word,active in zip(words,decoder(c,select,enable),strict=True):
+        for source,line in zip(word,wires,strict=True):c.tri(source,active,line)
+
 def shared_bus(c,words,select,enable,bias=80000.):
     if len(words)!=1<<len(select):raise ValueError("bus sources")
-    wires=c.bus(_same(*words))
+    wires=c.bus(_width(*words))
     for line in wires:
         c.resistor(line,c.lo,bias)
         c.cap(line,c.lo,3.)
-    for word,active in zip(words,decoder(c,select,enable)):
-        for source,line in zip(word,wires):c.tri(source,active,line)
+    _drivers(c,words,select,enable,wires)
     return wires
-
-def _cycle(c,drive,expected,ps=5000,before=None):
-    c.test(dict(drive,clk=0),before or {},ps)
-    c.test(dict(clk=1),expected,ps)
 
 def _feedback(factory=Circuit):
     c=factory('accumulator_feedback')
-    data=c.input('data',4)
-    controls=[c.input(k) for k in ('load','store','writeback','bypass','clk','rst')]
-    for name,pins in zip(('acc','temporary','operand','sum','carry'),alu_path(c,data,*controls)):c.output(name,pins)
+    path=alu_path(c,c.input('data',4),*_pins(c,'load store writeback bypass clk rst'))
+    _outputs(c,'acc temporary operand sum carry',path)
     a=b=0
     for x,load,store,wb,bypass,rst in [(0,0,0,0,0,1),(12,1,0,0,0,0),(5,0,1,0,0,0),
         (9,1,0,1,0,0),(2,1,0,1,1,0),(15,1,1,0,0,0),(1,1,0,1,1,0),(7,1,1,1,0,0),(8,0,0,1,1,0)]:
@@ -171,47 +159,43 @@ def _feedback(factory=Circuit):
             if load:a=prior['sum'] if wb else x
             if store:b=x
         pins=dict(data=x,load=load,store=store,writeback=wb,bypass=bypass,rst=rst)
-        _cycle(c,pins,state(),7000,None if rst else prior)
+        _rise(c,pins,state(),7000,None if rst else prior)
     return c
 
 def _file(factory=Circuit):
     c=factory('general_index_file')
     d=c.input('data',4)
-    dst,src,index=(c.input(k,2) for k in ('destination','source','index'))
-    word,offset=register_file(c,d,dst,src,index,c.input('write'),c.input('clk'),c.input('rst'))
-    _ports(c,dict(word=word,offset=offset))
-    _cycle(c,dict(write=1,rst=1,data=15),dict(word=0,offset=0),5000)
+    selectors=_pins(c,'destination source index',2)
+    _outputs(c,'word offset',register_file(c,d,*selectors,*_pins(c,'write clk rst')))
+    _rise(c,dict(write=1,rst=1,data=15),dict(word=0,offset=0),5000)
     reg=[0]*4
     for i in range(9):
         a,b,j=i%4,(i+3)%4,(i+2)%4
         v=(7*i+3)&15
         enabled=int(i!=5)
         reg[a]=v if enabled else reg[a]
-        _cycle(c,dict(rst=0,write=enabled,destination=a,source=b,index=j,data=v),dict(word=reg[b],offset=reg[j]),5500)
+        _rise(c,dict(rst=0,write=enabled,destination=a,source=b,index=j,data=v),dict(word=reg[b],offset=reg[j]),5500)
     c.test(dict(source=0,index=3),dict(word=reg[0],offset=reg[3]))
     return c
 
 def _memory_data(factory=Circuit):
     c=factory('memory_data_io')
-    d,m=c.input('bus',4),c.input('memory',4)
-    q=memory_data_register(c,d,m,c.input('read'),c.input('write'),c.input('clk'),c.input('rst'))
+    d,m=_pins(c,'bus memory',4)
+    q=memory_data_register(c,d,m,*_pins(c,'read write clk rst'))
     y=io_latches(c,d,c.input('strobe'))
     _ports(c,dict(mdr=q,io=y))
-    _cycle(c,dict(rst=1,strobe=1),dict(mdr=0,io=0),4500)
+    _rise(c,dict(rst=1,strobe=1),dict(mdr=0,io=0),4500)
     r=o=0
     for x,y,rd,wr,s in ((3,14,0,1,1),(7,9,1,0,0),(0,15,0,0,1),(6,0,1,1,0),(5,8,1,0,1),(12,13,0,1,0)):
         if rd or wr:r=y if rd else x
         if s:o=x
-        _cycle(c,dict(rst=0,read=rd,write=wr,strobe=s,bus=x,memory=y),dict(mdr=r,io=o))
+        _rise(c,dict(rst=0,read=rd,write=wr,strobe=s,bus=x,memory=y),dict(mdr=r,io=o),5000)
     return c
 
 def _address(factory=Circuit):
     c=factory('address_pointer_bank_page')
-    d=c.input('data',4)
-    aw,bw,pw,clk,rst=[c.input(k) for k in ('address','bank','page','clk','rst')]
-    addr,bank,page=address_registers(c,d,aw,bw,pw,clk,rst)
-    for key,bus in [('pointer',addr),('bank_select',bank),('page_select',page),
-                    ('data_address',addr+bank),('code_address',addr+page)]:c.output(key,bus)
+    addr,bank,page=address_registers(c,c.input('data',4),*_pins(c,'address bank page clk rst'))
+    _ports(c,dict(pointer=addr,bank_select=bank,page_select=page,data_address=addr+bank,code_address=addr+page))
     pointer=high=upper=0
     for v,a,b,p,r in [(0,0,0,0,1),(11,1,0,0,0),(1,0,1,0,0),(3,0,0,1,0),(8,1,0,0,0),(6,1,1,1,0),(4,0,0,0,0)]:
         if r:pointer=high=upper=0
@@ -224,8 +208,8 @@ def _address(factory=Circuit):
 
 def _bus(factory=Circuit):
     c=factory('internal_interconnect')
-    words=[c.input(k,4) for k in ('acc','mdr','index','alu')]
-    addresses=[c.input(k,6) for k in ('fetch','pointer')]
+    words=_pins(c,'acc mdr index alu',4)
+    addresses=_pins(c,'fetch pointer',6)
     control=c.input('control',5)
     data,address=control_lines(c,control)
     _ports(c,dict(data_control=data,address_control=address))
@@ -234,8 +218,7 @@ def _bus(factory=Circuit):
     for i,s in enumerate((0,20,21,22,23,28,29,30,31,3,5,18,24,4,0,31,0)):
         values=[(v+3*i)&15 for v in (0,6,10,15)]
         targets=[(63-i)&63,(23+3*i)&63]
-        pins=dict(zip(('acc','mdr','index','alu'),values))
-        pins.update(fetch=targets[0],pointer=targets[1],control=s)
+        pins=dict(zip(c.ports,(*values,*targets,s),strict=True))
         c.test(pins,dict(data_control=s,address_control=s,data=values[s&3] if s&4 else 0,
                          address=targets[(s>>3)&1] if s&16 else 0),ps=9500)
     return c
@@ -249,9 +232,9 @@ def _evaluate(flags,condition,invert,branch,skip):
 def _program(factory=Circuit):
     c=factory('program_flow')
     flags,cond=c.input('flags',5),c.input('condition',3)
-    passed,taken,omitted=conditional_branch(c,flags,cond,c.input('invert'),c.input('branch'),c.input('skip'))
-    pc,succ,wrap=program_counter(c,c.input('target',6),c.input('run'),taken,omitted,c.input('clk'),c.input('rst'))
-    for k,v in zip(('passed','taken','omitted','pc','successor','wrap'),(passed,taken,omitted,pc,succ,wrap)):c.output(k,v)
+    branch=conditional_branch(c,flags,cond,*_pins(c,'invert branch skip'))
+    pc=program_counter(c,c.input('target',6),c.input('run'),*branch[1:],*_pins(c,'clk rst'))
+    _outputs(c,'passed taken omitted pc successor wrap',(*branch,*pc))
     value=0
     for i,(f,j,inv,br,skip,t,run) in enumerate(((0,0,0,0,0,0,1),(1,0,0,0,0,0,1),
         (2,1,0,0,1,0,1),(4,2,0,1,1,62,1),(0,3,1,0,1,0,1),(16,4,0,1,0,63,1),
@@ -267,28 +250,24 @@ def _program(factory=Circuit):
         pins=dict(flags=f,condition=j,invert=inv,branch=br,skip=skip,target=t,run=run,rst=int(i==0))
         after=state()
         if i==0:after={k:after[k] for k in ('pc','successor','wrap')}
-        _cycle(c,pins,after,8000,prior if i else None)
+        _rise(c,pins,after,8000,prior if i else None)
     return c
 
 def _target(factory=Circuit):
     c=factory('jump_target')
-    names=('successor','immediate','indirect','stack_top')
-    inputs=[c.input(k,6) for k in names]
-    bits=c.input('select',2)
-    c.output('target',branch_target(c,*inputs,bits))
+    inputs=_pins(c,'successor immediate indirect stack_top',6)
+    c.output('target',branch_target(c,*inputs,c.input('select',2)))
     for sources in ((61,5,37,22),(0,63,44,7),(22,55,3,62)):
         values=(*sources[1:],(sources[0]+sources[1])&63)
         for k,t in enumerate(values):
-            c.test(dict(zip(names,sources),select=k),dict(target=t),ps=8500)
+            c.test(dict(zip(c.ports,(*sources,k),strict=True)),dict(target=t),ps=8500)
     return c
 
 def _stack(factory=Circuit):
     c=factory('hardware_call_stack')
-    address=c.input('address',6)
-    push,pop,clk,rst=[c.input(k) for k in ('push','pop','clk','rst')]
-    fields=('pointer','top','empty','full','return_valid')
-    for name,bits in zip(fields,call_stack(c,address,push,pop,clk,rst)):c.output(name,bits)
-    _cycle(c,dict(rst=1,push=1,address=63),dict(pointer=0,top=0,empty=1,full=0,return_valid=0),8000)
+    outputs=call_stack(c,c.input('address',6),*_pins(c,'push pop clk rst'))
+    _outputs(c,'pointer top empty full return_valid',outputs)
+    _rise(c,dict(rst=1,push=1,address=63),dict(pointer=0,top=0,empty=1,full=0,return_valid=0),8000)
     stack=[]
     vectors=[(0,1,0),(1,0,19),(1,0,41),(1,1,22),(1,0,63),(1,0,8),(0,1,0),
              (1,0,37),(0,1,0),(0,1,0),(0,1,0),(0,1,0),(1,0,4)]
@@ -299,8 +278,8 @@ def _stack(factory=Circuit):
         before=state()
         if push and not pop and len(stack)<3:stack.append(x)
         if pop and not push and stack:stack.pop()
-        _cycle(c,dict(push=push,pop=pop,address=x,rst=0),state(),8000,before)
-    _cycle(c,dict(rst=1,push=0,pop=1),dict(pointer=0,top=0,empty=1,full=0,return_valid=0),8000)
+        _rise(c,dict(push=push,pop=pop,address=x,rst=0),state(),8000,before)
+    _rise(c,dict(rst=1,push=0,pop=1),dict(pointer=0,top=0,empty=1,full=0,return_valid=0),8000)
     return c
 
 def cases(factory=Circuit):
@@ -316,14 +295,10 @@ def _pointer_reference(depth,sp,push,pop,reset):
 def exhaustive():
     tests={}
     for depth in (1,2,3,4,7,8):
-        rows=list(product(range(depth+1),range(2),range(2),range(2)))
-        c=BitParallel(len(rows))
-        sp,pu,po,r=[c.input(v,w) if i else c.pack(v,w) for i,(v,w) in enumerate(zip(zip(*rows),(depth.bit_length(),1,1,1)))]
+        c,rows,(sp,pu,po,r)=_table(depth.bit_length(),None,None,None,limits=(depth+1,2,2,2))
         tests['stack'+str(depth)]=_compare(c,'stack',stack_transition(c,sp,pu,po,r,depth),
             [_pointer_reference(depth,*x) for x in rows])
-    rows=list(product(range(64),range(64),range(2),range(2),range(2),range(2)))
-    c=BitParallel(len(rows))
-    pins=[c.input(col,w) for col,w in zip(zip(*rows),(6,6,1,1,1,1))]
+    c,rows,pins=_table(6,6,None,None,None,None)
     expected=[(0 if r else x if not run else target if jump else (x+1+skip)&63,(x+1+skip)&63,(x+1+skip)>>6)
               for x,target,run,jump,skip,r in rows]
     tests['pc']=_compare(c,'pc',next_pc(c,*pins),expected)

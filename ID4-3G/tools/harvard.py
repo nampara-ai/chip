@@ -2,28 +2,24 @@ from pathlib import Path
 import os,sys,subprocess
 
 def run(image,cycles,*args,root=Path('build'),log=None):
-    if Path(image).resolve() in [Path(args[i+1]).resolve() for i,v in enumerate(args[:-1]) if v=='--csv']:raise ValueError('output aliases ROM')
+    for key,value in zip(args,args[1:]):
+        if key=='--csv':
+            out=Path(value)
+            if out.resolve()==Path(image).resolve() or out.exists() and out.samefile(image):
+                raise ValueError('output aliases ROM')
     read,write=os.pipe()
-    try:
-        feeder=subprocess.Popen([root/'cpu_feeder',image,str(cycles)],stdin=read,stdout=subprocess.PIPE)
-    except Exception:
-        os.close(write)
-        raise
-    finally:
-        os.close(read)
-    try:
+    with os.fdopen(read,'rb') as rd,os.fdopen(write,'wb') as wr:
+        feeder=subprocess.Popen([root/'cpu_feeder',image,str(cycles)],stdin=rd,stdout=subprocess.PIPE)
+        rd.close()
         try:
-            engine=subprocess.Popen([root/'cpu_mna','--pipe',*args],stdin=feeder.stdout,stdout=write,stderr=log)
+            with subprocess.Popen([root/'cpu_mna','--pipe',*args],stdin=feeder.stdout,stdout=wr,stderr=log) as engine:
+                wr.close()
+                feeder.stdout.close()
+                return engine.wait() or feeder.wait()
         finally:
-            os.close(write)
-            feeder.stdout.close()
-        status=engine.wait()
-        fed=feeder.wait()
-        return status or fed
-    finally:
-        if feeder.poll() is None:
-            feeder.kill()
-            feeder.wait()
+            if feeder.poll() is None:
+                feeder.kill()
+                feeder.wait()
 
 if __name__=='__main__':
     if len(sys.argv)<3:raise SystemExit(64)

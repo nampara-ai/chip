@@ -24,19 +24,7 @@ int main(int argc,char **argv){
     for(int t=0;t<=(4000+FETCH_TICK)*k;t++){
         CpuBusSample b=sample(&cpu.rom,t,k);
         int phase=(t+(1000-RISE_TICK)*k)%(1000*k);
-        if(k==1){
-            if(advance(&b)<0)return 1;
-        }else{
-            if(!integrate(&b,3.*k))return 1;
-            if(t>k*FETCH_TICK&&phase>READ_TICK*k&&phase<=987*k){
-                unsigned d=(unsigned)bits(pin_din,28);
-                if(d!=cpu.sample||confidence(pin_din,28)<.3||confidence(pin_ram,64)<.3){
-                    cpu.window=(phase+1)/(3.*k);
-                    cpu.sample=d;
-                }
-                if(phase==987*k&&(confidence(pin_din,28)<.3||confidence(pin_ram,64)<.3))return 1;
-            }
-        }
+        if((k==1?advance(&b):advance_at(&b,phase,k))<0)return 1;
         if(phase!=READ_TICK*k)continue;
         State s=snapshot();
         if(confidence(pin_flags,4)<.3||confidence(pin_pc,8)<.3||

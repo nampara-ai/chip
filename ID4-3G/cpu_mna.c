@@ -1,7 +1,5 @@
 #include "cpu_bus.h"
 #include "src/nodal.h"
-#include <inttypes.h>
-
 
 typedef struct {
     uint64_t ram;
@@ -13,7 +11,6 @@ typedef struct {
     double supply,external,heat,dq,error,settled,margin,window,lo,hi;
     uint64_t index;
     unsigned cycle_pc,code,sample,ready;
-
 } Core;
 static Core cpu;
 
@@ -28,8 +25,7 @@ static double confidence(const int *bus,int n){
     return v;
 }
 static State snapshot(void){
-    State s={bits(pin_ram,64),(unsigned)bits(pin_pc,8),(unsigned)bits(pin_r,16),(unsigned)bits(pin_flags,4)};
-    return s;
+    return (State){bits(pin_ram,64),(unsigned)bits(pin_pc,8),(unsigned)bits(pin_r,16),(unsigned)bits(pin_flags,4)};
 }
 static unsigned packed(State s){return s.pc|(s.reg<<8)|(s.flags<<24);}
 static bool start(double cap,bool matched){
@@ -43,7 +39,6 @@ static bool start(double cap,bool matched){
 
 static void begin_cycle(State s){
     cpu.cycle_pc=s.pc;
-
     cpu.supply=cpu.external=cpu.heat=cpu.dq=cpu.error=0.;
     cpu.window=(READ_TICK+1.)/3.;
     cpu.ready=0;
@@ -59,9 +54,9 @@ static bool integrate(const CpuBusSample *b,double h){
     memcpy(old,a->q0,sizeof old);
     if(!id4_solve(a,h))return false;
     double supply=a->r[VDD],external=0.,dq=0.;
-    for(int j=CLK;j<NC;j++)external+=a->v[j]*a->r[j];
     for(int j=0;j<NC;j++){
         double v=a->v[j];
+        if(j>=CLK)external+=v*a->r[j];
         dq+=v*(a->q0[j]-old[j]);
         cpu.lo=fmin(cpu.lo,v);
         cpu.hi=fmax(cpu.hi,v);
@@ -73,36 +68,47 @@ static bool integrate(const CpuBusSample *b,double h){
     cpu.error+=(supply+external-a->heat)/h-dq;
     return true;
 }
-static int advance(const CpuBusSample *b){
-    int phase=phase_at(b->step);
-    if(!integrate(b,3.))return -1;
-    if(phase==175){
+static int advance_at(const CpuBusSample *b,int phase,int scale){
+    if(!integrate(b,3.*scale))return -1;
+    if(phase==175*scale){
         cpu.code=(unsigned)bits(pin_instr,8);
         if(confidence(pin_instr,8)<.3)return -2;
     }
-    if(phase>READ_TICK&&phase<=987&&b->step>FETCH_TICK){
+    if(phase>READ_TICK*scale&&phase<=987*scale&&b->step>(uint64_t)FETCH_TICK*scale){
         unsigned d=(unsigned)bits(pin_din,28);
-        if(d!=cpu.sample||confidence(pin_din,28)<.3||confidence(pin_ram,64)<.3){
-            cpu.window=(phase+1)/3.;
-            cpu.sample=d;
-        }
-        if(phase==987){
-            if(confidence(pin_din,28)<.3||confidence(pin_ram,64)<.3)return -3;
-            cpu.ready=1;
-        }
+        bool stable=confidence(pin_din,28)>=.3&&confidence(pin_ram,64)>=.3;
+        if(d!=cpu.sample||!stable)cpu.window=(phase+1)/(3.*scale);
+        cpu.sample=d;
+        cpu.ready=phase==987*scale;
+        if(cpu.ready&&!stable)return -3;
     }
-    if(phase!=READ_TICK)return 0;
+    if(phase!=READ_TICK*scale)return 0;
     State s=snapshot();
     cpu.margin=fmin(fmin(confidence(pin_pc,8),confidence(pin_r,16)),fmin(confidence(pin_flags,4),confidence(pin_ram,64)));
     if(cpu.margin<.3)return -4;
-    if(b->step==FETCH_TICK)return packed(s)||s.ram?-5:1;
+    if(b->step==(uint64_t)FETCH_TICK*scale)return packed(s)||s.ram?-5:1;
     if(!cpu.ready||packed(s)!=cpu.sample)return -6;
     cpu.settled=fmax(cpu.settled,cpu.window);
     cpu.index++;
     return 2;
 }
 
+static int advance(const CpuBusSample *b){
+    return advance_at(b,phase_at(b->step),1);
+}
+
 #ifndef ID4_WEB
+#if defined(__unix__) || defined(__APPLE__)
+#include <sys/stat.h>
+static bool same_file(const char *out,const char *in){
+    struct stat x,y;
+    if(!strcmp(out,"-"))return !strcmp(in,"-");
+    return !stat(out,&x)&&!(!strcmp(in,"-")?fstat(0,&y):stat(in,&y))&&
+           x.st_dev==y.st_dev&&x.st_ino==y.st_ino;
+}
+#else
+static bool same_file(const char *out,const char *in){return !strcmp(out,in);}
+#endif
 static FILE *csv;
 static void ports(bool names){
     const int *const groups[]={pin_instr,pin_pc,pin_r,pin_flags,pin_a,pin_b,pin_wb,pin_ram};
@@ -132,25 +138,15 @@ int main(int argc,char **argv){
     const char *image=NULL,*path=NULL;
     bool matched=true,pipe=false,summary=false;
     double cap=.1;
-    for(int j=1;j<argc;j++){
-        const char *key=argv[j];
-        if(!strcmp(key,"--summary-only"))summary=true;
-        else if(!strcmp(key,"--pipe"))pipe=true;
-        else if(!strcmp(key,"--nominal"))matched=false;
-        else if(!strcmp(key,"--matched"))matched=true;
-        else if(j+1>=argc)return 64;
-        else if(!strcmp(key,"--rom"))image=argv[++j];
-        else if(!strcmp(key,"--cycles")){if(!cycles_arg(argv[++j],&cycles))return 64;}
-        else if(!strcmp(key,"--csv"))path=argv[++j];
-        else if(!strcmp(key,"--storage-ff")){
-            char *end;
-            const char *v=argv[++j];
-            cap=strtod(v,&end);
-            if(end==v||*end||!(cap>=0.&&cap<=1.))return 64;
-        }else return 64;
-    }
+    const Option options[]={
+        {"--summary-only",.flag=&summary},{"--pipe",.flag=&pipe},
+        {"--nominal",.flag=&matched,.clear=true},{"--matched",.flag=&matched},
+        {"--rom",.text=&image},{"--csv",.text=&path},
+        {"--cycles",.count=&cycles,.limit=CPU_CYCLE_LIMIT},{"--storage-ff",.unit=&cap},{0}
+    };
+    if(!parse_args(argc,argv,options))return 64;
     if((pipe&&(image||cycles||(!summary&&(!path||!strcmp(path,"-")))))||(!pipe&&(!image||!cycles))||
-       (path&&(summary||(image&&!strcmp(path,image)))))return 64;
+       (path&&(summary||same_file(path,pipe?"-":image))))return 64;
     if(!start(cap,matched))return 1;
     WireHeader h;
     if(pipe){

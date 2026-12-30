@@ -1,4 +1,6 @@
 from hashlib import sha256
+from sys import byteorder
+from array import array
 from pathlib import Path
 from subprocess import Popen, PIPE, run
 from tempfile import TemporaryDirectory
@@ -10,6 +12,10 @@ from .physics import FETCH_TICK,TICKS
 ARCHIVED_HEADER = 'd15c56cb4d9732f1dbd799696534491008c3e59855d56593b83b8f832f2abbf6'
 ARCHIVED_TRACES = {True:'9135fd5205be533e7a7f4ca5986e4f3d7db431e8a564117d3979a0cfa69a9c70',
                    False:'e4f1813eb22472a0d691ea7f07f433c248babeda152253e79ea4a4a3dc605be5'}
+
+
+RELEASED_TRACES = {True:'b50ae25756f2a62a79cf51924963551f0b453bb64009f3de042aceced0d94a69',
+                   False:'71be43d065015915418a7babb994ed57dbff478d34d51541fc93247e52bde5cf'}
 
 
 def processor():
@@ -42,6 +48,9 @@ def compare(native,export,nodes,matched,rom,cycles):
                 x,y = a.stdout.read(size),b.stdout.read(size)
                 if len(x)!=size or x!=y:
                     raise AssertionError((matched,i,len(x),len(y),next((j//8 for j,(u,v) in enumerate(zip(x,y)) if u!=v),None)))
+                if byteorder=='big':
+                    x = array('d',x)
+                    x.byteswap()
                 h.update(x)
             for p in a,b:
                 if p.stdout.read(1) or p.wait():
@@ -73,7 +82,10 @@ def verify():
         native = compile_c(None,a,'ledger/replay.c')
         export = compile_c(header,b,'ledger/replay.c')
         for matched in True,False:
-            print(compare(native,export,len(ids),matched,rom,8))
+            result = compare(native,export,len(ids),matched,rom,8)
+            if result['sha256']!=RELEASED_TRACES[matched]:
+                raise AssertionError(result)
+            print(result)
         path = Path(b).resolve()/'standalone.c'
         path.write_text(source(c,cpu=True))
         native = compile_c(None,a,'cpu_mna.c')

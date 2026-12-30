@@ -1,4 +1,5 @@
 import json
+from itertools import product
 from fractions import Fraction as Q
 from .physics import (PS, NM, DT, PERIOD, TICKS, FULL_RAMP, SLEW, CORE, MEMORY_6, MEMORY_4_5,
                       LINK, CORE_HZ, VDD, VSS, VM, LOW, HIGH, CUTOFF, TRIODE, SATURATION,
@@ -49,12 +50,10 @@ class Polynomial:
         return Polynomial((k.replace(name, '', 1), k.count(name)*v) for k,v in self.terms.items())
 
     def integral(self, name, a, b):
-        result = Polynomial.of(0)
-        for k,v in self.terms.items():
+        def term(k, v):
             n = 1+k.count(name)
-            t = Polynomial([(k.replace(name, ''), v/n)])
-            result += t*(b**n-a**n)
-        return result
+            return Polynomial([(k.replace(name, ''), v/n)])*(b**n-a**n)
+        return sum((term(k,v) for k,v in self.terms.items()), Polynomial.of(0))
 
 
 def variables(names):
@@ -131,78 +130,74 @@ def proofs():
 
 def device_checks():
     checks = 0
-    for matched in (True, False):
-        for p in (1, -1):
-            m = v7(p, matched=matched)
-            mirror = v7(-p, matched=matched)
-            equal(m.k, mirror.k)
-            equal(m.k, Q('0.003884774902866'))
-            equal(m.cg+mirror.cg, Q('2.589849935244e-15'))
-            scaled = v7(p, matched=matched, length=12*NM)
-            equal(scaled.k, m.k)
-            equal(scaled.cg, m.cg*Q(12, 100)**2)
-            for left in map(Q, ('-1', '0', '1/32', '1/2', '1')):
-                for right in map(Q, ('-1', '0', '1/32', '1/2', '1')):
-                    v = Pins(p*m.threshold, -p*right, -p*left, 1)
-                    z = m.evaluate(v)
-                    expect = CUTOFF if max(left, right) <= 0 else TRIODE if min(left, right) > 0 else SATURATION
-                    equal(z.region, expect)
-                    equal(sum(z.dc), 0)
-                    equal(sum(z.charge), 0)
-                    equal(sum(z.d_id), 0)
-                    equal(z.heat, z.dc.dot(v))
-                    equal(z.heat >= 0, True)
-                    equal(m.evaluate(Pins(*(x+Q(13, 7) for x in v))), z)
-                    equal(m.evaluate(v._replace(b=0)), z)
-                    rev = m.evaluate(v.flip())
-                    equal(rev.dc, z.dc.flip())
-                    equal(rev.charge, z.charge.flip())
-                    equal(rev.d_id, tuple(-a for a in z.d_id.flip()))
-                    comp = mirror.evaluate(Pins(*(1-x for x in v)))
-                    equal(comp.dc, tuple(-a for a in z.dc))
-                    equal(comp.charge, tuple(-a*mirror.cg/m.cg for a in z.charge))
-                    if z.d_charge is None:
-                        equal(z.overdrive, 0)
-                        try:
-                            z.jacobian()
-                        except ValueError:
-                            pass
-                        else:
-                            raise AssertionError(z)
-                        equal(z.jacobian(cutoff_tangent=True), (ZERO,)*4)
-                    else:
-                        grad = z.jacobian()
-                        for row in (*grad,*zip(*grad),*z.d_charge,*zip(*z.d_charge)):
-                            equal(sum(row), 0)
-                        equal(rev.d_charge, tuple(z.d_charge[i].flip() for i in (0,2,1,3)))
-                    for i in range(5):
-                        sl = m.channel_by_drop(v, Q(i,4))
-                        equal(0 <= sl.xi <= 1, True)
-                        equal(sl.y, m.length*sl.xi)
-                        if sl.speed is None:
-                            equal((z.region, i), (SATURATION,4))
-                        else:
-                            equal(abs(sl.inversion)*m.width*sl.speed, abs(z.dc.d))
-                    checks += 1
+    sweep = tuple(map(Q, ('-1', '0', '1/32', '1/2', '1')))
+    for matched,p in product((True, False), (1, -1)):
+        m = v7(p, matched=matched)
+        mirror = v7(-p, matched=matched)
+        equal(m.k, mirror.k)
+        equal(m.k, Q('0.003884774902866'))
+        equal(m.cg+mirror.cg, Q('2.589849935244e-15'))
+        scaled = v7(p, matched=matched, length=12*NM)
+        equal(scaled.k, m.k)
+        equal(scaled.cg, m.cg*Q(12, 100)**2)
+        for left,right in product(sweep, repeat=2):
+            v = Pins(p*m.threshold, -p*right, -p*left, 1)
+            z = m.evaluate(v)
+            expect = CUTOFF if max(left, right) <= 0 else TRIODE if min(left, right) > 0 else SATURATION
+            equal(z.region, expect)
+            equal(sum(z.dc), 0)
+            equal(sum(z.charge), 0)
+            equal(sum(z.d_id), 0)
+            equal(z.heat, z.dc.dot(v))
+            equal(z.heat >= 0, True)
+            equal(m.evaluate(Pins(*(x+Q(13, 7) for x in v))), z)
+            equal(m.evaluate(v._replace(b=0)), z)
+            rev = m.evaluate(v.flip())
+            equal(rev.dc, z.dc.flip())
+            equal(rev.charge, z.charge.flip())
+            equal(rev.d_id, tuple(-a for a in z.d_id.flip()))
+            comp = mirror.evaluate(Pins(*(1-x for x in v)))
+            equal(comp.dc, tuple(-a for a in z.dc))
+            equal(comp.charge, tuple(-a*mirror.cg/m.cg for a in z.charge))
+            if z.d_charge is None:
+                equal(z.overdrive, 0)
+                try:
+                    z.jacobian()
+                except ValueError:
+                    pass
+                else:
+                    raise AssertionError(z)
+                equal(z.jacobian(cutoff_tangent=True), (ZERO,)*4)
+            else:
+                grad = z.jacobian()
+                for row in (*grad,*zip(*grad),*z.d_charge,*zip(*z.d_charge)):
+                    equal(sum(row), 0)
+                equal(rev.d_charge, tuple(z.d_charge[i].flip() for i in (0,2,1,3)))
+            for i in range(5):
+                sl = m.channel_by_drop(v, Q(i,4))
+                equal(0 <= sl.xi <= 1, True)
+                equal(sl.y, m.length*sl.xi)
+                if sl.speed is None:
+                    equal((z.region, i), (SATURATION,4))
+                else:
+                    equal(abs(sl.inversion)*m.width*sl.speed, abs(z.dc.d))
+            checks += 1
     return checks
 
 
 def capacitor_checks():
     count = 0
-    for ca in range(1,6):
-        for cb in range(1,6):
-            for va in range(-2,3):
-                for vb in range(-2,3):
-                    a,b = Capacitor(ca,va),Capacitor(cb,vb)
-                    x,y,loss = a.share(b)
-                    equal(x.charge+y.charge, a.charge+b.charge)
-                    equal(loss, Q(ca*cb*(va-vb)**2,2*(ca+cb)))
-                    t,current,w = a.transition(vb)
-                    equal(current*DT, t.charge-a.charge)
-                    equal(w+t.energy-a.energy, vb*current*DT)
-                    z = a.bootstrap(cb,vb)
-                    equal((ca+cb)*z.voltage,(ca+cb)*va+cb*vb)
-                    count += 1
+    for ca,cb,va,vb in product(range(1,6), range(1,6), range(-2,3), range(-2,3)):
+        a,b = Capacitor(ca,va),Capacitor(cb,vb)
+        x,y,loss = a.share(b)
+        equal(x.charge+y.charge, a.charge+b.charge)
+        equal(loss, Q(ca*cb*(va-vb)**2,2*(ca+cb)))
+        t,current,w = a.transition(vb)
+        equal(current*DT, t.charge-a.charge)
+        equal(w+t.energy-a.energy, vb*current*DT)
+        z = a.bootstrap(cb,vb)
+        equal((ca+cb)*z.voltage,(ca+cb)*va+cb*vb)
+        count += 1
     return count
 
 
@@ -236,21 +231,14 @@ def time_checks():
         equal(sum(disp),0)
         charge += disp.g*DT
         equal(charge,z.charge.g)
-        if k<9:
+        if k<9 or k>517:
             equal(total,ZERO)
-        elif k==9:
-            equal(disp.g,plateau/4)
-        elif k<=25:
-            equal(disp.g,plateau)
-        elif k<=500:
+        elif 25<k<=500:
             equal(disp,ZERO)
             equal(charge,flat)
-        elif k<=516:
-            equal(disp.g,-plateau)
-        elif k==517:
-            equal(disp.g,-plateau/4)
         else:
-            equal(total,ZERO)
+            slope = plateau if k<=25 else -plateau
+            equal(disp.g,slope/4 if k in (9,517) else slope)
         equal(disp.d*5,-2*disp.g)
         equal(disp.s*5,-3*disp.g)
         prev = z

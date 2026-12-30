@@ -6,6 +6,8 @@ from .logic import id4_case
 
 
 class Loaded(Circuit):
+    _ripple = staticmethod(ripple_counter)
+
     def output(self,name,value,load=2.):
         return super().output(name,value,load)
 
@@ -28,11 +30,6 @@ def hold_cycles(c):
 def blocks():
     for module in logic,arithmetic,control,datapath:
         for c in module.cases(Loaded):
-            if c.name=='ripple_counter':
-                old = c
-                c = Loaded(old.name)
-                c.output('count',ripple_counter(c,c.input('clk'),c.input('rst')))
-                c.samples = old.samples
             if c.name=='microprogram':
                 hold_cycles(c)
             if 'clk' in c.ports:

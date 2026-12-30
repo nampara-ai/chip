@@ -20,13 +20,9 @@ def directed(nodes,active):
         result.append(k)
         left=cols.pop(k)
         right=rows.pop(k)
-        for j in left:
-            rows[j].discard(k)
-            rows[j].update(right)
-            rows[j].discard(j)
-        for j in right:
-            cols[j].discard(k)
-            cols[j].update(left)
-            cols[j].discard(j)
+        for links,source,target in ((rows,left,right),(cols,right,left)):
+            for j in source:
+                links[j].update(target)
+                links[j].difference_update((j,k))
         for j in left|right:heapq.heappush(queue,key(j))
     return result

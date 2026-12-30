@@ -1,4 +1,16 @@
 import re
+from math import inf
+
+def _pins(c,names,*width):
+    return [c.input(name,*width) for name in names.split()]
+
+def _outputs(c,names,values):
+    for name,value in zip(names.split(),values,strict=True):c.output(name,value)
+
+def _rise(c,drive,expected,ps=4500,before=None):
+    c.test(dict(drive,clk=0),before or {},ps)
+    c.test(dict(clk=1),expected,ps)
+
 
 def bits(x):
     return [x] if isinstance(x,str) else list(x)
@@ -7,6 +19,7 @@ class Circuit:
     hi='VPWR'
     lo='VGND'
     kind='block'
+    _limit=96
     def __init__(self,name):
         if not re.fullmatch('[a-z][a-z0-9_]*',name):raise ValueError(name)
         self.name=name
@@ -33,45 +46,55 @@ class Circuit:
     def bus(self,n=4):
         return [self.node() for _ in range(n)]
     def input(self,name,width=None):
-        if name in self.ports:raise ValueError(name)
-        group=self.bus(1 if width is None else width)
-        if not group or len(group)+len(self.inputs)>98:raise ValueError(width)
+        n=1 if width is None else width
+        if (name in self.ports or self.samples or type(n) is not int
+                or n<1 or n+len(self.inputs)-2>self._limit):
+            raise ValueError((name,width))
+        group=self.bus(n)
         self.ports[name]=group
         self.state[name]=0
         self.inputs.extend(group)
         return group[0] if width is None else group
     def output(self,name,value,load=2.):
         group=bits(value)
-        if name in self.pads or not group or len(group)+len(self.outputs)>96:raise ValueError(name)
+        if (name in self.pads or not group or len(group)+len(self.outputs)>self._limit
+                or not self.nodes.issuperset(group) or not 0<=load<inf):
+            raise ValueError((name,value,load))
         self.pads[name]=group
-        for x in group:
-            self.outputs.append(x)
-            if load and x!=self.lo:self.cap(x,self.lo,load)
+        self.outputs.extend(group)
+        if load:
+            for x in group:
+                if x!=self.lo:self.cap(x,self.lo,load)
         return value
-    def test(self,drive,observe,ps=8000):
-        if ps<100 or set(drive)-self.ports.keys() or set(observe)-self.pads.keys():raise ValueError((drive,observe,ps))
+    def _words(self,drive):
         for name,v in drive.items():
-            if not 0<=v<1<<len(self.ports[name]):raise ValueError((name,v))
-        self.state.update(drive)
+            if name not in self.ports or not isinstance(v,int) or not 0<=v<1<<len(self.ports[name]):
+                raise ValueError((name,v))
+        return drive
+    def test(self,drive,observe,ps=8000):
+        if not 100<=ps<inf or set(observe)-self.pads.keys():raise ValueError((drive,observe,ps))
+        self.state.update(self._words(drive))
         pattern=[(self.state[k]>>i)&1 for k,g in self.ports.items() for i in range(len(g))]
         self.samples.append((ps,pattern,dict(observe)))
         return self
     def fet(self,kind,d,g,s,w,l):
-        if any(x not in self.nodes for x in (d,g,s)) or w<=0 or l<=0:raise ValueError((kind,d,g,s))
+        if kind not in ('n','p') or not self.nodes.issuperset((d,g,s)) or not (0<w<inf and 0<l<inf):
+            raise ValueError((kind,d,g,s))
         b=self.hi if kind=='p' else self.lo
-        diff=(.26*w,.26*w,2*(.26+w),2*(.26+w))
+        diff=(.26*w,)*2+(2*(.26+w),)*2
         self.fets.append((kind,(d,g,s,b),w,l,diff,f'M{len(self.fets)}'))
         return d
     def n(self,d,g,s,w=.65,l=.15):
         return self.fet('n',d,g,s,w,l)
     def p(self,d,g,s,w=1.,l=.15):
         return self.fet('p',d,g,s,w,l)
+    def _passive(self,parts,a,b,value):
+        if a==b or not self.nodes.issuperset((a,b)) or not 0<value<inf:raise ValueError((a,b,value))
+        parts.append((a,b,value))
     def cap(self,a,b,fF):
-        if not (a in self.nodes and b in self.nodes and a!=b and fF>0):raise ValueError((a,b,fF))
-        self.capacitors.append((a,b,fF))
+        self._passive(self.capacitors,a,b,fF)
     def resistor(self,a,b,ohms):
-        if not (a in self.nodes and b in self.nodes and a!=b and ohms>0):raise ValueError((a,b,ohms))
-        self.res.append((a,b,ohms))
+        self._passive(self.res,a,b,ohms)
     def inv(self,a,out=None):
         y=out or self.node()
         self.p(y,a,self.hi)

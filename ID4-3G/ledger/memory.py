@@ -1,6 +1,7 @@
 from fractions import Fraction
 from functools import cache
 from blocks.arithmetic import _tree,_ports
+from blocks.core import _pins
 from itertools import product
 from blocks.storage import FuseImage,IdealCapacitor,IdealMemory as Storage
 from ledger.network import Circuit,TICK
@@ -123,6 +124,11 @@ def sram_cell(c,word,bit,complement,initial=0):
     c.seed(qb,1-initial)
     return q,qb
 
+def _bitlines(c,load):
+    pair=c.bus(2)
+    for bit in pair:c.cap(bit,c.lo,load)
+    return pair
+
 def scratchpad(c,address,data,select,pre,write,sense,initial=None):
     n=1<<len(address)
     if initial is None:initial=[0]*n
@@ -132,9 +138,7 @@ def scratchpad(c,address,data,select,pre,write,sense,initial=None):
     columns=[]
     q=[]
     for d in data:
-        a,b=c.bus(2)
-        c.cap(a,c.lo,12)
-        c.cap(b,c.lo,12)
+        a,b=_bitlines(c,12)
         precharge(c,a,pre_bar,b,3)
         write_driver(c,d,write,a,b,SRAM_WRITE)
         q.append(sense_amplifier(c,a,b,sense)[0])
@@ -185,9 +189,7 @@ def half_precharge(c,bit,complement,pre):
 
 def dram_column(c,address,data,select,pre,write,sense):
     words=word_lines(c,address,select,2)
-    bit,complement=c.bus(2)
-    for x in (bit,complement):
-        c.cap(x,c.lo,24)
+    bit,complement=_bitlines(c,24)
     half_precharge(c,bit,complement,pre)
     write_driver(c,data,write,bit,complement)
     restoring_sense(c,bit,complement,sense)
@@ -217,7 +219,7 @@ def prom(c,address,select,pre,image):
 
 def switching_case():
     c=Circuit('pass_and_cmos')
-    d,en=c.input('d'),c.input('enable')
+    d,en=_pins(c,'d enable')
     enb=c.inv(en)
     c.output('inv',cmos_pair(c,d),load=2)
     c.output('n',nmos_pass(c,d,en),load=3)
@@ -229,7 +231,7 @@ def switching_case():
 
 def load_case():
     c=Circuit('active_loads')
-    a,b=c.input('pull_up'),c.input('pull_down')
+    a,b=_pins(c,'pull_up pull_down')
     out=pull_up(c,c.node(),c.inv(a))
     pull_down(c,out,b)
     c.output('line',out,load=12)
@@ -254,10 +256,8 @@ def bilateral_case():
 
 def charge_case():
     c=Circuit('gate_charge')
-    d,en=c.input('d'),c.input('sample')
-    q=storage_gate(c,transmission_gate(c,d,en),4)
-    c.output('q',q)
-    c.output('bar',c.inv(q))
+    q=storage_gate(c,transmission_gate(c,*_pins(c,'d sample')),4)
+    _ports(c,dict(q=q,bar=c.inv(q)))
     for data in (1,0):
         held=dict(q=data,bar=1-data)
         c.test(dict(d=data,sample=1),held,220)
@@ -282,7 +282,7 @@ def divider_case():
 
 def bootstrap_case():
     c=Circuit('bootstrap')
-    c.output('gate',bootstrap(c,c.input('sample'),c.input('clock')))
+    c.output('gate',bootstrap(c,*_pins(c,'sample clock')))
     for _ in range(4):
         c.test({'sample':1},{'gate':(.59,.66)},260)
         c.test({'sample':0},{'gate':(.57,.67)},100)
@@ -308,7 +308,7 @@ def sense_case():
 
 def dynamic_case():
     c=Circuit('dynamic_register_3t')
-    q,gates=dynamic_register(c,c.input('d',4),c.input('write'),c.input('pre'),c.input('read'))
+    q,gates=dynamic_register(c,c.input('d',4),*_pins(c,'write pre read'))
     c.output('q',q,load=1)
     for j,node in enumerate(gates):c.output('storage'+str(j),node)
     for data in (0,15,5,10,3,12):
@@ -322,17 +322,15 @@ def dynamic_case():
             c.test(dict(read=0,pre=1),dict(q=0),250*TICK)
     return c
 
+def _array(c,build,address_width,data_width=None):
+    return build(c,c.input('addr',address_width),c.input('d',data_width),*_pins(c,'select pre write sense'))
+
 def sram_case():
     c=Circuit('sram_scratchpad_16x4')
-    address=c.input('addr',4)
-    d=c.input('d',4)
-    select,pre,write,sense=[c.input(k) for k in ('select','pre','write','sense')]
-    q,cells,lines,bl=scratchpad(c,address,d,select,pre,write,sense)
+    q,cells,lines,bl=_array(c,scratchpad,4,4)
     c.output('q',q,load=1)
-    c.output('wl',lines)
-    c.output('bl',[b for b,_ in bl])
-    c.output('blb',[b for _,b in bl])
-    c.output('storage',[a for row in cells for a,_ in row])
+    _ports(c,dict(wl=lines,bl=[a for a,_ in bl],blb=[b for _,b in bl],
+                  storage=[a for row in cells for a,_ in row]))
     state=[0]*16
     def expect(**extra):
         return dict(extra,storage=sum(word<<(4*i) for i,word in enumerate(state)))
@@ -361,39 +359,35 @@ def sram_case():
 
 def dram_case():
     c=Circuit('dram_1t1c')
-    addr=c.input('addr',2)
-    d=c.input('d')
-    select,pre,write,sense=[c.input(k) for k in ('select','pre','write','sense')]
-    bit,bar,cells=dram_column(c,addr,d,select,pre,write,sense)
+    bit,bar,cells=_array(c,dram_column,2)
     _ports(c,dict(bit=bit,bar=bar))
-    for i,node in enumerate(cells):c.output('cell'+str(i),node)
-    state=[0]*len(cells)
-    def stored():
-        return {'cell'+str(i):(.53,.70) if v else (-.1,.12) for i,v in enumerate(state)}
-    def prepare(addr,data):
-        c.test(dict(addr=addr,d=data,pre=1,select=0,write=0,sense=0),dict(bit=(.46,.54),bar=(.46,.54),**stored()),345*TICK)
-        c.test(dict(pre=0),dict(bit=(.46,.54),bar=(.46,.54),**stored()),80*TICK)
+    mid=(.46,.54)
+    stored={f'cell{i}':(-.1,.12) for i in range(len(cells))}
+    for name,node in zip(stored,cells,strict=True):c.output(name,node)
+    def step(ticks,bit,bar,**drive):
+        c.test(drive,dict(bit=bit,bar=bar,**stored),ticks*TICK)
     for addr,v in ((0,1),(1,0),(2,1),(3,1),(0,0),(1,1)):
-        prepare(addr,v)
-        c.test(dict(write=1),dict(bit=v,bar=1-v,**stored()),135*TICK)
-        state[addr]=v
-        c.test(dict(select=1),dict(bit=v,bar=1-v,**stored()),250*TICK)
-        c.test(dict(select=0),dict(bit=v,bar=1-v,**stored()),110*TICK)
-        c.test(dict(write=0),dict(bit=v,bar=1-v,**stored()),80*TICK)
-        prepare(addr,1-v)
-        partial=stored()
-        shared=(.53,.64) if v else (.18,.34)
-        partial['cell'+str(addr)]=shared
-        c.test(dict(select=1),dict(bit=shared,bar=(.46,.54),**partial),180*TICK)
-        c.test(dict(sense=1),dict(bit=v,bar=1-v,**stored()),205*TICK)
-        c.test(dict(select=0),dict(bit=v,bar=1-v,**stored()),110*TICK)
-        c.test(dict(sense=0),dict(bit=v,bar=1-v,**stored()),80*TICK)
+        key=f'cell{addr}'
+        for phase in ('write','sense'):
+            writing=phase=='write'
+            step(345,mid,mid,addr=addr,d=v if writing else 1-v,pre=1,select=0,write=0,sense=0)
+            step(80,mid,mid,pre=0)
+            if writing:
+                step(135,v,1-v,write=1)
+                stored[key]=(.53,.70) if v else (-.1,.12)
+                step(250,v,1-v,select=1)
+            else:
+                shared=(.53,.64) if v else (.18,.34)
+                c.test(dict(select=1),dict(bit=shared,bar=mid,**(stored|{key:shared})),180*TICK)
+                step(205,v,1-v,sense=1)
+            step(110,v,1-v,select=0)
+            step(80,v,1-v,**{phase:0})
     return c
 
 def rom_case(fuses=False):
     c=Circuit('prom_fuse_8x8' if fuses else 'mask_rom_8x8')
     addr=c.input('addr',3)
-    select,pre=c.input('select'),c.input('pre')
+    select,pre=_pins(c,'select pre')
     data=(0x90,0xa4,0x91,0xa8,0x16,0xa9,0xff,0xf0)
     if fuses:
         image=FuseImage(8,8)

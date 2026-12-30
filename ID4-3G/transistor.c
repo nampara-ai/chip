@@ -1,7 +1,6 @@
 #include "wire_proto.h"
 #include "device/ideal.h"
-#include <inttypes.h>
-#include <stdlib.h>
+#include "src/args.h"
 
 static WireSample samples[4096];
 static const char *regions[]={"CUTOFF","TRIODE","SATURATION"};
@@ -26,20 +25,15 @@ static void header(FILE *f){
 
 int main(int argc,char **argv){
     bool inspect=false,summary=false;
-    int p=1;
+    bool pmos=false;
     const char *path=NULL;
-    for(int j=1;j<argc;j++){
-        const char *key=argv[j];
-        if(!strcmp(key,"--inspect"))inspect=true;
-        else if(!strcmp(key,"--summary-only"))summary=true;
-        else if(!strcmp(key,"--pmos"))p=-1;
-        else if(!strcmp(key,"--nmos"))p=1;
-        else if(!strcmp(key,"--csv")&&j+1<argc)path=argv[++j];
-        else return 64;
-    }
-    if(summary&&path)return 64;
+    const Option options[]={
+        {"--inspect",.flag=&inspect},{"--summary-only",.flag=&summary},
+        {"--pmos",.flag=&pmos},{"--nmos",.flag=&pmos,.clear=true},{"--csv",.text=&path},{0}
+    };
+    if(!parse_args(argc,argv,options)||(summary&&path))return 64;
     IdealMos m;
-    if(!ideal_mos(&m,p,p==1?500.e-9:1000.e-9,100.e-9,2.e-9,3.9,p==1?.045:.0225,.35))return 64;
+    if(!ideal_mos(&m,pmos?-1:1,pmos?1000.e-9:500.e-9,100.e-9,2.e-9,3.9,pmos?.0225:.045,.35))return 64;
     WireHeader h;
     if(!wire_binary(stdin)||fread(&h,sizeof h,1,stdin)!=1)return 65;
     wire_header_order(&h);
@@ -72,7 +66,7 @@ int main(int argc,char **argv){
             kcl=fmax(kcl,t.kcl);gauss=fmax(gauss,t.gauss);
             if(s.step){
                 double dq=t.total.g*h.dt_s;
-                if(dq>0.)add(&u,dq);else add(&d,dq);
+                add(dq>0.?&u:&d,dq);
                 add(&g,dq);
                 add(&hjoule,z.heat*h.dt_s);
             }

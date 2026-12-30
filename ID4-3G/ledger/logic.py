@@ -1,5 +1,6 @@
 from blocks.arithmetic import arithmetic, bitwise, decoder, ripple_adder, zero
 from blocks.datapath import choose, select_word
+from blocks.core import _outputs
 
 
 def _words(width, *words):
@@ -66,12 +67,9 @@ def id4_case():
     instruction, registers = c.input("instruction", 8), c.input("registers", 16)
     memory, status, pc = c.input("memory", 4), c.input("flags", 4), c.input("pc", 8)
     words = [registers[i:i+4] for i in range(0, 16, 4)]
-    result, flags, target, taken, address, data, store = id4_execute(
-        c, instruction, words, memory, status, pc)
+    result, *control = id4_execute(c, instruction, words, memory, status, pc)
     c.output("next_registers", [x for word in result for x in word])
-    for name, value in (("next_flags", flags), ("next_pc", target), ("taken", taken),
-                        ("address", address), ("write_data", data), ("store", store)):
-        c.output(name, value)
+    _outputs(c, "next_flags next_pc taken address write_data store", control)
     for i, byte in enumerate(bytes.fromhex(
             "00 11 26 3B 4C 55 6F 78 80 9D A6 BC C8 DF E3 F0 D7 E8 F8")):
         cpu = CPU()

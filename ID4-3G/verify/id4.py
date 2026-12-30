@@ -65,18 +65,13 @@ def execute(image,cycles):
 def cases():
     yield 'alu',bytes.fromhex('97 A4 91 11 A8 2A 31 41 51 60 70 80 A6 15 27 32 43 51 64 74 9F AC 97 A8 20 A4 98 10 F0'),28
     yield 'flow',bytes.fromhex('90 D2 10 D2 00 9F 10 E2 00 91 A4 25 D2 00 E2 00 D2 F2 00 00 F0'),21
-    wrap=bytearray(256)
-    wrap[:4]=bytes.fromhex('F9 E2 00 F0')
-    wrap[-7:]=bytes.fromhex('9E C0 9F A4 90 20 F2')
-    yield 'wrap',bytes(wrap),14
+    wrap=bytes.fromhex('F9 E2 00 F0').ljust(249,b'\0')+bytes.fromhex('9E C0 9F A4 90 20 F2')
+    yield 'wrap',wrap,14
     yield 'ram',bytes.fromhex('95 C0 9F C7 99 C8 90 B0 A4 B7 11 21 B8 9A A4 B7 11 F0'),19
     yield 'fibonacci',bytes.fromhex('91 A8 90 A6 A8 11 C0 FC'),38
-    program=bytearray()
-    for addr in range(16):
-        program.extend([0x90|(15-addr),0xc0|addr])
-    for addr in range(16):
-        program.extend([0x90,0xb0|addr])
-    yield 'bank',bytes(program)+b'\xf0',65
+    write=bytes(op for i in range(16) for op in (0x9f-i,0xc0+i))
+    read=bytes(op for i in range(16) for op in (0x90,0xb0+i))
+    yield 'bank',write+read+b'\xf0',65
 
 
 def reference(a,b,op,flags):

@@ -1,4 +1,4 @@
-from blocks.core import Circuit
+from blocks.core import Circuit,_pins,_rise
 from itertools import product
 
 def gates(c,a,b,x):
@@ -22,8 +22,7 @@ def shift_register(c,bit,clk,reset,length=4):
     return result
 
 def cycle(c,drive,expected,ps=4000):
-    c.test(dict(drive,clk=0),{},ps)
-    c.test({'clk':1},expected,ps)
+    _rise(c,drive,expected,ps)
     c.test({'clk':0},expected,ps)
 
 def cases(factory=Circuit):
@@ -35,8 +34,7 @@ def cases(factory=Circuit):
         c.test({'abc':a+2*b+4*x},{'y':sum(int(t)<<j for j,t in enumerate(v))},3000)
     yield c
     c=factory('tri_state')
-    d,en=c.input('d'),c.input('en')
-    weak=c.input('external')
+    d,en,weak=_pins(c,'d en external')
     y=c.tri(d,en)
     c.resistor(weak,y,70000.)
     c.output('y',y)
@@ -44,13 +42,12 @@ def cases(factory=Circuit):
         c.test(dict(d=data,en=enable,external=bias),dict(y=data if enable else bias))
     yield c
     c=factory('sr_latch')
-    s,r=c.input('s'),c.input('r')
-    c.output('pair',c.sr(s,r))
+    c.output('pair',c.sr(*_pins(c,'s r')))
     for a,b,val in [(0,1,2),(0,0,2),(1,0,1),(0,0,1),(1,1,0),(0,1,2)]:
         c.test({'s':a,'r':b},{'pair':val},3000)
     yield c
     c=factory('data_storage')
-    d,en,clk=c.input('d'),c.input('en'),c.input('clk')
+    d,en,clk=_pins(c,'d en clk')
     c.output('latch',c.latch(d,en))
     c.output('edge',c.dff(d,clk))
     for a,e,k,l,q in [(0,1,0,0,None),(0,1,1,0,0),(1,1,1,1,0),(1,0,0,1,0),(1,0,1,1,1),(0,0,1,1,1),(0,1,0,0,1),(0,1,1,0,0)]:
@@ -59,7 +56,7 @@ def cases(factory=Circuit):
         c.test({'d':a,'en':e,'clk':k},expected,3500)
     yield c
     c=factory('jk_t_shift')
-    j,k,t,r,clk=(c.input(x) for x in ('j','k','t','rst','clk'))
+    j,k,t,r,clk=_pins(c,'j k t rst clk')
     c.output('jk',jk(c,j,k,clk,r))
     c.output('toggle',toggle(c,t,clk,r))
     c.output('stages',shift_register(c,t,clk,r))

@@ -3,7 +3,7 @@
 #include <math.h>
 #include <stdint.h>
 #include <stdbool.h>
-#include <stddef.h>
+#include <string.h>
 
 enum LockedEdge {LOCKED_LINEAR,LOCKED_COSINE};
 
@@ -24,13 +24,10 @@ typedef struct {
 } LockedVoltages;
 
 static inline bool locked_pattern(LockedPattern *out,const char *bits){
-    if(!out||!bits||!*bits)return false;
-    uint32_t n=0;
-    while(bits[n]){
-        if(n==UINT32_MAX||(bits[n]!='1'&&bits[n]!='0'))return false;
-        n++;
-    }
-    *out=(LockedPattern){bits,n};
+    if(!out||!bits)return false;
+    size_t n=strspn(bits,"01");
+    if(!n||n>UINT32_MAX||bits[n])return false;
+    *out=(LockedPattern){bits,(uint32_t)n};
     return true;
 }
 

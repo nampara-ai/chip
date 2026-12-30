@@ -4,9 +4,8 @@ import os
 import shlex
 import subprocess
 import tempfile
-from itertools import combinations
 from pathlib import Path
-from tools.id4 import pattern
+from tools.id4 import compile_layout
 from .network import ticks
 from .physics import dimensions
 
@@ -14,69 +13,27 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def layout(c, cpu=False):
-    unknown = c.nodes-set(c.inputs)
     if c.diodes or c.inputs[:2] != [c.lo,c.hi]:
         raise ValueError(c.name)
-    edges = set()
-    def connect(a,b):
-        if a != b and a in unknown and b in unknown:
-            edges.update(((a,b),(b,a)))
-    models = {}
     devices = []
     for kind,(d,g,s,b),w,l,_,_ in c.fets:
         if kind not in ('n','p') or b != (c.lo if kind=='n' else c.hi):
             raise ValueError((kind,b))
-        for a,y in combinations((d,g,s),2):
-            connect(a,y)
-        p = 1 if kind=='n' else -1
         width,length = map(float,dimensions(kind,w,l))
-        if not all(math.isfinite(v) and v>0 for v in (width,length)):
+        if not all(math.isfinite(x) and x>0 for x in (width,length)):
             raise ValueError((width,length))
-        key = models.setdefault((p,width,length),len(models))
-        devices.append((p,key,d,g,s))
-    passive = []
-    for a,b,v in c.res:
-        passive.append((a,b,1000./float(v),0.))
-    for a,b,v in c.capacitors:
-        passive.append((a,b,0.,float(v)))
+        devices.append((1 if kind=='n' else -1,d,g,s,width,length))
+    passive = [(a,b,1000./float(r),0.) for a,b,r in c.res]
+    passive.extend((a,b,0.,float(f)) for a,b,f in c.capacitors)
     for a,b,g,f in passive:
         if not all(math.isfinite(x) and x>=0 for x in (g,f)) or g+f==0:
             raise ValueError((a,b,g,f))
-        connect(a,b)
-    order,ids,_,first,col,slots = pattern(unknown,edges,c.inputs,with_scatter=False)
-    n,nz = len(unknown),len(col)
-    pin_names = ', CLK, CLKB, RESET, I0' if cpu else ''
-    lines = [f'enum {{ NN={n}, NC={len(order)}, NF={len(devices)}, NZ={nz}, ND={len(models)}, NR={len(passive)}, GND=NN, VDD{pin_names} }};']
-    def array(t,name,items):
-        values = list(map(str,items)) or ['0']
-        lines.append(f'static const {t} {name}[]={{')
-        for i in range(0,len(values),12):
-            lines.append(','.join(values[i:i+12])+',')
-        lines.append('};')
-    def structs(t,name,rows):
-        array(t,name,('{' + ','.join(map(str,x)) + '}' for x in rows))
-    def slot(i,j):
-        return slots.get((i,j),nz)
-    def device(p,key,d,g,s):
-        i,j,k = ids[d],ids[g],ids[s]
-        return p,key,i,j,k,slot(i,j),slot(i,k),slot(j,k)
-    array('int','head',first)
-    array('int','col',col)
-    array('double','initial',(1 if x==c.hi else 0 if x==c.lo else float(c.seeds.get(x,0)) for x in order))
-    array('char *const','labels',map(json.dumps,order))
-    structs('Geometry','geometry',models)
-    structs('Device','net',(device(*m) for m in devices))
-    structs('Branch','branches',((ids[a],ids[b],slot(ids[a],ids[b]),g,f) for a,b,g,f in passive))
-    if cpu:
-        for name,group in c.pads.items():
-            array('int','pin_'+name,map(ids.__getitem__,group))
-    else:
-        lines.append(f'enum {{ CLOCK_PIN={ids.get(getattr(c,"locked",None),0)} }};')
-        pairs = [(ids[c.pads[a][0]],ids[c.pads[b][0]]) for a,b in c.exclusive]
-        lines.append(f'enum {{ NP={len(c.outputs)}, NX={len(pairs)} }};')
-        array('int','probe',map(ids.__getitem__,c.outputs))
-        array('int','exclusive',(x for pair in pairs for x in pair))
-    return '\n'.join(lines)+'\n',ids
+    initial = {name:float(v) for name,v in c.seeds.items()}
+    initial.update({c.lo:0,c.hi:1})
+    if not all(map(math.isfinite,initial.values())):
+        raise ValueError(c.name)
+    probes = None if cpu else (getattr(c,'locked',None),c.outputs,c.exclusive)
+    return compile_layout(c.nodes,c.inputs,devices,passive,initial,c.pads,probes)[:2]
 
 
 def emit(c):
@@ -156,7 +113,11 @@ def check(c,matched=True):
 
 def source(c, cpu=False):
     header = layout(c,cpu)[0]
+    seen = set()
     def include(path):
+        path = path.resolve()
+        if path in seen: return
+        seen.add(path)
         for line in path.read_text().splitlines():
             if line=='#include V7_LAYOUT':
                 yield header

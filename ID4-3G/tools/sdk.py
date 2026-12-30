@@ -1,6 +1,7 @@
 import hashlib
 import json
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from zipfile import ZipFile,ZipInfo,ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -26,7 +27,14 @@ def inventory():
 def package():
     directory = ROOT/'build'
     directory.mkdir(exist_ok=True)
-    target = directory/ARCHIVE
+    with TemporaryDirectory(dir=directory) as tmp:
+        target = Path(tmp)/ARCHIVE
+        result = assemble(target)
+        target.replace(directory/ARCHIVE)
+        return result
+
+
+def assemble(target):
     paths = inventory()
     with ZipFile(target,'w') as archive:
         for path in paths:

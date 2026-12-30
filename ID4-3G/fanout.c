@@ -28,14 +28,10 @@ static bool step(const Chain *c,double in,double dt,State *s,Edge *e){
         Stamp x,y;
         if(!stamp(c,in,a,&x)||!stamp(c,a,b,&y))return false;
         double qa=x.qd+n*y.qg,qb=y.qd;
-        if(!dt){
-            *s=(State){a,b,qa,qb};
-            return true;
-        }
-        double f=x.i+((qa-s->qa)+cap*(a-s->a))/dt;
-        double h=y.i+((qb-s->qb)+cap*(b-s->b))/dt;
+        double f=dt?x.i+((qa-s->qa)+cap*(a-s->a))/dt:0.;
+        double h=dt?y.i+((qb-s->qb)+cap*(b-s->b))/dt:0.;
+        if(!isfinite(f)||!isfinite(h))return false;
         double norm=fmax(fabs(f),fabs(h));
-        if(!isfinite(norm))return false;
         if(norm<=5.e-14){
             e->kcl=fmax(norm,e->kcl);
             *s=(State){a,b,qa,qb};

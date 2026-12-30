@@ -2,6 +2,7 @@ import math
 import random
 import subprocess
 import tempfile
+from itertools import product
 from fractions import Fraction as Q
 from .backend import compile_c, layout
 from .network import Circuit
@@ -28,17 +29,15 @@ def run(exe, mode, source):
 
 def device_cases():
     generator = random.Random(470325)
-    for matched in (True, False):
-        for p in (1, -1):
-            for w in range(1,16):
-                m = v7(p,w,matched)
-                cases = [Pins(0,1,0), Pins(1,0,0), Pins(1,1,0), Pins(1,0,1),
-                         Pins(p*m.threshold,p,0), Pins(p*m.threshold,0,p), Pins(p,0,0),
-                         Pins(p,Q(p,4),0), Pins(p,0,Q(p,4))]
-                cases += [Pins(*(p*Q(generator.randint(-4,20),16) for _ in range(4))) for _ in range(15)]
-                for i,v in enumerate(cases):
-                    f = Q((i+2)%5,4)
-                    yield matched,w,m,v,m.channel_by_drop(v,f)
+    for matched,p,w in product((True, False), (1, -1), range(1,16)):
+        m = v7(p,w,matched)
+        cases = [Pins(0,1,0), Pins(1,0,0), Pins(1,1,0), Pins(1,0,1),
+                 Pins(p*m.threshold,p,0), Pins(p*m.threshold,0,p), Pins(p,0,0),
+                 Pins(p,Q(p,4),0), Pins(p,0,Q(p,4))]
+        cases += [Pins(*(p*Q(generator.randint(-4,20),16) for _ in range(4))) for _ in range(15)]
+        for i,v in enumerate(cases):
+            f = Q((i+2)%5,4)
+            yield matched,w,m,v,m.channel_by_drop(v,f)
 
 
 def devices(exe):
@@ -54,24 +53,21 @@ def devices(exe):
         lines.append(' '.join(map(str, args)))
         gradient = tuple(x for row in (z.d_charge or (ZERO,)*4) for x in row)
         expected.append(((z.region, z.swapped, z.d_charge is not None), (
-            ((m.width, m.length, m.oxide, m.mobility, m.threshold, m.cox, m.cg, m.k), 0),
-            ((z.overdrive, z.eta), 1), ((z.gm, z.gds, z.heat), m.k), (z.dc, m.k),
-            (z.charge, m.cg), (z.d_id, m.k), (gradient, m.cg),
-            (disp, m.cg/DT), (total, m.k+m.cg/DT),
-            ((c.voltage,), 1), ((c.inversion,), m.cox),
-            ((field,), 1/m.length), ((speed,), m.mobility/m.length),
-            ((c.oxide_gradient,), 1/m.oxide))))
+            ('geometry', (m.width, m.length, m.oxide, m.mobility, m.threshold, m.cox, m.cg, m.k), 0),
+            ('drive', (z.overdrive, z.eta), 1), ('gain_heat', (z.gm, z.gds, z.heat), m.k),
+            ('dc', z.dc, m.k), ('charge', z.charge, m.cg), ('d_id', z.d_id, m.k),
+            ('d_charge', gradient, m.cg), ('displacement', disp, m.cg/DT), ('total', total, m.k+m.cg/DT),
+            ('voltage', (c.voltage,), 1), ('inversion', (c.inversion,), m.cox),
+            ('field', (field,), 1/m.length), ('speed', (speed,), m.mobility/m.length),
+            ('oxide', (c.oxide_gradient,), 1/m.oxide))))
     result = run(exe, 'physical', '\n'.join(lines)+'\n')
     scalars = 0
-    residuals = {'c_max_charge_imbalance_C': VSS, 'c_max_total_current_imbalance_A': VSS,
-                 'c_max_total_current_error_A': VSS}
+    charge_error = current_error = imbalance = VSS
     for case, (row, (status, groups)) in enumerate(zip(result, expected, strict=True)):
         tokens = row.split()
         require(tuple(map(int, tokens[:3])) == status, lines[case], tokens[:3], status)
         actual = iter(map(float.fromhex, tokens[3:]))
-        names = ('geometry', 'drive', 'gain_heat', 'dc', 'charge', 'd_id', 'd_charge',
-                 'displacement', 'total', 'voltage', 'inversion', 'field', 'speed', 'oxide')
-        for name, (values, scale) in zip(names, groups, strict=True):
+        for name, values, scale in groups:
             measured = tuple(next(actual) for _ in values)
             for actual_value, target in zip(measured, values, strict=True):
                 try:
@@ -79,16 +75,16 @@ def devices(exe):
                 except AssertionError as failure:
                     raise AssertionError((lines[case], name, failure.args)) from failure
                 scalars += 1
-            if name in ('charge', 'total'):
-                key = 'c_max_charge_imbalance_C' if name == 'charge' else 'c_max_total_current_imbalance_A'
-                residuals[key] = max(residuals[key], abs(sum(map(Q.from_float, measured))))
+            if name == 'charge':
+                charge_error = max(charge_error, abs(sum(map(Q.from_float, measured))))
             if name == 'total':
-                key = 'c_max_total_current_error_A'
-                residuals[key] = max(residuals[key], *(abs(Q.from_float(x)-y)
-                                      for x, y in zip(measured, values, strict=True)))
+                currents = tuple(map(Q.from_float, measured))
+                imbalance = max(imbalance, abs(sum(currents)))
+                current_error = max(current_error, *(abs(x-y) for x,y in zip(currents, values, strict=True)))
         require(next(actual, None) is None, case)
     return dict(c_device_cases=len(expected), c_device_scalars=scalars,
-                **{key: float(value) for key, value in residuals.items()})
+                c_max_charge_imbalance_C=float(charge_error), c_max_total_current_imbalance_A=float(imbalance),
+                c_max_total_current_error_A=float(current_error))
 
 
 def timing(exe):
@@ -179,19 +175,20 @@ def nodal(exe, matched, custom=None):
     rows = iter(run(exe,'matched' if matched else 'nominal',source))
     jac = new.jacobian
     exact = {(i, j): y for (i, j), y in jac.items() if i < internal and j < internal and y}
+    def entry(i, j, value):
+        near(value, exact.pop((i, j), VSS)*1000, 1, rel=5e-13)
     for i in range(n):
         load, prev, charge, residual, diag = map(float.fromhex, next(rows).split())
         near(load, loads[i]/FF, rel=2e-13)
         near(prev, old.charge[i]/FF, 1, rel=5e-13)
         near(charge, new.charge[i]/FF, 1, rel=5e-13)
         near(residual, new.current[i]*1000, 1, rel=5e-13)
-        if i < internal:
-            near(diag, exact.pop((i, i), VSS)*1000, 1, rel=5e-13)
+        if i < internal:entry(i, i, diag)
     for _ in range(slots):
         left, right, upper, lower = next(rows).split()
         i, j = int(left), int(right)
-        near(float.fromhex(upper), exact.pop((i, j), VSS)*1000, 1, rel=5e-13)
-        near(float.fromhex(lower), exact.pop((j, i), VSS)*1000, 1, rel=5e-13)
+        entry(i, j, float.fromhex(upper))
+        entry(j, i, float.fromhex(lower))
     require(not exact, len(exact))
     heat, norm = map(float.fromhex, next(rows).split())
     near(heat, new.dissipation*1000, rel=2e-13)

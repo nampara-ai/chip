@@ -1,4 +1,6 @@
 from blocks.arithmetic import decoder
+from blocks.core import _pins
+from blocks.datapath import _drivers, _width
 from .network import Circuit
 
 
@@ -9,12 +11,10 @@ def control_lines(c, drivers, fanout=2):
 
 
 def bus(c, words, select, enable, park=True):
-    if len(words)!=1<<len(select) or not words[0] or any(len(x)!=len(words[0]) for x in words):
+    if len(words)!=1<<len(select):
         raise ValueError('bus width')
-    outputs = c.bus(len(words[0]))
-    for driver,word in zip(decoder(c,select,enable),words,strict=True):
-        for src,dst in zip(word,outputs,strict=True):
-            c.tri(src,driver,dst)
+    outputs = c.bus(_width(*words))
+    _drivers(c,words,select,enable,outputs)
     if park:
         off = c.inv(enable)
         for dst in outputs:
@@ -36,8 +36,8 @@ def address_bus(c, words, select, enable, park=True):
 
 def case():
     c = Circuit('ideal_interconnect')
-    words = [c.input(k,4) for k in ('acc','mem','index','alu')]
-    addr = [c.input(k,8) for k in ('pc','ptr')]
+    words = _pins(c,'acc mem index alu',4)
+    addr = _pins(c,'pc ptr',8)
     a,b = control_lines(c,c.input('cmd',5))
     c.output('command',a+b)
     c.output('data',data_bus(c,words,a[:2],a[2]))

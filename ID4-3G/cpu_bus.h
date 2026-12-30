@@ -12,9 +12,10 @@ typedef struct {
 _Static_assert(sizeof(CpuBusSample)==96&&offsetof(CpuBusSample,instr)==32,"CpuBusSample");
 typedef struct {uint8_t image[256],seen[256],from,to;} Rom;
 
+#define CPU_CYCLE_LIMIT ((UINT64_MAX-1000)/1000)
 static inline bool cycles_arg(const char *text,uint64_t *n){
     uint64_t k;
-    if(!unsigned_arg(text,&k)||!k||k>(UINT64_MAX-1000)/1000)return false;
+    if(!unsigned_arg(text,&k)||!k||k>CPU_CYCLE_LIMIT)return false;
     *n=k;
     return true;
 }
@@ -46,8 +47,7 @@ static inline CpuBusSample drive_bus(const Rom *rom,uint64_t step){
     int phase=phase_at(step);
     double reset=step<=400?1.:step>=425?0.:(double)(425-step)/25.;
     CpuBusSample b={step,step*(1./3e12),locked_core(phase),reset,{0}};
-    double u=phase<=150?0.:phase>=175?1.:(phase-150.)/25.;
-    if(phase<=READ_TICK)u=1.;
+    double u=phase<=READ_TICK||phase>=175?1.:phase<=150?0.:(phase-150.)/25.;
     for(int i=0;i<8;i++){
         int x=(rom->from>>i)&1,y=(rom->to>>i)&1;
         b.instr[i]=x+u*(y-x);
@@ -56,14 +56,11 @@ static inline CpuBusSample drive_bus(const Rom *rom,uint64_t step){
 }
 static inline bool valid_bus(const CpuBusSample *b,uint64_t step,Rom *r,unsigned pc){
     if(pc>=256)return false;
-    if(phase_at(step)==READ_TICK+1)r->from=r->to;
-    if(phase_at(step)==151){
-        r->from=r->to;
-        uint8_t value=0;
-        for(int j=0;j<8;j++){
-            unsigned x=(r->from>>j)&1;
-            value|=(uint8_t)((x^(x!=b->instr[j]))<<j);
-        }
+    int phase=phase_at(step);
+    if(phase==READ_TICK+1)r->from=r->to;
+    if(phase==151){
+        uint8_t value=r->from=r->to;
+        for(int j=0;j<8;j++)if(b->instr[j]!=((r->from>>j)&1))value^=1u<<j;
         if(r->seen[pc]&&r->image[pc]!=value)return false;
         r->seen[pc]=1;
         r->image[pc]=r->to=value;

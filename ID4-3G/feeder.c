@@ -7,42 +7,21 @@ static IdealBias table[4000];
 
 int main(int argc,char **argv){
     const char *bits="1011";
-    enum IdealMode mode=IDEAL_RZ;
-    enum IdealShape shape=IDEAL_LINEAR;
+    int mode=IDEAL_RZ,shape=IDEAL_LINEAR;
     double low=0.,high=1.,rise=5.,fall=5.;
     IdealPins rails={0.,1.,0.,0.};
     uint64_t cycles=0;
-    for(int i=1;i<argc;i++){
-        const char *key=argv[i];
-        if(++i>=argc)return 64;
-        const char *value=argv[i];
-        if(!strcmp(key,"--bits"))bits=value;
-        else if(!strcmp(key,"--cycles")){
-            if(!unsigned_arg(value,&cycles)||!cycles||cycles>(UINT64_MAX-1)/1000)return 64;
-        }else if(!strcmp(key,"--mode")){
-            if(!strcmp(value,"clk"))mode=IDEAL_CLOCK;
-            else if(!strcmp(value,"nrz"))mode=IDEAL_NRZ;
-            else if(!strcmp(value,"rz"))mode=IDEAL_RZ;
-            else return 64;
-        }else if(!strcmp(key,"--edge")){
-            if(!strcmp(value,"linear"))shape=IDEAL_LINEAR;
-            else if(!strcmp(value,"cosine"))shape=IDEAL_COSINE;
-            else return 64;
-        }else{
-            double x;
-            if(!real_arg(value,&x))return 64;
-            if(!strcmp(key,"--drain"))rails.d=x;
-            else if(!strcmp(key,"--source"))rails.s=x;
-            else if(!strcmp(key,"--body"))rails.b=x;
-            else if(!strcmp(key,"--low"))low=x;
-            else if(!strcmp(key,"--high"))high=x;
-            else if(!strcmp(key,"--rise-ps"))rise=x;
-            else if(!strcmp(key,"--fall-ps"))fall=x;
-            else return 64;
-        }
-    }
-    size_t n=strlen(bits);
-    if(!n||strspn(bits,"01")!=n||n>(UINT64_MAX-1)/1000||!(rise>=3.33&&rise<=16.67)||!(fall>=3.33&&fall<=16.67))return 64;
+    const Option options[]={
+        {"--bits",.text=&bits},{"--cycles",.count=&cycles,.limit=(UINT64_MAX-1)/1000},
+        {"--mode",.choice=&mode,.labels={"rz","nrz","clk"}},
+        {"--edge",.choice=&shape,.labels={"linear","cosine"}},
+        {"--drain",.real=&rails.d},{"--source",.real=&rails.s},{"--body",.real=&rails.b},
+        {"--low",.real=&low},{"--high",.real=&high},
+        {"--rise-ps",.real=&rise},{"--fall-ps",.real=&fall},{0}
+    };
+    if(!parse_args(argc,argv,options))return 64;
+    size_t n=strspn(bits,"01");
+    if(!n||bits[n]||n>(UINT64_MAX-1)/1000||!(rise>=3.33&&rise<=16.67)||!(fall>=3.33&&fall<=16.67))return 64;
     if(!cycles)cycles=mode==IDEAL_CLOCK?1:n;
     IdealMos m;
     IdealDrive d;

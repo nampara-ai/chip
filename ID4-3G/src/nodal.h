@@ -4,13 +4,15 @@
 #include <stdio.h>
 #include <string.h>
 #include "../device/ideal.h"
-typedef struct {int p,w,d,g,s,dg,ds,gs;} Device;
 typedef struct {int p; double width,length;} Geometry;
 typedef struct {int i,j,k; double g,c;} Branch;
 #ifdef V7_LAYOUT
+typedef struct {int p,w,d,g,s,dg,ds,gs;} Device;
 #include V7_LAYOUT
 #else
+typedef struct {int16_t p,w,d,g,s,dg,ds,gs;} Device;
 #include "../circuits/id4.h"
+_Static_assert(NC<=INT16_MAX && NZ<=INT16_MAX && ND<=INT16_MAX,"ID4 index overflow");
 #endif
 
 typedef struct {
@@ -20,7 +22,7 @@ typedef struct {
     double idd,idg,ids;
 } Bias;
 typedef struct {
-    double v[NC],last[NC],load[NC],r[NC],q[NC],q0[NC],dx[NN?NN:1];
+    double v[NC],load[NC],r[NC],q[NC],q0[NC],dx[NN?NN:1];
     double d[NC],u[NZ+1],l[NZ+1];
     int worst;
     Bias stamp[NF?NF:1];
@@ -46,7 +48,6 @@ static bool setup(Circuit *a,double cap,int matched){
         if(e->s<NN)a->load[e->s]+=cap*units;
     }
     memcpy(a->v,initial,sizeof a->v);
-    memcpy(a->last,initial,sizeof a->v);
     return true;
 }
 
@@ -165,7 +166,6 @@ static bool id4_solve(Circuit *a,double h){
             a->peak=fmax(a->peak,a->kcl);
             a->peak_q=fmax(a->peak_q,a->gauss);
             memcpy(a->q0,a->q,sizeof a->q);
-            memcpy(a->last,a->v,sizeof a->v);
             a->updates++;
             return true;
         }
