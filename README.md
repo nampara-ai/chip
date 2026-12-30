@@ -1,2 +1,2 @@
 # chip
-Virtual Chip Research (just for fun)
+Virtual Chip Research (fill this in)
