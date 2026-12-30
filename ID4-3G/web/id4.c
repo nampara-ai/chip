@@ -32,18 +32,15 @@ API(tick) int tick(int limit){
         int status=advance(&bus);
         if(status<0)return status;
         if(step>FETCH_TICK){
-            double row[]={bus.clock,cpu.a.v[probe],cpu.a.r[VDD]*.001,cpu.a.kcl*.001,
-                cpu.a.gauss*1.e-15,cpu.a.heat*.001};
-            memcpy(trace[(step-FETCH_TICK-1)%1000],row,sizeof row);
+            memcpy(trace[(step-FETCH_TICK-1)%1000],(double[]){bus.clock,cpu.a.v[probe],
+                cpu.a.r[VDD]*.001,cpu.a.kcl*.001,cpu.a.gauss*1.e-15,cpu.a.heat*.001},sizeof trace[0]);
         }
         step++;
         if(status){
             State s=snapshot();
-            unsigned state[]={packed(s),(unsigned)s.ram,(unsigned)(s.ram>>32),cpu.code};
-            memcpy(observed,state,sizeof state);
-            double result[]={cpu.supply,cpu.external,cpu.heat,cpu.dq,cpu.error,cpu.window,
-                cpu.margin-.3,cpu.a.peak*.001,cpu.a.peak_q*1.e-15,(double)cpu.index,cpu.cycle_pc,(double)(step-1)};
-            memcpy(report,result,sizeof result);
+            memcpy(observed,(unsigned[]){packed(s),(unsigned)s.ram,(unsigned)(s.ram>>32),cpu.code},sizeof observed);
+            memcpy(report,(double[]){cpu.supply,cpu.external,cpu.heat,cpu.dq,cpu.error,cpu.window,
+                cpu.margin-.3,cpu.a.peak*.001,cpu.a.peak_q*1.e-15,(double)cpu.index,cpu.cycle_pc,(double)(step-1)},sizeof report);
             begin_cycle(s);
             address(&cpu.rom,(uint8_t)s.pc);
             return status;

@@ -42,8 +42,8 @@ int main(int argc,char **argv){
     double max_g=0.,min_g=0.,max_d=0.,min_d=0.,kcl=0.,gauss=0.;
     Sum u={0},d={0},g={0},hjoule={0};
     IdealPoint prev={0};
-    for(uint64_t base=0;base<n;){
-        size_t batch=n-base>=4096?4096:(size_t)(n-base);
+    for(uint64_t base=0,batch;base<n;base+=batch){
+        batch=n-base>=4096?4096:n-base;
         if(fread(samples,sizeof *samples,batch,stdin)!=batch)return 65;
         for(size_t j=0;j<batch;j++){
             WireSample s=samples[j];
@@ -73,9 +73,8 @@ int main(int argc,char **argv){
                 fprintf(stderr,"%" PRIu64 " %.9g %.9g %s %.9g %.9g %.9g %.3e\n",s.step,
                         s.time_s*1.e12,v.g,regions[z.region],t.total.g*1.e6,t.total.d*1.e6,t.total.s*1.e6,t.kcl);
             }
-            prev=z;
+            prev.q=z.q;
         }
-        base+=batch;
     }
     double up=u.x+u.r,down=d.x+d.r,net=g.x+g.r,heat=hjoule.x+hjoule.r;
     if(fgetc(stdin)!=EOF||ferror(stdin)||!isfinite(heat)||!isfinite(net)||!isfinite(up)||!isfinite(down))return 65;

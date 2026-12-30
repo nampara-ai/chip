@@ -1,3 +1,4 @@
+from contextlib import ExitStack
 from hashlib import sha256
 from sys import byteorder,argv
 from array import array
@@ -5,8 +6,8 @@ from pathlib import Path
 from subprocess import Popen, PIPE, run
 from tempfile import TemporaryDirectory,TemporaryFile
 from tools.id4 import Net
-from .network import Circuit
-from .backend import ROOT,layout,compile_c,source
+from .network import Circuit,ticks
+from .backend import ROOT,layout,compile_c,source,stimulus
 from .physics import FETCH_TICK,TICKS
 
 ARCHIVED_HEADER = 'd15c56cb4d9732f1dbd799696534491008c3e59855d56593b83b8f832f2abbf6'
@@ -52,23 +53,31 @@ def fingerprint(stream,count,width,peer=None):
     return h.hexdigest()
 
 
+def _capture(data,count,width,*commands):
+    with ExitStack() as stack:
+        jobs = []
+        for cmd in commands:
+            feed = stack.enter_context(TemporaryFile())
+            feed.write(data)
+            feed.seek(0)
+            p = stack.enter_context(Popen(cmd,stdin=feed,stdout=PIPE,stderr=PIPE))
+            stack.callback(p.kill)
+            jobs.append(p)
+        digest = fingerprint(jobs[0].stdout,count,width,*[p.stdout for p in jobs[1:]])
+        for p in jobs:
+            if p.stdout.read(1):raise AssertionError((p.args,'extra trace data'))
+            if p.wait():raise AssertionError((p.args,p.stderr.read()))
+        return digest
+
+
 def replay(c):
-    from .backend import stimulus
-    from .network import ticks
-    with TemporaryDirectory() as tmp,TemporaryFile() as feed:
+    with TemporaryDirectory() as tmp:
         path = Path(tmp).resolve()/'probe.c'
         path.write_text('#define V7_CAPTURE 1\n'+source(c))
-        exe = compile_c(None,tmp,path)
-        feed.write(stimulus(c).encode())
-        count = sum(ticks(t) for t,_,_ in c.samples)
-        width = 3*len(c.nodes)+6
+        exe,feed = compile_c(None,tmp,path),stimulus(c).encode()
+        count,width = sum(ticks(t) for t,_,_ in c.samples),3*len(c.nodes)+6
         for mode in ('matched','nominal'):
-            feed.seek(0)
-            with Popen([exe,'--'+mode,'--summary-only'],stdin=feed,stdout=PIPE,stderr=PIPE) as p:
-                actual = fingerprint(p.stdout,count,width)
-                if p.stdout.read(1):raise AssertionError((c.name,mode,'extra trace data'))
-                if p.wait():raise AssertionError((c.name,mode,p.stderr.read()))
-                yield mode,count*width,actual
+            yield mode,count*width,_capture(feed,count,width,[exe,'--'+mode,'--summary-only'])
 
 
 def fixtures():
@@ -88,21 +97,8 @@ def fixtures():
 
 def compare(native,export,nodes,matched,rom,cycles):
     args = [str(cycles),str(int(matched))]
-    count = TICKS*cycles+FETCH_TICK+1
-    width = nodes*3+8
-    with Popen([native,*args],stdin=PIPE,stdout=PIPE) as a,Popen([export,*args],stdin=PIPE,stdout=PIPE) as b:
-        try:
-            for p in a,b:
-                p.stdin.write(rom)
-                p.stdin.close()
-            digest = fingerprint(a.stdout,count,width,b.stdout)
-            for p in a,b:
-                if p.stdout.read(1) or p.wait():
-                    raise AssertionError(p.args)
-        finally:
-            for p in a,b:
-                if p.poll() is None:
-                    p.kill()
+    count,width = TICKS*cycles+FETCH_TICK+1,nodes*3+8
+    digest = _capture(rom,count,width,[native,*args],[export,*args])
     return dict(matched=matched,ticks=count,doubles=count*width,sha256=digest,
                 archived_match=digest==ARCHIVED_TRACES[matched])
 
@@ -121,23 +117,17 @@ def verify(extended=False):
     header,ids = layout(c,cpu=True)
     digest = sha256((ROOT/'circuits/id4.h').read_bytes()).hexdigest()
     print(dict(header=digest,archived_match=digest==ARCHIVED_HEADER))
-    rom = bytes.fromhex('9F A4 91 11 C3 B3 D2 92 F0')
+    cases = [(m,'9F A4 91 11 C3 B3 D2 92 F0',8,h) for m,h in RELEASED_TRACES.items()]
+    if extended:
+        cases.extend(((True,'93 A4 91 AC 9E 21 E3 11 F3 1B FB CE A2 CF F0',29,'d250512ada665254ba66c29a3b4dc01cce8a1a2f337eb87a7441e6b9118bdd26'),
+                      (False,'92 A4 91 AC 9D 21 E3 11 F3 1B FB CE A2 CF F0',37,'6bf166b0e0ae4edea52aafb2d3e64ab6c6fc38922ab3625bf09167c9efab2196')))
     with TemporaryDirectory() as a,TemporaryDirectory() as b:
         native = compile_c(None,a,'ledger/replay.c')
         export = compile_c(header,b,'ledger/replay.c')
-        for matched in True,False:
-            result = compare(native,export,len(ids),matched,rom,8)
-            if result['sha256']!=RELEASED_TRACES[matched]:
-                raise AssertionError(result)
+        for matched,rom,n,expected in cases:
+            result = compare(native,export,len(ids),matched,bytes.fromhex(rom),n)
+            if result['sha256']!=expected:raise AssertionError(result)
             print(result)
-        if extended:
-            for matched,initial,n,expected in (
-                (True,'93 A4 91 AC 9E',29,'d250512ada665254ba66c29a3b4dc01cce8a1a2f337eb87a7441e6b9118bdd26'),
-                (False,'92 A4 91 AC 9D',37,'6bf166b0e0ae4edea52aafb2d3e64ab6c6fc38922ab3625bf09167c9efab2196')):
-                rom = bytes.fromhex(initial+' 21 E3 11 F3 1B FB CE A2 CF F0')
-                result = compare(native,export,len(ids),matched,rom,n)
-                if result['sha256']!=expected:raise AssertionError(result)
-                print(result)
         path = Path(b).resolve()/'standalone.c'
         path.write_text(source(c,cpu=True))
         native = compile_c(None,a,'cpu_mna.c')

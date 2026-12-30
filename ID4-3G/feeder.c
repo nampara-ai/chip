@@ -2,8 +2,8 @@
 #include "device/ideal.h"
 #include "src/args.h"
 
-static WireSample samples[4096];
-static IdealBias table[4000];
+static WireSample samples[1000];
+static double gate[4][1000];
 
 int main(int argc,char **argv){
     const char *bits="1011";
@@ -27,25 +27,27 @@ int main(int argc,char **argv){
     IdealDrive d;
     if(!ideal_mos(&m,1,500.e-9,100.e-9,2.e-9,3.9,.045,.35)||
        !ideal_drive(&d,&m,rails,low,high,3.e9,1000,.5,rise*1.e-12,fall*1.e-12,mode,shape))return 64;
-    size_t entries=ideal_bias_count(&d);
-    if(!ideal_compile(&d,table,entries))return 65;
+    size_t states=ideal_cases(&d);
+    for(size_t i=0;i<states;i++)for(uint32_t j=0;j<d.steps;j++){
+        IdealBias b;
+        if(!ideal_bias(&d,i,j,&b))return 65;
+        gate[i][j]=b.pins.g;
+    }
     uint64_t last=cycles*d.steps;
     WireHeader h={WIRE_PROTO_MAGIC,WIRE_PROTO_VERSION,(uint32_t)mode+4*(uint32_t)shape,0,d.steps,last,d.hz,d.dt};
     if(!wire_header_ok(&h)||!wire_binary(stdout))return 65;
-    wire_header_order(&h);
-    if(fwrite(&h,sizeof h,1,stdout)!=1)return 74;
-    for(uint64_t base=0;base<=last;){
-        size_t batch=last-base>=4095?4096:(size_t)(last-base)+1;
+    if(!wire_write(h))return 74;
+    size_t state=0;
+    for(uint64_t k=0;k<=cycles;k++){
+        uint8_t bit=mode==IDEAL_CLOCK||(k<n&&bits[k]=='1');
+        state=(2*state+bit)&(states-1);
+        size_t batch=k==cycles?1:d.steps;
         for(size_t j=0;j<batch;j++){
-            uint64_t step=base+j,k=step/d.steps;
-            const IdealBias *q;
-            if(!ideal_at(&d,table,entries,bits,n,step,&q))return 65;
-            uint8_t bit=mode==IDEAL_CLOCK||(k<n&&bits[k]=='1');
-            samples[j]=(WireSample){step,step*d.dt,q->pins.g,q->pins.d,q->pins.s,q->pins.b,bit,{0}};
+            uint64_t step=k*d.steps+j;
+            samples[j]=(WireSample){step,step*d.dt,gate[state][j],rails.d,rails.s,rails.b,bit,{0}};
             wire_sample_order(samples+j);
         }
         if(fwrite(samples,sizeof *samples,batch,stdout)!=batch)return 74;
-        base+=batch;
     }
     return fflush(stdout)?74:0;
 }

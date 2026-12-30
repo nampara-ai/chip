@@ -58,6 +58,10 @@ static inline void wire_header_order(WireHeader *h){
     wire_order(h,4,4);
     wire_order((unsigned char *)h+16,4,8);
 }
+static inline bool wire_write(WireHeader h){
+    wire_header_order(&h);
+    return fwrite(&h,sizeof h,1,stdout)==1;
+}
 static inline bool wire_read(WireHeader *h){
     if(!wire_binary(stdin)||!fread(h,sizeof *h,1,stdin))return false;
     wire_header_order(h);

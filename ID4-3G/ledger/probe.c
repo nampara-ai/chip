@@ -66,6 +66,7 @@ static int nodal(bool matched){
     for(int i=0;i<NC;i++)if(scanf("%la",a.v+i)!=1)return 4;
     if(!assemble_id4(&a,3.))return 5;
     for(int i=0;i<NC;i++)printf("%a %a %a %a %a\n",a.load[i],a.q0[i],a.q[i],a.r[i],a.d[i]);
+    V7_INDEX(&a);
     for(int i=0;i<NN;i++)for(int j=head[i];j<head[i+1];j++)
         printf("%d %d %a %a\n",i,col[j],a.u[j],a.l[j]);
     printf("%a %a\n",a.heat,a.kcl);

@@ -3,6 +3,8 @@ from functools import cache
 from itertools import chain
 
 class Logic:
+    def when(self,condition,yes,no=None):
+        return [self.ite(condition,y,n) for y,n in zip(yes,no if no is not None else [0]*len(yes),strict=True)]
     def equals(self,bits,index):
         x=self.neg(0)
         for i,v in enumerate(bits):
@@ -29,10 +31,12 @@ class Boolean(Logic):
         if x==1 or y==z:return y
         if x==0:return z
         if y==1 and z==0:return x
-        n=self.nodes
-        k=min(n[x][0],n[y][0],n[z][0])
-        lo,hi=zip(*(n[i][1:] if n[i][0]==k else (i,i) for i in (x,y,z)))
-        return self.node(k,self.ite(*lo),self.ite(*hi))
+        (i,a,b),(j,c,d),(h,e,f)=self.nodes[x],self.nodes[y],self.nodes[z]
+        k=min(i,j,h)
+        if i>k:a=b=x
+        if j>k:c=d=y
+        if h>k:e=f=z
+        return self.node(k,self.ite(a,c,e),self.ite(b,d,f))
     def neg(self,x):return self.ite(x,0,1)
     def both(self,x,y):return self.ite(x,y,0)
     def either(self,x,y):return self.ite(x,1,y)
@@ -55,9 +59,9 @@ def propagate(b,graph,pins,held):
     todo=OrderedDict()
     def feed(q,l,h):
         if not (l or h):return
-        a,z=known[q]
+        a,z=old=known[q]
         pair=b.either(a,l),b.either(z,h)
-        if pair==known[q]:return
+        if pair==old:return
         if b.both(*pair):raise ValueError(('contention',q))
         known[q]=pair
         todo[q]=None

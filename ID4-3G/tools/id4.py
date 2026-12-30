@@ -21,20 +21,15 @@ def pattern(unknown,active,pins,*,with_scatter=True):
             if ids[x]<ids[y]<n:adj[ids[x]].add(ids[y])
         for row in adj:
             for i,j in combinations(sorted(row),2):adj[i].add(j)
-    col = [j for row in adj for j in sorted(row)]
-    first = list(accumulate(map(len,adj),initial=0))
+    rows = list(map(sorted,adj))
+    first = list(accumulate(map(len,rows),initial=0))
     slots = {}
-    for i in range(n):
-        for k in range(first[i],first[i+1]):
-            slots[i,col[k]]=slots[col[k],i]=k
-    if not with_scatter:return order,ids,adj,first,col,slots
-    scatter=[]
-    start=[]
-    for i in range(n):
-        for p in range(first[i],first[i+1]):
-            start.append(len(scatter))
-            scatter.extend(slots[col[p],k] for k in col[p+1:first[i+1]])
-    return order,ids,adj,first,col,slots,start,scatter
+    for i,row in enumerate(rows):
+        for k,j in enumerate(row,first[i]):slots[i,j]=slots[j,i]=k
+    base = order,ids,adj,first,list(chain.from_iterable(rows)),slots
+    if not with_scatter:return base
+    widths = chain.from_iterable(range(len(row)-1,-1,-1) for row in rows)
+    return *base,list(accumulate(widths,initial=0))[:-1],[slots[pair] for row in rows for pair in combinations(row,2)]
 
 
 def record(row):
@@ -42,8 +37,7 @@ def record(row):
 
 
 def cells(devices):
-    rows = list(devices)
-    rules = {}
+    rows,rules = list(devices),{}
     for width in (28,24,16,12,8,6,4,2):
         groups = defaultdict(list)
         for i in range(len(rows)-width+1):
@@ -74,9 +68,8 @@ def cells(devices):
 def compile_layout(nodes,pins,devices,passive,initial,pads,probes=None,*,compact=True):
     pins,devices,passive = map(tuple,(pins,devices,passive))
     unknown = nodes-set(pins)
-    edges = set()
-    for terminals in chain((m[1:4] for m in devices),(b[:2] for b in passive)):
-        edges.update(permutations(unknown.intersection(terminals),2))
+    groups = chain((m[1:4] for m in devices),(b[:2] for b in passive))
+    edges = chain.from_iterable(permutations(unknown.intersection(g),2) for g in groups)
     order,ids,rows,head,col,slots = pattern(unknown,edges,pins,with_scatter=False)
     models = {}
     net = [(models.setdefault((p,w,l),len(models)),ids[d],ids[g],ids[s]) for p,d,g,s,w,l in devices]
@@ -85,19 +78,27 @@ def compile_layout(nodes,pins,devices,passive,initial,pads,probes=None,*,compact
     names = ', CLK, CLKB, RESET, I0' if probes is None else ''
     index = 'int16_t' if max(len(order),nz,len(models))<=32767 else 'int'
     lines = [f'enum {{ NN={len(rows)}, NC={len(order)}, NF={len(net)}, NZ={nz}, ND={len(models)}, NR={len(branches)}, GND=NN, VDD{names} }};']
-    def array(kind,name,items,width=14):
+    def array(kind,name,items,width=14,tail=""):
         values = list(map(str,items)) or ['0']
-        lines.append(f'static const {kind} {name}[]={{')
-        for i in range(0,len(values),width):
-            lines.append(','.join(values[i:i+width])+',')
+        lines.append(f'static const {kind} {name}[]{tail}={{')
+        lines.extend(','.join(values[i:i+width])+',' for i in range(0,len(values),width))
         lines.append('};')
     def records(kind,name,items):
         array(kind,name,map(record,items),1)
-    array(index,'head',head)
-    array(index,'col',col)
+    symbolic = compact and probes is None and not branches and index=='int16_t'
+    if symbolic:lines.append('#define V7_SYMBOLIC 1')
+    else:
+        array(index,'head',head)
+        array(index,'col',col)
     binary = compact and all(type(v) is int and v in (0,1) for v in initial.values())
-    array('uint8_t' if binary else 'double','initial',(initial.get(node,0) for node in order))
-    array('char *const','labels',map(json.dumps,order))
+    values = [initial.get(node,0) for node in order]
+    if symbolic and binary:
+        words = (sum(x<<j for j,x in enumerate(values[i:i+64])) for i in range(0,len(values),64))
+        array('uint64_t','initial',map(lambda w:f'0x{w:x}ULL',words),4)
+        lines.append('#define V7_INITIAL(i) ((initial[(i)/64]>>((i)%64))&1)')
+    else:array('uint8_t' if binary else 'double','initial',values)
+    fixed = symbolic and all(x.isascii() and len(x)<8 for x in order)
+    array('char' if fixed else 'char *const','labels',map(json.dumps,order),tail='[8]' if fixed else '')
     records('Geometry','geometry',models)
     if compact:
         lines.append('#define V7_COMPACT_LAYOUT 1')
@@ -124,13 +125,10 @@ def compile_layout(nodes,pins,devices,passive,initial,pads,probes=None,*,compact
 class Net:
     def __init__(self):
         self.pins=['VSS','VDD','CLK','CLKB','RESET']+[f'INSTR{i}' for i in range(8)]
-        self.nodes=set(self.pins)
-        self.fets=[]
-        self.keep={}
+        self.nodes,self.fets,self.keep=set(self.pins),[],{}
         self.inverse={'VSS':'VDD','VDD':'VSS','CLK':'CLKB','CLKB':'CLK'}
         self.unit='CONTROL'
-        self.group={}
-        self.en={}
+        self.group,self.en={},{}
         self.build()
 
     def node(self,name=None):
@@ -179,8 +177,7 @@ class Net:
         self.m(-1,y,self.bar(e),x,w)
 
     def mux(self,s,a,b):
-        y=self.node()
-        self.tg(a,y,self.bar(s))
+        self.tg(a,y:=self.node(),self.bar(s))
         self.tg(b,y,s)
         return y
 
@@ -200,12 +197,10 @@ class Net:
 
     def ff(self,q,d,en=None,w=1):
         if en:d=self.mux(en,q,d)
-        x=self.node()
-        self.tg(d,x,'CLKB')
+        self.tg(d,x:=self.node(),'CLKB')
         u=self.inv(x)
         self.tg(self.inv(u),x,'CLK')
-        y=self.node()
-        self.tg(u,y,'CLK')
+        self.tg(u,y:=self.node(),'CLK')
         self.inv(y,q,w)
         self.tg(self.inv(q),y,'CLKB')
         self.keep[q],self.keep[y]=0,1
@@ -224,8 +219,8 @@ class Net:
     def memory(self,addr,write,r0):
         sel=self.decode(addr,4)
         rows=[]
-        blb=[self.inv(x,w=6) for x in r0]
-        bl=[self.inv(x,w=6) for x in blb]
+        def invert(xs):return [self.inv(x,w=6) for x in xs]
+        bl=invert(blb:=invert(r0))
         strobe=self.both(write,'CLKB',w=5)
         for i,e in enumerate(sel):
             wl=self.both(strobe,e,w=4)

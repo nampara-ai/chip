@@ -71,8 +71,9 @@ static inline double locked_lane(const LockedPlan *p,uint64_t cycle,uint32_t ste
 }
 
 static inline double locked_core(uint64_t tick){
-    const LockedPlan plan={.steps=1000,.phases=1,.shape=LOCKED_LINEAR};
-    return locked_lane(&plan,0,tick%1000,0,2,5.,(LockedPattern){"10",2});
+    int d=(int)((tick%1000+250)%1000)-500;
+    int t=525-2*(d<0?-d:d);
+    return t<=0?0.:t>=50?1.:t/50.;
 }
 
 static inline bool locked_read(const LockedPlan *p,uint64_t cycle,uint32_t step,uint32_t phase,

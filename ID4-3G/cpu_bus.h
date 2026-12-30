@@ -30,7 +30,8 @@ static inline WireHeader bus_header(uint64_t cycles){
 }
 static inline void bus_order(CpuBusSample *b){wire_order(b,sizeof *b/8,8);}
 static inline int phase_at(uint64_t step){
-    return (int)((step%1000+1000-RISE_TICK)%1000);
+    int p=(int)(step%1000)-RISE_TICK;
+    return p<0?p+1000:p;
 }
 static inline void address(Rom *rom,uint8_t pc){
     rom->from=rom->to;
@@ -41,10 +42,8 @@ static inline CpuBusSample drive_bus(const Rom *rom,uint64_t step){
     double reset=step<=400?1.:step>=425?0.:(double)(425-step)/25.;
     CpuBusSample b={step,step*(1./3e12),locked_core(phase),reset,{0}};
     double u=phase<=READ_TICK||phase>=175?1.:phase<=150?0.:(phase-150.)/25.;
-    for(int i=0;i<8;i++){
-        int x=(rom->from>>i)&1,y=(rom->to>>i)&1;
-        b.instr[i]=x+u*(y-x);
-    }
+    double edge[2][2]={{0.,u},{1.-u,1.}};
+    for(int i=0;i<8;i++)b.instr[i]=edge[(rom->from>>i)&1][(rom->to>>i)&1];
     return b;
 }
 static inline bool valid_bus(const CpuBusSample *b,uint64_t step,Rom *r,unsigned pc){

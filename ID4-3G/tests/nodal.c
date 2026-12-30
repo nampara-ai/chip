@@ -8,6 +8,7 @@ static double sample(void){
     return (double)(seed>>11)*0x1p-53;
 }
 static void apply(const Circuit *c,const double *x,double *y){
+    V7_INDEX(c);
     for(int i=0;i<NN;i++)y[i]=c->d[i]*x[i];
     for(int i=0;i<NN;i++){
         for(int j=head[i];j<head[i+1];j++){

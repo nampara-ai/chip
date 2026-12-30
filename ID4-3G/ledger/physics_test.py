@@ -141,6 +141,8 @@ def nodal(exe, matched, custom=None):
         require(index == ids and devices == len(raw))
     else:
         circuit = Net()
+        _,order,fill = circuit.layout()
+        require(ids==order and slots==sum(map(len,fill)))
         raw = [(p,w,d,g,s) for p,d,g,s,w,_ in circuit.fets]
         edges = []
         require(internal==1003 and devices==2626 and labels[internal:]==circuit.pins, info)
@@ -190,6 +192,7 @@ def nodal(exe, matched, custom=None):
         left, right, upper, lower = next(rows).split()
         i, j = int(left), int(right)
         require(0 <= i < j < internal and last < (i,j), last, i, j)
+        if not custom:require(j in fill[i], i, j)
         last = i, j
         entry(i, j, float.fromhex(upper))
         entry(j, i, float.fromhex(lower))

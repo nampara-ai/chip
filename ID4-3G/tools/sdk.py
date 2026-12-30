@@ -10,19 +10,11 @@ ORIGINAL = '3c5a50325ace2fe442cc96a14acdd27430ef5ab091a2a14ccded2b10ec2c6894'
 
 
 def inventory():
-    groups = {
-        'ledger':'__init__ __main__ audit backend benches catalog compat formal identities logic memory memory_test network physics physics_test routing sdk_test timing transient',
-        'blocks':'__init__ arithmetic control core datapath ideal logic storage',
-        'verify':'__init__ boolean id4',
-        'tests':'__init__ fanout id4 id4_parallel id4_web locked refine switch_id4 wire',
-        'tools':'__init__ atlas harvard id4 id4_web order sdk'
-    }
-    names = [f'{folder}/{module}.py' for folder,spec in groups.items() for module in spec.split()]
-    names.extend('ledger/driver.c ledger/probe.c ledger/replay.c cpu_bus.h wire_proto.h feeder.c transistor.c cpu_feeder.c cpu_mna.c fanout.c locked.c web/id4.c web/id4.html device/ideal.h circuits/id4.h src/args.h src/nodal.h src/locked.h tests/nodal.c tests/refine.c Makefile Virtual-Chip-7.html'.split())
-    names.extend(['sdk/catalog.json','sdk/Parts.md','sdk/README.md'])
-    if len(names)!=71 or len(set(names))!=len(names):
-        raise ValueError(len(names))
-    return sorted(names)
+    index = 'sdk/catalog.json'
+    names = sorted([*json.loads((ROOT/index).read_bytes())['source_sha256'],index,'sdk/Parts.md'])
+    if hashlib.sha256(json.dumps(names).encode()).hexdigest()!='02113833595c8f9a66c6869c96c02f39c290da175b84921234906b93b24ece4e':
+        raise ValueError('SDK inventory')
+    return names
 
 
 def package():
@@ -41,9 +33,8 @@ def package():
 
 
 def assemble(target):
-    paths = inventory()
     with ZipFile(target,'w') as archive:
-        for path in paths:
+        for path in inventory():
             info = ZipInfo('ID4-3G/'+path)
             info.create_system = 3
             info.external_attr = 0o100644 << 16

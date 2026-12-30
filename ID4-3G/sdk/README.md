@@ -72,6 +72,20 @@ A record is `[m,d,g,s]`. The first index selects the geometry table. The others 
 4. The C preprocessor restores the original ordered array. Each occurrence has its own device stamp. Connected terminals share a node voltage. Each node retains the sum of its terminal and capacitor charges at the last accepted step. [The indexer](../tools/atlas.py) independently substitutes every macro argument and compares every resulting record with the circuit builder.
 5. Public `ledger.emit(c)` retains the legacy layout for existing header consumers. `ledger.source(c)` emits an entire translation unit. The compact form derives the sparse matrix locations at setup. Binary initial values can occupy bytes. Nonbinary initial conditions retain double precision.
 
+### Recovering the sparse matrix from the transistors
+
+The generated processor header carries 2,626 transistor records. Each record names three electrical nodes. Connecting all three pairs of unknowns produces the initial sparsity graph. A pair indicates a possible derivative in either direction. The two numerical derivatives can differ.
+
+[The compiler](../tools/id4.py) chooses the elimination order before numbering the nodes. [The native solver](../src/nodal.h) then reconstructs the filled pattern directly from these numbers. `V7_SYMBOLIC` selects this path for compact CPU layouts with at most 32,767 nodes, slots and models and no passive branches. Layouts outside those bounds retain explicit arrays.
+
+1. In `join`, direct each edge from the smaller index to the larger. Ignore self-pairs and fixed voltages. Keep each row sorted and unique. During construction, zero is the empty link and cell numbers start at one.
+2. In `symbolic`, visit rows in increasing order. Copy each row to `column`. Its least neighbor is its elimination-tree parent. Forward every other neighbor to this parent. The row now has its final start offset.
+3. In `V7_INDEX(a)`, `head` and `col` name the resulting arrays. The processor has 1,004 offsets and 5,870 entries. A row with no neighbors has equal consecutive offsets. The edge lists share storage with the upper numerical coefficients, which are cleared before assembly. Every circuit instance owns its own workspace.
+
+**Why forwarding suffices.** Eliminating a vertex makes all its later neighbors a clique. Let the least one be p. Every other neighbor needs a connection to p immediately. Every pair of neighbors larger than p can wait until p is eliminated. Neither endpoint is processed before p. Applying the same argument down the remaining order yields exactly the clique closure. The Python reference explicitly connects the clique and [checks every slot](../ledger/physics_test.py) against the native result.
+
+The compiler packs binary startup values into 64-bit words. Node i uses word floor(i/64), bit i modulo 64, with the lowest index at the least significant bit. Fractional inputs retain a double per value. Short ASCII labels occupy eight bytes each including the terminator. This allows a single indexed address calculation with no per-label pointer relocation. The fallback uses a pointer table for longer names.
+
 ## Electrical model
 
 ### Terminals and units
@@ -117,6 +131,8 @@ Here the derivatives use SI values and the numerical value of $h$ uses inverse p
 
 [Ordering](../tools/order.py) minimizes the product of current row and column degrees with degree sum and label as tie breakers. Eliminating a node connects its remaining neighbors. `head[i]:head[i+1]` identifies the sorted column indices for row i above the diagonal. Opposing matrix entries share a position in separate upper and lower arrays. Tied terminals accumulate on the diagonal. Driven pins contribute to the residual through known voltages.
 
+The Schur update reads a pair of off-diagonal coefficients for each neighbor. At pivot i, write $v=L_{ji}/D_i$ and $w=U_{ij}/D_i$. For later k in that row, the two updates subtract $v U_{ik}$ and $w L_{ki}$ respectively. When both coefficients for k are exactly zero, both products vanish. The solver trims a trailing run of such pairs and skips interior zero pairs. Every nonzero coefficient, including subnormals, remains eligible. The solve accumulates the maximum absolute correction in reverse substitution to set the Newton damping factor. The tested arithmetic uses round-to-nearest with contraction disabled. The sign of an artificial negative zero inserted directly into a scratch coefficient can differ after a skipped zero product.
+
 The Newton solve uses at most 24 assemblies per tick. It rejects a nonfinite or tiny pivot below $10^{-18}$ mS in magnitude and limits the largest voltage correction to 0.3 V. Acceptance requires a maximum internal residual of $5\times10^{-13}$ A. The energy balance per accepted step is the work supplied by VDD and input pins, less dissipated heat and $\sum_i V_i\Delta Q_i$. The charge-work term uses the endpoint voltage. It differs from the change in stored capacitor energy for a finite time step.
 
 ## Reading the compact forms
@@ -127,10 +143,18 @@ The Newton solve uses at most 24 assemblies per tick. It rejects a nonfinite or 
 | [`_tree`](../blocks/arithmetic.py) | Combine adjacent pairs per level. An unmatched last member advances unchanged. This preserves gate order and the depth of every path. |
 | [`_chain`](../blocks/arithmetic.py) | At stage i use propagate P, generate G and incoming carry C. A half adder computes P XOR C and P AND C. The next carry is G OR (P AND C). An incrementer has G = 0 and starts with C = 1. |
 | [`_capture`](../blocks/control.py) | Each D input receives active AND mux(select, step, data). The step input can hold the old bit or advance a counter. Reset suppresses the D input through active. |
-| [`Bias`](../src/nodal.h) | One stamp per device. The key is the exact tuple (drain voltage, gate voltage, source voltage, inverse timestep). Geometry is fixed for its lifetime. The payload holds current, three charges, heat and the nine Jacobian entries. |
-| [`Link`](../src/nodal.h) | Indices dg, ds and gs identify pairs of off-diagonal entries. The off bit suppresses the current stamp at cutoff. Stored charge from the preceding step still enters the residual. Independent stamps can run in parallel. The reduction follows device order. |
+| [`Bias`](../src/nodal.h) | One stamp per device. The key is the exact tuple (drain voltage, gate voltage, source voltage, inverse timestep). Geometry is fixed for its lifetime. The circuit shares the inverse timestep in `slope`. Setup and failed device evaluation invalidate that key. The payload holds current, three charges, heat and the nine Jacobian entries. |
+| [`Link`](../src/nodal.h) | Indices dg, ds and gs identify pairs of off-diagonal entries. Each uses 16 signed bits through 32,767 slots and 32 bits above that threshold. The off bit suppresses the current stamp at cutoff. Stored charge from the preceding step still enters the residual. Independent stamps can run in parallel. The reduction follows device order. |
 | [`Reading`](../cpu_mna.c) | A bit vector and its minimum analog distance from the decision voltage. Capture uses both. |
 | [`ite`](../verify/boolean.py) | A binary decision diagram selects between two functions. Equal branches collapse. Each variable and ordered branch pair has one node. Caching the triple of condition and two choices reuses the decision. |
+
+### Proving several signals in one search
+
+[The switch solver](../blocks/ideal.py) represents a conducting transistor as equality between its terminals. Each clause permits either an open transistor or one direction of the equality. A satisfying partial assignment must already contain a true literal for every clause. Any omitted bit is free in that assignment.
+
+Collect the signed queried literals from one such assignment in a candidate set S. Search the same circuit with the same known pins and one additional clause, $\bigvee_{x\in S}\neg x$. A new witness contradicts at least one candidate. Intersect S with its true literals and repeat. A literal omitted by the new witness can also be dropped because the assignment already satisfies every clause. When the added clause is unsatisfiable, the circuit forces every surviving literal. Each successful search removes at least one candidate. An empty S ends the loop. Unsatisfiable initial conditions still raise `Inconsistent`.
+
+[Boolean decision diagrams](../verify/boolean.py) provide a separate check. `branch` splits all three arguments at the earliest decision variable. An argument independent of that variable enters both branches unchanged. `when` applies this selection to corresponding bits of two equal-width words. [Formal fixtures](../ledger/formal.py) drop identical children before constructing a decision node.
 
 ### The switch test in 193 bit planes
 
@@ -153,6 +177,12 @@ The model advances 1,000 integer ticks per 3 GHz period. A tick is 1/3 ps. The 5
 The decision boundary is 0.5 V. Capture requires a distance of at least 0.3 V from that boundary. The reported `margin_V` subtracts 0.3 V from the minimum captured distance. The initial `data_ready_ps` corresponds to phase 106. A change on the 28 next-state bits or a margin violation on those bits or in RAM moves the timestamp to the following tick. A RAM transition by itself leaves the timestamp unchanged. This represents modeled timing. Wall-clock throughput depends on the host.
 
 [Locked lanes](../src/locked.h) separately expose 6 GHz and 4.5 GHz strobes, 12 and 9 Gbit/s DDR signals and a 225 Gbit/s NRZ pair. The pair's alternating-pattern Nyquist rate is 112.5 GHz. Fractional edge position comes from integer phase arithmetic. Use temporal subdivision when a transition needs more samples. These are stimulus generators. The CPU reads its ROM through the eight instruction pins.
+
+### Generating the voltage boundaries
+
+For integer tick n, define $d=((n\bmod1000+250)\bmod1000)-500$. The [clock](../src/locked.h) is $\mathrm{clip}((525-2|d|)/50,0,1)$ volts. This folds both halves of the trapezoid onto the same ramp. Reducing n first keeps the integer sum bounded. For a fractional ROM transition u, the four old and new bit pairs 00, 01, 10 and 11 select voltages $0,u,1-u,1$ in [cpu_bus.h](../cpu_bus.h).
+
+[The standalone feeder](../feeder.c) evaluates all legal gate inputs once per configuration. Clock, return-to-zero and non-return-to-zero require 1, 2 and 4 states respectively. At each bit b use $s'=(2s+b)\bmod N$ to index a period. With N = 4 the index retains the preceding and current bit. The other three terminal voltages are fixed by the caller. The feeder emits 1,000 samples per period and one final sample. The transistor still evaluates charge change across consecutive frames. The processor still solves the internal nodes on every tick.
 
 ### Instruction card
 
@@ -198,7 +228,7 @@ The web rebuild requires Zig with a wasm32-wasi target. Set `ZIG` to its executa
 | `make id4-full` | Complete program suite with independent architectural state comparisons |
 | `make id4-refine` | Convergence comparison at 1,000, 2,000, 4,000 and 8,000 intervals per cycle |
 
-Switch proofs concern ideal logic under their stated phase and held-state assumptions. Electrical checks compare sampled solutions within the specified model. The original historical archive has separate identifiers in [compat.py](../ledger/compat.py). The recovery point for this edition is [fde0b6c](https://github.com/nampara-ai/chip/tree/fde0b6c46cc80e02755b041a098ba27008900acb/ID4-3G). Restore it to a separate directory with `git archive fde0b6c ID4-3G | tar -x -C /path/to/empty-directory`.
+Switch proofs concern ideal logic under their stated phase and held-state assumptions. Electrical checks compare sampled solutions within the specified model. The original historical archive has separate identifiers in [compat.py](../ledger/compat.py). The recovery point for this edition is [e666856](https://github.com/nampara-ai/chip/tree/e6668566a3fc714049a1fc97950b13c02ea84b89/ID4-3G). Restore it to a separate directory with `git archive e666856 ID4-3G | tar -x -C /path/to/empty-directory`.
 
 ### Reproducing the electrical comparison
 
@@ -218,4 +248,4 @@ Run `make sdk-refresh` and review the diff. The indexer derives the links, signa
 
 `parts` gives the callable, Python signature, implementation span relative to the chip root and the `bench` key. `benches` gives port widths, counts and a digest of the exported layout, serialized stimulus and expected observations. `devices` counts transistors by CPU unit. `source_sha256` records the inventoried project inputs including this guide, with the two catalog outputs excluded. The emitted device stream uses one JSON object per line. Keep the JSON, guide and executable sources together when transporting the kit.
 
-A failed catalog check prevents package replacement. The package builder stages a new archive and reads every member back before replacing the prior archive. Keep the published commit and SDK ZIP as a paired recovery point.
+The package inventory consists of the keys in `source_sha256` plus the two catalog outputs. [The packager](../tools/sdk.py) checks a frozen SHA-256 digest of the sorted filename list encoded with Python’s default JSON separators and UTF-8 before reading those paths. A failed catalog check prevents package replacement. The package builder stages a new archive and reads every member back before replacing the prior archive. Keep the published commit and SDK ZIP as a paired recovery point.

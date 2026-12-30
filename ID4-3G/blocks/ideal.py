@@ -31,8 +31,7 @@ def _search(clauses,known):
                 free=[x for x in row if -x not in state]
                 if not free:break
                 if len(free)==1:queue.append(free[0])
-            else:
-                continue
+            else:continue
             break
         else:
             row=next((r for r in clauses if state.isdisjoint(r)),None)
@@ -57,8 +56,8 @@ class Solver:
                 if a!=b and -off not in (x,y):self.clauses.append(tuple(dict.fromkeys((off,x,y))))
 
     def _pins(self,name):
-        if name in self.c.ports:return self.c.ports[name]
-        if name in self.c.pads:return self.c.pads[name]
+        for mapping in self.c.ports,self.c.pads:
+            if name in mapping:return mapping[name]
         if name in self.index:return [name]
         raise ValueError(('signal',name))
 
@@ -81,12 +80,11 @@ class Solver:
         given=self._known(known)
         model=_search(self.clauses,given)
         if model is None:raise Inconsistent(known)
-        values={}
-        for pin in dict.fromkeys(p for group in self._query(query).values() for p in group):
-            k=self.index[pin]
-            test=-k if k in model else k
-            values[pin]=int(k in model) if _search(self.clauses,given+[test]) is None else None
-        return values
+        pins={p:self.index[p] for group in self._query(query).values() for p in group}
+        forced={x for k in pins.values() for x in (k,-k) if x in model}
+        while forced and (other:=_search([tuple(-x for x in forced),*self.clauses],given)) is not None:
+            forced &= other
+        return {p:1 if k in forced else 0 if -k in forced else None for p,k in pins.items()}
 
     def solve(self,known,query=None):
         selection=self._query(query)

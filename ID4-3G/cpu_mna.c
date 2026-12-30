@@ -93,22 +93,19 @@ static int advance(const CpuBusSample *b){
 }
 
 #ifndef ID4_WEB
-static FILE *csv;
-static void ports(bool names){
+static void telemetry(FILE *csv,const CpuBusSample *b){
+    Circuit *a=&cpu.a;
+    if(b)fprintf(csv,"%" PRIu64 ",%.17g,%.17g,%.17g,1,0,%.17g,%.17g,%.17g,%.17g",
+        b->step,b->time_s,b->clock,b->reset,a->r[VDD]*.001,a->heat*.001,a->kcl*.001,a->gauss*1e-15);
+    else fputs("step,time_s,clk_V,reset_V,VDD_V,VSS_V,IDD_A,heat_W,kcl_A,gauss_C",csv);
     const int *const groups[]={pin_instr,pin_pc,pin_r,pin_flags,pin_a,pin_b,pin_wb,pin_ram};
     const int width[]={8,8,16,4,4,4,4,64};
     for(int g=0;g<8;g++)for(int j=0;j<width[g];j++){
         int i=groups[g][j];
-        if(names)fprintf(csv,",%s_V",labels[i]);
-        else fprintf(csv,",%.17g",cpu.a.v[i]);
+        if(b)fprintf(csv,",%.17g",a->v[i]);
+        else fprintf(csv,",%s_V",labels[i]);
     }
     fputc('\n',csv);
-}
-static void telemetry(const CpuBusSample *b){
-    Circuit *a=&cpu.a;
-    fprintf(csv,"%" PRIu64 ",%.17g,%.17g,%.17g,1,0,%.17g,%.17g,%.17g,%.17g",
-        b->step,b->time_s,b->clock,b->reset,a->r[VDD]*.001,a->heat*.001,a->kcl*.001,a->gauss*1e-15);
-    ports(false);
 }
 static void report(State s){
     fprintf(stderr,"{\"cycle\":%" PRIu64 ",\"address\":%u,\"instruction\":%u,\"pc\":%u,\"registers\":%u,\"flags\":%u,\"ram\":\"%016" PRIx64 "\","
@@ -128,9 +125,8 @@ int main(int argc,char **argv){
         {"--rom",.text=&image},{"--csv",.text=&path},
         {"--cycles",.count=&cycles,.limit=CPU_CYCLE_LIMIT},{"--storage-ff",.unit=&cap},{0}
     };
-    if(!parse_args(argc,argv,options)||(pipe?image||cycles:!image||!cycles))return 64;
-    if(pipe&&!summary&&(!path||!strcmp(path,"-")))return 64;
-    if(path&&(summary||same_file(path,pipe?"-":image)))return 64;
+    if(!parse_args(argc,argv,options)||(pipe?image||cycles||(!summary&&!path):!image||!cycles)||
+       (path&&(summary||same_file(path,pipe?"-":image))))return 64;
     if(!start(cap,matched))return 1;
     WireHeader h;
     if(pipe){
@@ -142,11 +138,9 @@ int main(int argc,char **argv){
         if((!strcmp(image,"-")&&!wire_binary(stdin))||!load_rom(&cpu.rom,image))return 65;
         h=bus_header(cycles);
     }
-    if(!summary){
-        if(!(csv=csv_open(path)))return 73;
-        fputs("step,time_s,clk_V,reset_V,VDD_V,VSS_V,IDD_A,heat_W,kcl_A,gauss_C",csv);
-        ports(true);
-    }
+    FILE *csv=summary?NULL:csv_open(path);
+    if(!summary&&!csv)return 73;
+    if(csv)telemetry(csv,NULL);
     double peak=0.,gauss=0.,energy=0.,input=0.;
     for(uint64_t step=0;step<=h.total_steps;step++){
         CpuBusSample b;
@@ -161,7 +155,7 @@ int main(int argc,char **argv){
                 status,step,labels[cpu.a.worst],cpu.a.kcl*.001,cpu.cycle_pc,cpu.sample,packed(snapshot()),cpu.margin-.3);
             return 1;
         }
-        if(csv){telemetry(&b);if(ferror(csv))return 74;}
+        if(csv){telemetry(csv,&b);if(ferror(csv))return 74;}
         if(!status)continue;
         peak=fmax(peak,cpu.a.peak);gauss=fmax(gauss,cpu.a.peak_q);
         State s=snapshot();

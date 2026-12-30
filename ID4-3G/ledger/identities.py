@@ -1,4 +1,5 @@
 import json
+from collections import defaultdict
 from itertools import count, product, repeat
 from math import prod
 from fractions import Fraction as Q
@@ -10,11 +11,10 @@ from .physics import (PS, NM, DT, PERIOD, TICKS, FULL_RAMP, SLEW, CORE, MEMORY_6
 
 class Polynomial:
     def __init__(self, terms):
-        self.terms = {}
-        for k, v in terms:
-            key = ''.join(sorted(k))
-            self.terms[key] = self.terms.get(key, Q(0))+v
-        self.terms = {k:v for k,v in self.terms.items() if v}
+        sums = defaultdict(Q)
+        for k,v in terms:
+            sums[''.join(sorted(k))] += v
+        self.terms = {k:v for k,v in sums.items() if v}
 
     @staticmethod
     def of(x):
@@ -129,12 +129,10 @@ def device_checks():
     for matched,p in product((True, False), (1, -1)):
         m = v7(p, matched=matched)
         mirror = v7(-p, matched=matched)
-        equal(m.k, mirror.k)
-        equal(m.k, Q('0.003884774902866'))
+        equal((m.k, mirror.k), (Q('0.003884774902866'),)*2)
         equal(m.cg+mirror.cg, Q('2.589849935244e-15'))
         scaled = v7(p, matched=matched, length=12*NM)
-        equal(scaled.k, m.k)
-        equal(scaled.cg, m.cg*Q(12, 100)**2)
+        equal((scaled.k,scaled.cg), (m.k,m.cg*Q(12,100)**2))
         for left,right in product(sweep, repeat=2):
             v = Pins(p*m.threshold, -p*right, -p*left, 1)
             z = m.evaluate(v)
@@ -142,8 +140,8 @@ def device_checks():
             equal(z.region, expect)
             for row in z.dc,z.charge,z.d_id: equal(sum(row), 0)
             equal((z.heat,z.heat>=0), (z.dc.dot(v),True))
-            equal(m.evaluate(Pins(*(x+Q(13, 7) for x in v))), z)
-            equal(m.evaluate(v._replace(b=0)), z)
+            for pins in Pins(*(x+Q(13,7) for x in v)),v._replace(b=0):
+                equal(m.evaluate(pins),z)
             rev = m.evaluate(v.flip())
             equal((rev.dc,rev.charge), (z.dc.flip(),z.charge.flip()))
             equal(rev.d_id, tuple(-a for a in z.d_id.flip()))
@@ -177,11 +175,9 @@ def capacitor_checks():
     for ca,cb,va,vb in product(range(1,6), range(1,6), range(-2,3), range(-2,3)):
         a,b = Capacitor(ca,va),Capacitor(cb,vb)
         x,y,loss = a.share(b)
-        equal(x.charge+y.charge, a.charge+b.charge)
-        equal(loss, Q(ca*cb*(va-vb)**2,2*(ca+cb)))
+        equal((x.charge+y.charge,loss), (a.charge+b.charge,Q(ca*cb*(va-vb)**2,2*(ca+cb))))
         t,current,w = a.transition(vb)
-        equal(current*DT, t.charge-a.charge)
-        equal(w+t.energy-a.energy, vb*current*DT)
+        equal((current*DT,w+t.energy-a.energy), (t.charge-a.charge,vb*current*DT))
         z = a.bootstrap(cb,vb)
         equal((ca+cb)*z.voltage,(ca+cb)*va+cb*vb)
         count += 1
@@ -190,12 +186,9 @@ def capacitor_checks():
 
 def time_checks():
     equal((TICKS,CORE_HZ,DT,PERIOD), (1000,3_000_000_000,PS/3,1000*PS/3))
-    equal(CORE.ui, PERIOD/2)
-    equal((MEMORY_6.ui, MEMORY_4_5.ui, LINK.ui), (PERIOD/4,PERIOD/3,PERIOD/75))
-    equal((CORE.nyquist,MEMORY_6.nyquist,MEMORY_4_5.nyquist,LINK.nyquist),
-          (CORE_HZ,6_000_000_000,4_500_000_000,112_500_000_000))
     equal((SLEW, FULL_RAMP), (15*DT,25*DT))
-    for lane in CORE,MEMORY_6,MEMORY_4_5,LINK:
+    for lane,n,hz in (CORE,2,CORE_HZ),(MEMORY_6,4,6_000_000_000),(MEMORY_4_5,3,4_500_000_000),(LINK,75,112_500_000_000):
+        equal((lane.ui,lane.nyquist), (PERIOD/n,hz))
         for k,y in enumerate((LOW,VM,HIGH),-1): equal(lane.at(k*lane.slew/2),y)
         for i in range(7):
             equal(lane.phase(i,7).at(2*i*lane.ui/7), VM)
@@ -207,8 +200,7 @@ def time_checks():
     for k in range(1001):
         t = DT*k
         center = CORE.at(t)
-        equal(CORE.at(t+PERIOD*(2**65+17)),center)
-        equal(CORE.at(t+PERIOD/2),VDD-center)
+        equal((CORE.at(t+PERIOD*(2**65+17)),CORE.at(t+PERIOD/2)),(center,VDD-center))
         v = edge(t,0,0,1) if k<500 else edge(t,500*DT,1,0)
         z = nmos.evaluate(Pins(v,1,0))
         disp,total = z.transient(prev)
@@ -218,8 +210,7 @@ def time_checks():
         if k<9 or k>517:
             equal(total,ZERO)
         elif 25<k<=500:
-            equal(disp,ZERO)
-            equal(charge,flat)
+            equal((disp,charge),(ZERO,flat))
         else:
             slope = plateau if k<=25 else -plateau
             equal(disp.g,slope/4 if k in (9,517) else slope)

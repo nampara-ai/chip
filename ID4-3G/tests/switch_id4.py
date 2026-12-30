@@ -1,4 +1,5 @@
 import json,random
+from collections import defaultdict
 from itertools import islice,product
 from pathlib import Path
 from tools.id4 import Net
@@ -27,19 +28,22 @@ class Switches:
         self.state=net.group['pc']+net.group['r']+net.group['flags']
         self.ram=net.group['ram']
         assert len(self.state)==28 and len(self.ram)==64 and len(net.keep)==184
-        nmos=[(i,d,g,s) for i,(p,d,g,s,_,_) in enumerate(net.fets) if p==1]
-        def inverse(q):return one(g for _,d,g,s in nmos if d==q and s=='VSS')
+        pulls,paths,masters=(defaultdict(list) for _ in range(3))
+        for i,(p,d,g,s,_,_) in enumerate(net.fets):
+            if p!=1:continue
+            if g=='CLKB':masters[s].append(d)
+            if s=='VSS':pulls[d].append(g)
+            else:paths[d].append((i,g,s))
         def cell(q):
-            j,g,s=one((i,g,s) for i,d,g,s in nmos if d==q and s!='VSS')
+            j,g,s=one(paths[q])
             self.omit.add(j)
             return g,s
-        self.master={q:one(d for _,d,g,s in nmos if g=='CLKB' and s==net.en[q]) for q in self.state}
-        self.slave={q:inverse(q) for q in self.state}
-        self.access={}
-        self.omit=set()
+        self.master={q:one(masters[net.en[q]]) for q in self.state}
+        self.slave={q:one(pulls[q]) for q in self.state}
+        self.access,self.omit={},set()
         for q in self.ram:
             word,line=cell(q)
-            comp,bar=cell(inverse(q))
+            comp,bar=cell(one(pulls[q]))
             assert word==comp and bar!=line
             self.access[q]=word,line,bar
         assert len(self.omit)==128
@@ -65,31 +69,31 @@ class Switches:
         words=[b.both(store,b.equals(op[:4],i)) for i in range(16)]
         for phase in (0,1,2):
             high=phase==2
-            pins['CLK']=b.neg(0) if high else 0
-            pins['CLKB']=b.neg(pins['CLK'])
+            pins['CLK'],pins['CLKB']=(b.neg(0),0) if high else (0,b.neg(0))
+            current,stored=(nxt if high else state),(mem if phase else ram)
             held={self.master[q] if high else self.slave[q]:d if high else b.neg(x)
                   for q,x,d in zip(self.state,state,nxt,strict=True)}
-            held.update(zip(self.ram,mem if phase else ram,strict=True))
+            held.update(zip(self.ram,stored,strict=True))
             actual=self.settle(b,pins,held,phase==0)
             def expect(x,value):
                 if actual[x]!=(b.neg(value),value):raise AssertionError((phase,x,'mismatch'))
             for x,y in held.items():expect(x,y)
-            for q,x,d in zip(self.state,state,nxt,strict=True):
-                expect(q,d if high else x)
+            for q,x,d in zip(self.state,current,nxt,strict=True):
+                expect(q,x)
                 expect(self.master[q],d)
                 if not high:expect(self.net.en[q],d)
             for i,q in enumerate(self.ram):
                 word,line,bar=self.access[q]
                 expect(word,0 if high else words[i//4])
-                value=(nxt if high else state)[8+i%4]
+                value=current[8+i%4]
                 expect(line,value)
                 expect(bar,b.neg(value))
-                expect(q,(mem if phase else ram)[i])
+                expect(q,stored[i])
 
 
 def select(b,bits,words):
     for bit in bits:
-        words=[[b.ite(bit,v,u) for u,v in zip(a,c,strict=True)] for a,c in zip(words[::2],words[1::2],strict=True)]
+        words=[b.when(bit,c,a) for a,c in zip(words[::2],words[1::2],strict=True)]
     return one(words)
 
 
@@ -104,26 +108,25 @@ def add(b,x,y,carry=0):
 
 def expected(b,code,rst,state,ram):
     pc,reg,f=state[:8],state[8:24],state[24:]
-    arg=code[:4]
-    op=[b.equals(code[4:],i) for i in range(16)]
+    arg,opcode=code[:4],code[4:]
+    op=[b.equals(opcode,i) for i in range(16)]
     words=[reg[j:j+4] for j in range(0,16,4)]
-    x=select(b,arg[2:],words)
-    y=select(b,arg[:2],words)
+    x,y=select(b,arg[2:],words),select(b,arg[:2],words)
     data=select(b,arg,[ram[j:j+4] for j in range(0,64,4)])
     taken=b.either(op[15],b.either(b.both(op[13],f[0]),b.both(op[14],f[1])))
-    delta=[b.ite(taken,v,b.neg(0) if k==0 else 0) for k,v in enumerate(arg+[arg[-1]]*4)]
+    delta=b.when(taken,arg+[arg[-1]]*4,[b.neg(0)]+[0]*7)
     pc1=add(b,pc,delta)[0]
     plus,cy_p,ov_p=add(b,x,y)
     minus,cy_m,ov_m=add(b,x,[b.neg(v) for v in y],b.neg(0))
     logic=[list(map(fn,x,y)) for fn in (b.both,b.either,b.diff)]
-    routes=[x,plus,minus,*logic,list(map(b.neg,x)),[0,*x[:3]],[*x[1:],0],arg,y,data,x,x,x,x]
-    result=select(b,code[4:],routes)
+    routes=[x,plus,minus,*logic,list(map(b.neg,x)),[0,*x[:3]],[*x[1:],0],arg,y,data]+[x]*4
+    result=select(b,opcode,routes)
     next_reg=[]
     write=b.either(b.both(b.neg(op[0]),b.neg(code[7])),b.either(op[8],op[10]))
     for i,old in enumerate(words):
         enable=b.both(b.equals(arg[2:],i),write)
         if i==0:enable=b.either(enable,b.either(op[9],op[11]))
-        next_reg.extend(b.ite(enable,d,a) for d,a in zip(result,old))
+        next_reg.extend(b.when(enable,result,old))
     zn=0
     for i in (*range(1,9),11):zn=b.either(zn,op[i])
     cy=b.ite(op[1],cy_p,b.ite(op[2],cy_m,b.ite(op[7],x[3],b.ite(op[8],x[0],f[1]))))
@@ -150,9 +153,7 @@ def vector(c,code,reset=0):
         pc,r,flags,ram=c.state()
         return pc|(r<<8)|(flags<<24)|(ram<<28)
     old=state()
-    if reset:
-        c.pc=c.flags=0
-        c.r=[0]*4
+    if reset:c.pc,c.flags,c.r=0,0,[0]*4
     else:c.step(code)
     return code|(reset<<8)|(old<<9)|(state()<<101)
 
@@ -164,19 +165,18 @@ def suite():
         rom=image.ljust(256,b'\0')
         for _ in range(k):yield vector(c,rom[c.pc])
     for op,d,s in product(range(1,9),range(4),range(4)):
-        for a,b,f in product(range(16),range(16) if d!=s else range(1),range(8) if d!=s else range(16)):
+        for a,b,f in product(range(16),range(16 if d!=s else 1),range(8 if d!=s else 16)):
             c=CPU()
             c.r=[5,10,1,14]
-            c.r[d],c.r[s]=a,b if d!=s else a
-            c.flags=f|((a^b)&8) if d!=s else f
+            c.r[s],c.r[d]=b,a
+            c.flags=f|((a^c.r[s])&8)
             c.pc=r.randrange(256)
             yield vector(c,(op<<4)|(d<<2)|s)
     for code,flags,index in product(range(256),range(16),range(12)):
         c=CPU()
         c.pc=r.randrange(256)
         c.flags=flags
-        c.r=[r.randrange(16) for _ in range(4)]
-        c.ram=[r.randrange(16) for _ in range(16)]
+        c.r,c.ram=([r.randrange(16) for _ in range(n)] for n in (4,16))
         yield vector(c,code,int(index==0))
 
 
@@ -194,7 +194,7 @@ def transpose(rows):
 
 
 def concrete(w):
-    entries=iter(suite())
+    entries=suite()
     total=0
     while rows:=list(islice(entries,16384)):
         packed=transpose(rows)

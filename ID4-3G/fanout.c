@@ -57,7 +57,7 @@ static bool edge(const Chain *c,double slew,double dt,bool rise,Edge *e){
         double u=fmin(1.,k*dt/ramp);
         if(!step(c,rise?1.-u:u,dt,&s,e))return false;
         double v=rise?s.a:1.-s.a;
-        for(double mark=.2+.3*crossings;mark<=v;mark=.2+.3*crossings){
+        for(double mark;(mark=.2+.3*crossings)<=v;){
             if(!(prev<mark&&v>prev))return false;
             e->t[crossings++]=(k-1+(mark-prev)/(v-prev))*dt;
             if(crossings==3)return true;

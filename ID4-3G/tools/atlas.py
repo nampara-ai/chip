@@ -2,10 +2,13 @@ import inspect
 import json
 import re
 import sys
+from traceback import walk_stack
+from itertools import takewhile
 from collections import Counter
 from hashlib import sha256
 from pathlib import Path
 from ledger import kit,ticks,stimulus
+from ledger.catalog import unique
 from ledger.audit import coverage
 from ledger.backend import ROOT,emit
 from tools.id4 import Net
@@ -31,47 +34,37 @@ class CircuitMap(Net):
 
     def m(self,*args,**kw):
         super().m(*args,**kw)
-        path = []
-        frame = inspect.currentframe().f_back
-        while frame.f_code.co_name!='__init__':
-            if not frame.f_code.co_name.startswith('<'):
-                path.append([frame.f_code.co_name,frame.f_lineno])
-            frame = frame.f_back
-        self.paths.append(path[::-1])
+        stack = walk_stack(inspect.currentframe().f_back)
+        calls = takewhile(lambda x:x[0].f_code.co_name!='__init__',stack)
+        self.paths.append([[c,n] for f,n in calls if not (c:=f.f_code.co_name).startswith('<')][::-1])
 
 
 def trace():
     net = CircuitMap()
     header,ids,_ = net.layout()
-    if CIRCUIT.read_bytes()!=header.encode():
-        raise ValueError('Regenerate circuits/id4.h with python3 -B -m tools.id4')
-    macros = {}
-    index = 0
-    active = False
-    models = {}
-    for line,row in enumerate(header.splitlines(),1):
+    if CIRCUIT.read_bytes()!=header.encode():raise ValueError('Regenerate circuits/id4.h with python3 -B -m tools.id4')
+    rows = enumerate(header.splitlines(),1)
+    macros,models,index = {},{},0
+    for line,row in rows:
+        if row.endswith(' net[]={'):break
         if row.startswith('#define V7_C') and '(' in row:
             _,key,body = row.split()
             macros[key.split('(')[0]] = line,body
-        if row.endswith(' net[]={'):
-            active = True
-        elif active:
-            if row=='};':break
-            name,sep,args = row.rstrip(',').partition('(')
-            origin,body = line,name
-            if sep:
-                origin,body = macros[name]
-                ports = args.rstrip(')').split(',')
-                body = re.sub(r'x(\d+)',lambda m:ports[int(m[1])],body)
-            for offset,entry in enumerate(body.split('},{')):
-                p,d,g,s,w,unit = net.fets[index]
-                m = models.setdefault((p,w),len(models))
-                raw = list(map(int,entry.strip('{}').split(',')))
-                if raw!=[m,ids[d],ids[g],ids[s]]:raise ValueError((index,raw))
-                yield dict(id=f'M{index:04}',unit=unit,path=net.paths[index],channel='n' if p==1 else 'p',drive=w,
-                           drain=d,gate=g,source=s,bulk='VSS' if p==1 else 'VDD',record=raw,
-                           line=line,macro=name if sep else None,definition=origin,offset=offset)
-                index += 1
+    for line,row in rows:
+        if row=='};':break
+        name,sep,args = row.rstrip(',').partition('(')
+        origin,body = macros.get(name,(line,name))
+        if sep:
+            ports = args.rstrip(')').split(',')
+            body = re.sub(r'x(\d+)',lambda m:ports[int(m[1])],body)
+        for offset,entry in enumerate(body.split('},{')):
+            p,d,g,s,w,unit = net.fets[index]
+            raw = list(map(int,entry.strip('{}').split(',')))
+            if raw!=[models.setdefault((p,w),len(models)),ids[d],ids[g],ids[s]]:raise ValueError((index,raw))
+            yield dict(id=f'M{index:04}',unit=unit,path=net.paths[index],channel='n' if p==1 else 'p',drive=w,
+                       drain=d,gate=g,source=s,bulk='VSS' if p==1 else 'VDD',record=raw,
+                       line=line,macro=name if sep else None,definition=origin,offset=offset)
+            index += 1
     if index!=len(net.fets):raise ValueError(index)
 
 
@@ -87,7 +80,7 @@ def build(data):
     if sha256(json.dumps(reference,sort_keys=True).encode()).hexdigest()!='94f2c77d23643264c56c3a0dcfbac729a9dc6068104e50528e3a5ff4e860972e':
         raise ValueError('ID4-3G fixture references changed')
     for name,values in benches.items():values['trace_sha256'] = reference[name]
-    devices = list(trace())
+    devices = Counter(d['unit'] for d in trace())
     hashes = {p:sha256((ROOT/p).read_bytes()).hexdigest() for p in inventory()
               if p not in ('sdk/catalog.json','sdk/Parts.md')}
     entries = {}
@@ -95,7 +88,7 @@ def build(data):
             'Pass the circuit as the first argument to each builder. Counts describe the complete test fixture.','',
             'Read `!`, `&`, `|`, `^` as NOT, AND, OR and XOR. Use `**` for powers. In `mux(s,a,b)`, s = 1 selects b. '
             "Bit zero has the lowest weight. `q'` is the next state. High impedance means the output path is open.",'']
-    families = list(dict.fromkeys(p.family for p in kit.values()))
+    families = dict.fromkeys(p.family for p in kit.values())
     page.extend([' · '.join(f'[{f.upper()}](#{f})' for f in families),''])
     for family in families:
         page.extend(['## '+family.upper(),''])
@@ -116,12 +109,12 @@ def build(data):
                          f"[{p.build.__qualname__}](../{target}) · `{p.bench}` · {b['mosfets']} MOSFETs · {b['ticks']:,} ticks",'',
                          f"`python3 -B -m ledger check {key}`",''])
     info = dict(schema='id4.sdk/1',guide='sdk/README.md',parts=entries,benches=benches,
-                devices=Counter(d['unit'] for d in devices),source_sha256=hashes)
+                devices=devices,source_sha256=hashes)
     return {INDEX:json.dumps(info,ensure_ascii=False,indent=2)+'\n',BOOK:'\n'.join(page)}
 
 
 def main(args,*,quiet=False):
-    data = json.loads(INDEX.read_bytes())
+    data = json.loads(INDEX.read_bytes(),object_pairs_hook=unique)
     if args and args!=['--refresh']:
         key = args[0]
         if len(args)==2 and key=='--net':
