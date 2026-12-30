@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ID4-3G · Virtual Chip 7</title>
+<style>
+:root{color-scheme:light;--ink:#192a29;--muted:#526865;--teal:#006c5c;--line:#ccd6d2;--paper:#f5f6f2;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0 auto;color:var(--ink);background:var(--paper);font:15px/1.45 system-ui,sans-serif}
+main{max-width:1120px;margin:auto;padding:0 28px 40px}
+header,.row,footer,.split{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:26px 0;border-bottom:1px solid var(--line)}
+h1,h2,p{margin:0}
+h1{font-size:28px;font-weight:660;letter-spacing:-1px}
+h2{font-size:17px;letter-spacing:-.4px}
+header small,.caption,dt,label,.unit,footer{font-size:13px;color:var(--muted)}
+header .row{gap:14px}
+svg{color:var(--teal)}
+#status{font:13px var(--mono);border:1px solid var(--line);padding:7px 13px;background:white;border-radius:30px}
+#status:before{content:"";display:inline-block;width:8px;height:8px;background:var(--teal);border-radius:10px;margin-right:8px}
+#status[data-fault]:before{background:#ba4717}
+.grid{display:grid;grid-template-columns:2fr 3fr;gap:18px;margin-top:22px}
+section{background:white;border:1px solid var(--line);border-radius:12px;padding:22px;min-width:0}
+.stack{display:grid;gap:15px}
+button,select,textarea,input,.file{border:1px solid #b8c7c3;background:white;font:inherit;color:var(--ink);border-radius:6px;min-width:0;max-width:100%;padding:8px 10px}
+button,select,.file{cursor:pointer}
+button:hover,.file:hover,select:hover{background:#f1f5f3}
+button:disabled,select:disabled,input:disabled,.file:has(input:disabled){opacity:.5;cursor:default}
+button,.file{font-weight:550;font-size:14px;white-space:nowrap}
+#run{color:white;background:var(--teal);border-color:var(--teal);flex:1}
+#run:hover{background:#005648}
+#file{position:absolute;clip-path:inset(50%);height:1px;width:1px}
+.file:focus-within{outline:2px solid var(--teal)}
+select,input{display:block;width:100%;margin-top:5px;font-size:14px}
+textarea{width:100%;resize:vertical;font:15px/1.6 var(--mono);min-height:80px;margin-top:5px;display:block;background:#f8faf9}
+#examples{margin:0;flex:1}
+.controls{display:grid;grid-template-columns:1fr 1.7fr;gap:12px}
+#warning{color:#a03312;font-size:13px}
+#warning:empty{display:none}
+.progress{height:3px;border-radius:2px;background:#e1e9e6}
+#bar{height:100%;background:var(--teal);width:0}
+#counter{font:13px var(--mono);color:var(--muted)}
+dl{margin:0}
+.bank{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.bank div{padding:8px 10px;background:#eff5f2;border-radius:5px}
+dd{font:22px var(--mono);margin:4px 0 0}
+#ram{display:grid;grid-template-columns:repeat(16,1fr);text-align:center;gap:2px}
+#ram span{font:16px var(--mono);background:var(--paper);padding:7px 0;border-radius:3px}
+#ram small{font:12px var(--mono);color:var(--muted);display:block;margin-bottom:9px}
+#energy{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;border-top:1px solid var(--line);padding-top:14px}
+#energy dd{font-size:16px}
+#energy dd small{font:12px system-ui;color:var(--muted)}
+.scope,.history{margin-top:18px}
+#pin{width:125px;margin:0;font-family:var(--mono)}
+#chart{display:block;width:100%;height:224px;margin:12px 0}
+.legend{display:flex;gap:20px;font-size:13px;flex-wrap:wrap}
+.key{font-weight:600;color:#15685e}
+.key:before{display:inline-block;content:"";width:18px;height:3px;vertical-align:middle;margin-right:6px;background:currentColor}
+.clock{color:#b35318}
+.scroll{max-height:260px;overflow:auto;margin:12px -2px 0}
+table{font:14px var(--mono);text-align:right;border-collapse:collapse;white-space:nowrap;width:100%}
+td,th{padding:8px 12px;border-bottom:1px solid #e5ebe9}
+th{font:13px system-ui;color:var(--muted);position:sticky;top:0;background:white}
+th:first-child,td:first-child{text-align:left}
+footer{padding-top:18px;flex-wrap:wrap}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.bank div{padding:8px}.grid{gap:12px}}
+@media(max-width:540px){main{padding:0 12px 20px}header{padding:16px 3px}header svg{display:none}header small{font-size:12px}section{padding:15px}#ram{grid-template-columns:repeat(8,1fr)}.bank div{padding:6px}.bank dd{font-size:17px}.bank dt{font-size:12px}#energy dd{font-size:14px}.split{flex-wrap:wrap}.row{gap:7px}.legend{gap:10px}#chart{height:190px}.grid{margin-top:12px}#status{padding:6px 9px}}
+</style>
+<main>
+<header>
+<div class="row">
+<svg width="50" height="50" viewBox="0 0 50 50" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><rect x="8" y="8" width="34" height="34" rx="6"/><path d="M15 2v6m10-6v6m10-6v6M15 42v6m10-6v6m10-6v6M2 15h6m-6 10h6m-6 10h6m34-20h6m-6 10h6m-6 10h6M14 29h6V20h10v9h6"/></svg>
+<div><h1>ID4-3G</h1><small>Virtual Chip 7 · 4-bit processor</small></div>
+</div>
+<span id="status" role="status">Starting</span>
+</header>
+<div class="grid">
+<section class="stack">
+<h2>Program</h2>
+<div class="row"><select id="examples" aria-label="Example ROM"></select><label class="file">Load ROM<input id="file" type="file"></label></div>
+<label>Instruction ROM · hex bytes<textarea id="rom" rows="3" autocapitalize="characters" spellcheck="false"></textarea></label>
+<div class="controls">
+<label>Cycles<input id="cycles" type="number" min="1" max="10000" value="3"></label>
+<label>Transistor geometry<select id="model"><option value="matched">Charge matched</option><option value="nominal">Nominal</option></select></label>
+</div>
+<div id="warning" role="alert"></div>
+<div class="row"><button id="run" disabled>Run</button><button id="step" disabled>Step</button><button id="reset" disabled>Reset</button></div>
+<div class="progress"><div id="bar"></div></div>
+</section>
+<section class="stack">
+<div class="row"><h2>Processor state</h2><span id="counter">Cycle 0</span></div>
+<dl class="bank" id="registers"></dl>
+<div class="row"><span class="caption">SRAM · 16 × 4 bits</span><span id="flags" class="caption"></span></div>
+<div id="ram"></div>
+<dl id="energy"></dl>
+</section>
+</div>
+<section class="scope">
+<div class="split"><h2>Last clock cycle</h2><div class="row"><select id="pin" aria-label="Voltage probe"></select><button id="download" disabled>Save CSV</button></div></div>
+<canvas id="chart" role="img" aria-label="Clock and probe voltages across the last completed cycle"></canvas>
+<div class="split"><div class="legend"><span class="key clock">CLK</span><span class="key" id="signal">Probe</span></div><span class="caption">1,000 samples · 333.33 ps</span></div>
+</section>
+<section class="history">
+<div class="row"><h2>Instruction history</h2><span class="caption">Hexadecimal</span></div>
+<div class="scroll"><table><thead><tr><th>Cycle</th><th>Address</th><th>Byte</th><th>Op</th><th>Next PC</th><th>R0</th><th>R1</th><th>R2</th><th>R3</th><th>ZCNV</th><th>VDD (fJ)</th></tr></thead><tbody id="log"></tbody></table></div>
+</section>
+<footer><span>2,626 MOSFETs · 1,016 nodes</span><span>Simulated clock 3 GHz · Supply 1 V</span></footer>
+</main>
+<script>
+'use strict'
+const moduleBytes=Uint8Array.from(atob('@CODE@'),x=>x.charCodeAt(0))
+const examples=@EXAMPLES@
+const $=id=>document.getElementById(id)
+const hex=(v,n=1)=>v.toString(16).toUpperCase().padStart(n,'0')
+const ops='NOP ADD SUB AND OR XOR NOT SHL SHR LDI MOV LD ST JZ JC JMP'.split(' ')
+const names=['PC','R0','R1','R2','R3','Byte']
+const units=['VDD energy','Heat','Data ready','Peak KCL','Charge error','Input energy']
+const flags=f=>[0,1,2,3].map(i=>f>>i&1).join('')
+const entries=(id,titles)=>titles.map(name=>{
+    const d=document.createElement('div')
+    const dt=document.createElement('dt'),v=document.createElement('dd')
+    dt.textContent=name
+    d.append(dt,v)
+    $(id).append(d)
+    return v
+})
+const registers=entries('registers',names),meters=entries('energy',units)
+const memory=Array.from({length:16},(_,i)=>{
+    const cell=document.createElement('span'),addr=document.createElement('small')
+    addr.textContent=hex(i)
+    const val=document.createTextNode('0')
+    cell.append(addr,val)
+    $('ram').append(cell)
+    return val
+})
+let wasm,labels,signature='',busy=false,halt=false,samples=null,sampled='',total=0
+function status(msg,reason=''){
+    $('status').textContent=msg
+    $('status').toggleAttribute('data-fault',Boolean(reason))
+    $('warning').textContent=reason
+}
+function draw(){
+    const canvas=$('chart'),c=canvas.getContext('2d'),scale=window.devicePixelRatio||1
+    const w=canvas.clientWidth,h=canvas.clientHeight
+    canvas.width=w*scale
+    canvas.height=h*scale
+    c.scale(scale,scale)
+    const x=i=>43+(w-76)*i/1000
+    let min=0,max=1
+    if(samples)for(let i=1;i<6000;i+=6){
+        min=Math.min(min,samples[i])
+        max=Math.max(max,samples[i])
+    }
+    min=Math.floor(min*4)/4
+    max=Math.ceil(max*4)/4
+    const y=v=>12+(h-40)*(max-v)/(max-min)
+    c.font='11px monospace'
+    c.lineWidth=1
+    c.strokeStyle='#dfe7e4'
+    c.fillStyle='#526865'
+    for(let i=0;i<=4;i++){
+        const val=min+i*(max-min)/4
+        c.beginPath()
+        c.moveTo(x(0),y(val))
+        c.lineTo(x(1000),y(val))
+        c.moveTo(x(i*250),12)
+        c.lineTo(x(i*250),h-28)
+        c.stroke()
+        c.textAlign='right'
+        c.fillText(val.toFixed(2),36,y(val)+4)
+        c.textAlign='center'
+        c.fillText((i*250/3).toFixed(1)+' ps',x(i*250),h-6)
+    }
+    if(!samples){
+        c.textAlign='center'
+        c.fillText('Run a program to capture voltages',x(500),h*.42)
+        return
+    }
+    for(let k=0;k<2;k++){
+        c.lineWidth=2
+        c.strokeStyle=k?'#006c5c':'#b35318'
+        c.beginPath()
+        for(let i=0;i<1000;i++)c.lineTo(x(i+1),y(samples[6*i+k]))
+        c.stroke()
+    }
+}
+function refresh(){
+    const [state,a,b,word]=new Uint32Array(wasm.memory.buffer,wasm.state(),4)
+    const m=new Float64Array(wasm.memory.buffer,wasm.metrics(),12)
+    total=m[9]
+    $('counter').textContent='Cycle '+total
+    const reg=[0,1,2,3].map(i=>hex(state>>>(8+4*i)&15)),pc=hex(state&255,2),f=flags(state>>>24)
+    const ram=hex(b,8)+hex(a,8)
+    registers.forEach((v,i)=>v.textContent=[pc,...reg,total?hex(word,2):'··'][i])
+    memory.forEach((v,i)=>v.nodeValue=ram[15-i])
+    $('flags').textContent='Z C N V   '+f
+    const values=[m[0].toFixed(2),m[2].toFixed(2),m[5].toFixed(2),(m[7]*1e12).toFixed(3),m[8].toExponential(1),m[1].toFixed(2)]
+    meters.forEach((v,i)=>{
+        v.textContent=total?values[i]:'··'
+        const sub=document.createElement('small')
+        sub.textContent=' '+['fJ','fJ','ps','pA','C','fJ'][i]
+        v.append(sub)
+    })
+    if(total){
+        const row=$('log').insertRow(0)
+        for(const v of [total,hex(m[10],2),hex(word,2),ops[word>>4],pc,...reg,f,values[0]])row.insertCell().textContent=v
+        samples=new Float64Array(wasm.memory.buffer,wasm.samples(),6000).slice()
+        sampled=labels[Number($('pin').value)]
+    }
+    $('signal').textContent=(sampled||labels[Number($('pin').value)])+' (V)'
+    $('download').disabled=!samples
+    draw()
+}
+function clear(){
+    signature=''
+    samples=null
+    sampled=''
+    $('log').replaceChildren()
+    $('bar').style.width='0'
+    if(!wasm.boot(Number($('model').value==='matched')))throw Error('Initial conditions failed')
+    refresh()
+    status('Ready')
+}
+function loadExample(){
+    const ex=examples[$('examples').selectedIndex]
+    if(!ex)return
+    $('rom').value=ex[1]
+    $('cycles').value=ex[2]
+    if(wasm)clear()
+}
+function controls(running){
+    busy=running
+    for(const id of ['step','reset','rom','file','model','examples','cycles','pin'])$(id).disabled=running
+    $('run').disabled=false
+    $('run').textContent=running?'Stop':'Run'
+}
+async function run(single=false){
+    if(busy){halt=true;return}
+    const raw=$('rom').value.trim().replace(/\s/g,'')
+    if(!/^(?:[0-9a-fA-F]{2}){1,256}$/.test(raw))return status('Invalid ROM','Enter 1 to 256 complete hex bytes.')
+    const count=single?1:Number($('cycles').value)
+    if(!Number.isInteger(count)||count<1||count>10000)return status('Invalid cycles','Choose 1 to 10,000 cycles.')
+    halt=false
+    controls(true)
+    try{
+        const key=raw+$('model').value
+        if(!single||key!==signature){
+            clear()
+            const rom=new Uint8Array(wasm.memory.buffer,wasm.image(),256)
+            rom.set(raw.match(/../g).map(x=>parseInt(x,16)))
+            signature=key
+        }
+        wasm.select_pin(Number($('pin').value))
+        status('Running')
+        for(let i=0;i<count;i++){
+            let rc
+            do{
+                rc=wasm.tick(100)
+                if(rc<0)throw Error('Electrical solve failed ('+rc+')')
+                await new Promise(resolve=>setTimeout(resolve,0))
+            }while(rc!==2)
+            refresh()
+            $('bar').style.width=(100*(i+1)/count)+'%'
+            if(halt)break
+        }
+        status(halt?'Stopped':'Complete')
+    }catch(e){
+        signature=''
+        status('Failed',e.message)
+    }finally{
+        controls(false)
+    }
+}
+$('download').onclick=()=>{
+    if(!samples)return
+    const rows=['time_ps,clk_V,'+sampled+'_V,IDD_A,kcl_A,gauss_C,heat_W']
+    for(let i=0;i<1000;i++)rows.push([(i+1)/3,...samples.subarray(6*i,6*i+6)].join(','))
+    const a=document.createElement('a')
+    a.download='ID4-3G-'+total+'.csv'
+    a.href=URL.createObjectURL(new Blob([rows.join('\n')+'\n'],{type:'text/csv'}))
+    a.click()
+    setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+async function init(){
+    wasm=(await WebAssembly.instantiate(moduleBytes)).instance.exports
+    wasm._initialize()
+    const n=wasm.boot(1)
+    if(!n)throw Error('Initial conditions failed')
+    const bytes=new Uint8Array(wasm.memory.buffer),decode=new TextDecoder()
+    labels=Array.from({length:n},(_,i)=>{
+        const a=wasm.label(i)
+        return decode.decode(bytes.subarray(a,bytes.indexOf(0,a)))
+    })
+    labels.map((name,i)=>({name,i})).sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true})).forEach(p=>$('pin').add(new Option(p.name,p.i)))
+    $('pin').value=String(labels.indexOf('R0_0'))
+    for(const ex of examples)$('examples').add(new Option(ex[0]))
+    $('examples').add(new Option('Custom'))
+    $('examples').onchange=loadExample
+    $('rom').oninput=()=>{$('examples').selectedIndex=examples.length}
+    $('file').onchange=async()=>{
+        const file=$('file').files[0]
+        if(!file)return
+        $('file').value=''
+        if(file.size<1||file.size>256)return status('Invalid ROM','Select a binary file of 1 to 256 bytes.')
+        try{
+            $('rom').value=Array.from(new Uint8Array(await file.arrayBuffer()),v=>hex(v,2)).join(' ')
+            $('examples').selectedIndex=examples.length
+            clear()
+        }catch(e){status('Invalid ROM',e.message)}
+    }
+    $('model').onchange=clear
+    $('reset').onclick=clear
+    $('step').onclick=()=>run(true)
+    $('run').onclick=()=>run()
+    window.addEventListener('resize',draw)
+    loadExample()
+    controls(false)
+    window.v7={wasm,run}
+}
+init().catch(e=>status('Failed',e.message))
+</script>
+</html>

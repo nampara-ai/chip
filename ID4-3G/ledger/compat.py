@@ -1,0 +1,86 @@
+from hashlib import sha256
+from pathlib import Path
+from subprocess import Popen, PIPE, run
+from tempfile import TemporaryDirectory
+from tools.id4 import Net
+from .network import Circuit
+from .backend import ROOT,layout,compile_c,source
+from .physics import FETCH_TICK,TICKS
+
+ARCHIVED_HEADER = 'd15c56cb4d9732f1dbd799696534491008c3e59855d56593b83b8f832f2abbf6'
+ARCHIVED_TRACES = {True:'9135fd5205be533e7a7f4ca5986e4f3d7db431e8a564117d3979a0cfa69a9c70',
+                   False:'e4f1813eb22472a0d691ea7f07f433c248babeda152253e79ea4a4a3dc605be5'}
+
+
+def processor():
+    net = Net()
+    c = Circuit('id4')
+    c.lo,c.hi = net.pins[:2]
+    c.nodes = net.nodes.copy()
+    c.inputs = net.pins.copy()
+    c.ports = {x:[x] for x in net.pins[2:]}
+    c.pads = net.group.copy()
+    c.outputs = [x for bus in c.pads.values() for x in bus]
+    c.seeds = net.initial()
+    c.state = {x:c.seeds[x] for x in c.ports}
+    for p,d,g,s,w,_ in net.fets:
+        c.mos(p,d,g,s,w)
+    return c
+
+
+def compare(native,export,nodes,matched,rom,cycles):
+    args = [str(cycles),str(int(matched))]
+    count = TICKS*cycles+FETCH_TICK+1
+    size = 8*(nodes*3+8)
+    h = sha256()
+    with Popen([native,*args],stdin=PIPE,stdout=PIPE) as a,Popen([export,*args],stdin=PIPE,stdout=PIPE) as b:
+        try:
+            for p in a,b:
+                p.stdin.write(rom)
+                p.stdin.close()
+            for i in range(count):
+                x,y = a.stdout.read(size),b.stdout.read(size)
+                if len(x)!=size or x!=y:
+                    raise AssertionError((matched,i,len(x),len(y),next((j//8 for j,(u,v) in enumerate(zip(x,y)) if u!=v),None)))
+                h.update(x)
+            for p in a,b:
+                if p.stdout.read(1) or p.wait():
+                    raise AssertionError(p.args)
+        finally:
+            for p in a,b:
+                if p.poll() is None:
+                    p.kill()
+    return dict(matched=matched,ticks=count,doubles=count*size//8,sha256=h.hexdigest(),
+                archived_match=h.hexdigest()==ARCHIVED_TRACES[matched])
+
+
+def standalone(native,export,matched):
+    rom = bytes.fromhex('97 A4 92 21 CC 94 BC')
+    args = ['--rom','-','--cycles','7','--matched' if matched else '--nominal']
+    a,b = (run([path,*args],input=rom,capture_output=True,check=True) for path in (native,export))
+    if a.stdout!=b.stdout or a.stderr!=b.stderr or a.stdout.count(b'\n')!=7357:
+        raise AssertionError((matched,len(a.stdout),len(b.stdout)))
+    print(dict(standalone=True,matched=matched,csv_bytes=len(a.stdout),sha256=sha256(a.stdout).hexdigest()))
+
+
+def verify():
+    c = processor()
+    header,ids = layout(c,cpu=True)
+    digest = sha256((ROOT/'circuits/id4.h').read_bytes()).hexdigest()
+    print(dict(header=digest,archived_match=digest==ARCHIVED_HEADER))
+    rom = bytes.fromhex('9F A4 91 11 C3 B3 D2 92 F0')
+    with TemporaryDirectory() as a,TemporaryDirectory() as b:
+        native = compile_c(None,a,'ledger/replay.c')
+        export = compile_c(header,b,'ledger/replay.c')
+        for matched in True,False:
+            print(compare(native,export,len(ids),matched,rom,8))
+        path = Path(b).resolve()/'standalone.c'
+        path.write_text(source(c,cpu=True))
+        native = compile_c(None,a,'cpu_mna.c')
+        export = compile_c(None,b,path)
+        for matched in True,False:
+            standalone(native,export,matched)
+
+
+if __name__=='__main__':
+    verify()
