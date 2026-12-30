@@ -13,15 +13,23 @@ typedef struct {int p,w,d,g,s,dg,ds,gs;} Device;
 #include "../circuits/id4.h"
 #endif
 
+#ifdef V7_BANK
+#define V7_SOURCE(i) (net[i].w==3?GND+(net[i].s&1):net[i].s)
+#define V7_MODEL(i) (net[i].w==3?net[i].s/2:V7_BANK+net[i].w)
+#else
+#define V7_SOURCE(i) net[i].s
+#define V7_MODEL(i) net[i].w
+#endif
+
 typedef struct {double x,y,z,id,qd,qg,qs,w,dd,dg,ds,gd,gg,gs,sd,sg,ss;} Bias;
 enum {SLOT_BITS=NZ<=32767?16:32};
-typedef struct {signed int dg:SLOT_BITS,ds:SLOT_BITS,gs:SLOT_BITS;bool off;} Link;
+typedef struct {signed int dg:SLOT_BITS,ds:SLOT_BITS,gs:SLOT_BITS;unsigned int off:1,s:NC<=32768?15:31;} Link;
 typedef struct {
     double v[NC],load[NC],r[NC],q[NC],q0[NC],dx[NN?NN:1];
     double d[NC],l[NZ+1];
 #ifdef V7_SYMBOLIC
     int16_t row[NN+1],column[NZ+1];
-    union { double u[NZ+1]; struct {int16_t to,next;} edge[NZ+1]; };
+    union { double u[NZ+1]; struct V7Edge {int16_t to,next;} edge[NZ+1]; };
 #else
     double u[NZ+1];
 #endif
@@ -41,29 +49,24 @@ static bool join(Circuit *a,int i,int j){
     if(i>j)return join(a,j,i);
     int16_t *p=a->row+i;
     while(*p&&a->edge[*p].to<j)p=&a->edge[*p].next;
-    if(*p&&a->edge[*p].to==j)return true;
+    if(a->edge[*p].to==j)return true;
     if(a->row[NN]==NZ)return false;
-    int k=++a->row[NN];
-    a->edge[k].to=j;
-    a->edge[k].next=*p;
-    *p=k;
+    a->edge[++a->row[NN]]=(struct V7Edge){j,*p};
+    *p=a->row[NN];
     return true;
 }
 static bool symbolic(Circuit *a){
-    int k=0;
     for(int t=0;t<NF;t++){
-        int d=net[t].d,g=net[t].g,s=net[t].s;
+        int d=net[t].d,g=net[t].g,s=V7_SOURCE(t);
         if(!join(a,d,g)||!join(a,d,s)||!join(a,g,s))return false;
     }
+    int k=0;
     for(int i=0;i<NN;i++){
-        int e=a->row[i];
+        int e=a->row[i],parent=a->edge[e].to;
         a->row[i]=k;
-        if(!e)continue;
-        int parent=a->column[k++]=a->edge[e].to;
-        while((e=a->edge[e].next))
+        for(;e;e=a->edge[e].next)
             if(!join(a,parent,a->column[k++]=a->edge[e].to))return false;
     }
-    a->row[NN]=k;
     return k==NZ;
 }
 #else
@@ -102,12 +105,12 @@ static bool setup(Circuit *a,double cap,int matched){
         if(!ideal_mos(&a->models[j],g.p,g.width*width*1.e-9,g.length*100.e-9,2.e-9,3.9,mu,.35))return false;
     }
     for(int j=0;j<NF;j++){
-        int w=net[j].w,d=net[j].d,g=net[j].g,s=net[j].s;
+        int w=V7_MODEL(j),d=net[j].d,g=net[j].g,s=V7_SOURCE(j);
         if(w<0||w>=ND||d<0||d>=NC||g<0||g>=NC||s<0||s>=NC)return false;
 #ifndef V7_COMPACT_LAYOUT
         if(net[j].p!=geometry[w].p)return false;
 #endif
-        Link k=a->link[j]=(Link){slot(a,d,g),slot(a,d,s),slot(a,g,s),true};
+        Link k=a->link[j]=(Link){slot(a,d,g),slot(a,d,s),slot(a,g,s),true,s};
         if(k.dg<0||k.ds<0||k.gs<0)return false;
         if(d<NN)a->load[d]+=cap*geometry[w].width;
         if(s<NN)a->load[s]+=cap*geometry[w].width;
@@ -122,9 +125,9 @@ static bool setup(Circuit *a,double cap,int matched){
 
 static bool update(Circuit *a,int j,double h){
     Bias *b=a->stamp+j;
-    double x=a->v[net[j].d],y=a->v[net[j].g],z=a->v[net[j].s];
+    double x=a->v[net[j].d],y=a->v[net[j].g],z=a->v[a->link[j].s];
     if(b->x==x&&b->y==y&&b->z==z&&a->slope==h)return true;
-    const IdealMos *m=&a->models[net[j].w];
+    const IdealMos *m=&a->models[V7_MODEL(j)];
     IdealPins in={y,x,z,0.};
     IdealPoint t;
     IdealMatrix c;
@@ -161,7 +164,7 @@ static bool assemble_id4(Circuit *a,double h){
     for(int j=0;j<NF;j++){
         if(a->link[j].off)continue;
         const Bias *b=a->stamp+j;
-        int d=net[j].d,g=net[j].g,s=net[j].s;
+        int d=net[j].d,g=net[j].g,s=a->link[j].s;
         a->r[d]+=b->id;a->r[s]-=b->id;
         a->q[d]+=b->qd;a->q[g]+=b->qg;a->q[s]+=b->qs;
         heat+=b->w;
@@ -204,21 +207,17 @@ static bool eliminate(Circuit *a){
     for(int i=0;i<NN;i++){
         if(!isfinite(d[i])||fabs(d[i])<1e-18)return false;
         double z=d[i]=1./d[i];
-        int end=head[i+1];
-        while(end>head[i]&&!l[end-1]&&!u[end-1])end--;
-        for(int j=head[i];j<end;j++){
+        for(int j=head[i],end=head[i+1];j<end;j++){
             double v=l[j]*z,w=u[j]*z;
-            if(v==0.&&w==0.)continue;
+            if(!v&&!w)continue;
             int k=col[j];
             d[k]-=v*u[j];
             x[k]-=v*x[i];
-            int t=head[k],limit=head[k+1];
-            for(int p=j+1;p<end;p++){
-                if(!u[p]&&!l[p])continue;
-                while(t<limit&&col[t]<col[p])t++;
-                if(t==limit||col[t]!=col[p])return false;
+            for(int t=head[k],p=j+1;p<end;t++){
+                if(t==head[k+1])return false;
+                if(col[t]!=col[p])continue;
                 u[t]-=v*u[p];
-                l[t]-=w*l[p];
+                l[t]-=w*l[p++];
             }
         }
     }

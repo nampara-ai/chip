@@ -71,8 +71,8 @@ static inline void wire_sample_order(WireSample *s){wire_order(s,6,8);}
 
 static inline bool wire_header_ok(const WireHeader *h){
     return h&&h->magic==WIRE_PROTO_MAGIC&&h->version==WIRE_PROTO_VERSION&&!h->_reserved&&
-        !(h->flags&~UINT32_C(7))&&(h->flags&3)<3&&h->steps_per_cycle==1000&&h->total_steps&&
-        h->total_steps<UINT64_MAX&&!(h->total_steps%1000)&&h->frequency_hz==3.e9&&h->dt_s==1./3.e12;
+        (h->flags|4)<=6&&h->steps_per_cycle==1000&&h->total_steps&&
+        !(h->total_steps%1000)&&h->frequency_hz==3.e9&&h->dt_s==1./3.e12;
 }
 
 static inline bool wire_sample_ok(const WireHeader *h,const WireSample *s,uint64_t step){

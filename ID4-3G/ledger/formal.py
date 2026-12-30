@@ -1,4 +1,4 @@
-from functools import reduce
+from functools import partial,reduce
 from itertools import chain,product,islice
 from operator import and_,or_,xor,add,neg,lshift,rshift
 import json
@@ -18,6 +18,7 @@ def _bind(target,pins,values):
     else:
         if len(pins)!=len(values):raise ValueError('width')
         for pin,value in zip(pins,values):_bind(target,pin,value)
+    return target
 
 
 def _signed(n,width):
@@ -29,16 +30,15 @@ def _table(b,width,fn,*columns):
     cols=[(x,) if isinstance(x,int) else x for x in columns]
     bits=list(chain.from_iterable(cols))
     if len(bits)>13:raise ValueError('truth table width')
-    ranges=[range(1<<len(x)) for x in reversed(cols)]
-    values=[fn(*row[::-1]) for row in product(*ranges)]
+    values=[fn(*row[::-1]) for row in product(*(range(1<<len(x)) for x in reversed(cols)))]
     def fold(layer,s):
         return [f if f==t else b.ite(s,t,f) for f,t in zip(layer[::2],layer[1::2],strict=True)]
     return [reduce(fold,bits,[(v>>k)&1 for v in values])[0] for k in range(width)]
 
 
 def _pick(b,index,words):
-    columns=zip(*words,strict=True)
-    return [reduce(b.either,(b.both(bit,b.equals(index,i)) for i,bit in enumerate(col)),0) for col in columns]
+    selectors=[b.equals(index,i) for i in range(len(words))]
+    return [reduce(b.either,map(b.both,col,selectors),0) for col in zip(*words,strict=True)]
 
 
 class _Proof(Circuit):
@@ -99,10 +99,11 @@ class _Proof(Circuit):
     def check(self,pins,values):
         _bind(self.want,pins,values)
 
+    def _spec(self,part,width,reference,*pins):
+        self.check(part(self,*pins),self.table(width,reference,*pins))
+
     def level(self,pins,values):
-        final={}
-        _bind(final,pins,values)
-        for y,v in final.items():_bind(self.held,self.latches[y],v)
+        for y,v in _bind({},pins,values).items():_bind(self.held,self.latches[y],v)
         self.check(pins,values)
 
     def pair(self,pins,value,held=None,expect=None):
@@ -154,7 +155,7 @@ def _gates():
     def truth(i,j,k):
         values=(not i,not(i&j),not(i|j),i&j,i|j,i^j,i==j,not((i&j)|k),not((i|j)&k))
         return sum(int(v)<<idx for idx,v in enumerate(values))
-    c.check(logic.gates(c,a,y,x),c.table(9,truth,a,y,x))
+    c._spec(logic.gates,9,truth,a,y,x)
     c.check(memory.cmos_pair(c,a),b.neg(c[a]))
     for connect in c.tri,memory.transmission_gate,memory.nmos_pass,memory.pmos_pass:
         wire=connect(a,x) if connect==c.tri else connect(c,a,x)
@@ -165,8 +166,7 @@ def _gates():
     yield c.finish()
 
     c,b,s,r,enable,write,clear,data=_fixture('latches','set reset enable write clear data:5')
-    old=b.var()
-    q=b.both(b.neg(c[r]),b.either(c[s],old))
+    q=b.both(b.neg(c[r]),b.either(c[s],b.var()))
     qb=b.both(b.neg(c[s]),b.neg(q))
     pair=c.sr(s,r)
     c.held[pair[0]]=q
@@ -193,16 +193,15 @@ def _gates():
 def _routing():
     c,b,index,enable,data=_fixture('routing','index:3 enable data:8')
     c.check(ar.multiplexer(c,data,index),c.table(1,rshift,data,index)[0])
-    c.check(ar.demultiplexer(c,enable,index),c.table(8,lshift,enable,index))
-    c.check(ar.decoder(c,index),c.table(8,lambda i:1<<i,index))
+    c._spec(ar.demultiplexer,8,lshift,enable,index)
+    c._spec(ar.decoder,8,lambda i:1<<i,index)
     def encoded(v):
         return reduce(or_,(i for i in range(8) if v>>i&1),0)
     valid=b.neg(b.equals(c[data],0))
-    c.check(ar.encoder(c,data),[c.table(3,encoded,data),valid])
-    c.check(ar.priority_encoder(c,data),[c.table(3,lambda v:max(0,v.bit_length()-1),data),valid])
+    for part,fn in ((ar.encoder,encoded),(ar.priority_encoder,lambda v:max(0,v.bit_length()-1))):
+        c.check(part(c,data),[c.table(3,fn,data),valid])
     c.check(ar.zero(c,data),b.neg(valid))
-    c.check(ar.magnitude(c,data[:4],data[4:]),
-            c.table(3,lambda x,y:(x<y)+2*(x==y)+4*(x>y),data[:4],data[4:]))
+    c._spec(ar.magnitude,3,lambda x,y:(x<y)+2*(x==y)+4*(x>y),data[:4],data[4:])
     yield c.finish()
 
     c,b,cmd=_fixture('interconnect','control:5')
@@ -217,12 +216,12 @@ def _routing():
 
 def _arithmetic():
     c,_,sub,k,x,y=_fixture('arithmetic','sub carry x:4 y:4')
-    c.check(ar.half_adder(c,x[0],y[0]),c.table(2,add,x[0],y[0]))
-    c.check(ar.full_adder(c,x[0],y[0],k),c.table(2,lambda x,y,k:x+y+k,x[0],y[0],k))
+    c._spec(ar.half_adder,2,add,x[0],y[0])
+    c._spec(ar.full_adder,2,lambda x,y,k:x+y+k,x[0],y[0],k)
     c.check(ar.carry_terms(c,x,y),[c.table(4,xor,x,y),c.table(4,and_,x,y)])
     for circuit,sign in ((ar.ripple_adder,1),(ar.subtractor,-1)):
-        c.check(circuit(c,x,y,k),c.table((4,1),lambda x,y,k:x+sign*(y+k),x,y,k))
-    c.check(ar.twos_complement(c,x),c.table(4,neg,x))
+        c._spec(circuit,(4,1),lambda x,y,k:x+sign*(y+k),x,y,k)
+    c._spec(ar.twos_complement,4,neg,x)
     c.check(ar.bitwise(c,x,y),[c.table(4,f,x,y) for f in (and_,or_,xor,lambda x,y:~x)])
     def flags(x,y,sub,cin):
         t=-1 if sub else 1
@@ -230,15 +229,15 @@ def _arithmetic():
         z=_signed(x,4)+t*(_signed(y,4)+cin)
         f=(v>=0 if sub else v>=16,v%16==0,v&8!=0,not -8<=z<=7,v<0)
         return v%16+sum(int(f0)<<i for i,f0 in enumerate(f,4))
-    c.check(ar.arithmetic(c,x,y,sub,k),c.table((4,5),flags,x,y,sub,k))
+    c._spec(ar.arithmetic,(4,5),flags,x,y,sub,k)
     yield c.finish()
 
     c,_,right,sign,link,n,data=_fixture('barrel','right signed link amount:3 data:4')
     def rotate(v,a,r,width):
         k=(-a if r else a)%width
         return (v<<k)|(v>>(width-k))
-    c.check(ar.shifter(c,data,n,right,sign),c.table(4,lambda x,k,r,s:(_signed(x,4) if s else x)>>k if r else x<<k,data,n,right,sign))
-    c.check(ar.rotator(c,data,n,right),c.table(4,lambda x,k,r:rotate(x,k,r,4),data,n,right))
+    c._spec(ar.shifter,4,lambda x,k,r,s:(_signed(x,4) if s else x)>>k if r else x<<k,data,n,right,sign)
+    c._spec(ar.rotator,4,lambda x,k,r:rotate(x,k,r,4),data,n,right)
     out=c.table((4,1),lambda x,k,r:rotate(x,k,r,5),data+[link],n,right)
     c.check(ar.rotate_link(c,data,link,n,right),out)
     yield c.finish()
@@ -246,10 +245,9 @@ def _arithmetic():
     c,_,sub,k,digit=_fixture('bcd_adjust','sub carry digit:4')
     def decimal(v,carry,sub=0):
         change=carry or (not sub and v>=10)
-        value=v+(-6 if sub else 6)*change
-        return value%16+16*change
+        return (v+(-6 if sub else 6)*change)%16+16*change
     for mode in ((sub,),()):
-        c.check(ar.bcd_adjust(c,digit,k,*mode),c.table((4,1),decimal,digit,k,*mode))
+        c._spec(ar.bcd_adjust,(4,1),decimal,digit,k,*mode)
     yield c.finish()
 
 
@@ -321,7 +319,7 @@ def _control():
     c,_,clk,rst,load,enable,data=_fixture('instruction_decode','clk reset load enable data:8')
     ir=ctl.instruction_register(c,data,clk,load,rst)
     c.load(ir,rst,c[load],c[data])
-    c.check(ctl.instruction_decoder(c,ir[4:],enable),c.table(16,lambda v,e:e<<v,ir[4:],enable))
+    c._spec(ctl.instruction_decoder,16,lambda v,e:e<<v,ir[4:],enable)
     yield c.finish(clk)
 
     c,b,clk,rst,run,jump,phase,en,stop,target=_fixture('microprogram','clk reset run jump phase enable inhibit target:3')
@@ -338,10 +336,9 @@ def _control():
 
     c,b,enable,clk,requests,mask=_fixture('interrupt','enable clk requests:4 enables:4')
     def irq(requests,mask,en):
-        active=requests&mask if en else 0
-        index=max(0,active.bit_length()-1)
-        return (1+index*2+(8<<index)) if active else 0
-    c.check(ctl.interrupt_controller(c,requests,mask,enable),c.table((1,2,4),irq,requests,mask,enable))
+        index=(requests&mask).bit_length()-1
+        return 1+index*2+(8<<index) if en and index>=0 else 0
+    c._spec(ctl.interrupt_controller,(1,2,4),irq,requests,mask,enable)
     for p,x in zip(ctl.phase_generator(c,clk),(b.neg(c[clk]),c[clk]),strict=True):
         c.check(p,x)
         c.check(ctl.clock_distribution(c,p),[x]*4)
@@ -352,10 +349,8 @@ def _control():
     c.update([q,tick],c.table((3,1),lambda q,r,s:0 if s else 8 if q==4 and r else (q+r)%8,q,run,rst))
     q,tick=ctl.timer(c,clk,preset,load,run,periodic,rst)
     def countdown(q,n,l,r,p,s):
-        if s:return 0
         hit=q==1 and r and not l
-        value=n if l or hit and p else max(0,q-r)
-        return 16*hit+value
+        return 0 if s else 16*hit+(n if l or hit and p else max(0,q-r))
     c.update([q,tick],c.table((4,1),countdown,q,preset,load,run,periodic,rst))
     yield c.finish(clk)
 
@@ -376,8 +371,7 @@ def _asynchronous():
 
     c,b,clk,rst=_fixture('ripple_counter','clk reset')
     count=ctl.ripple_counter(c,clk,rst)
-    old=[b.var() for _ in count]
-    value=_table(b,len(count),lambda x,k,r:0 if r else x+k,old,c[clk],c[rst])
+    value=_table(b,len(count),lambda x,k,r:0 if r else x+k,[b.var() for _ in count],c[clk],c[rst])
     c.check(count,value)
     edge=c[clk]
     cells=iter(c.nor_cells)
@@ -428,19 +422,16 @@ def _memory():
 
 
 def _alu_oracle(b,op,x,y,imm,mem,status):
-    def instruction(a,z,flags):
+    def instruction(opcode,a,z,flags):
         cpu=CPU()
         cpu.r[:2]=a,z
         cpu.flags=flags
         cpu.step((opcode<<4)|1)
         return cpu.r[0]|(cpu.flags<<4)
     idle=[0]*4+status
-    table=[idle]
-    for opcode in range(1,9):
-        table.append(_table(b,8,instruction,x,y,status))
+    table=[_table(b,8,partial(instruction,i),x,y,status) for i in range(1,9)]
     loaded=[b.equals(mem,0),status[1],mem[3],status[3]]
-    table.extend([imm+status,y+status,mem+loaded,*([idle]*4)])
-    output=_pick(b,op,table)
+    output=_pick(b,op,[idle,*table,imm+status,y+status,mem+loaded,*([idle]*4)])
     return output[:4],output[4:],_table(b,1,lambda o:1<=o<=11,op)[0]
 
 

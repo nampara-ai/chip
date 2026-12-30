@@ -1,6 +1,6 @@
-from blocks.core import Circuit,_pins,_outputs,_rise,_bench
+from blocks.core import Circuit,_pins,_outputs,_rise,_bench,_vectors
 from blocks.arithmetic import decoder,multiplexer,ripple_adder,BitParallel
-from blocks.arithmetic import _compare,_ports,_increment,_steps,_table,_width
+from blocks.arithmetic import _compare,_increment,_steps,_table,_width
 from blocks.logic import cycle
 
 def choose(c,sel,a,b):
@@ -151,14 +151,13 @@ def cases(factory=Circuit):
         (9,1,0,1,0,0),(2,1,0,1,1,0),(15,1,1,0,0,0),(1,1,0,1,1,0),(7,1,1,1,0,0),(8,0,0,1,1,0)]:
         def state():
             operand=x if bypass else b
-            return dict(acc=a,temporary=b,operand=operand,sum=(a+operand)&15,carry=(a+operand)>>4)
+            return a,b,operand,(a+operand)&15,(a+operand)>>4
         prior=state()
         if rst:a=b=0
         else:
-            if load:a=prior['sum'] if wb else x
+            if load:a=prior[3] if wb else x
             if store:b=x
-        pins=dict(data=x,load=load,store=store,writeback=wb,bypass=bypass,rst=rst)
-        _rise(c,pins,state(),7000,None if rst else prior)
+        _rise(c,(x,load,store,wb,bypass,rst),state(),7000,None if rst else prior)
     yield c
 
     c=_bench(factory,'general_index_file','data:4 destination:2 source:2 index:2 write clk rst',
@@ -170,7 +169,7 @@ def cases(factory=Circuit):
         v=(7*i+3)&15
         enabled=int(i!=5)
         reg[a]=v if enabled else reg[a]
-        _rise(c,dict(rst=0,write=enabled,destination=a,source=b,index=j,data=v),dict(word=reg[b],offset=reg[j]),5500)
+        _rise(c,(v,a,b,j,enabled,0),(reg[b],reg[j]),5500)
     c.test(dict(source=0,index=3),dict(word=reg[0],offset=reg[3]))
     yield c
 
@@ -178,26 +177,25 @@ def cases(factory=Circuit):
     d,m=_pins(c,'bus memory',4)
     q=memory_data_register(c,d,m,*_pins(c,'read write clk rst'))
     y=io_latches(c,d,c.input('strobe'))
-    _ports(c,dict(mdr=q,io=y))
+    _outputs(c,'mdr io',(q,y))
     _rise(c,dict(rst=1,strobe=1),dict(mdr=0,io=0),4500)
     r=o=0
     for x,y,rd,wr,s in ((3,14,0,1,1),(7,9,1,0,0),(0,15,0,0,1),(6,0,1,1,0),(5,8,1,0,1),(12,13,0,1,0)):
         if rd or wr:r=y if rd else x
         if s:o=x
-        _rise(c,dict(rst=0,read=rd,write=wr,strobe=s,bus=x,memory=y),dict(mdr=r,io=o),5000)
+        _rise(c,(x,y,rd,wr,0,s),(r,o),5000)
     yield c
 
     c=factory('address_pointer_bank_page')
     addr,bank,page=address_registers(c,*_pins(c,'data:4 address bank page clk rst'))
-    _ports(c,dict(pointer=addr,bank_select=bank,page_select=page,data_address=addr+bank,code_address=addr+page))
+    _outputs(c,'pointer bank_select page_select data_address code_address',(addr,bank,page,addr+bank,addr+page))
     pointer=high=upper=0
     for v,a,b,p,r in [(0,0,0,0,1),(11,1,0,0,0),(1,0,1,0,0),(3,0,0,1,0),(8,1,0,0,0),(6,1,1,1,0),(4,0,0,0,0)]:
         if r:pointer=high=upper=0
         if a:pointer=v
         if b:high=v&3
         if p:upper=v&3
-        cycle(c,dict(data=v,address=a,bank=b,page=p,rst=r),
-              dict(pointer=pointer,bank_select=high,page_select=upper,data_address=pointer+16*high,code_address=pointer+16*upper))
+        cycle(c,(v,a,b,p,r),(pointer,high,upper,pointer+16*high,pointer+16*upper))
     yield c
 
     c=factory('internal_interconnect')
@@ -205,7 +203,7 @@ def cases(factory=Circuit):
     addresses=_pins(c,'fetch pointer',6)
     control=c.input('control',5)
     data,address=control_lines(c,control)
-    _ports(c,dict(data_control=data,address_control=address))
+    _outputs(c,'data_control address_control',(data,address))
     c.output('data',shared_bus(c,words,data[:2],data[2]))
     c.output('address',shared_bus(c,addresses,address[3:4],address[4]))
     for i,s in enumerate((0,20,21,22,23,28,29,30,31,3,5,18,24,4,0,31,0)):
@@ -230,35 +228,29 @@ def cases(factory=Circuit):
             nxt=value+1+omit
             return dict(passed=ok,taken=take,omitted=omit,pc=value,successor=nxt&63,wrap=nxt>>6)
         prior=state()
-        if i==0:value=0
-        elif run:value=t if take else prior['successor']
-        pins=dict(flags=f,condition=j,invert=inv,branch=br,skip=skip,target=t,run=run,rst=int(i==0))
+        if i and run:value=t if take else prior['successor']
         after=state()
-        if i==0:after={k:after[k] for k in ('pc','successor','wrap')}
-        _rise(c,pins,after,8000,prior if i else None)
+        if not i:after={k:after[k] for k in ('pc','successor','wrap')}
+        _rise(c,(f,j,inv,br,skip,t,run,int(i==0)),after,8000,prior if i else None)
     yield c
 
     c=_bench(factory,'jump_target','successor:6 immediate:6 indirect:6 stack_top:6 select:2',branch_target,'target')
-    for sources in ((61,5,37,22),(0,63,44,7),(22,55,3,62)):
-        values=(*sources[1:],(sources[0]+sources[1])&63)
-        for k,t in enumerate(values):
-            c.test(dict(zip(c.ports,(*sources,k),strict=True)),dict(target=t),ps=8500)
-    yield c
+    sources=((61,5,37,22),(0,63,44,7),(22,55,3,62))
+    yield _vectors(c,((*row,k) for row in sources for k in range(4)),lambda x,y,z,t,k:((y,z,t,(x+y)&63)[k],),8500)
 
     c=_bench(factory,'hardware_call_stack','address:6 push pop clk rst',call_stack,'pointer top empty full return_valid')
-    _rise(c,dict(rst=1,push=1,address=63),dict(pointer=0,top=0,empty=1,full=0,return_valid=0),8000)
+    _rise(c,dict(rst=1,push=1,address=63),(0,0,1,0,0),8000)
     stack=[]
     vectors=[(0,1,0),(1,0,19),(1,0,41),(1,1,22),(1,0,63),(1,0,8),(0,1,0),
              (1,0,37),(0,1,0),(0,1,0),(0,1,0),(0,1,0),(1,0,4)]
     for push,pop,x in vectors:
         def state():
-            return dict(pointer=len(stack),top=stack[-1] if stack else 0,empty=int(not stack),
-                        full=int(len(stack)==3),return_valid=int(bool(stack) and pop and not push))
+            return len(stack),stack[-1] if stack else 0,int(not stack),int(len(stack)==3),int(bool(stack) and pop and not push)
         before=state()
         if push and not pop and len(stack)<3:stack.append(x)
         if pop and not push and stack:stack.pop()
-        _rise(c,dict(push=push,pop=pop,address=x,rst=0),state(),8000,before)
-    _rise(c,dict(rst=1,push=0,pop=1),dict(pointer=0,top=0,empty=1,full=0,return_valid=0),8000)
+        _rise(c,(x,push,pop,0),state(),8000,before)
+    _rise(c,dict(rst=1,push=0,pop=1),(0,0,1,0,0),8000)
     yield c
 
 def _pointer_reference(depth,sp,push,pop,reset):

@@ -84,6 +84,14 @@ int main(int argc,char **argv){
         for(int i=0;i<NC;i++)puts(labels[i]);
         return ferror(stdout);
     }
+    if(!strcmp(argv[1],"devices")){
+        if(!setup(&a,.1,1))return 1;
+        for(int i=0;i<NF;i++){
+            Geometry g=geometry[V7_MODEL(i)];
+            printf("%d %a %a %d %d %d\n",g.p,g.width,g.length,net[i].d,net[i].g,(int)a.link[i].s);
+        }
+        return ferror(stdout);
+    }
     if(!strcmp(argv[1],"matched"))return nodal(true);
     if(!strcmp(argv[1],"nominal"))return nodal(false);
     if(!strcmp(argv[1],"initial"))return !(setup(&a,.1,1)&&id4_solve(&a,0.));

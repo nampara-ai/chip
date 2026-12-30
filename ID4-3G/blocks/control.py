@@ -1,5 +1,5 @@
-from blocks.core import Circuit,_pins,_outputs,_rise,_bench
-from blocks.arithmetic import decoder,priority_encoder,_reduce,_ports,_steps
+from blocks.core import Circuit,_pins,_outputs,_rise,_bench,_vectors
+from blocks.arithmetic import decoder,priority_encoder,_reduce,_steps
 
 
 def _any(c,terms):
@@ -138,10 +138,10 @@ def cases(factory=Circuit):
     op=instruction_register(c,*_pins(c,'d:4 clk load rst'))
     c.output('ir',op)
     c.output('select',instruction_decoder(c,op,c.input('en')))
-    _rise(c,dict(rst=1,en=1,load=1,d=15),dict(ir=0,select=1))
+    _rise(c,dict(rst=1,en=1,load=1,d=15),(0,1))
     for value in range(16):
-        _rise(c,dict(rst=0,d=value),dict(ir=value,select=1<<value))
-    _rise(c,dict(d=3,load=0),dict(ir=15,select=32768))
+        _rise(c,dict(rst=0,d=value),(value,1<<value))
+    _rise(c,dict(d=3,load=0),(15,32768))
     c.test(dict(en=0),dict(ir=15,select=0))
     yield c
 
@@ -149,86 +149,78 @@ def cases(factory=Circuit):
     pc=microprogram_counter(c,*_pins(c,'target:3 clk run jump rst'))
     words=[1,2,4,8,18,36,24,49]
     word=microcode_rom(c,pc,words,6)
-    _ports(c,dict(pc=pc,word=word,control=control_gates(c,word,*_pins(c,'phase en inhibit'))))
-    _rise(c,dict(rst=1,run=1,phase=1,en=1),dict(pc=0,word=1,control=1))
+    _outputs(c,'pc word control',(pc,word,control_gates(c,word,*_pins(c,'phase en inhibit'))))
+    _rise(c,dict(rst=1,run=1,phase=1,en=1),(0,1,1))
     for i in range(1,9):
-        addr=i%8
-        _rise(c,dict(rst=0),dict(pc=addr,word=words[addr],control=words[addr]))
-    _rise(c,dict(jump=1,target=5),dict(pc=5,word=36,control=36))
-    _rise(c,dict(jump=0,run=0,target=1),dict(pc=5,word=36,control=36))
+        v=words[i%8]
+        _rise(c,dict(rst=0),(i%8,v,v))
+    _rise(c,dict(jump=1,target=5),(5,36,36))
+    _rise(c,dict(jump=0,run=0,target=1),(5,36,36))
     for phase,en,stop in [(1,1,1),(0,1,0),(1,0,0),(1,1,0)]:
         c.test(dict(phase=phase,en=en,inhibit=stop),dict(pc=5,word=36,control=36 if phase and en and not stop else 0))
     yield c
 
     c=_bench(factory,'timing_sequencer','clk run rst',timing_sequencer,'step')
-    _rise(c,dict(rst=1),dict(step=1))
+    _rise(c,dict(rst=1),(1,))
     q=1
     for run in [1,1,1,0,1,1,0,1]:
         if run:q=((q<<1)|(q>>3))&15
-        _rise(c,dict(run=run,rst=0),dict(step=q))
+        _rise(c,dict(run=run,rst=0),(q,))
     yield c
 
     c=factory('phase_splitter')
     low,high=phase_generator(c,c.input('clk'))
-    _ports(c,dict(p0=low,p1=high))
+    _outputs(c,'p0 p1',(low,high))
     c.exclusive.append(('p0','p1'))
     c.output('low',clock_distribution(c,low))
     c.output('high',clock_distribution(c,high))
-    for clk in (0,1,0,1,0,1,0):
-        c.test(dict(clk=clk),dict(p0=1-clk,p1=clk,low=15*(1-clk),high=15*clk),2800)
-    yield c
+    yield _vectors(c,((i&1,) for i in range(7)),lambda k:(1-k,k,15*(1-k),15*k),2800)
 
     c=factory('interrupt_controller')
     mask=interrupt_enables(c,*_pins(c,'mask:4 write rst'))
     irq=interrupt_controller(c,c.input('request',4),mask,c.input('en'))
     _outputs(c,'saved irq vector grants',(mask,*irq))
-    c.test(dict(rst=1,en=1),dict(saved=0,irq=0,vector=0,grants=0))
+    def expect(mask,pending=0):
+        v=max(0,pending.bit_length()-1)
+        return dict(saved=mask,irq=int(bool(pending)),vector=v,grants=1<<v if pending else 0)
+    c.test(dict(rst=1,en=1),expect(0))
     for m in (15,6):
-        c.test(dict(rst=0,write=1,mask=m,request=0),dict(saved=m,irq=0,vector=0,grants=0),4000)
-        c.test(dict(write=0),dict(saved=m,irq=0,vector=0,grants=0),4000)
-        for r in range(16):
-            pending=m&r
-            v=max(0,pending.bit_length()-1)
-            c.test(dict(request=r,mask=m^15),dict(saved=m,irq=int(bool(pending)),vector=v,grants=(1<<v if pending else 0)))
-    c.test(dict(en=0),dict(saved=6,irq=0,vector=0,grants=0))
+        c.test(dict(rst=0,write=1,mask=m,request=0),expect(m),4000)
+        c.test(dict(write=0),expect(m),4000)
+        for r in range(16):c.test(dict(request=r,mask=m^15),expect(m,m&r))
+    c.test(dict(en=0),expect(6))
     yield c
 
     c=_bench(factory,'reset_synchronizer','async clk',reset_synchronizer,'rst')
     c.test({'async':1},dict(rst=1))
     for _ in range(2):
-        _rise(c,{'async':0},dict(rst=1))
-        _rise(c,{},dict(rst=0))
-        _rise(c,{},dict(rst=0))
+        for rst in (1,0,0):_rise(c,(0,),(rst,))
         c.test({'async':1},dict(rst=1))
         c.test({'async':0},dict(rst=1))
     yield c
 
-    c=factory('ripple_counter')
-    counter=getattr(c,'_ripple',ripple_counter)
-    c.output('count',counter(c,*_pins(c,'clk rst')))
+    c=_bench(factory,'ripple_counter','clk rst',lambda c,*x:getattr(c,'_ripple',ripple_counter)(c,*x),'count')
     c.test(dict(rst=1),dict(count=0))
     for i in range(1,20):
-        _rise(c,dict(rst=0),dict(count=i%16),7500)
+        _rise(c,(0,),(i%16,),7500)
     c.test(dict(rst=1),dict(count=0))
     yield c
 
     c=_bench(factory,'prescaler','clk run rst',prescaler,'count tick',5)
-    _rise(c,dict(rst=1),dict(count=0,tick=0))
+    _rise(c,dict(rst=1),(0,0))
     q=0
     for run in (1,1,0,1,1,1,1,1,1,1,1,1):
         t=int(run and q==4)
         q=(q+run)%5
-        _rise(c,dict(rst=0,run=run),dict(count=q,tick=t))
+        _rise(c,(run,0),(q,t))
     yield c
 
-    c=factory('timer')
-    data,clk,*control=_pins(c,'preset:4 clk load run periodic rst')
-    _outputs(c,'count tick',timer(c,clk,data,*control))
-    _rise(c,dict(rst=1),dict(count=0,tick=0))
+    c=_bench(factory,'timer','preset:4 clk load run periodic rst',lambda c,d,k,*x:timer(c,k,d,*x),'count tick')
+    _rise(c,dict(rst=1),(0,0))
     q=0
     for n,load,run,repeat in [(3,1,1,0),(3,0,1,0),(3,0,0,0),(3,0,1,0),(3,0,1,0),(3,0,1,0),
                               (2,1,1,1),(2,0,1,1),(2,0,1,1),(2,0,1,1),(2,0,1,1),(4,1,1,0),(3,0,1,0),(0,1,0,0)]:
         t=int(q==1 and run and not load)
         q=n if load or (t and repeat) else max(q-run,0)
-        _rise(c,dict(preset=n,load=load,run=run,periodic=repeat,rst=0),dict(count=q,tick=t))
+        _rise(c,(n,load,run,repeat,0),(q,t))
     yield c

@@ -45,21 +45,27 @@ def trace():
     if CIRCUIT.read_bytes()!=header.encode():raise ValueError('Regenerate circuits/id4.h with python3 -B -m tools.id4')
     rows = enumerate(header.splitlines(),1)
     macros,models,index = {},{},0
+    bank = None
     for line,row in rows:
+        if row.startswith('#define V7_BANK '):bank = int(row.split()[-1])
         if row.endswith(' net[]={'):break
         if row.startswith('#define V7_C') and '(' in row:
             _,key,body = row.split()
-            macros[key.split('(')[0]] = line,body
+            name,params = key[:-1].split('(')
+            macros[name] = line,body,params
     for line,row in rows:
         if row=='};':break
         name,sep,args = row.rstrip(',').partition('(')
-        origin,body = macros.get(name,(line,name))
+        origin,body,params = macros.get(name,(line,name,''))
         if sep:
-            ports = args.rstrip(')').split(',')
-            body = re.sub(r'x(\d+)',lambda m:ports[int(m[1])],body)
+            ports = dict(zip(params.split(','),args[:-1].split(','),strict=True))
+            body = re.sub(r'[a-z]\d*',lambda m:ports[m[0]],body)
         for offset,entry in enumerate(body.split('},{')):
             p,d,g,s,w,unit = net.fets[index]
             raw = list(map(int,entry.strip('{}').split(',')))
+            if bank is not None:
+                t,d0,g0,u = raw
+                raw = [u//2,d0,g0,ids['VSS']+u%2] if t==3 else [bank+t,d0,g0,u]
             if raw!=[models.setdefault((p,w),len(models)),ids[d],ids[g],ids[s]]:raise ValueError((index,raw))
             yield dict(id=f'M{index:04}',unit=unit,path=net.paths[index],channel='n' if p==1 else 'p',drive=w,
                        drain=d,gate=g,source=s,bulk='VSS' if p==1 else 'VDD',record=raw,

@@ -1,5 +1,6 @@
 from collections import Counter, defaultdict
 from pathlib import Path
+from string import ascii_lowercase
 from itertools import accumulate, chain, combinations, compress, count, permutations
 import json
 if __package__:
@@ -55,8 +56,8 @@ def cells(devices):
             if len(picks)<6:continue
             name = 'V7_C'+str(len(rules))
             vary = [len(set(col))>1 for col in zip(*(pins for _,pins in picks))]
-            seq = count()
-            args = ['x'+str(next(seq)) if slot else str(pin) for slot,pin in zip(vary,picks[0][1])]
+            seq = chain(ascii_lowercase,('x'+str(i) for i in count()))
+            args = [next(seq) if slot else str(pin) for slot,pin in zip(vary,picks[0][1])]
             def bind(pins):return ','.join(map(str,compress(pins,vary)))
             rhs = ','.join(record((m,*(args[j] for j in nodes))) for m,*nodes in body)
             rules[name] = f"#define {name}({bind(args)}) {rhs}"
@@ -102,9 +103,16 @@ def compile_layout(nodes,pins,devices,passive,initial,pads,probes=None,*,compact
     records('Geometry','geometry',models)
     if compact:
         lines.append('#define V7_COMPACT_LAYOUT 1')
+        fields = f'{index} w,d,g,s'
+        free = {m for m,d,g,s in net if s not in (len(rows),len(rows)+1)}
+        bank = min(free,default=0)
+        if symbolic and len(order)<=1024 and len(models)<=512 and max(free,default=0)<bank+3:
+            fields = 'unsigned w:2,d:10,g:10,s:10'
+            lines.append(f'#define V7_BANK {bank}')
+            net = [(m-bank,d,g,s) if bank<=m<bank+3 else (3,d,g,m*2+s-len(rows)) for m,d,g,s in net]
         rules,rows_text = cells(net) if probes is None else ({},map(record,net))
         lines.extend(rules.values())
-        array(f'struct {{ {index} w,d,g,s; }}','net',rows_text,1)
+        array(f'struct {{ {fields}; }}','net',rows_text,1)
         lines.extend('#undef '+name for name in rules)
     else:
         def legacy(p,m,d,g,s):

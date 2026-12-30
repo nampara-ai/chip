@@ -148,7 +148,9 @@ def nodal(exe, matched, custom=None):
         require(internal==1003 and devices==2626 and labels[internal:]==circuit.pins, info)
     loads = [VSS]*n
     fets = []
-    for p,w,d,g,s in raw:
+    for (p,w,d,g,s),row in zip(raw,run(exe,'devices',''),strict=True):
+        sign,width,length,*pins = row.split()
+        require((int(sign),float.fromhex(width),float.fromhex(length),*map(int,pins))==(p,w,1,ids[d],ids[g],ids[s]),row)
         for node in (d,s):
             if ids[node]<internal:
                 loads[ids[node]] += w*STORAGE

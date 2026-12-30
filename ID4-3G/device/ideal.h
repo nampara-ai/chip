@@ -74,7 +74,7 @@ static inline bool ideal_eval(const IdealMos *m,IdealPins v,IdealPoint *out){
         t.q.g=-(t.q.d+t.q.s);
         double gm=t.gm,gd=t.gds;
         t.dId=rev?(IdealPins){-gm,gm+gd,-gd,0.}:(IdealPins){gm,gd,-gm-gd,0.};
-        if(!isfinite(t.heat)||!ideal_pins_finite(t.q)||!ideal_pins_finite(t.dId))return false;
+        if(!isfinite(t.heat)||!isfinite(t.q.g)||!isfinite(rev?t.dId.d:t.dId.s))return false;
     }
     *out=t;
     return true;
@@ -98,7 +98,7 @@ static inline bool ideal_charge_gradient(const IdealMos *m,IdealPins v,IdealMatr
     IdealPins s=rev?(IdealPins){-dd-ds,ds,dd,0.}:(IdealPins){-sd-ss,sd,ss,0.};
     IdealPins g={-d.g-s.g,-d.d-s.d,-d.s-s.s,0.};
     *out=(IdealMatrix){g,d,s,{0.,0.,0.,0.}};
-    return ideal_pins_finite(g)&&ideal_pins_finite(d)&&ideal_pins_finite(s);
+    return ideal_pins_finite(g);
 }
 
 static inline bool ideal_channel(const IdealMos *m,IdealPins v,double x,IdealChannel *out){
@@ -133,12 +133,12 @@ static inline bool ideal_drive(IdealDrive *out,const IdealMos *m,IdealPins rails
         double hz,uint32_t steps,double duty,double rise,double fall,enum IdealMode mode,enum IdealShape shape){
     if(!out||!m||!ideal_pins_finite(rails)||!isfinite(low)||!isfinite(high)||low>=high||
        !ideal_positive(hz)||!steps||!(duty>0.&&duty<1.)||!ideal_positive(rise)||!ideal_positive(fall)||
-       (mode!=IDEAL_RZ&&mode!=IDEAL_NRZ&&mode!=IDEAL_CLOCK)||(shape!=IDEAL_LINEAR&&shape!=IDEAL_COSINE))return false;
+       (uintmax_t)mode>IDEAL_CLOCK||(uintmax_t)shape>IDEAL_COSINE)return false;
     double frac=shape==IDEAL_LINEAR?.6:asin(.6)/acos(0.);
-    double up=rise*hz/frac,dn=fall*hz/frac,down=duty+.5*(up-dn);
-    if(!ideal_positive(up)||!ideal_positive(dn)||!ideal_positive(1./(hz*steps))||
+    double up=rise*hz/frac,dn=fall*hz/frac,down=duty+.5*(up-dn),dt=1./(hz*steps);
+    if(!ideal_positive(up)||!ideal_positive(dn)||!ideal_positive(dt)||
        (mode==IDEAL_NRZ?up>1.||dn>1.:up>down||down+dn>1.))return false;
-    *out=(IdealDrive){*m,rails,low,high,hz,1./(hz*steps),duty,up,dn,down,steps,mode,shape};
+    *out=(IdealDrive){*m,rails,low,high,hz,dt,duty,up,dn,down,steps,mode,shape};
     return true;
 }
 
@@ -152,11 +152,11 @@ static inline size_t ideal_cases(const IdealDrive *d){
 }
 
 static inline double ideal_level(const IdealDrive *d,size_t pair,double t){
-    double u;
-    if(d->mode==IDEAL_NRZ){
-        u=pair==0?0.:pair==3?1.:pair==1?ideal_edge(t/d->rise,d->shape):1.-ideal_edge(t/d->fall,d->shape);
-    }else if(d->mode==IDEAL_RZ&&!pair)u=0.;
-    else u=t<d->down?ideal_edge(t/d->rise,d->shape):1.-ideal_edge((t-d->down)/d->fall,d->shape);
+    if(d->mode!=IDEAL_NRZ){
+        pair=d->mode==IDEAL_RZ&&!pair?0:t<d->down?1:2;
+        if(pair==2)t-=d->down;
+    }
+    double u=pair==0?0.:pair==3?1.:pair==1?ideal_edge(t/d->rise,d->shape):1.-ideal_edge(t/d->fall,d->shape);
     return d->low+(d->high-d->low)*u;
 }
 

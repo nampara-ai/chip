@@ -14,10 +14,18 @@ def _bench(factory,name,spec,build,outputs,*args):
     _outputs(c,outputs,result if ' ' in outputs else [result])
     return c
 
-def _rise(c,drive,expected,ps=4500,before=None):
-    c.test(dict(drive,clk=0),before or {},ps)
-    c.test(dict(clk=1),expected,ps)
+def _fields(names,values):
+    return dict(zip(names,values,strict=True)) if isinstance(values,tuple) else values
 
+def _vectors(c,rows,reference,*duration):
+    for row in rows:
+        c.test(_fields(c.ports,row),_fields(c.pads,reference(*row)),*duration)
+    return c
+
+def _rise(c,drive,expected,ps=4500,before=None):
+    pins=_fields((p for p in c.ports if p!='clk'),drive)
+    c.test(dict(pins,clk=0),_fields(c.pads,before or {}),ps)
+    c.test(dict(clk=1),_fields(c.pads,expected),ps)
 
 def bits(x):
     return [x] if isinstance(x,str) else list(x)
@@ -99,8 +107,7 @@ class Circuit:
     def inv(self,a,out=None):
         y=out or self.node()
         self.p(y,a,self.hi)
-        self.n(y,a,self.lo)
-        return y
+        return self.n(y,a,self.lo)
     def buf(self,a,out=None):
         return self.inv(self.inv(a),out)
     def tg(self,a,b,en):
@@ -109,8 +116,7 @@ class Circuit:
         return b
     def tri(self,a,enable,out=None):
         y=out or self.node()
-        self.tg(self.buf(a),y,enable)
-        return y
+        return self.tg(self.buf(a),y,enable)
     def _stack(self,gates,out,series,parallel,rail,supply,width):
         if not gates:raise ValueError()
         drain=y=out or self.node()

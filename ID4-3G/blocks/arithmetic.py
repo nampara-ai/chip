@@ -1,10 +1,13 @@
 from itertools import product,repeat
 from functools import reduce
 from operator import and_,or_,xor
-from blocks.core import Circuit,_pins,_outputs,_bench
+from blocks.core import Circuit,_pins,_outputs,_bench,_vectors
 
 def _transpose(rows,width):
-    return [sum(((v>>k)&1)<<i for i,v in enumerate(rows)) for k in range(width)]
+    mask=(1<<width)-1
+    pattern=f'0{width}b'
+    matrix=''.join(format(v&mask,pattern) for v in rows)
+    return [int(matrix[~k::-width],2) for k in range(width)] if matrix else [0]*width
 
 class BitParallel:
     def __init__(self,size):
@@ -210,16 +213,6 @@ def _shape(x,w,n,r):
     n=(-n if r else n)%w
     return ((x<<n)|(x>>(w-n)))&((1<<w)-1)
 
-def _ports(c,fields):
-    for name,bits in fields.items():c.output(name,bits)
-    return c
-
-def _vectors(c,rows,reference,*duration):
-    for row in rows:
-        drive=dict(zip(c.ports,row,strict=True))
-        c.test(drive,dict(zip(c.pads,reference(*row),strict=True)),*duration)
-    return c
-
 def _ordinary(word):
     return reduce(or_,(i for i in range(word.bit_length()) if word>>i&1),0)
 
@@ -230,13 +223,9 @@ def _table(*widths,limits=None):
     return c,rows,[c.input(values,w) for values,w in zip(zip(*rows),widths,strict=True)]
 
 def _compare(c,name,outputs,reference):
-    columns=list(zip(*reference,strict=True))
-    if len(columns)!=len(outputs):raise AssertionError(name)
-    for j,(word,want) in enumerate(zip(outputs,columns)):
-        values=c.unpack(word)
-        if tuple(values)!=want:
-            i=next(k for k,v in enumerate(want) if v!=values[k])
-            raise AssertionError((name,j,i,values[i],want[i]))
+    for j,(word,want) in enumerate(zip(outputs,zip(*reference,strict=True),strict=True)):
+        for i,(value,expected) in enumerate(zip(c.unpack(word),want,strict=True)):
+            if value!=expected:raise AssertionError((name,j,i,value,expected))
     return c.size
 
 def _binary_outputs(c,a,b,sub,t):
@@ -249,6 +238,11 @@ def _binary_reference(a,b,sub,t,width):
     y,flags=_reference(a,b,sub,t,width)
     m=1<<width
     return (y,*flags,(a+b+t)%m,(a+b+t)//m,(a-b-t)%m,int(a-b<t),(-a)%m,int(a<b),int(a==b),int(a>b),a&b,a|b,a^b,(m-1)^a)
+
+def _barrel_outputs(c,a,n,r,m,l):
+    y,t=shifter(c,a,n,r,m),rotator(c,a,n,r)
+    z,j=rotate_link(c,a,l,n,r)
+    return y,t,z+[j]
 
 def _barrel_reference(x,n,r,m,link,width):
     z=(_signed(x,width) if m else x)>>n if r else x<<n
@@ -270,9 +264,8 @@ def exhaustive():
     for width in (2,3,4):
         c,rows,inputs=_table(width,width,1,1)
         checks[f'binary{width}']=_compare(c,'binary',_binary_outputs(c,*inputs),[_binary_reference(*row,width) for row in rows])
-        c,rows,(a,n,r,m,l)=_table(width,3,1,1,1)
-        z,j=rotate_link(c,a,l,n,r)
-        checks[f'barrel{width}']=_compare(c,'barrel',[shifter(c,a,n,r,m),rotator(c,a,n,r),z+[j]],[_barrel_reference(*row,width) for row in rows])
+        c,rows,inputs=_table(width,3,1,1,1)
+        checks[f'barrel{width}']=_compare(c,'barrel',_barrel_outputs(c,*inputs),[_barrel_reference(*row,width) for row in rows])
     c,rows,(x,)=_table(8)
     checks['encoders']=_compare(c,'encoder',_encoders(c,x),[_encoder_reference(a) for a, in rows])
     c,rows,(a,b,sub,t)=_table(4,4,1,1,limits=(10,10,2,2))
@@ -282,10 +275,8 @@ def exhaustive():
     return checks
 
 def cases(factory=Circuit):
-    c=factory("mux_demux")
-    data,select,drive=_pins(c,"data:8 select:3 drive")
-    c.output("line",multiplexer(c,data,select))
-    c.output("lanes",demultiplexer(c,drive,select))
+    c=_bench(factory,"mux_demux","data:8 select:3 drive",
+             lambda c,d,s,x:(multiplexer(c,d,s),demultiplexer(c,x,s)),"line lanes")
     yield _vectors(c,((0x96 if v else 0x69,k,v) for k,v in product(range(8),range(2))),
                    lambda n,k,v:(n>>k&1,v<<k),5500)
 
@@ -303,15 +294,11 @@ def cases(factory=Circuit):
     c=_bench(factory,"encoders","request:8",_encoders,"index valid priority any_request")
     yield _vectors(c,[(n,) for n in (0,1,2,4,8,16,32,64,128,3,10,37,90,255)],_encoder_reference)
 
-    c=factory("magnitude_zero")
-    a,b=_pins(c,"a b",4)
-    _outputs(c,"lt eq gt zero",(*magnitude(c,a,b),zero(c,a)))
+    c=_bench(factory,"magnitude_zero","a:4 b:4",lambda c,a,b:(*magnitude(c,a,b),zero(c,a)),"lt eq gt zero")
     yield _vectors(c,((0,0),(0,1),(1,0),(15,15),(7,8),(8,7),(3,5),(9,9),(14,4),(4,14),(15,0)),
                    lambda x,y:(int(x<y),int(x==y),int(x>y),int(x==0)))
 
-    c=factory("half_full_adders")
-    a,b,ci=_pins(c,"a b cin")
-    _outputs(c,"half full",(half_adder(c,a,b),full_adder(c,a,b,ci)))
+    c=_bench(factory,"half_full_adders","a b cin",lambda c,a,b,t:(half_adder(c,a,b),full_adder(c,a,b,t)),"half full")
     yield _vectors(c,product(range(2),repeat=3),lambda x,y,t:(x+y,x+y+t),4500)
 
     pairs=[(0,0,0),(0,0,1),(1,2,1),(3,1,0),(5,6,1),(7,1,0),(8,8,1),(15,0,1),(15,1,0),(15,15,1),(9,7,1),(0,15,1)]
@@ -319,25 +306,20 @@ def cases(factory=Circuit):
     a,b,ci=_pins(c,"a:4 b:4 cin")
     p,g=carry_terms(c,a,b)
     s,co=_chain(c,p,g,ci)
-    _ports(c,dict(propagate=p,generate=g,total=s+[co]))
+    _outputs(c,"propagate generate total",(p,g,s+[co]))
     yield _vectors(c,pairs,lambda x,y,t:(x^y,x&y,x+y+t),10000)
 
-    c=factory("twos_complement_subtractor")
-    a,b,borrow=_pins(c,"a:4 b:4 borrow_in")
-    d,bout=subtractor(c,a,b,borrow)
-    _ports(c,dict(negated=twos_complement(c,a),difference=d,borrow=bout))
+    def negative(c,a,b,t):
+        d,bout=subtractor(c,a,b,t)
+        return twos_complement(c,a),d,bout
+    c=_bench(factory,"twos_complement_subtractor","a:4 b:4 borrow_in",negative,"negated difference borrow")
     vectors=pairs+[(2,9,1),(6,6,0),(4,15,0),(10,11,1),(13,14,0),(12,3,1),(5,12,0),(15,15,0)]
     yield _vectors(c,vectors,lambda x,y,t:((-x)&15,(x-y-t)&15,int(x<y+t)),10000)
 
     c=_bench(factory,"bitwise_array","a:4 b:4",bitwise,"and or xor not")
     yield _vectors(c,((0,0),(0,15),(15,0),(15,15),(5,10),(9,7),(3,6)),lambda x,y:(x&y,x|y,x^y,15^x),4000)
 
-    c=factory("barrel_shift_rotate")
-    data,count,right,signed,link=_pins(c,"word:4 amount:2 right arithmetic link")
-    c.output("shifted",shifter(c,data,count,right,signed))
-    c.output("rotated",rotator(c,data,count,right))
-    word,carry=rotate_link(c,data,link,count,right)
-    c.output("through_link",word+[carry])
+    c=_bench(factory,"barrel_shift_rotate","word:4 amount:2 right arithmetic link",_barrel_outputs,"shifted rotated through_link")
     inputs=(((9 if m else 6)^k,k,r,m,(r+m+k)&1) for r,k,m in product(range(2),range(4),range(2)))
     yield _vectors(c,inputs,lambda *args:_barrel_reference(*args,4))
 
@@ -351,8 +333,8 @@ def cases(factory=Circuit):
     a,b,sub,ci,en=_pins(c,"a:4 b:4 subtract carry_in enable")
     result,flags=arithmetic(c,a,b,sub,ci)
     stored=flag_latches(c,flags,en)
-    names=("carry_link","zero","sign","overflow","borrow")
-    _outputs(c,"result live "+" ".join(names),(result,flags,*stored))
+    names="carry_link zero sign overflow borrow"
+    _outputs(c,"result live "+names,(result,flags,*stored))
     state={}
     vectors=[(0,0,0,0),(7,1,0,0),(8,8,0,0),(0,1,1,0),(8,1,1,0),(0,15,1,1),(15,0,0,1),(2,1,1,0),(7,8,1,0),(15,15,1,0)]
     for x,y,s,t in vectors:
@@ -361,7 +343,7 @@ def cases(factory=Circuit):
         live=dict(result=value,live=_pack(expected))
         if state:
             c.test(pins,dict(state,**live),ps=12000)
-        state=dict(zip(names,expected))
+        state=dict(zip(names.split(),expected))
         c.test(dict(pins,enable=1),dict(state,**live),ps=3500)
         c.test(dict(enable=0),dict(state,**live),ps=2000)
     yield c

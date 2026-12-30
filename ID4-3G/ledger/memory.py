@@ -1,7 +1,7 @@
 from fractions import Fraction
 from functools import cache
-from blocks.arithmetic import _tree,_ports
-from blocks.core import _pins
+from blocks.arithmetic import _tree
+from blocks.core import _pins,_outputs,_bench,_vectors
 from itertools import product
 from blocks.storage import FuseImage,IdealCapacitor,IdealMemory as Storage
 from ledger.network import Circuit,TICK
@@ -210,9 +210,7 @@ def switching_case():
     c.output('n',nmos_pass(c,d,en),load=3)
     c.output('p',pmos_pass(c,d,enb),load=3)
     c.output('tg',transmission_gate(c,d,en,enable_bar=enb),load=3)
-    for v in (1,0,1,0):
-        c.test(dict(d=v,enable=1),dict(inv=1-v,n=(.60,.68) if v else 0,p=1 if v else (.32,.40),tg=v),180)
-    return c
+    return _vectors(c,((1,1),(0,1))*2,lambda v,e:(1-v,(.60,.68) if v else 0,1 if v else (.32,.40),v),180)
 
 def load_case():
     c=Circuit('active_loads')
@@ -233,16 +231,17 @@ def bilateral_case():
         c.output(label,node,load=12)
         transmission_gate(c,c.input(label+'_data'),c.input(label+'_enable'),node)
     for side,d in product((0,1),repeat=2):
-        c.test(dict(a_enable=1,b_enable=1,a_data=d,b_data=1-d,link=0),dict(a=d,b=1-d),120)
-        c.test(dict(a_enable=1-side,b_enable=side),dict(a=d,b=1-d),120)
-        c.test(dict(link=1),dict(a=d^side,b=d^side),180)
-        c.test(dict(link=0),dict(a=d^side,b=d^side),120)
+        split,joined=dict(a=d,b=1-d),dict(a=d^side,b=d^side)
+        c.test(dict(a_enable=1,b_enable=1,a_data=d,b_data=1-d,link=0),split,120)
+        c.test(dict(a_enable=1-side,b_enable=side),split,120)
+        c.test(dict(link=1),joined,180)
+        c.test(dict(link=0),joined,120)
     return c
 
 def charge_case():
     c=Circuit('gate_charge')
     q=storage_gate(c,transmission_gate(c,*_pins(c,'d sample')),4)
-    _ports(c,dict(q=q,bar=c.inv(q)))
+    _outputs(c,'q bar',(q,c.inv(q)))
     for data in (1,0):
         held=dict(q=data,bar=1-data)
         c.test(dict(d=data,sample=1),held,220)
@@ -258,16 +257,14 @@ def divider_case():
     c.cap(b,c.input('r'),40)
     c.cap(a,c.lo,11)
     c.cap(b,c.lo,30)
-    _ports(c,dict(a=a,b=b))
-    for l,r in ((0,0),(1,0),(1,1),(0,1),(0,0),(1,1)):
-        x=Fraction(7*73*l+3*40*r,21*73-9)
-        y=Fraction(40*21*r+3*7*l,21*73-9)
-        c.test(dict(l=l,r=r),dict(a=(float(x)-1e-9,float(x)+1e-9),b=(float(y)-1e-9,float(y)+1e-9)),100)
-    return c
+    _outputs(c,'a b',(a,b))
+    def bounds(x):
+        v=float(Fraction(x,21*73-9))
+        return v-1e-9,v+1e-9
+    return _vectors(c,((0,0),(1,0),(1,1),(0,1),(0,0),(1,1)),lambda l,r:(bounds(7*73*l+3*40*r),bounds(40*21*r+3*7*l)),100)
 
 def bootstrap_case():
-    c=Circuit('bootstrap')
-    c.output('gate',bootstrap(c,*_pins(c,'sample clock')))
+    c=_bench(Circuit,'bootstrap','sample clock',bootstrap,'gate')
     for _ in range(4):
         c.test({'sample':1},{'gate':(.59,.66)},260)
         c.test({'sample':0},{'gate':(.57,.67)},100)
@@ -284,7 +281,7 @@ def sense_case():
         c.resistor(bit,c.input(pin),7200)
         c.cap(bit,c.lo,12)
     a,b=sense_amplifier(c,*pair,c.input('sense'))
-    _ports(c,dict(y=a,yb=b,bl=pair[0],blb=pair[1]))
+    _outputs(c,'y yb bl blb',(a,b,*pair))
     for value in (0,1,0,1):
         levels=((.630,.633),(.683,.686))
         c.test(dict(d=value,db=1-value,sense=0),dict(y=0,yb=0,bl=levels[value],blb=levels[1-value]),150)
@@ -295,9 +292,9 @@ def dynamic_case():
     c=Circuit('dynamic_register_3t')
     q,gates=dynamic_register(c,*_pins(c,'d:4 write pre read'))
     c.output('q',q,load=1)
-    for j,node in enumerate(gates):c.output('storage'+str(j),node)
+    for j,node in enumerate(gates):c.output(f'storage{j}',node)
     for data in (0,15,5,10,3,12):
-        held={'storage'+str(i):(.52,.74) if data>>i&1 else (-.13,.10) for i in range(4)}
+        held={f'storage{i}':(.52,.74) if data>>i&1 else (-.13,.10) for i in range(4)}
         c.test(dict(d=data,pre=1,write=1,read=0),dict(q=0),750*TICK)
         c.test(dict(write=0),held,250*TICK)
         c.test(dict(d=15-data),held,3000*TICK)
@@ -314,38 +311,37 @@ def sram_case():
     c=Circuit('sram_scratchpad_16x4')
     q,cells,lines,bl=_array(c,scratchpad,4,4)
     c.output('q',q,load=1)
-    _ports(c,dict(wl=lines,bl=[a for a,_ in bl],blb=[b for _,b in bl],
-                  storage=[a for row in cells for a,_ in row]))
+    _outputs(c,'wl bl blb storage',(lines,*zip(*bl),[a for row in cells for a,_ in row]))
     state=[0]*16
-    def expect(**extra):
-        return dict(extra,storage=sum(word<<(4*i) for i,word in enumerate(state)))
-    def prepare(i,v):
-        c.test(dict(addr=i,d=v,pre=1,write=0,select=0,sense=0),expect(wl=0,bl=15,blb=15,q=0),180*TICK)
-        c.test(dict(pre=0),expect(wl=0),90*TICK)
-    def put(i,v):
-        prepare(i,v)
-        c.test(dict(write=1),expect(wl=0,bl=v,blb=v^15),135*TICK)
-        state[i]=v
-        c.test(dict(select=1),expect(wl=1<<i,bl=v,blb=v^15),300*TICK)
-        c.test(dict(select=0),expect(wl=0),165*TICK)
-        c.test(dict(write=0),expect(wl=0),130*TICK)
-    def get(i):
-        v=state[i]
-        prepare(i,15-v)
-        c.test(dict(select=1),expect(wl=1<<i,bl=v,blb=v^15),330*TICK)
-        c.test(dict(sense=1),expect(wl=1<<i,q=v),190*TICK)
-        c.test(dict(select=0),expect(wl=0,q=v),210*TICK)
-    for i in range(16):put(i,(i*7+5)%16)
-    for i in reversed(range(16)):get(i)
+    def step(t,drive,wl=0,**extra):
+        storage=sum(word<<(4*i) for i,word in enumerate(state))
+        c.test(drive,dict(wl=wl,**extra,storage=storage),t*TICK)
+    def access(i,v=None):
+        writing=v is not None
+        if not writing:v=state[i]
+        step(180,dict(addr=i,d=v if writing else 15-v,pre=1,write=0,select=0,sense=0),bl=15,blb=15,q=0)
+        step(90,dict(pre=0))
+        if writing:
+            step(135,dict(write=1),bl=v,blb=v^15)
+            state[i]=v
+        step(300 if writing else 330,dict(select=1),1<<i,bl=v,blb=v^15)
+        if writing:
+            step(165,dict(select=0))
+            step(130,dict(write=0))
+        else:
+            step(190,dict(sense=1),1<<i,q=v)
+            step(210,dict(select=0),q=v)
+    for i in range(16):access(i,(i*7+5)%16)
+    for i in reversed(range(16)):access(i)
     for i in (0,5,10,15):
-        put(i,state[i]^15)
-        get(i)
+        access(i,state[i]^15)
+        access(i)
     return c
 
 def dram_case():
     c=Circuit('dram_1t1c')
     bit,bar,cells=_array(c,dram_column,2)
-    _ports(c,dict(bit=bit,bar=bar))
+    _outputs(c,'bit bar',(bit,bar))
     mid=(.46,.54)
     stored={f'cell{i}':(-.1,.12) for i in range(len(cells))}
     for name,node in zip(stored,cells,strict=True):c.output(name,node)
@@ -378,11 +374,9 @@ def rom_case(fuses=False):
         q=prom(c,addr,select,pre,image)
     else:q=instruction_rom(c,addr,select,pre,data)
     c.output('q',q,load=1)
-    for i in (0,1,2,3,4,5,6,7,4,1,0,7):
-        c.test(dict(addr=i,pre=1,select=0),dict(q=255),300*TICK)
-        c.test(dict(pre=0),dict(q=255),120*TICK)
-        c.test(dict(select=1),dict(q=data[i]),435*TICK)
-        c.test(dict(select=0),dict(q=data[i]),145*TICK)
+    for i in (*range(8),4,1,0,7):
+        for t,pre,sel,q in ((300,1,0,255),(120,0,0,255),(435,0,1,data[i]),(145,0,0,data[i])):
+            c.test(dict(addr=i,pre=pre,select=sel),dict(q=q),t*TICK)
     return c
 
 def cases():

@@ -14,21 +14,20 @@ typedef struct {
 } Core;
 static Core cpu;
 
-typedef struct {uint64_t bits;double margin;} Reading;
-static Reading sense(const int *bus,int n){
-    Reading x={0,1.};
-    for(int i=0;i<n;i++){
-        double d=cpu.a.v[bus[i]]-.5;
-        x.bits|=(uint64_t)(d>0.)<<i;
-        if(fabs(d)<x.margin)x.margin=fabs(d);
+static uint64_t sense(const int *bus,int n,double *margin){
+    uint64_t bits=0;
+    while(n--){
+        double d=cpu.a.v[bus[n]]-.5;
+        bits=2*bits+(d>0.);
+        if(fabs(d)<*margin)*margin=fabs(d);
     }
-    return x;
+    return bits;
 }
-static double confidence(const int *bus,int n){return sense(bus,n).margin;}
-static State snapshot(void){
-    return (State){sense(pin_ram,64).bits,(unsigned)sense(pin_pc,8).bits,
-                   (unsigned)sense(pin_r,16).bits,(unsigned)sense(pin_flags,4).bits};
+static State capture(double *m){
+    *m=1.;
+    return (State){sense(pin_ram,64,m),sense(pin_pc,8,m),sense(pin_r,16,m),sense(pin_flags,4,m)};
 }
+static State snapshot(void){return capture(&(double){0});}
 static unsigned packed(State s){return s.pc|(s.reg<<8)|(s.flags<<24);}
 static bool start(double cap,bool matched){
     memset(&cpu,0,offsetof(Core,a));
@@ -47,7 +46,7 @@ static void begin_cycle(State s){
     cpu.a.peak=cpu.a.peak_q=0.;
 }
 static int advance_at(const CpuBusSample *b,int phase,int scale){
-    double h=3.*scale;
+    double h=3.*scale,m=1.;
     Circuit *a=&cpu.a;
     a->v[CLK]=b->clock;
     a->v[CLKB]=1.-b->clock;
@@ -65,21 +64,19 @@ static int advance_at(const CpuBusSample *b,int phase,int scale){
     cpu.dq+=a->work;
     cpu.error+=(a->r[VDD]+a->input-a->heat)/h-a->work;
     if(phase==175*scale){
-        Reading op=sense(pin_instr,8);
-        cpu.code=(unsigned)op.bits;
-        if(op.margin<.3)return -2;
+        cpu.code=sense(pin_instr,8,&m);
+        if(m<.3)return -2;
     }
     if(phase>READ_TICK*scale&&phase<=987*scale&&b->step>(uint64_t)FETCH_TICK*scale){
-        Reading d=sense(pin_din,28);
-        bool stable=d.margin>=.3&&confidence(pin_ram,64)>=.3;
-        if(d.bits!=cpu.sample||!stable)cpu.window=(phase+1)/h;
-        cpu.sample=(unsigned)d.bits;
+        unsigned d=sense(pin_din,28,&m);
+        sense(pin_ram,64,&m);
+        if(d!=cpu.sample||m<.3)cpu.window=(phase+1)/h;
+        cpu.sample=d;
         cpu.ready=phase==987*scale;
-        if(cpu.ready&&!stable)return -3;
+        if(cpu.ready&&m<.3)return -3;
     }
     if(phase!=READ_TICK*scale)return 0;
-    State s=snapshot();
-    cpu.margin=fmin(fmin(confidence(pin_pc,8),confidence(pin_r,16)),fmin(confidence(pin_flags,4),confidence(pin_ram,64)));
+    State s=capture(&cpu.margin);
     if(cpu.margin<.3)return -4;
     if(b->step==(uint64_t)FETCH_TICK*scale)return packed(s)||s.ram?-5:1;
     if(!cpu.ready||packed(s)!=cpu.sample)return -6;

@@ -1,4 +1,4 @@
-from blocks.core import Circuit,_pins,_rise
+from blocks.core import Circuit,_pins,_rise,_vectors,_fields,_bench
 from itertools import product
 
 def gates(c,a,b,x):
@@ -18,12 +18,10 @@ def shift_register(c,bit,clk,reset,length=4):
 
 def cycle(c,drive,expected,ps=4000):
     _rise(c,drive,expected,ps)
-    c.test({'clk':0},expected,ps)
+    c.test({'clk':0},_fields(c.pads,expected),ps)
 
 def cases(factory=Circuit):
-    c=factory('combinational')
-    a,b,x=c.input('abc',3)
-    c.output('y',gates(c,a,b,x))
+    c=_bench(factory,'combinational','abc:3',lambda c,abc:gates(c,*abc),'y')
     for a,b,x in product([0,1],repeat=3):
         v=[not a,not(a and b),not(a or b),a and b,a or b,a^b,a==b,not((a and b) or x),not((a or b) and x)]
         c.test({'abc':a+2*b+4*x},{'y':sum(int(t)<<j for j,t in enumerate(v))},3000)
@@ -33,33 +31,25 @@ def cases(factory=Circuit):
     y=c.tri(d,en)
     c.resistor(weak,y,70000.)
     c.output('y',y)
-    for data,enable,bias in product([0,1],repeat=3):
-        c.test(dict(d=data,en=enable,external=bias),dict(y=data if enable else bias))
-    yield c
-    c=factory('sr_latch')
-    c.output('pair',c.sr(*_pins(c,'s r')))
+    yield _vectors(c,product(range(2),repeat=3),lambda d,e,b:(d if e else b,))
+
+    c=_bench(factory,'sr_latch','s r',lambda c,s,r:c.sr(s,r),'pair')
     for a,b,val in [(0,1,2),(0,0,2),(1,0,1),(0,0,1),(1,1,0),(0,1,2)]:
         c.test({'s':a,'r':b},{'pair':val},3000)
     yield c
-    c=factory('data_storage')
-    d,en,clk=_pins(c,'d en clk')
-    c.output('latch',c.latch(d,en))
-    c.output('edge',c.dff(d,clk))
+    c=_bench(factory,'data_storage','d en clk',lambda c,d,e,k:(c.latch(d,e),c.dff(d,k)),'latch edge')
     for a,e,k,l,q in [(0,1,0,0,None),(0,1,1,0,0),(1,1,1,1,0),(1,0,0,1,0),(1,0,1,1,1),(0,0,1,1,1),(0,1,0,0,1),(0,1,1,0,0)]:
         expected={'latch':l}
         if q is not None:expected['edge']=q
         c.test({'d':a,'en':e,'clk':k},expected,3500)
     yield c
-    c=factory('jk_t_shift')
-    j,k,t,r,clk=_pins(c,'j k t rst clk')
-    c.output('jk',jk(c,j,k,clk,r))
-    c.output('toggle',toggle(c,t,clk,r))
-    c.output('stages',shift_register(c,t,clk,r))
-    cycle(c,dict(rst=1),dict(jk=0,toggle=0,stages=0))
+    c=_bench(factory,'jk_t_shift','j k t rst clk',
+             lambda c,j,k,t,r,h:(jk(c,j,k,h,r),toggle(c,t,h,r),shift_register(c,t,h,r)),'jk toggle stages')
+    cycle(c,dict(rst=1),(0,0,0))
     a=b=s=0
     for j,k,t in [(1,0,1),(0,0,0),(1,1,1),(1,1,1),(0,1,0),(1,1,1),(1,0,1),(0,0,0)]:
-        a=(j&(1-a))|((1-k)&a)
+        a=1-k if a else j
         b^=t
         s=(2*s+t)&15
-        cycle(c,dict(j=j,k=k,t=t,rst=0),dict(jk=a,toggle=b,stages=s))
+        cycle(c,(j,k,t,0),(a,b,s))
     yield c

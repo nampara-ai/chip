@@ -160,7 +160,7 @@ Couple two distinct nodes through equal and opposite plate charges.
 
 Pass a positive finite value in femtofarads. Use volts, coulombs and seconds for Iab=(Qa_new-Qa_old)/dt. Both plate potentials may change during the same step.
 
-[Circuit.cap](../blocks/core.py#L95-L96) · `capacitive_coupling` · 0 MOSFETs · 1,800 ticks
+[Circuit.cap](../blocks/core.py#L103-L104) · `capacitive_coupling` · 0 MOSFETs · 1,800 ticks
 
 `python3 -B -m ledger check capacitor`
 
@@ -190,7 +190,7 @@ Restore a logic level with opposite polarity using one complementary pair.
 
 The NMOS pulls down for high a and the PMOS pulls up for low a. Use the optional out node to close a feedback loop. Slew follows the actual load.
 
-[Circuit.inv](../blocks/core.py#L99-L103) · `combinational` · 68 MOSFETs · 8,000 ticks
+[Circuit.inv](../blocks/core.py#L107-L110) · `combinational` · 68 MOSFETs · 8,000 ticks
 
 `python3 -B -m ledger check inverter`
 
@@ -204,7 +204,7 @@ Pull the output low only when every input is high.
 
 At least one input is required. The builder puts n NMOS devices in series and n PMOS devices in parallel. It multiplies each series width by n.
 
-[Circuit.nand](../blocks/core.py#L123-L124) · `combinational` · 68 MOSFETs · 8,000 ticks
+[Circuit.nand](../blocks/core.py#L129-L130) · `combinational` · 68 MOSFETs · 8,000 ticks
 
 `python3 -B -m ledger check nand`
 
@@ -218,7 +218,7 @@ Pull the output high only when every input is low.
 
 Supply at least one input. The n PMOS devices in series each get n times the unit width. Parallel NMOS devices provide the discharge paths.
 
-[Circuit.nor](../blocks/core.py#L125-L126) · `combinational` · 68 MOSFETs · 8,000 ticks
+[Circuit.nor](../blocks/core.py#L131-L132) · `combinational` · 68 MOSFETs · 8,000 ticks
 
 `python3 -B -m ledger check nor`
 
@@ -232,7 +232,7 @@ Assert a positive output when every input is high.
 
 A NAND drives an inverter. Include the internal NAND output as a separate charge-bearing node when analyzing delay.
 
-[Circuit.and_](../blocks/core.py#L127-L127) · `combinational` · 68 MOSFETs · 8,000 ticks
+[Circuit.and_](../blocks/core.py#L133-L133) · `combinational` · 68 MOSFETs · 8,000 ticks
 
 `python3 -B -m ledger check and_gate`
 
@@ -246,7 +246,7 @@ Assert a positive output when at least one input is high.
 
 A NOR drives an inverter. The NOR pull-up stack controls recovery when the last high input falls.
 
-[Circuit.or_](../blocks/core.py#L128-L128) · `combinational` · 68 MOSFETs · 8,000 ticks
+[Circuit.or_](../blocks/core.py#L134-L134) · `combinational` · 68 MOSFETs · 8,000 ticks
 
 `python3 -B -m ledger check or_gate`
 
@@ -260,7 +260,7 @@ Detect a difference between two bits using four NAND gates.
 
 The shared first NAND feeds two paths. Input changes close together can cause a transient even when the final parity stays constant.
 
-[Circuit.xor](../blocks/core.py#L143-L145) · `combinational` · 68 MOSFETs · 8,000 ticks
+[Circuit.xor](../blocks/core.py#L149-L151) · `combinational` · 68 MOSFETs · 8,000 ticks
 
 `python3 -B -m ledger check xor`
 
@@ -274,7 +274,7 @@ Detect equality between two bits.
 
 An inverter follows the XOR network. For whole-word equality, combine the per-bit matches across all positions.
 
-[Circuit.xnor](../blocks/core.py#L146-L146) · `combinational` · 68 MOSFETs · 8,000 ticks
+[Circuit.xnor](../blocks/core.py#L152-L152) · `combinational` · 68 MOSFETs · 8,000 ticks
 
 `python3 -B -m ledger check xnor`
 
@@ -288,7 +288,7 @@ Combine a two-input product with a third input and invert the result in one CMOS
 
 The pull-down has a series pair in parallel with a single device. The pull-up is its dual. The last argument alone can force a low output.
 
-[Circuit.aoi](../blocks/core.py#L137-L138) · `combinational` · 68 MOSFETs · 8,000 ticks
+[Circuit.aoi](../blocks/core.py#L143-L144) · `combinational` · 68 MOSFETs · 8,000 ticks
 
 `python3 -B -m ledger check aoi`
 
@@ -302,7 +302,7 @@ Combine a two-input sum with a third input and invert the result in one CMOS net
 
 The PMOS series pair sits in parallel with the third PMOS. A low final input can force a high output. The NMOS network supplies the complementary path.
 
-[Circuit.oai](../blocks/core.py#L139-L140) · `combinational` · 68 MOSFETs · 8,000 ticks
+[Circuit.oai](../blocks/core.py#L145-L146) · `combinational` · 68 MOSFETs · 8,000 ticks
 
 `python3 -B -m ledger check oai`
 
@@ -316,7 +316,7 @@ Let a buffered signal drive a shared node under an active-high enable.
 
 The buffer feeds a transmission gate. A released line can retain charge or follow another driver. High impedance describes the driver state.
 
-[Circuit.tri](../blocks/core.py#L110-L113) · `tri_state` · 8 MOSFETs · 32,000 ticks
+[Circuit.tri](../blocks/core.py#L117-L119) · `tri_state` · 8 MOSFETs · 32,000 ticks
 
 `python3 -B -m ledger check tri_state`
 
@@ -332,7 +332,7 @@ Select one of two individual signal bits.
 
 Selection zero passes a. Selection one passes b. The implementation uses a complemented select and three NAND gates with an actively driven output.
 
-[Circuit.mux](../blocks/core.py#L141-L142) · `mux_demux` · 188 MOSFETs · 16,000 ticks
+[Circuit.mux](../blocks/core.py#L147-L148) · `mux_demux` · 188 MOSFETs · 16,000 ticks
 
 `python3 -B -m ledger check mux2`
 
@@ -346,7 +346,7 @@ Pick a single bit from an indexed table of signal nodes.
 
 Supply exactly 2\*\*len(select) inputs. Each stage chooses between adjacent pairs, starting with select bit zero. An empty selector addresses the sole input.
 
-[multiplexer](../blocks/arithmetic.py#L64-L68) · `mux_demux` · 188 MOSFETs · 16,000 ticks
+[multiplexer](../blocks/arithmetic.py#L67-L71) · `mux_demux` · 188 MOSFETs · 16,000 ticks
 
 `python3 -B -m ledger check mux`
 
@@ -360,7 +360,7 @@ Route one input to the addressed output and drive the remaining outputs low.
 
 The input acts as the decoder enable. When value is low all output positions read zero for every address.
 
-[demultiplexer](../blocks/arithmetic.py#L78-L79) · `mux_demux` · 188 MOSFETs · 16,000 ticks
+[demultiplexer](../blocks/arithmetic.py#L81-L82) · `mux_demux` · 188 MOSFETs · 16,000 ticks
 
 `python3 -B -m ledger check demux`
 
@@ -374,7 +374,7 @@ Select a row from an array of 2\*\*n rows.
 
 The optional enable defaults high. Use word_lines when the selected row also needs a sized physical driver. Change the address with the array disabled to avoid transient row selection.
 
-[decoder](../blocks/arithmetic.py#L70-L76) · `binary_decoders` · 358 MOSFETs · 18,000 ticks
+[decoder](../blocks/arithmetic.py#L73-L79) · `binary_decoders` · 358 MOSFETs · 18,000 ticks
 
 `python3 -B -m ledger check row_decoder`
 
@@ -388,7 +388,7 @@ Turn a binary column address into individual column selects.
 
 Each selector bit doubles the line count. The result contains control nodes. Connect those nodes to the pass devices or multiplexers for the actual column data.
 
-[decoder](../blocks/arithmetic.py#L70-L76) · `binary_decoders` · 358 MOSFETs · 18,000 ticks
+[decoder](../blocks/arithmetic.py#L73-L79) · `binary_decoders` · 358 MOSFETs · 18,000 ticks
 
 `python3 -B -m ledger check column_decoder`
 
@@ -402,7 +402,7 @@ Produce the write strobes for an indexed register bank.
 
 Wire enable to the common write request. At a stable address, precisely one strobe is high during a write. Hold the address stable around the active capture edge.
 
-[decoder](../blocks/arithmetic.py#L70-L76) · `binary_decoders` · 358 MOSFETs · 18,000 ticks
+[decoder](../blocks/arithmetic.py#L73-L79) · `binary_decoders` · 358 MOSFETs · 18,000 ticks
 
 `python3 -B -m ledger check register_decoder`
 
@@ -416,7 +416,7 @@ Give each binary opcode its own control line.
 
 Four input bits give sixteen output lines in numeric order. A missing enable means continuous decode. Gate side effects until the decoded word settles.
 
-[decoder](../blocks/arithmetic.py#L70-L76) · `binary_decoders` · 358 MOSFETs · 18,000 ticks
+[decoder](../blocks/arithmetic.py#L73-L79) · `binary_decoders` · 358 MOSFETs · 18,000 ticks
 
 `python3 -B -m ledger check opcode_decoder`
 
@@ -430,7 +430,7 @@ Compress a one-hot input vector into a binary index and a validity bit.
 
 Use at least two inputs. Multiple asserted positions combine their indices and may create a spurious code. Use valid to distinguish zero input from position zero.
 
-[encoder](../blocks/arithmetic.py#L81-L84) · `encoders` · 194 MOSFETs · 14,000 ticks
+[encoder](../blocks/arithmetic.py#L84-L87) · `encoders` · 194 MOSFETs · 14,000 ticks
 
 `python3 -B -m ledger check encoder`
 
@@ -444,7 +444,7 @@ Return the largest asserted input index and a validity bit.
 
 The selection tree favors the upper half at each level. It pads unused inputs with zeros up to the next power of two. Ignore index when valid is low.
 
-[priority_encoder](../blocks/arithmetic.py#L86-L92) · `encoders` · 194 MOSFETs · 14,000 ticks
+[priority_encoder](../blocks/arithmetic.py#L89-L95) · `encoders` · 194 MOSFETs · 14,000 ticks
 
 `python3 -B -m ledger check priority_encoder`
 
@@ -458,7 +458,7 @@ Compare two nonempty unsigned words of equal width.
 
 The scan starts at bit zero. Each higher differing bit overrides the earlier comparison. For equal inputs only eq is asserted.
 
-[magnitude](../blocks/arithmetic.py#L97-L104) · `magnitude_zero` · 164 MOSFETs · 11,000 ticks
+[magnitude](../blocks/arithmetic.py#L100-L107) · `magnitude_zero` · 164 MOSFETs · 11,000 ticks
 
 `python3 -B -m ledger check magnitude`
 
@@ -472,7 +472,7 @@ Determine whether every bit in a word is clear.
 
 The reduction tree pairs adjacent terms and forwards a lone remainder. It accepts any positive width. Evaluate once the input bus has settled.
 
-[zero](../blocks/arithmetic.py#L94-L95) · `magnitude_zero` · 164 MOSFETs · 11,000 ticks
+[zero](../blocks/arithmetic.py#L97-L98) · `magnitude_zero` · 164 MOSFETs · 11,000 ticks
 
 `python3 -B -m ledger check zero_detector`
 
@@ -488,7 +488,7 @@ Store a single bit using two cross-coupled NOR gates.
 
 Set and reset are active high. Both low retain a settled state. Both high force both outputs low. Simultaneous release from that condition has an indeterminate final bit.
 
-[Circuit.sr](../blocks/core.py#L147-L151) · `sr_latch` · 8 MOSFETs · 6,000 ticks
+[Circuit.sr](../blocks/core.py#L153-L157) · `sr_latch` · 8 MOSFETs · 6,000 ticks
 
 `python3 -B -m ledger check sr_latch`
 
@@ -502,7 +502,7 @@ Track data while enable is high and preserve the last settled bit when enable fa
 
 A transmission gate admits data and a second gate closes the feedback loop through a buffer. Allow data to settle before closing the latch.
 
-[Circuit.latch](../blocks/core.py#L152-L157) · `data_storage` · 60 MOSFETs · 2,737 ticks
+[Circuit.latch](../blocks/core.py#L158-L163) · `data_storage` · 60 MOSFETs · 2,737 ticks
 
 `python3 -B -m ledger check d_latch`
 
@@ -630,7 +630,7 @@ Add two single bits and expose a sum and a carry.
 
 The first output is the low bit. Use the second output as the carry into a more significant stage.
 
-[half_adder](../blocks/arithmetic.py#L106-L107) · `half_full_adders` · 72 MOSFETs · 8,000 ticks
+[half_adder](../blocks/arithmetic.py#L109-L110) · `half_full_adders` · 72 MOSFETs · 8,000 ticks
 
 `python3 -B -m ledger check half_adder`
 
@@ -644,7 +644,7 @@ Add two bits and a carry from the preceding position.
 
 Two half adders feed an OR gate. Both paths contribute to cout. The exact bit identity is a+b+cin=sum+2\*cout.
 
-[full_adder](../blocks/arithmetic.py#L109-L112) · `half_full_adders` · 72 MOSFETs · 8,000 ticks
+[full_adder](../blocks/arithmetic.py#L112-L115) · `half_full_adders` · 72 MOSFETs · 8,000 ticks
 
 `python3 -B -m ledger check full_adder`
 
@@ -658,7 +658,7 @@ Calculate each bit position's carry propagate and generate signals.
 
 Use equal positive widths. The first returned array contains propagate signals and the second contains generate signals. An incoming carry affects the next stage exactly when P is high.
 
-[carry_terms](../blocks/arithmetic.py#L114-L116) · `ripple_generate_propagate` · 200 MOSFETs · 12,000 ticks
+[carry_terms](../blocks/arithmetic.py#L117-L119) · `ripple_generate_propagate` · 200 MOSFETs · 12,000 ticks
 
 `python3 -B -m ledger check carry_terms`
 
@@ -672,7 +672,7 @@ Add equal-width words by passing each stage's carry to the next higher bit.
 
 Carry defaults to zero. The return values are the low n sum bits and c[n]. A long chain of propagate bits can delay the final carry.
 
-[ripple_adder](../blocks/arithmetic.py#L127-L128) · `accumulator_feedback` · 754 MOSFETs · 8,737 ticks
+[ripple_adder](../blocks/arithmetic.py#L130-L131) · `accumulator_feedback` · 754 MOSFETs · 8,737 ticks
 
 `python3 -B -m ledger check ripple_adder`
 
@@ -686,7 +686,7 @@ Negate a nonempty word at its original width.
 
 Invert every bit and increment. The most negative signed value maps to its own bit pattern. This builder discards the final carry.
 
-[twos_complement](../blocks/arithmetic.py#L138-L140) · `twos_complement_subtractor` · 308 MOSFETs · 20,000 ticks
+[twos_complement](../blocks/arithmetic.py#L141-L143) · `twos_complement_subtractor` · 308 MOSFETs · 20,000 ticks
 
 `python3 -B -m ledger check twos_complement`
 
@@ -700,7 +700,7 @@ Subtract a word and an optional incoming borrow.
 
 The adder receives inverted b and the complement of borrow. Invert the final carry to recover borrow_out. An omitted borrow means zero.
 
-[subtractor](../blocks/arithmetic.py#L142-L144) · `twos_complement_subtractor` · 308 MOSFETs · 20,000 ticks
+[subtractor](../blocks/arithmetic.py#L145-L147) · `twos_complement_subtractor` · 308 MOSFETs · 20,000 ticks
 
 `python3 -B -m ledger check subtractor`
 
@@ -714,7 +714,7 @@ Produce four word-wide logic results in parallel.
 
 Both operands must have the same nonzero width. The final word inverts a. Each lane operates independently of all other bit positions.
 
-[bitwise](../blocks/arithmetic.py#L146-L148) · `bitwise_array` · 120 MOSFETs · 7,000 ticks
+[bitwise](../blocks/arithmetic.py#L149-L151) · `bitwise_array` · 120 MOSFETs · 7,000 ticks
 
 `python3 -B -m ledger check bitwise_array`
 
@@ -728,7 +728,7 @@ Shift an entire word by a binary distance in either direction.
 
 Stage j moves 2\*\*j positions when amount[j] is set. Arithmetic right shifts copy the original sign into vacated positions. Every other mode inserts zeros.
 
-[shifter](../blocks/arithmetic.py#L160-L163) · `barrel_shift_rotate` · 740 MOSFETs · 16,000 ticks
+[shifter](../blocks/arithmetic.py#L163-L166) · `barrel_shift_rotate` · 740 MOSFETs · 16,000 ticks
 
 `python3 -B -m ledger check shifter`
 
@@ -742,7 +742,7 @@ Bring every bit that leaves one end of the word back in at the opposite end.
 
 Choose a positive width n. The stage structure supports non-power-of-two widths. A right rotation by n+1 produces a right rotation by one.
 
-[rotator](../blocks/arithmetic.py#L165-L166) · `barrel_shift_rotate` · 740 MOSFETs · 16,000 ticks
+[rotator](../blocks/arithmetic.py#L168-L169) · `barrel_shift_rotate` · 740 MOSFETs · 16,000 ticks
 
 `python3 -B -m ledger check rotator`
 
@@ -756,7 +756,7 @@ Include the carry or link bit in the rotation ring.
 
 Positive delta rotates right. Return the first n positions and the new link at index n. A one-place left rotation sends the old top bit into link.
 
-[rotate_link](../blocks/arithmetic.py#L168-L171) · `barrel_shift_rotate` · 740 MOSFETs · 16,000 ticks
+[rotate_link](../blocks/arithmetic.py#L171-L174) · `barrel_shift_rotate` · 740 MOSFETs · 16,000 ticks
 
 `python3 -B -m ledger check rotate_link`
 
@@ -770,7 +770,7 @@ Correct the four low bits of a decimal digit operation and report the decimal ca
 
 Supply the binary carry after addition or the binary borrow after subtraction. The decimal interpretation assumes valid decimal input digits. Omitted subtract selects addition.
 
-[bcd_adjust](../blocks/arithmetic.py#L173-L182) · `bcd_adjust` · 238 MOSFETs · 30,000 ticks
+[bcd_adjust](../blocks/arithmetic.py#L176-L185) · `bcd_adjust` · 238 MOSFETs · 30,000 ticks
 
 `python3 -B -m ledger check bcd_adjust`
 
@@ -784,7 +784,7 @@ Use one adder for word addition and subtraction and expose five status bits.
 
 On subtraction carry_in is the incoming borrow. Flags are carry, zero, sign, signed overflow and borrow. The borrow flag is subtract & !carry.
 
-[arithmetic](../blocks/arithmetic.py#L184-L190) · `alu_flag_latches` · 418 MOSFETs · 29,000 ticks
+[arithmetic](../blocks/arithmetic.py#L187-L193) · `alu_flag_latches` · 418 MOSFETs · 29,000 ticks
 
 `python3 -B -m ledger check add_subtract`
 
@@ -798,7 +798,7 @@ Hold a group of five status bits under one shared level enable.
 
 Exactly five input nodes are required. The builder preserves their order. When driven by add_subtract this is C,Z,N,V,B. The ID4 four-flag interface uses Z,C,N,V.
 
-[flag_latches](../blocks/arithmetic.py#L192-L194) · `alu_flag_latches` · 418 MOSFETs · 29,000 ticks
+[flag_latches](../blocks/arithmetic.py#L195-L197) · `alu_flag_latches` · 418 MOSFETs · 29,000 ticks
 
 `python3 -B -m ledger check flag_latches`
 
@@ -812,7 +812,7 @@ Preserve the extra bit from an addition or a shift for use by the next operation
 
 Drive d from the selected carry or outgoing shift bit. Close en before the next data change. Initialize the cell by enabling it with d at the desired starting value.
 
-[Circuit.latch](../blocks/core.py#L152-L157) · `alu_flag_latches` · 418 MOSFETs · 29,000 ticks
+[Circuit.latch](../blocks/core.py#L158-L163) · `alu_flag_latches` · 418 MOSFETs · 29,000 ticks
 
 `python3 -B -m ledger check carry_link_latch`
 
@@ -826,7 +826,7 @@ Keep the most recent enabled zero test available to branch logic.
 
 Connect d to the already computed predicate. A disabled latch retains the earlier test through operations that preserve the zero flag.
 
-[Circuit.latch](../blocks/core.py#L152-L157) · `alu_flag_latches` · 418 MOSFETs · 29,000 ticks
+[Circuit.latch](../blocks/core.py#L158-L163) · `alu_flag_latches` · 418 MOSFETs · 29,000 ticks
 
 `python3 -B -m ledger check zero_latch`
 
@@ -840,7 +840,7 @@ Retain the sign bit of an enabled operation.
 
 The latch stores the raw high bit. A signed less-than test after subtraction can combine N with the separately held overflow bit.
 
-[Circuit.latch](../blocks/core.py#L152-L157) · `alu_flag_latches` · 418 MOSFETs · 29,000 ticks
+[Circuit.latch](../blocks/core.py#L158-L163) · `alu_flag_latches` · 418 MOSFETs · 29,000 ticks
 
 `python3 -B -m ledger check sign_latch`
 
@@ -854,7 +854,7 @@ Keep a signed overflow indication until the next enabled update.
 
 Use the complemented second operand for subtraction. Drive the latch with the computed overflow condition. The outgoing unsigned carry has a separate role.
 
-[Circuit.latch](../blocks/core.py#L152-L157) · `alu_flag_latches` · 418 MOSFETs · 29,000 ticks
+[Circuit.latch](../blocks/core.py#L158-L163) · `alu_flag_latches` · 418 MOSFETs · 29,000 ticks
 
 `python3 -B -m ledger check overflow_latch`
 
@@ -868,7 +868,7 @@ Record whether a subtraction required borrowing from a more significant position
 
 For a chained subtraction, pass the retained borrow to the higher word's borrow input. Gate updates with en when other instructions must preserve it.
 
-[Circuit.latch](../blocks/core.py#L152-L157) · `alu_flag_latches` · 418 MOSFETs · 29,000 ticks
+[Circuit.latch](../blocks/core.py#L158-L163) · `alu_flag_latches` · 418 MOSFETs · 29,000 ticks
 
 `python3 -B -m ledger check borrow_latch`
 
@@ -1522,7 +1522,7 @@ Connect two distinct nodes with a passive conductance.
 
 Supply a positive finite resistance in ohms. The solver adds equal and opposite currents to the two nodes. A direct ideal connection uses a shared node name.
 
-[Circuit.resistor](../blocks/core.py#L97-L98) · `internal_interconnect` · 298 MOSFETs · 68,000 ticks
+[Circuit.resistor](../blocks/core.py#L105-L106) · `internal_interconnect` · 298 MOSFETs · 68,000 ticks
 
 `python3 -B -m ledger check resistor`
 

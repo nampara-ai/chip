@@ -109,7 +109,7 @@
       "note": "Pass a positive finite value in femtofarads. Use volts, coulombs and seconds for Iab=(Qa_new-Qa_old)/dt. Both plate potentials may change during the same step.",
       "builder": "blocks.core.Circuit.cap",
       "signature": "(self, a, b, fF)",
-      "source": "blocks/core.py#L95-L96",
+      "source": "blocks/core.py#L103-L104",
       "bench": "capacitive_coupling"
     },
     "bootstrap": {
@@ -129,7 +129,7 @@
       "note": "The NMOS pulls down for high a and the PMOS pulls up for low a. Use the optional out node to close a feedback loop. Slew follows the actual load.",
       "builder": "blocks.core.Circuit.inv",
       "signature": "(self, a, out=None)",
-      "source": "blocks/core.py#L99-L103",
+      "source": "blocks/core.py#L107-L110",
       "bench": "combinational"
     },
     "nand": {
@@ -139,7 +139,7 @@
       "note": "At least one input is required. The builder puts n NMOS devices in series and n PMOS devices in parallel. It multiplies each series width by n.",
       "builder": "blocks.core.Circuit.nand",
       "signature": "(self, *args, out=None)",
-      "source": "blocks/core.py#L123-L124",
+      "source": "blocks/core.py#L129-L130",
       "bench": "combinational"
     },
     "nor": {
@@ -149,7 +149,7 @@
       "note": "Supply at least one input. The n PMOS devices in series each get n times the unit width. Parallel NMOS devices provide the discharge paths.",
       "builder": "blocks.core.Circuit.nor",
       "signature": "(self, *args, out=None)",
-      "source": "blocks/core.py#L125-L126",
+      "source": "blocks/core.py#L131-L132",
       "bench": "combinational"
     },
     "and_gate": {
@@ -159,7 +159,7 @@
       "note": "A NAND drives an inverter. Include the internal NAND output as a separate charge-bearing node when analyzing delay.",
       "builder": "blocks.core.Circuit.and_",
       "signature": "(self, *x)",
-      "source": "blocks/core.py#L127-L127",
+      "source": "blocks/core.py#L133-L133",
       "bench": "combinational"
     },
     "or_gate": {
@@ -169,7 +169,7 @@
       "note": "A NOR drives an inverter. The NOR pull-up stack controls recovery when the last high input falls.",
       "builder": "blocks.core.Circuit.or_",
       "signature": "(self, *x)",
-      "source": "blocks/core.py#L128-L128",
+      "source": "blocks/core.py#L134-L134",
       "bench": "combinational"
     },
     "xor": {
@@ -179,7 +179,7 @@
       "note": "The shared first NAND feeds two paths. Input changes close together can cause a transient even when the final parity stays constant.",
       "builder": "blocks.core.Circuit.xor",
       "signature": "(self, a, b)",
-      "source": "blocks/core.py#L143-L145",
+      "source": "blocks/core.py#L149-L151",
       "bench": "combinational"
     },
     "xnor": {
@@ -189,7 +189,7 @@
       "note": "An inverter follows the XOR network. For whole-word equality, combine the per-bit matches across all positions.",
       "builder": "blocks.core.Circuit.xnor",
       "signature": "(self, a, b)",
-      "source": "blocks/core.py#L146-L146",
+      "source": "blocks/core.py#L152-L152",
       "bench": "combinational"
     },
     "aoi": {
@@ -199,7 +199,7 @@
       "note": "The pull-down has a series pair in parallel with a single device. The pull-up is its dual. The last argument alone can force a low output.",
       "builder": "blocks.core.Circuit.aoi",
       "signature": "(self, a, b, c)",
-      "source": "blocks/core.py#L137-L138",
+      "source": "blocks/core.py#L143-L144",
       "bench": "combinational"
     },
     "oai": {
@@ -209,7 +209,7 @@
       "note": "The PMOS series pair sits in parallel with the third PMOS. A low final input can force a high output. The NMOS network supplies the complementary path.",
       "builder": "blocks.core.Circuit.oai",
       "signature": "(self, a, b, c)",
-      "source": "blocks/core.py#L139-L140",
+      "source": "blocks/core.py#L145-L146",
       "bench": "combinational"
     },
     "tri_state": {
@@ -219,7 +219,7 @@
       "note": "The buffer feeds a transmission gate. A released line can retain charge or follow another driver. High impedance describes the driver state.",
       "builder": "blocks.core.Circuit.tri",
       "signature": "(self, a, enable, out=None)",
-      "source": "blocks/core.py#L110-L113",
+      "source": "blocks/core.py#L117-L119",
       "bench": "tri_state"
     },
     "mux2": {
@@ -229,7 +229,7 @@
       "note": "Selection zero passes a. Selection one passes b. The implementation uses a complemented select and three NAND gates with an actively driven output.",
       "builder": "blocks.core.Circuit.mux",
       "signature": "(self, sel, a, b)",
-      "source": "blocks/core.py#L141-L142",
+      "source": "blocks/core.py#L147-L148",
       "bench": "mux_demux"
     },
     "mux": {
@@ -239,7 +239,7 @@
       "note": "Supply exactly 2**len(select) inputs. Each stage chooses between adjacent pairs, starting with select bit zero. An empty selector addresses the sole input.",
       "builder": "blocks.arithmetic.multiplexer",
       "signature": "(c, inputs, select)",
-      "source": "blocks/arithmetic.py#L64-L68",
+      "source": "blocks/arithmetic.py#L67-L71",
       "bench": "mux_demux"
     },
     "demux": {
@@ -249,7 +249,7 @@
       "note": "The input acts as the decoder enable. When value is low all output positions read zero for every address.",
       "builder": "blocks.arithmetic.demultiplexer",
       "signature": "(c, value, select)",
-      "source": "blocks/arithmetic.py#L78-L79",
+      "source": "blocks/arithmetic.py#L81-L82",
       "bench": "mux_demux"
     },
     "row_decoder": {
@@ -259,7 +259,7 @@
       "note": "The optional enable defaults high. Use word_lines when the selected row also needs a sized physical driver. Change the address with the array disabled to avoid transient row selection.",
       "builder": "blocks.arithmetic.decoder",
       "signature": "(c, select, enable=None)",
-      "source": "blocks/arithmetic.py#L70-L76",
+      "source": "blocks/arithmetic.py#L73-L79",
       "bench": "binary_decoders"
     },
     "column_decoder": {
@@ -269,7 +269,7 @@
       "note": "Each selector bit doubles the line count. The result contains control nodes. Connect those nodes to the pass devices or multiplexers for the actual column data.",
       "builder": "blocks.arithmetic.decoder",
       "signature": "(c, select, enable=None)",
-      "source": "blocks/arithmetic.py#L70-L76",
+      "source": "blocks/arithmetic.py#L73-L79",
       "bench": "binary_decoders"
     },
     "register_decoder": {
@@ -279,7 +279,7 @@
       "note": "Wire enable to the common write request. At a stable address, precisely one strobe is high during a write. Hold the address stable around the active capture edge.",
       "builder": "blocks.arithmetic.decoder",
       "signature": "(c, select, enable=None)",
-      "source": "blocks/arithmetic.py#L70-L76",
+      "source": "blocks/arithmetic.py#L73-L79",
       "bench": "binary_decoders"
     },
     "opcode_decoder": {
@@ -289,7 +289,7 @@
       "note": "Four input bits give sixteen output lines in numeric order. A missing enable means continuous decode. Gate side effects until the decoded word settles.",
       "builder": "blocks.arithmetic.decoder",
       "signature": "(c, select, enable=None)",
-      "source": "blocks/arithmetic.py#L70-L76",
+      "source": "blocks/arithmetic.py#L73-L79",
       "bench": "binary_decoders"
     },
     "encoder": {
@@ -299,7 +299,7 @@
       "note": "Use at least two inputs. Multiple asserted positions combine their indices and may create a spurious code. Use valid to distinguish zero input from position zero.",
       "builder": "blocks.arithmetic.encoder",
       "signature": "(c, bits)",
-      "source": "blocks/arithmetic.py#L81-L84",
+      "source": "blocks/arithmetic.py#L84-L87",
       "bench": "encoders"
     },
     "priority_encoder": {
@@ -309,7 +309,7 @@
       "note": "The selection tree favors the upper half at each level. It pads unused inputs with zeros up to the next power of two. Ignore index when valid is low.",
       "builder": "blocks.arithmetic.priority_encoder",
       "signature": "(c, bits)",
-      "source": "blocks/arithmetic.py#L86-L92",
+      "source": "blocks/arithmetic.py#L89-L95",
       "bench": "encoders"
     },
     "magnitude": {
@@ -319,7 +319,7 @@
       "note": "The scan starts at bit zero. Each higher differing bit overrides the earlier comparison. For equal inputs only eq is asserted.",
       "builder": "blocks.arithmetic.magnitude",
       "signature": "(c, a, b)",
-      "source": "blocks/arithmetic.py#L97-L104",
+      "source": "blocks/arithmetic.py#L100-L107",
       "bench": "magnitude_zero"
     },
     "zero_detector": {
@@ -329,7 +329,7 @@
       "note": "The reduction tree pairs adjacent terms and forwards a lone remainder. It accepts any positive width. Evaluate once the input bus has settled.",
       "builder": "blocks.arithmetic.zero",
       "signature": "(c, bits)",
-      "source": "blocks/arithmetic.py#L94-L95",
+      "source": "blocks/arithmetic.py#L97-L98",
       "bench": "magnitude_zero"
     },
     "sr_latch": {
@@ -339,7 +339,7 @@
       "note": "Set and reset are active high. Both low retain a settled state. Both high force both outputs low. Simultaneous release from that condition has an indeterminate final bit.",
       "builder": "blocks.core.Circuit.sr",
       "signature": "(self, s, r, out=None)",
-      "source": "blocks/core.py#L147-L151",
+      "source": "blocks/core.py#L153-L157",
       "bench": "sr_latch"
     },
     "d_latch": {
@@ -349,7 +349,7 @@
       "note": "A transmission gate admits data and a second gate closes the feedback loop through a buffer. Allow data to settle before closing the latch.",
       "builder": "blocks.core.Circuit.latch",
       "signature": "(self, d, en, out=None)",
-      "source": "blocks/core.py#L152-L157",
+      "source": "blocks/core.py#L158-L163",
       "bench": "data_storage"
     },
     "d_flip_flop": {
@@ -439,7 +439,7 @@
       "note": "The first output is the low bit. Use the second output as the carry into a more significant stage.",
       "builder": "blocks.arithmetic.half_adder",
       "signature": "(c, a, b)",
-      "source": "blocks/arithmetic.py#L106-L107",
+      "source": "blocks/arithmetic.py#L109-L110",
       "bench": "half_full_adders"
     },
     "full_adder": {
@@ -449,7 +449,7 @@
       "note": "Two half adders feed an OR gate. Both paths contribute to cout. The exact bit identity is a+b+cin=sum+2*cout.",
       "builder": "blocks.arithmetic.full_adder",
       "signature": "(c, a, b, cin)",
-      "source": "blocks/arithmetic.py#L109-L112",
+      "source": "blocks/arithmetic.py#L112-L115",
       "bench": "half_full_adders"
     },
     "carry_terms": {
@@ -459,7 +459,7 @@
       "note": "Use equal positive widths. The first returned array contains propagate signals and the second contains generate signals. An incoming carry affects the next stage exactly when P is high.",
       "builder": "blocks.arithmetic.carry_terms",
       "signature": "(c, a, b)",
-      "source": "blocks/arithmetic.py#L114-L116",
+      "source": "blocks/arithmetic.py#L117-L119",
       "bench": "ripple_generate_propagate"
     },
     "ripple_adder": {
@@ -469,7 +469,7 @@
       "note": "Carry defaults to zero. The return values are the low n sum bits and c[n]. A long chain of propagate bits can delay the final carry.",
       "builder": "blocks.arithmetic.ripple_adder",
       "signature": "(c, a, b, carry=None)",
-      "source": "blocks/arithmetic.py#L127-L128",
+      "source": "blocks/arithmetic.py#L130-L131",
       "bench": "accumulator_feedback"
     },
     "twos_complement": {
@@ -479,7 +479,7 @@
       "note": "Invert every bit and increment. The most negative signed value maps to its own bit pattern. This builder discards the final carry.",
       "builder": "blocks.arithmetic.twos_complement",
       "signature": "(c, a)",
-      "source": "blocks/arithmetic.py#L138-L140",
+      "source": "blocks/arithmetic.py#L141-L143",
       "bench": "twos_complement_subtractor"
     },
     "subtractor": {
@@ -489,7 +489,7 @@
       "note": "The adder receives inverted b and the complement of borrow. Invert the final carry to recover borrow_out. An omitted borrow means zero.",
       "builder": "blocks.arithmetic.subtractor",
       "signature": "(c, a, b, borrow=None)",
-      "source": "blocks/arithmetic.py#L142-L144",
+      "source": "blocks/arithmetic.py#L145-L147",
       "bench": "twos_complement_subtractor"
     },
     "bitwise_array": {
@@ -499,7 +499,7 @@
       "note": "Both operands must have the same nonzero width. The final word inverts a. Each lane operates independently of all other bit positions.",
       "builder": "blocks.arithmetic.bitwise",
       "signature": "(c, a, b)",
-      "source": "blocks/arithmetic.py#L146-L148",
+      "source": "blocks/arithmetic.py#L149-L151",
       "bench": "bitwise_array"
     },
     "shifter": {
@@ -509,7 +509,7 @@
       "note": "Stage j moves 2**j positions when amount[j] is set. Arithmetic right shifts copy the original sign into vacated positions. Every other mode inserts zeros.",
       "builder": "blocks.arithmetic.shifter",
       "signature": "(c, bits, amount, right, arithmetic=None)",
-      "source": "blocks/arithmetic.py#L160-L163",
+      "source": "blocks/arithmetic.py#L163-L166",
       "bench": "barrel_shift_rotate"
     },
     "rotator": {
@@ -519,7 +519,7 @@
       "note": "Choose a positive width n. The stage structure supports non-power-of-two widths. A right rotation by n+1 produces a right rotation by one.",
       "builder": "blocks.arithmetic.rotator",
       "signature": "(c, bits, amount, right)",
-      "source": "blocks/arithmetic.py#L165-L166",
+      "source": "blocks/arithmetic.py#L168-L169",
       "bench": "barrel_shift_rotate"
     },
     "rotate_link": {
@@ -529,7 +529,7 @@
       "note": "Positive delta rotates right. Return the first n positions and the new link at index n. A one-place left rotation sends the old top bit into link.",
       "builder": "blocks.arithmetic.rotate_link",
       "signature": "(c, bits, link, amount, right)",
-      "source": "blocks/arithmetic.py#L168-L171",
+      "source": "blocks/arithmetic.py#L171-L174",
       "bench": "barrel_shift_rotate"
     },
     "bcd_adjust": {
@@ -539,7 +539,7 @@
       "note": "Supply the binary carry after addition or the binary borrow after subtraction. The decimal interpretation assumes valid decimal input digits. Omitted subtract selects addition.",
       "builder": "blocks.arithmetic.bcd_adjust",
       "signature": "(c, digit, carry, subtract=None)",
-      "source": "blocks/arithmetic.py#L173-L182",
+      "source": "blocks/arithmetic.py#L176-L185",
       "bench": "bcd_adjust"
     },
     "add_subtract": {
@@ -549,7 +549,7 @@
       "note": "On subtraction carry_in is the incoming borrow. Flags are carry, zero, sign, signed overflow and borrow. The borrow flag is subtract & !carry.",
       "builder": "blocks.arithmetic.arithmetic",
       "signature": "(c, a, b, subtract, carry_in)",
-      "source": "blocks/arithmetic.py#L184-L190",
+      "source": "blocks/arithmetic.py#L187-L193",
       "bench": "alu_flag_latches"
     },
     "flag_latches": {
@@ -559,7 +559,7 @@
       "note": "Exactly five input nodes are required. The builder preserves their order. When driven by add_subtract this is C,Z,N,V,B. The ID4 four-flag interface uses Z,C,N,V.",
       "builder": "blocks.arithmetic.flag_latches",
       "signature": "(c, flags, enable)",
-      "source": "blocks/arithmetic.py#L192-L194",
+      "source": "blocks/arithmetic.py#L195-L197",
       "bench": "alu_flag_latches"
     },
     "carry_link_latch": {
@@ -569,7 +569,7 @@
       "note": "Drive d from the selected carry or outgoing shift bit. Close en before the next data change. Initialize the cell by enabling it with d at the desired starting value.",
       "builder": "blocks.core.Circuit.latch",
       "signature": "(self, d, en, out=None)",
-      "source": "blocks/core.py#L152-L157",
+      "source": "blocks/core.py#L158-L163",
       "bench": "alu_flag_latches"
     },
     "zero_latch": {
@@ -579,7 +579,7 @@
       "note": "Connect d to the already computed predicate. A disabled latch retains the earlier test through operations that preserve the zero flag.",
       "builder": "blocks.core.Circuit.latch",
       "signature": "(self, d, en, out=None)",
-      "source": "blocks/core.py#L152-L157",
+      "source": "blocks/core.py#L158-L163",
       "bench": "alu_flag_latches"
     },
     "sign_latch": {
@@ -589,7 +589,7 @@
       "note": "The latch stores the raw high bit. A signed less-than test after subtraction can combine N with the separately held overflow bit.",
       "builder": "blocks.core.Circuit.latch",
       "signature": "(self, d, en, out=None)",
-      "source": "blocks/core.py#L152-L157",
+      "source": "blocks/core.py#L158-L163",
       "bench": "alu_flag_latches"
     },
     "overflow_latch": {
@@ -599,7 +599,7 @@
       "note": "Use the complemented second operand for subtraction. Drive the latch with the computed overflow condition. The outgoing unsigned carry has a separate role.",
       "builder": "blocks.core.Circuit.latch",
       "signature": "(self, d, en, out=None)",
-      "source": "blocks/core.py#L152-L157",
+      "source": "blocks/core.py#L158-L163",
       "bench": "alu_flag_latches"
     },
     "borrow_latch": {
@@ -609,7 +609,7 @@
       "note": "For a chained subtraction, pass the retained borrow to the higher word's borrow input. Gate updates with en when other instructions must preserve it.",
       "builder": "blocks.core.Circuit.latch",
       "signature": "(self, d, en, out=None)",
-      "source": "blocks/core.py#L152-L157",
+      "source": "blocks/core.py#L158-L163",
       "bench": "alu_flag_latches"
     },
     "accumulator": {
@@ -1069,7 +1069,7 @@
       "note": "Supply a positive finite resistance in ohms. The solver adds equal and opposite currents to the two nodes. A direct ideal connection uses a shared node name.",
       "builder": "blocks.core.Circuit.resistor",
       "signature": "(self, a, b, ohms)",
-      "source": "blocks/core.py#L97-L98",
+      "source": "blocks/core.py#L105-L106",
       "bench": "internal_interconnect"
     },
     "alu_feedback": {
@@ -2169,20 +2169,20 @@
   },
   "source_sha256": {
     "Makefile": "89c11d25e3e2aa16e96488e4deea9cc24fa2df0030454ab34d9aaeaf22d62588",
-    "Virtual-Chip-7.html": "3786b1b8883c62aaf512a0796579ea2a1ee891c713481204ef03b4c4139bd5af",
+    "Virtual-Chip-7.html": "d81476b45b692df0c6055fbbc385481696d88125a8b72c32d7ef6474b9b3e1f4",
     "blocks/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "blocks/arithmetic.py": "bf5b989d8ec2af320d4e29643a731e47968fce4e1600e5186ad331fad6368923",
-    "blocks/control.py": "b73744a8787fb21f1275ecc4f8d6b59b542a94e04f5cdea55a30fd66aa292af0",
-    "blocks/core.py": "879eae2894108f948d8757ad36bb914288aadf1e54a55ccc4e8049e11992e5e8",
-    "blocks/datapath.py": "93281d9a6a6408c2ae54a7771480bf8d03ee90c310a05dd01b20d6f67ecb1235",
+    "blocks/arithmetic.py": "e108b620c76558fa16b82614debfec862be7ced28d92f6a8496de8950f9660da",
+    "blocks/control.py": "8cfaee4abecbaad6f3f809312de4242fda3def52b4d16c3b452f372d011b5e77",
+    "blocks/core.py": "8c6edcf4983aa63ef7e482cb8d1422ee6776e8e0c3132484bcd8cbe506810799",
+    "blocks/datapath.py": "67caee72673243774f553574298014516a15303905075f9fa5a24b4131da7d9b",
     "blocks/ideal.py": "e084eb82232cb4211907e379f4aac7c5ef6bb6d8899c7c54f78e86e2de21a9f0",
-    "blocks/logic.py": "639e283531e5e7677abbcc35bf495768697252441f1edb68e36cb3cc76457962",
+    "blocks/logic.py": "b203b9bcb69ba2bcfadba0d2c9a22995982f2bbe0c976fd23a3263b0fb141b13",
     "blocks/storage.py": "a93cb2fa4c4458906d178be3a24180c3db2ef75668326a1ae5bde7f80a9de9a2",
-    "circuits/id4.h": "e7664067b6cd4d3218b0909a3c7c01e0dad7a4151af00859317851d74e9a0554",
+    "circuits/id4.h": "42808b1e9e7c0728bb4e95bb293cc600f1c5f8577e5ee2758d2b651d21953c0e",
     "cpu_bus.h": "75cd1a9c604a11dba38c987a27568bbd40ad6396a7064d3363b381fefa1ea12e",
     "cpu_feeder.c": "1bc8942dd1c10a41f50b5ead32bd2dca667e9597676bd5557f9c7a470e2b09c2",
-    "cpu_mna.c": "df355ffd3c38123d01ccc2c2928330ed30b047e5d303ce7e5a1ab6c4150f0959",
-    "device/ideal.h": "45c075f27eee402c8eb13f76b84037d5331fbf923e5355637a8469c436ea2ba3",
+    "cpu_mna.c": "fd0a1f328cea66fff42770135033d7df6d00b5c5904d21c54afa752f2def96ff",
+    "device/ideal.h": "209cb3a254a7c9411e23a2f923248e3f61f738b9fb29697d5e98f10e51cddf01",
     "fanout.c": "fc271166043600945812dc91646032a1b4cf4d01a8b5a2ce3a8a7421fb4e589a",
     "feeder.c": "a712489c8345ee386df4f34d7c6ac8d693de48d2e3c103343bac1b9f1de78795",
     "ledger/__init__.py": "6958b3632340637915d95f22fd2857a75739c388d94192c78715c41015653181",
@@ -2193,40 +2193,40 @@
     "ledger/catalog.py": "c3217b8e57f0aefd5df73535d08fd00c82ee6c6f51253fdf09b6c8257824d67e",
     "ledger/compat.py": "8022e4769ee6d718c866b5093eec583f5e344e8e7cfae95dc3e6264e4adfb3df",
     "ledger/driver.c": "99c47ffe9a2922e362ac8568d6a1ed11a089e9cf7fcb764058020ab1a4ba2a2d",
-    "ledger/formal.py": "8c2077143d3c891675eab4d6ebf72785797206683902ef3dd00a53f151b597e5",
+    "ledger/formal.py": "b2e4cd1552630b208de41ff0879c3499a7492bab62bfaf22299c467f421d48b8",
     "ledger/identities.py": "fda4b84c5baea9eb3997d9d1bde6a73447757bc331cf46f4df49b303b46bba33",
     "ledger/logic.py": "f3ce022c3c77a694348ad558ff932ed2545bfc481b24d36cf165339da79b2dea",
-    "ledger/memory.py": "de1117676a737a61b0e978df9c4e2f6e3c2edb415fe305b079bc785413fdfb38",
+    "ledger/memory.py": "7487e416a6ba485eff140427e17ca13fbc949714f65302b178235ba72ced23f4",
     "ledger/memory_test.py": "68e0f2dba50ed5fd2673c5d48209970873cc42263a983cb19a39c4e288a39885",
     "ledger/network.py": "64210fd0e4ca53af9b786d0ea1886c740a9d689eed1e3ba864ccfed48202047d",
     "ledger/physics.py": "c0579570a113446a482461f34e4edc0508b007791fd6d75a576e477bee919267",
-    "ledger/physics_test.py": "9292e0d26be739584c61fafd26091a4cb3f737ebd4df7627c2e0660c67525293",
-    "ledger/probe.c": "170a51219b287e8c9c133f886d988b4f22352d7c7b7ed9aeabf34de76f3bcf95",
+    "ledger/physics_test.py": "b37ec2c132e0bc74151fb10068e59b1179f6dec458f2a596922c2a703a81311a",
+    "ledger/probe.c": "a7b48d720dd6fdb9148c79df5a94a144127f52a303936b8eaa1b5fcb79d047a7",
     "ledger/replay.c": "36d02cb7abf9dbacee3d988159819ef70a3edbce50630ad301952ffac9cf8b81",
     "ledger/routing.py": "84250cb859c001e111763fb32af6d1008b2f811efdd47d8bdab099abe89400f3",
     "ledger/sdk_test.py": "b3ca3b226e82ef9cc684bb941de1f3b2214189656db33e7679509113f4699d44",
     "ledger/timing.py": "38912bef2831ccf63af19486eab604f7c89041cf592854c244c34f144d9de425",
     "ledger/transient.py": "29b4d5f58100ecd07d4995253428aa295c68a8e0562741fedce086a0703f1583",
     "locked.c": "a5a08a4328f36cc717ec10cdd61bd40ae66fc1566196baa52eaa454c2dd46bbc",
-    "sdk/README.md": "548aa915e4a37f6b98df355d69f7040f0335bdbb11e53c2001f0503a6e8d68bc",
+    "sdk/README.md": "87fb3d64fc7f45b18bfaf3fbcf49503d9aea66c52eb27d75ec109b6c8492dbf8",
     "src/args.h": "8db0c0a334043ddd17d6d7728c31fd3d1c4d8a54acd0e7cf28f5d5fc8c436dda",
-    "src/locked.h": "81d93339a890ca2fe70c2baac6126dcf500c81ff8d6ee72204ab2e131f523d75",
-    "src/nodal.h": "1e3f077c84b51621a6103f72dc83921d6c099fa54ee4daceb15648b32f0a7f36",
+    "src/locked.h": "5f60fa929a5f2f4e19fad8c552565fc14cd12dd8a4c005c645f93337852d891d",
+    "src/nodal.h": "0731b4f5417301a51b2977654038e126a70036aec5c53bfbcf6a3289581679b8",
     "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "tests/fanout.py": "d2f16490e0da59b959c6500192c356f8676589a6b37c2a9b9ed3a34c3a266953",
     "tests/id4.py": "79b415a6d7ba576ba67d5cdadc0f50c4bf43750e14764c5078378a58d8036a6a",
     "tests/id4_parallel.py": "33e1fc0c4d014f0da34c9b92c24c3a23c01b927cd112cd38c5cea1d104738089",
     "tests/id4_web.py": "0fe174147ba2fb7b643818baa116a0386c04f1061589f7747d339e269d55987a",
     "tests/locked.py": "d61a5ade359204af76b02f14d8a722a90b994fc18ca9db3fce03770491dd8df1",
-    "tests/nodal.c": "9489d971e94a48b6a09d77c0cf0a43b2ac4dd05a86e038b735b07d8001fedcca",
-    "tests/refine.c": "d7cf24ad64dc7a3b9557931dc7906430df1071322bb907a34234f08f3347a18c",
+    "tests/nodal.c": "a62d6871d5832a9755a0830d2cb87f85edd9dc479e62e8f18c5825f48faa5504",
+    "tests/refine.c": "22651fdb4143070d4c44530ca4de64039794ef29ea793b07375785bc2a944efc",
     "tests/refine.py": "f728493ab3ce2cfcebad0e9f8365ae4a43f937d41b61f02685df4e6810a0d309",
     "tests/switch_id4.py": "04bf45f577aa018dc65dee84b95d5787f95efdd2a317af16c87cb0243a4adc8b",
     "tests/wire.py": "1329ea366312963d92ff5a0724f29a5766fbd5d16bb582e0600d3e8ff6a10768",
     "tools/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "tools/atlas.py": "3bb96eb51a7db71758ea2f906874fd820ad06bad7d04d7f2ad9cf2092dfd8509",
+    "tools/atlas.py": "6a17d44fd4adb16c0442575cfc4e508d8767fe76abee479fa3d8700eac760890",
     "tools/harvard.py": "74747e0720500314f81c652b8f0c1f7b8306618077586e1809bf7ee5e25c42a8",
-    "tools/id4.py": "445a0a8dd4cd4ea798b3d5071efa6e9f16ccede769482a270625a2fd9194752f",
+    "tools/id4.py": "f2049e5d88371a06eb4298a5fda73e75ea9366ca9fa1042cf6d3918ddd7ef9a8",
     "tools/id4_web.py": "e4b0123897eb55bc3222c54f3a4dcf32744e36a870708b9c9a47706164faebe1",
     "tools/order.py": "1feb83351391881a0110f01798b30b6053b612ae649016bb1d960726b62fcc69",
     "tools/sdk.py": "03588528bf34a10eacde9bd14106c8b1ead636a89cc0363a532db323338b68d4",
@@ -2236,6 +2236,6 @@
     "verify/id4.py": "6898d7b43029598fd5c2f8d2c3483162039bdd002494512b3e3b7871ebb23603",
     "web/id4.c": "89a72d0be7aac9849fe6325ce5ebfba193b1d233ddcd7fc8ff804af7a5daa738",
     "web/id4.html": "7657b71f1f7d75bd48e861fb9bb6175d8ced24aaafafd39514be2e583c01cf1c",
-    "wire_proto.h": "491b6e0ea8724c30d32fd8e14ed6edcaa7ed8ab2088cf50cbc3ac4f9e5ed8d61"
+    "wire_proto.h": "fd108f8aaea3b2b8061f41f806f6ae58f1d277ef8cb4fa33951b4ccd2387ccbd"
   }
 }

@@ -1,6 +1,10 @@
 #define ID4_WEB
 #include "../cpu_mna.c"
 
+static bool stable(const int *bus,int n){
+    while(n--)if(fabs(cpu.a.v[bus[n]]-.5)<.3)return false;
+    return true;
+}
 static double clamp(double v){return fmin(1.,fmax(0.,v));}
 static CpuBusSample sample(const Rom *rom,int t,int scale){
     int p=(t+scale*(1000-RISE_TICK))%(1000*scale);
@@ -27,8 +31,8 @@ int main(int argc,char **argv){
         if((k==1?advance(&b):advance_at(&b,phase,k))<0)return 1;
         if(phase!=READ_TICK*k)continue;
         State s=snapshot();
-        if(confidence(pin_flags,4)<.3||confidence(pin_pc,8)<.3||
-           confidence(pin_r,16)<.3||confidence(pin_ram,64)<.3||packed(s)!=cpu.sample)return 1;
+        if(!stable(pin_flags,4)||!stable(pin_pc,8)||
+           !stable(pin_r,16)||!stable(pin_ram,64)||packed(s)!=cpu.sample)return 1;
         if(t>k*FETCH_TICK){
             printf("{\"pc\":%u,\"registers\":%u,\"flags\":%u,\"ram\":%" PRIu64 ","
                    "\"ready_ps\":%.17g,\"vdd_fJ\":%.17g,\"inputs_fJ\":%.17g,\"balance_fJ\":%.17g,"

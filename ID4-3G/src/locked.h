@@ -35,7 +35,7 @@ static inline bool locked_plan(LockedPlan *out,uint32_t subdivide,uint32_t phase
         enum LockedEdge shape,double core_ps,double memory_ps,double link_ps,
         const char *memory,const char *link){
     if(!out||!subdivide||subdivide>1000000||!phases||phases>1024||
-       (shape!=LOCKED_LINEAR&&shape!=LOCKED_COSINE)||!(core_ps>=3.33&&core_ps<=16.67)||
+       (uintmax_t)shape>LOCKED_COSINE||!(core_ps>=3.33&&core_ps<=16.67)||
        !(memory_ps>=1.&&memory_ps<=8.33)||!(link_ps>=.5&&link_ps<=1.5))return false;
     LockedPlan p={.steps=subdivide*1000,.phases=phases,.shape=shape,
                   .core_ps=core_ps,.memory_ps=memory_ps,.link_ps=link_ps};

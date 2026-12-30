@@ -1,4 +1,5 @@
 #include "../src/nodal.h"
+#undef NDEBUG
 #include <assert.h>
 
 static Circuit a,b;
@@ -18,6 +19,18 @@ static void apply(const Circuit *c,const double *x,double *y){
     }
 }
 int main(void){
+    assert(setup(&a,.1,1));
+    V7_INDEX(&a);
+    int i=0;
+    while(i<NN&&head[i+1]-head[i]<2)i++;
+    assert(i<NN);
+    int j=head[i],k=slot(&a,col[j],col[j+1]);
+    assert(k>=0&&k<NZ);
+    for(int t=0;t<NN;t++)a.d[t]=2.;
+    memset(a.u,0,sizeof a.u);
+    a.l[j]=a.u[j]=-1.;
+    a.l[k]=a.u[k]=-0.;
+    assert(eliminate(&a)&&!signbit(a.l[k])&&!signbit(a.u[k]));
     double worst=0.,residual=0.;
     int count=0;
     for(int matched=0;matched<=1;matched++){
