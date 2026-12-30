@@ -1,6 +1,6 @@
 from collections import Counter
 from pathlib import Path
-from itertools import chain, combinations, permutations
+from itertools import accumulate, chain, combinations, permutations
 import json
 if __package__:
     from .order import directed
@@ -8,24 +8,25 @@ else:
     from order import directed
 
 def pattern(unknown,active,pins,*,with_scatter=True):
-    active=set(active)
-    order=directed(unknown,active)
-    n=len(order)
-    order+=pins
-    ids={x:i for i,x in enumerate(order)}
-    adj=[set() for _ in range(n)]
-    for x,y in active:
-        if ids[x]<ids[y]<n:adj[ids[x]].add(ids[y])
-    for row in adj:
-        for i,j in combinations(sorted(row),2):adj[i].add(j)
-    col=[]
-    first=[0]
-    slots={}
-    for i,row in enumerate(adj):
-        for j in sorted(row):
-            slots[i,j]=slots[j,i]=len(col)
-            col.append(j)
-        first.append(len(col))
+    edges = set(map(tuple,active))
+    fill = directed(unknown,edges,fill=True)
+    n = len(fill)
+    order = [*fill,*pins]
+    ids = {node:i for i,node in enumerate(order)}
+    if all((y,x) in edges for x,y in edges):
+        adj = [set(map(ids.__getitem__,row)) for row in fill.values()]
+    else:
+        adj = [set() for _ in fill]
+        for x,y in edges:
+            if ids[x]<ids[y]<n:adj[ids[x]].add(ids[y])
+        for row in adj:
+            for i,j in combinations(sorted(row),2):adj[i].add(j)
+    col = [j for row in adj for j in sorted(row)]
+    first = list(accumulate(map(len,adj),initial=0))
+    slots = {}
+    for i in range(n):
+        for k in range(first[i],first[i+1]):
+            slots[i,col[k]]=slots[col[k],i]=k
     if not with_scatter:return order,ids,adj,first,col,slots
     scatter=[]
     start=[]
@@ -36,22 +37,17 @@ def pattern(unknown,active,pins,*,with_scatter=True):
     return order,ids,adj,first,col,slots,start,scatter
 
 
-def compile_layout(nodes,pins,devices,passive,initial,pads,probes=None):
+def compile_layout(nodes,pins,devices,passive,initial,pads,probes=None,*,compact=True):
+    pins,devices,passive = map(tuple,(pins,devices,passive))
     unknown = nodes-set(pins)
     edges = set()
     for terminals in chain((m[1:4] for m in devices),(b[:2] for b in passive)):
         edges.update(permutations(unknown.intersection(terminals),2))
     order,ids,rows,head,col,slots = pattern(unknown,edges,pins,with_scatter=False)
     models = {}
-    net = []
+    net = [(models.setdefault((p,w,l),len(models)),ids[d],ids[g],ids[s]) for p,d,g,s,w,l in devices]
     nz = len(col)
-    def slot(i,j):
-        return slots.get((i,j),nz)
-    for p,d,g,s,w,l in devices:
-        model = models.setdefault((p,w,l),len(models))
-        i,j,k = ids[d],ids[g],ids[s]
-        net.append((p,model,i,j,k,slot(i,j),slot(i,k),slot(j,k)))
-    branches = [(ids[a],ids[b],slot(ids[a],ids[b]),g,f) for a,b,g,f in passive]
+    branches = [(ids[a],ids[b],slots.get((ids[a],ids[b]),nz),g,f) for a,b,g,f in passive]
     names = ', CLK, CLKB, RESET, I0' if probes is None else ''
     index = 'int16_t' if max(len(order),nz,len(models))<=32767 else 'int'
     lines = [f'enum {{ NN={len(rows)}, NC={len(order)}, NF={len(net)}, NZ={nz}, ND={len(models)}, NR={len(branches)}, GND=NN, VDD{names} }};']
@@ -65,10 +61,17 @@ def compile_layout(nodes,pins,devices,passive,initial,pads,probes=None):
         array(kind,name,('{' + ','.join(map(str,row)) + '}' for row in items),1)
     array(index,'head',head)
     array(index,'col',col)
-    array('double','initial',(initial.get(node,0) for node in order))
+    binary = compact and all(type(v) is int and v in (0,1) for v in initial.values())
+    array('uint8_t' if binary else 'double','initial',(initial.get(node,0) for node in order))
     array('char *const','labels',map(json.dumps,order))
     records('Geometry','geometry',models)
-    records('Device','net',net)
+    if compact:
+        lines.append('#define V7_COMPACT_LAYOUT 1')
+        records(f'struct {{ {index} w,d,g,s; }}','net',net)
+    else:
+        def legacy(p,m,d,g,s):
+            return p,m,d,g,s,slots.get((d,g),nz),slots.get((d,s),nz),slots.get((g,s),nz)
+        records('Device','net',(legacy(f[0],*row) for f,row in zip(devices,net,strict=True)))
     records('Branch','branches',branches)
     if probes is None:
         for name,group in pads.items():
@@ -270,11 +273,14 @@ class Net:
         assert all(volt[k]==v for k,v in self.keep.items())
         return volt
 
-    def generate(self,path='circuits/id4.h'):
+    def layout(self):
         devices = [(p,d,g,s,w,1) for p,d,g,s,w,_ in self.fets]
-        header,ids,rows = compile_layout(self.nodes,self.pins,devices,[],self.initial(),self.group)
+        return compile_layout(self.nodes,self.pins,devices,[],self.initial(),self.group)
+
+    def generate(self,path='circuits/id4.h'):
+        header,_,rows = self.layout()
         Path(path).write_bytes(header.encode())
-        print(len(rows),len(devices),sum(map(len,rows)),sum(len(row)**2 for row in rows),
+        print(len(rows),len(self.fets),sum(map(len,rows)),sum(len(row)**2 for row in rows),
               Counter(device[-1] for device in self.fets))
 
 

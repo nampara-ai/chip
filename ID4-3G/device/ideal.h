@@ -58,19 +58,12 @@ static inline bool ideal_eval(const IdealMos *m,IdealPins v,IdealPoint *out){
     if(!isfinite(a)||!isfinite(x))return false;
     IdealPoint t={.region=IDEAL_CUTOFF,.swapped=rev,.overdrive=a,.eta=1.};
     if(a>0.){
-        double id;
-        if(x<a){
-            t.region=IDEAL_TRIODE;
-            t.gm=m->k*x;
-            t.gds=m->k*(a-x);
-            id=m->k*x*(a-.5*x);
-            t.eta=1.-x/a;
-        }else{
-            t.region=IDEAL_SATURATION;
-            t.gm=m->k*a;
-            id=.5*m->k*a*a;
-            t.eta=0.;
-        }
+        bool linear=x<a;
+        t.region=linear?IDEAL_TRIODE:IDEAL_SATURATION;
+        t.gm=m->k*(linear?x:a);
+        t.gds=linear?m->k*(a-x):0.;
+        t.eta=linear?1.-x/a:0.;
+        double id=linear?t.gm*(a-.5*x):.5*m->k*a*a;
         id*=rev?-p:p;
         t.dc=(IdealPins){0.,id,-id,0.};
         t.heat=id*(v.d-v.s);
@@ -102,11 +95,8 @@ static inline bool ideal_charge_gradient(const IdealMos *m,IdealPins v,IdealMatr
     double ds=f*((2.*e+6.)*e+2.);
     double sd=f*e*((2.*e+6.)*e+2.);
     double ss=f*((8.*e+9.)*e+3.);
-    IdealPins d={-dd-ds,dd,ds,0.},s={-sd-ss,sd,ss,0.};
-    if(rev){
-        d=(IdealPins){-sd-ss,ss,sd,0.};
-        s=(IdealPins){-dd-ds,ds,dd,0.};
-    }
+    IdealPins d=rev?(IdealPins){-sd-ss,ss,sd,0.}:(IdealPins){-dd-ds,dd,ds,0.};
+    IdealPins s=rev?(IdealPins){-dd-ds,ds,dd,0.}:(IdealPins){-sd-ss,sd,ss,0.};
     IdealPins g={-d.g-s.g,-d.d-s.d,-d.s-s.s,0.};
     *out=(IdealMatrix){g,d,s,{0.,0.,0.,0.}};
     return ideal_pins_finite(g)&&ideal_pins_finite(d)&&ideal_pins_finite(s);

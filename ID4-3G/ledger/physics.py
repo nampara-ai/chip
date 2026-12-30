@@ -161,9 +161,9 @@ class Mos:
         current = p*self.k*channel_current(u, v)
         grad = Pins(self.k*(u-v), self.k*v, -self.k*u)
 
+        t = u+v
+        scale = self.cg*2/15
         def end(a, b):
-            t = a+b
-            scale = self.cg*2/15
             qa = -p*scale*drain_polynomial(a, b)/t**2
             da = scale*gradient_u(a, b)/t**3
             db = scale*gradient_v(a, b)/t**3
@@ -172,7 +172,7 @@ class Mos:
         qd, jd = end(u, v)
         qs, js = end(v, u)
         js = js.flip()
-        qg = p*self.cg*2*(u*u+u*v+v*v)/(3*(u+v))
+        qg = p*self.cg*2*(u*u+u*v+v*v)/(3*t)
         jg = Pins(*(-a-b for a, b in zip(jd, js, strict=True)))
         return Point(region, swapped, m, n/m, self.k*(m-n), self.k*n, current*(d-s),
                      Pins(VSS, current, -current), Pins(qg, qd, qs), grad, (jg, jd, js, ZERO))
@@ -211,6 +211,15 @@ def dimensions(kind, width, length):
             return Q(round(v))
         return v
     return ratio(width,unit),ratio(length,UNIT_L)
+
+
+def transistors(c):
+    if c.diodes or c.inputs[:2] != [c.lo,c.hi]:
+        raise ValueError(c.name)
+    for kind,(d,g,s,b),w,l,_,_ in c.fets:
+        if kind not in ('n','p') or b != (c.lo if kind=='n' else c.hi):
+            raise ValueError((kind,b))
+        yield (1 if kind=='n' else -1),d,g,s,b,*dimensions(kind,w,l)
 
 
 def geometry(p, width_scale=1, length_scale=1, matched=True):
@@ -414,15 +423,13 @@ class Equations:
     branches: tuple
 
     def evaluate(self, potentials, previous=None, dt=DT):
-        if set(potentials) != set(self.labels):
-            raise ValueError(set(potentials).symmetric_difference(self.labels))
+        if delta := set(potentials).symmetric_difference(self.labels):
+            raise ValueError(delta)
         v = (potentials[name] for name in self.labels)
         return assemble(self.devices, self.branches, v, previous, dt)
 
     @classmethod
     def from_circuit(cls, circuit, matched=True, storage=STORAGE):
-        if circuit.diodes or circuit.inputs[:2] != [circuit.lo, circuit.hi]:
-            raise ValueError(circuit.name)
         storage = rational(storage)
         if storage < 0:
             raise ValueError(storage)
@@ -432,11 +439,8 @@ class Equations:
         ground = indices[circuit.lo]
         shunt = [VSS]*ground
         devices = []
-        for kind, (d, g, s, b), w, length, _, _ in circuit.fets:
-            if kind not in ('n', 'p') or b != (circuit.lo if kind == 'n' else circuit.hi):
-                raise ValueError((kind, b))
-            scale, span = dimensions(kind,w,length)
-            model = geometry(1 if kind == 'n' else -1, scale, span, matched)
+        for p,d,g,s,b,scale,span in transistors(circuit):
+            model = geometry(p,scale,span,matched)
             devices.append(Fet(model, *(indices[node] for node in (g, d, s, b))))
             for x in (indices[d], indices[s]):
                 if x < ground:

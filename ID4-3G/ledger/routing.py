@@ -1,6 +1,6 @@
-from blocks.arithmetic import decoder
+from blocks.arithmetic import decoder, _width
 from blocks.core import _pins
-from blocks.datapath import _drivers, _width
+from blocks.datapath import _drivers
 from .network import Circuit
 
 

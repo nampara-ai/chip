@@ -233,11 +233,10 @@ def _ordinary(word):
     return reduce(or_,(i for i in range(word.bit_length()) if word>>i&1),0)
 
 def _table(*widths,limits=None):
-    domains=limits or [1<<(width or 1) for width in widths]
+    domains=limits or [1<<w for w in widths]
     rows=list(product(*map(range,domains)))
     c=BitParallel(len(rows))
-    columns=zip(zip(*rows),widths,strict=True)
-    return c,rows,[c.pack(values,w) if w else c.input(values) for values,w in columns]
+    return c,rows,[c.input(values,w) for values,w in zip(zip(*rows),widths,strict=True)]
 
 def _compare(c,name,outputs,reference):
     columns=list(zip(*reference,strict=True))
@@ -269,7 +268,7 @@ def _decimal_reference(x,y,sub,t):
     return z%10,int(not 0<=z<10)
 
 def _encoders(c,x):
-    return *encoder(c,x),*priority_encoder(c,x)
+    return (*encoder(c,x),*priority_encoder(c,x))
 
 def _encoder_reference(a):
     valid=int(bool(a))
@@ -278,14 +277,14 @@ def _encoder_reference(a):
 def exhaustive():
     checks={}
     for width in (2,3,4):
-        c,rows,inputs=_table(width,width,None,None)
+        c,rows,inputs=_table(width,width,1,1)
         checks[f'binary{width}']=_compare(c,'binary',_binary_outputs(c,*inputs),[_binary_reference(*row,width) for row in rows])
-        c,rows,(a,n,r,m,l)=_table(width,3,None,None,None)
+        c,rows,(a,n,r,m,l)=_table(width,3,1,1,1)
         z,j=rotate_link(c,a,l,n,r)
         checks[f'barrel{width}']=_compare(c,'barrel',[shifter(c,a,n,r,m),rotator(c,a,n,r),z+[j]],[_barrel_reference(*row,width) for row in rows])
     c,rows,(x,)=_table(8)
     checks['encoders']=_compare(c,'encoder',_encoders(c,x),[_encoder_reference(a) for a, in rows])
-    c,rows,(a,b,sub,t)=_table(4,4,None,None,limits=(10,10,2,2))
+    c,rows,(a,b,sub,t)=_table(4,4,1,1,limits=(10,10,2,2))
     z,flags=arithmetic(c,a,b,sub,t)
     carry=c.mux(sub,flags[0],flags[4])
     checks['decimal']=_compare(c,'decimal',bcd_adjust(c,z,carry,sub),[_decimal_reference(*row) for row in rows])
@@ -371,7 +370,8 @@ def cases(factory=Circuit):
     result,flags=arithmetic(c,a,b,sub,ci)
     stored=flag_latches(c,flags,en)
     names=("carry_link","zero","sign","overflow","borrow")
-    _ports(c,dict(result=result,live=flags,**dict(zip(names,stored,strict=True))))
+    _ports(c,dict(result=result,live=flags))
+    for name,pin in zip(names,stored,strict=True):c.output(name,pin)
     state={}
     vectors=[(0,0,0,0),(7,1,0,0),(8,8,0,0),(0,1,1,0),(8,1,1,0),(0,15,1,1),(15,0,0,1),(2,1,1,0),(7,8,1,0),(15,15,1,0)]
     for x,y,s,t in vectors:

@@ -32,6 +32,7 @@ int main(int argc,char **argv){
         {"--pmos",.flag=&pmos},{"--nmos",.flag=&pmos,.clear=true},{"--csv",.text=&path},{0}
     };
     if(!parse_args(argc,argv,options)||(summary&&path))return 64;
+    if(path&&strcmp(path,"-")&&same_file(path,"-"))return 64;
     IdealMos m;
     if(!ideal_mos(&m,pmos?-1:1,pmos?1000.e-9:500.e-9,100.e-9,2.e-9,3.9,pmos?.0225:.045,.35))return 64;
     WireHeader h;

@@ -1,4 +1,4 @@
-from blocks.core import Circuit,_pins,_outputs,_rise as _cycle
+from blocks.core import Circuit,_pins,_outputs,_rise
 from blocks.arithmetic import decoder,priority_encoder,_reduce,_ports,_steps
 
 
@@ -146,10 +146,10 @@ def _instruction(factory=Circuit):
     op=instruction_register(c,c.input('d',4),*_pins(c,'clk load rst'))
     c.output('ir',op)
     c.output('select',instruction_decoder(c,op,c.input('en')))
-    _cycle(c,dict(rst=1,en=1,load=1,d=15),dict(ir=0,select=1))
+    _rise(c,dict(rst=1,en=1,load=1,d=15),dict(ir=0,select=1))
     for value in range(16):
-        _cycle(c,dict(rst=0,d=value),dict(ir=value,select=1<<value))
-    _cycle(c,dict(d=3,load=0),dict(ir=15,select=32768))
+        _rise(c,dict(rst=0,d=value),dict(ir=value,select=1<<value))
+    _rise(c,dict(d=3,load=0),dict(ir=15,select=32768))
     c.test(dict(en=0),dict(ir=15,select=0))
     return c
 
@@ -161,12 +161,12 @@ def _microcode(factory=Circuit):
     word=microcode_rom(c,pc,words,6)
     control=control_gates(c,word,*_pins(c,'phase en inhibit'))
     _ports(c,dict(pc=pc,word=word,control=control))
-    _cycle(c,dict(rst=1,run=1,phase=1,en=1),dict(pc=0,word=1,control=1))
+    _rise(c,dict(rst=1,run=1,phase=1,en=1),dict(pc=0,word=1,control=1))
     for i in range(1,9):
         addr=i%8
-        _cycle(c,dict(rst=0),dict(pc=addr,word=words[addr],control=words[addr]))
-    _cycle(c,dict(jump=1,target=5),dict(pc=5,word=36,control=36))
-    _cycle(c,dict(jump=0,run=0,target=1),dict(pc=5,word=36,control=36))
+        _rise(c,dict(rst=0),dict(pc=addr,word=words[addr],control=words[addr]))
+    _rise(c,dict(jump=1,target=5),dict(pc=5,word=36,control=36))
+    _rise(c,dict(jump=0,run=0,target=1),dict(pc=5,word=36,control=36))
     for phase,en,stop in [(1,1,1),(0,1,0),(1,0,0),(1,1,0)]:
         c.test(dict(phase=phase,en=en,inhibit=stop),dict(pc=5,word=36,control=36 if phase and en and not stop else 0))
     return c
@@ -175,11 +175,11 @@ def _microcode(factory=Circuit):
 def _sequencer(factory=Circuit):
     c=factory('timing_sequencer')
     c.output('step',timing_sequencer(c,*_pins(c,'clk run rst')))
-    _cycle(c,dict(rst=1),dict(step=1))
+    _rise(c,dict(rst=1),dict(step=1))
     q=1
     for run in [1,1,1,0,1,1,0,1]:
         if run:q=((q<<1)|(q>>3))&15
-        _cycle(c,dict(run=run,rst=0),dict(step=q))
+        _rise(c,dict(run=run,rst=0),dict(step=q))
     return c
 
 
@@ -218,9 +218,9 @@ def _reset(factory=Circuit):
     c.output('rst',reset_synchronizer(c,*_pins(c,'async clk')))
     c.test({'async':1},dict(rst=1))
     for _ in range(2):
-        _cycle(c,{'async':0},dict(rst=1))
-        _cycle(c,{},dict(rst=0))
-        _cycle(c,{},dict(rst=0))
+        _rise(c,{'async':0},dict(rst=1))
+        _rise(c,{},dict(rst=0))
+        _rise(c,{},dict(rst=0))
         c.test({'async':1},dict(rst=1))
         c.test({'async':0},dict(rst=1))
     return c
@@ -232,7 +232,7 @@ def _ripple(factory=Circuit):
     c.output('count',counter(c,*_pins(c,'clk rst')))
     c.test(dict(rst=1),dict(count=0))
     for i in range(1,20):
-        _cycle(c,dict(rst=0),dict(count=i%16),7500)
+        _rise(c,dict(rst=0),dict(count=i%16),7500)
     c.test(dict(rst=1),dict(count=0))
     return c
 
@@ -240,12 +240,12 @@ def _ripple(factory=Circuit):
 def _prescaler(factory=Circuit):
     c=factory('prescaler')
     _outputs(c,'count tick',prescaler(c,*_pins(c,'clk run rst'),5))
-    _cycle(c,dict(rst=1),dict(count=0,tick=0))
+    _rise(c,dict(rst=1),dict(count=0,tick=0))
     q=0
     for run in (1,1,0,1,1,1,1,1,1,1,1,1):
         t=int(run and q==4)
         q=(q+run)%5
-        _cycle(c,dict(rst=0,run=run),dict(count=q,tick=t))
+        _rise(c,dict(rst=0,run=run),dict(count=q,tick=t))
     return c
 
 
@@ -253,13 +253,13 @@ def _timer(factory=Circuit):
     c=factory('timer')
     preset=c.input('preset',4)
     _outputs(c,'count tick',timer(c,c.input('clk'),preset,*_pins(c,'load run periodic rst')))
-    _cycle(c,dict(rst=1),dict(count=0,tick=0))
+    _rise(c,dict(rst=1),dict(count=0,tick=0))
     q=0
     for n,load,run,repeat in [(3,1,1,0),(3,0,1,0),(3,0,0,0),(3,0,1,0),(3,0,1,0),(3,0,1,0),
                               (2,1,1,1),(2,0,1,1),(2,0,1,1),(2,0,1,1),(2,0,1,1),(4,1,1,0),(3,0,1,0),(0,1,0,0)]:
         t=int(q==1 and run and not load)
         q=n if load or (t and repeat) else max(q-run,0)
-        _cycle(c,dict(preset=n,load=load,run=run,periodic=repeat,rst=0),dict(count=q,tick=t))
+        _rise(c,dict(preset=n,load=load,run=run,periodic=repeat,rst=0),dict(count=q,tick=t))
     return c
 
 

@@ -4,7 +4,7 @@
 
 static Circuit a;
 static unsigned ramp[NC];
-static double begin[NC],target[NC],previous[NC];
+static double begin[NC],target[NC];
 
 static void trace_header(void){
     fputs("step,time_s,vdd_A,heat_W,kcl_A,gauss_C",stdout);
@@ -20,14 +20,11 @@ static void trace_row(uint64_t step){
 
 int main(int argc,char **argv){
     bool trace=false,matched=true,quiet=false;
-    for(int i=1;i<argc;i++){
-        if(!strcmp(argv[i],"--trace"))trace=true;
-        else if(!strcmp(argv[i],"--nominal"))matched=false;
-        else if(!strcmp(argv[i],"--matched"))matched=true;
-        else if(!strcmp(argv[i],"--summary-only"))quiet=true;
-        else return 64;
-    }
-    if(trace&&quiet)return 64;
+    const Option options[]={
+        {"--trace",.flag=&trace},{"--summary-only",.flag=&quiet},
+        {"--nominal",.flag=&matched,.clear=true},{"--matched",.flag=&matched},{0}
+    };
+    if(!parse_args(argc,argv,options)||(trace&&quiet))return 64;
     if(!setup(&a,.1,matched)||!assemble_id4(&a,0.))return 1;
     if(trace)trace_header();
     memcpy(begin,a.v,sizeof begin);
@@ -38,6 +35,7 @@ int main(int argc,char **argv){
     int status;
     char token[32];
     while((status=scanf("%31s",token))==1){
+        if(strlen(token)==31)return 2;
         if(!cycles_arg(token,&ticks)||ticks>UINT64_MAX-total)return 2;
         for(int i=VDD+1;i<NC;i++){
             double x;
@@ -55,7 +53,6 @@ int main(int argc,char **argv){
             }
             total++;
             if(CLOCK_PIN)a.v[CLOCK_PIN]=locked_core(phase_at(total));
-            memcpy(previous,a.q0,sizeof previous);
             if(!id4_solve(&a,3.)){
                 fprintf(stderr,"tick=%" PRIu64 " node=%s v=%.17g residual=%.17g",total,labels[a.worst],a.v[a.worst],a.kcl);
                 return 4;
@@ -64,9 +61,7 @@ int main(int argc,char **argv){
                 fprintf(stderr,"overlap=%d tick=%" PRIu64,i,total);
                 return 5;
             }
-            double input=0.,dq=0.;
-            for(int i=VDD+1;i<NC;i++)input+=a.v[i]*a.r[i];
-            for(int i=0;i<NC;i++)dq+=a.v[i]*(a.q[i]-previous[i]);
+            double input=a.input,dq=a.work;
             double error=(input+a.r[VDD]-a.heat)/3.-dq;
             balance+=error;
             peak_error=fmax(peak_error,fabs(error));

@@ -1,21 +1,17 @@
 from tests.id4 import parse
-from pathlib import Path
-import subprocess,tempfile
+import subprocess
 
 
 def main():
     if not __debug__:raise RuntimeError('assertions disabled')
-    with tempfile.TemporaryDirectory() as tmp:
-        path=Path(tmp)/'test.rom'
-        image=bytes.fromhex('9F C0 90 B0')
-        path.write_bytes(image)
-        for mode in ('--matched','--nominal'):
-            args=['--rom',path,'--cycles','4',mode]
-            first=subprocess.run(['build/cpu_mna',*args],capture_output=True,check=True)
-            second=subprocess.run(['build/cpu_parallel',*args],capture_output=True,check=True)
-            parse(first.stderr,image,4)
-            assert first.stderr==second.stderr and first.stdout==second.stdout
-            print(mode,len(first.stdout),flush=True)
+    image=bytes.fromhex('9F C0 90 B0')
+    for mode in ('--matched','--nominal'):
+        args=['--rom','-','--cycles','4',mode]
+        first,second=(subprocess.run(['build/'+exe,*args],input=image,capture_output=True,check=True)
+                      for exe in ('cpu_mna','cpu_parallel'))
+        parse(first.stderr,image,4)
+        assert first.stderr==second.stderr and first.stdout==second.stdout
+        print(mode,len(first.stdout),flush=True)
 
 
 if __name__=='__main__':main()

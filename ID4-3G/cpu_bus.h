@@ -14,28 +14,21 @@ typedef struct {uint8_t image[256],seen[256],from,to;} Rom;
 
 #define CPU_CYCLE_LIMIT ((UINT64_MAX-1000)/1000)
 static inline bool cycles_arg(const char *text,uint64_t *n){
-    uint64_t k;
-    if(!unsigned_arg(text,&k)||!k||k>CPU_CYCLE_LIMIT)return false;
-    *n=k;
-    return true;
+    return count_arg(text,n,CPU_CYCLE_LIMIT);
 }
 static inline bool load_rom(Rom *rom,const char *path){
     FILE *f=!strcmp(path,"-")?stdin:fopen(path,"rb");
     if(!f)return false;
     memset(rom,0,sizeof *rom);
     size_t n=fread(rom->image,1,256,f);
-    int tail=fgetc(f);
-    bool ok=n>0&&tail==EOF&&!ferror(f);
+    bool ok=n>0&&fgetc(f)==EOF&&!ferror(f);
     if(f!=stdin&&fclose(f))ok=false;
     return ok;
 }
 static inline WireHeader bus_header(uint64_t cycles){
     return (WireHeader){WIRE_PROTO_MAGIC,WIRE_PROTO_VERSION,CPU_FLAG,0,1000,cycles*1000+FETCH_TICK,3e9,1./3e12};
 }
-static inline void bus_order(CpuBusSample *b){
-    if(wire_little())return;
-    for(size_t i=0;i<sizeof *b;i+=8)wire_reverse((unsigned char *)b+i,8);
-}
+static inline void bus_order(CpuBusSample *b){wire_order(b,sizeof *b/8,8);}
 static inline int phase_at(uint64_t step){
     return (int)((step%1000+1000-RISE_TICK)%1000);
 }

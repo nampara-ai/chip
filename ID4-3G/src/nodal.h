@@ -10,9 +10,7 @@ typedef struct {int i,j,k; double g,c;} Branch;
 typedef struct {int p,w,d,g,s,dg,ds,gs;} Device;
 #include V7_LAYOUT
 #else
-typedef struct {int16_t p,w,d,g,s,dg,ds,gs;} Device;
 #include "../circuits/id4.h"
-_Static_assert(NC<=INT16_MAX && NZ<=INT16_MAX && ND<=INT16_MAX,"ID4 index overflow");
 #endif
 
 typedef struct {
@@ -26,12 +24,26 @@ typedef struct {
     double d[NC],u[NZ+1],l[NZ+1];
     int worst;
     Bias stamp[NF?NF:1];
+    struct {int dg,ds,gs;} link[NF?NF:1];
     IdealMos models[ND?ND:1];
-    double kcl,gauss,heat,peak,peak_q;
+    double kcl,gauss,heat,peak,peak_q,input,work;
     uint64_t solves,updates;
 } Circuit;
 
+static int slot(int i,int j){
+    if(i==j||i>=NN||j>=NN)return NZ;
+    if(j<i)return slot(j,i);
+    for(int k=head[i];k<head[i+1];k++)if(col[k]==j)return k;
+    return -1;
+}
+
 static bool setup(Circuit *a,double cap,int matched){
+    if(!isfinite(cap)||cap<0.||head[0]!=0||head[NN]!=NZ)return false;
+    for(int i=0;i<NN;i++){
+        if(head[i+1]<head[i]||head[i+1]>NZ)return false;
+        for(int j=head[i];j<head[i+1];j++)
+            if(col[j]>=NN||col[j]<=(j==head[i]?i:col[j-1]))return false;
+    }
     memset(a,0,sizeof *a);
     for(int j=0;j<ND;j++){
         Geometry g=geometry[j];
@@ -40,21 +52,32 @@ static bool setup(Circuit *a,double cap,int matched){
         if(!ideal_mos(&a->models[j],g.p,g.width*width*1.e-9,g.length*100.e-9,2.e-9,3.9,mu,.35))return false;
     }
     for(int j=0;j<NF;j++){
-        const Device *e=net+j;
-        if(e->w>=ND||e->w<0||geometry[e->w].p!=e->p)return false;
-        double units=geometry[e->w].width;
+        int w=net[j].w,d=net[j].d,g=net[j].g,s=net[j].s;
+        if(w<0||w>=ND||d<0||d>=NC||g<0||g>=NC||s<0||s>=NC)return false;
+#ifndef V7_COMPACT_LAYOUT
+        if(net[j].p!=geometry[w].p)return false;
+#endif
+        a->link[j].dg=slot(d,g);
+        a->link[j].ds=slot(d,s);
+        a->link[j].gs=slot(g,s);
+        if(a->link[j].dg<0||a->link[j].ds<0||a->link[j].gs<0)return false;
         a->stamp[j].x=NAN;
-        if(e->d<NN)a->load[e->d]+=cap*units;
-        if(e->s<NN)a->load[e->s]+=cap*units;
+        if(d<NN)a->load[d]+=cap*geometry[w].width;
+        if(s<NN)a->load[s]+=cap*geometry[w].width;
     }
-    memcpy(a->v,initial,sizeof a->v);
+    for(int i=0;i<NR;i++){
+        Branch b=branches[i];
+        if(b.i<0||b.i>=NC||b.j<0||b.j>=NC||b.k<0||b.k!=slot(b.i,b.j))return false;
+    }
+    for(int i=0;i<NC;i++)a->v[i]=initial[i];
     return true;
 }
 
-static bool update(Bias *b,const Device *f,const Circuit *a){
-    double x=a->v[f->d],y=a->v[f->g],z=a->v[f->s];
+static bool update(Circuit *a,int j){
+    Bias *b=a->stamp+j;
+    double x=a->v[net[j].d],y=a->v[net[j].g],z=a->v[net[j].s];
     if(b->x==x&&b->y==y&&b->z==z)return true;
-    const IdealMos *m=&a->models[f->w];
+    const IdealMos *m=&a->models[net[j].w];
     IdealPins in={y,x,z,0.};
     IdealPoint t;
     IdealMatrix c={0};
@@ -84,21 +107,20 @@ static bool assemble_id4(Circuit *a,double h){
 #ifdef _OPENMP
 #pragma omp parallel for schedule(static) reduction(|:failed) num_threads(4)
 #endif
-    for(int j=0;j<NF;j++)failed|=!update(&a->stamp[j],&net[j],a);
+    for(int j=0;j<NF;j++)failed|=!update(a,j);
     if(failed)return false;
     for(int j=0;j<NF;j++){
-        const Device *e=net+j;
         const Bias *b=a->stamp+j;
-        int d=e->d,g=e->g,s=e->s;
+        int d=net[j].d,g=net[j].g,s=net[j].s;
         a->r[d]+=b->id;a->r[s]-=b->id;
         a->q[d]+=b->qd;a->q[g]+=b->qg;a->q[s]+=b->qs;
         heat+=b->w;
         a->d[d]+=b->idd+h*b->qdd;
         a->d[g]+=h*b->qgg;
         a->d[s]+=h*b->qss-b->ids;
-        cross(a,d,g,e->dg,b->idg+h*b->qdg,h*b->qgd);
-        cross(a,d,s,e->ds,b->ids+h*b->qds,h*b->qsd-b->idd);
-        cross(a,g,s,e->gs,h*b->qgs,h*b->qsg-b->idg);
+        cross(a,d,g,a->link[j].dg,b->idg+h*b->qdg,h*b->qgd);
+        cross(a,d,s,a->link[j].ds,b->ids+h*b->qds,h*b->qsd-b->idd);
+        cross(a,g,s,a->link[j].gs,h*b->qgs,h*b->qsg-b->idg);
     }
     for(int j=0;j<NR;j++){
         const Branch *b=branches+j;
@@ -165,7 +187,13 @@ static bool id4_solve(Circuit *a,double h){
         if(a->kcl<=5.e-10){
             a->peak=fmax(a->peak,a->kcl);
             a->peak_q=fmax(a->peak_q,a->gauss);
-            memcpy(a->q0,a->q,sizeof a->q);
+            a->input=a->work=0.;
+            for(int i=0;i<NC;i++){
+                if(i>VDD)a->input+=a->v[i]*a->r[i];
+                a->work+=a->v[i]*(a->q[i]-a->q0[i]);
+                a->q0[i]=a->q[i];
+            }
+            if(!isfinite(a->work)||!isfinite(a->input))return false;
             a->updates++;
             return true;
         }

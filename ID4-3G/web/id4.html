@@ -116,22 +116,22 @@ const ops='NOP ADD SUB AND OR XOR NOT SHL SHR LDI MOV LD ST JZ JC JMP'.split(' '
 const names=['PC','R0','R1','R2','R3','Byte']
 const units=['VDD energy','Heat','Data ready','Peak KCL','Charge error','Input energy']
 const flags=f=>[0,1,2,3].map(i=>f>>i&1).join('')
-const entries=(id,titles)=>titles.map(name=>{
-    const d=document.createElement('div')
-    const dt=document.createElement('dt'),v=document.createElement('dd')
-    dt.textContent=name
-    d.append(dt,v)
-    $(id).append(d)
-    return v
+function append(parent,tag,text=''){
+    const node=document.createElement(tag)
+    node.textContent=text
+    parent.append(node)
+    return node
+}
+const entries=(id,titles)=>titles.map(title=>{
+    const cell=append($(id),'div')
+    append(cell,'dt',title)
+    return append(cell,'dd')
 })
 const registers=entries('registers',names),meters=entries('energy',units)
 const memory=Array.from({length:16},(_,i)=>{
-    const cell=document.createElement('span'),addr=document.createElement('small')
-    addr.textContent=hex(i)
-    const val=document.createTextNode('0')
-    cell.append(addr,val)
-    $('ram').append(cell)
-    return val
+    const cell=append($('ram'),'span')
+    append(cell,'small',hex(i))
+    return cell.appendChild(document.createTextNode('0'))
 })
 let wasm,labels,signature='',busy=false,halt=false,samples=null,sampled='',total=0
 function status(msg,reason=''){
@@ -197,9 +197,7 @@ function refresh(){
     const values=[m[0].toFixed(2),m[2].toFixed(2),m[5].toFixed(2),(m[7]*1e12).toFixed(3),m[8].toExponential(1),m[1].toFixed(2)]
     meters.forEach((v,i)=>{
         v.textContent=total?values[i]:'··'
-        const sub=document.createElement('small')
-        sub.textContent=' '+['fJ','fJ','ps','pA','C','fJ'][i]
-        v.append(sub)
+        append(v,'small',' '+['fJ','fJ','ps','pA','C','fJ'][i])
     })
     if(total){
         const row=$('log').insertRow(0)
@@ -302,11 +300,14 @@ async function init(){
         if(!file)return
         $('file').value=''
         if(file.size<1||file.size>256)return status('Invalid ROM','Select a binary file of 1 to 256 bytes.')
+        controls(true)
+        $('run').disabled=true
         try{
             $('rom').value=Array.from(new Uint8Array(await file.arrayBuffer()),v=>hex(v,2)).join(' ')
             $('examples').selectedIndex=examples.length
             clear()
         }catch(e){status('Invalid ROM',e.message)}
+        finally{controls(false)}
     }
     $('model').onchange=clear
     $('reset').onclick=clear

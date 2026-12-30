@@ -75,7 +75,8 @@ class _Proof(Circuit):
         return [self.input(k,width) for k in names.split()]
 
     def __getitem__(self,pins):
-        if isinstance(pins,str):return self.old[pins] if pins in self.old else self.driven[pins]
+        if isinstance(pins,str):
+            return self.old[pins] if pins in self.old else self.driven[pins]
         return [self[p] for p in pins]
 
     def table(self,width,fn,*pins):
@@ -153,13 +154,13 @@ class _Proof(Circuit):
                     variables=self.b.variables,bdd_nodes=len(self.b.nodes))
 
 
-def _proof(name,signals,width=None):
+def _fixture(name,signals,width=None):
     c=_Proof(name)
     return c,c.b,*c.inputs_named(signals,width)
 
 
 def _gates():
-    c,b,a,y,x,bias=_proof('gates','a b x bias')
+    c,b,a,y,x,bias=_fixture('gates','a b x bias')
     def truth(i,j,k):
         values=(not i,not(i&j),not(i|j),i&j,i|j,i^j,i==j,not((i&j)|k),not((i|j)&k))
         return sum(int(v)<<idx for idx,v in enumerate(values))
@@ -173,7 +174,7 @@ def _gates():
         c.check(wire,b.ite(sense,c[a],c[bias]))
     yield c.finish()
 
-    c,b,s,r,enable,write,clear=_proof('latches','set reset enable write clear')
+    c,b,s,r,enable,write,clear=_fixture('latches','set reset enable write clear')
     data=c.input('data',5)
     old=b.var()
     q=b.both(b.neg(c[r]),b.either(c[s],old))
@@ -187,7 +188,7 @@ def _gates():
             [b.ite(c[clear],0,b.ite(c[write],v,b.var())) for v in c[data]])
     yield c.finish()
 
-    c,b,clk,j,k,t,rst,d=_proof('edge_triggered','clk j k t reset data')
+    c,b,clk,j,k,t,rst,d=_fixture('edge_triggered','clk j k t reset data')
     jk=logic.jk(c,j,k,clk,rst)
     toggle=logic.toggle(c,t,clk,rst)
     shift=logic.shift_register(c,t,clk,rst)
@@ -201,7 +202,7 @@ def _gates():
 
 
 def _routing():
-    c,b,index=_proof('routing','index',3)
+    c,b,index=_fixture('routing','index',3)
     enable=c.input('enable')
     data=c.input('data',8)
     c.check(ar.multiplexer(c,data,index),c.table(1,rshift,data,index)[0])
@@ -217,7 +218,7 @@ def _routing():
             c.table(3,lambda x,y:(x<y)+2*(x==y)+4*(x>y),data[:4],data[4:]))
     yield c.finish()
 
-    c,b,cmd=_proof('interconnect','control',5)
+    c,b,cmd=_fixture('interconnect','control',5)
     data=c.inputs_named('d0 d1 d2 d3',4)
     addr=c.inputs_named('a0 a1',8)
     p,q=routing.control_lines(c,cmd)
@@ -228,7 +229,7 @@ def _routing():
 
 
 def _arithmetic():
-    c,_,sub,k=_proof('arithmetic','sub carry')
+    c,_,sub,k=_fixture('arithmetic','sub carry')
     x,y=c.inputs_named('x y',4)
     c.check(ar.half_adder(c,x[0],y[0]),c.table(2,add,x[0],y[0]))
     c.check(ar.full_adder(c,x[0],y[0],k),c.table(2,lambda x,y,k:x+y+k,x[0],y[0],k))
@@ -248,7 +249,7 @@ def _arithmetic():
     c.check(ar.arithmetic(c,x,y,sub,k),[value[:4],value[4:]])
     yield c.finish()
 
-    c,_,right,sign,link=_proof('barrel','right signed link')
+    c,_,right,sign,link=_fixture('barrel','right signed link')
     n=c.input('amount',3)
     data=c.input('data',4)
     def rotate(v,a,r,width):
@@ -260,7 +261,7 @@ def _arithmetic():
     c.check(ar.rotate_link(c,data,link,n,right),[out[:4],out[4]])
     yield c.finish()
 
-    c,_,sub,k=_proof('bcd_adjust','sub carry')
+    c,_,sub,k=_fixture('bcd_adjust','sub carry')
     digit=c.input('digit',4)
     def decimal(v,carry,sub=0):
         change=carry or (not sub and v>=10)
@@ -273,7 +274,7 @@ def _arithmetic():
 
 
 def _datapath():
-    c,b,clk,rst,load,store,wb,bypass=_proof('alu_feedback','clk reset load store writeback bypass')
+    c,b,clk,rst,load,store,wb,bypass=_fixture('alu_feedback','clk reset load store writeback bypass')
     data=c.input('data',4)
     q,temp,operand,result,carry=dp.alu_path(c,data,load,store,wb,bypass,clk,rst)
     rhs=_when(b,c[bypass],c[data],c[temp])
@@ -283,7 +284,7 @@ def _datapath():
     c.load(temp,rst,c[store],c[data])
     yield c.finish(clk)
 
-    c,b,clk,rst,write=_proof('register_file','clk reset write')
+    c,b,clk,rst,write=_fixture('register_file','clk reset write')
     dest,source,index=c.inputs_named('destination source index',2)
     data=c.input('data',4)
     reads=dp.register_file(c,data,dest,source,index,write,clk,rst)
@@ -294,7 +295,7 @@ def _datapath():
         c.load(word,rst,load,c[data])
     yield c.finish(clk)
 
-    c,b,clk,rst,read,write,address,bank,page=_proof('memory_registers','clk reset read write address bank page')
+    c,b,clk,rst,read,write,address,bank,page=_fixture('memory_registers','clk reset read write address bank page')
     data,bus=c.inputs_named('data bus',4)
     mdr=dp.memory_data_register(c,bus,data,read,write,clk,rst)
     c.update(mdr,_when(b,b.neg(c[rst]),_when(b,c[read],c[data],_when(b,c[write],c[bus],c[mdr]))))
@@ -303,7 +304,7 @@ def _datapath():
         c.load(pins,rst,c[load],c[bus][:len(pins)])
     yield c.finish(clk)
 
-    c,b,clk,rst,run,invert,branch,skip=_proof('program_flow','clk reset run invert branch skip')
+    c,b,clk,rst,run,invert,branch,skip=_fixture('program_flow','clk reset run invert branch skip')
     cond,flags=c.input('condition',3),c.input('flags',5)
     def evaluate(f,i,inv,j,s):
         z,cy,n,v,borrow=_word(f,5)
@@ -324,7 +325,7 @@ def _datapath():
     c.load(pc,rst,c[run],_when(b,take,dest,nxt[:6]))
     yield c.finish(clk)
 
-    c,b,clk,rst,push,pop=_proof('call_stack','clk reset push pop')
+    c,b,clk,rst,push,pop=_fixture('call_stack','clk reset push pop')
     address=c.input('address',6)
     pointer,top,empty,full,read=dp.call_stack(c,address,push,pop,clk,rst)
     words=[list(c.stages)[i:i+6] for i in range(2,20,6)]
@@ -343,14 +344,14 @@ def _datapath():
 
 
 def _control():
-    c,_,clk,rst,load,enable=_proof('instruction_decode','clk reset load enable')
+    c,_,clk,rst,load,enable=_fixture('instruction_decode','clk reset load enable')
     data=c.input('data',8)
     ir=ctl.instruction_register(c,data,clk,load,rst)
     c.load(ir,rst,c[load],c[data])
     c.check(ctl.instruction_decoder(c,ir[4:],enable),c.table(16,lambda v,e:e<<v,ir[4:],enable))
     yield c.finish(clk)
 
-    c,b,clk,rst,run,jump,phase,en,stop=_proof('microprogram','clk reset run jump phase enable inhibit')
+    c,b,clk,rst,run,jump,phase,en,stop=_fixture('microprogram','clk reset run jump phase enable inhibit')
     target=c.input('target',3)
     pc=ctl.microprogram_counter(c,target,clk,run,jump,rst)
     c.update(pc,c.table(3,lambda x,t,r,j,s:0 if s else t if j else x+r,pc,target,run,jump,rst))
@@ -363,7 +364,7 @@ def _control():
     c.update(seq,c.table(4,lambda x,r,s:1 if s else (x<<1)|(x>>3) if r else x,seq,run,rst))
     yield c.finish(clk)
 
-    c,b,enable,clk=_proof('interrupt','enable clk')
+    c,b,enable,clk=_fixture('interrupt','enable clk')
     requests,mask=c.inputs_named('requests enables',4)
     def irq(requests,mask,en):
         active=requests&mask if en else 0
@@ -376,7 +377,7 @@ def _control():
         c.check(ctl.clock_distribution(c,p),[x]*4)
     yield c.finish()
 
-    c,_,clk,rst,load,run,periodic=_proof('timer','clk reset load run periodic')
+    c,_,clk,rst,load,run,periodic=_fixture('timer','clk reset load run periodic')
     preset=c.input('preset',4)
     q,tick=ctl.prescaler(c,clk,run,rst,5)
     def divide(q,r,s):
@@ -395,7 +396,7 @@ def _control():
 
 
 def _asynchronous():
-    c,b,clk,rst=_proof('reset_synchronizer','clk reset')
+    c,b,clk,rst=_fixture('reset_synchronizer','clk reset')
     synced=ctl.reset_synchronizer(c,rst,clk)
     old=_when(b,b.neg(c[rst]),[b.var(),b.var()])
     new=_when(b,b.neg(c[rst]),[1,old[0]])
@@ -409,7 +410,7 @@ def _asynchronous():
         c.prove({clk:high},held,expect)
     yield c.result()
 
-    c,b,clk,rst=_proof('ripple_counter','clk reset')
+    c,b,clk,rst=_fixture('ripple_counter','clk reset')
     count=ctl.ripple_counter(c,clk,rst)
     old=[b.var() for _ in count]
     value=_table(b,len(count),lambda x,k,r:0 if r else x+k,old,c[clk],c[rst])
@@ -423,7 +424,7 @@ def _asynchronous():
         edge=b.neg(v)
     yield c.finish()
 
-    c,b,clk,rst=_proof('falling_toggle','clk reset')
+    c,b,clk,rst=_fixture('falling_toggle','clk reset')
     count=timing.ripple_counter(c,clk,rst)
     old=[b.var() for _ in count]
     for high in (0,1):
@@ -445,7 +446,7 @@ def _asynchronous():
 
 
 def _memory():
-    c,b,address=_proof('scratchpad','address',4)
+    c,b,address=_fixture('scratchpad','address',4)
     pre,wr=c.inputs_named('precharge write')
     data=c.input('data',4)
     select=c.inv(pre)
@@ -502,13 +503,13 @@ def _pc_oracle(b,pc,op,imm,status):
 
 
 def _v7():
-    c,b,op,x,y,imm,mem,status=_proof('id4_alu_pc','opcode a b imm mem flags',4)
+    c,b,op,x,y,imm,mem,status=_fixture('id4_alu_pc','opcode a b imm mem flags',4)
     pc=c.input('pc',8)
     c.check(id4_alu(c,op,x,y,imm,mem,status),_alu_oracle(b,*c[[op,x,y,imm,mem,status]]))
     c.check(id4_pc(c,pc,op,imm,status),_pc_oracle(b,*c[[pc,op,imm,status]]))
     yield c.finish()
 
-    c,b,instruction=_proof('id4_execute','instruction',8)
+    c,b,instruction=_fixture('id4_execute','instruction',8)
     flags,pc,memory_read=c.input('flags',4),c.input('pc',8),c.input('memory_read',4)
     regs=c.inputs_named('r0 r1 r2 r3',4)
     outputs=id4_execute(c,instruction,regs,memory_read,flags,pc)

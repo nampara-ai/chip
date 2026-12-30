@@ -12,7 +12,7 @@ def run(image,cycles,*args,root=Path('build'),log=None):
         feeder=subprocess.Popen([root/'cpu_feeder',image,str(cycles)],stdin=rd,stdout=subprocess.PIPE)
         rd.close()
         try:
-            with subprocess.Popen([root/'cpu_mna','--pipe',*args],stdin=feeder.stdout,stdout=wr,stderr=log) as engine:
+            with feeder.stdout,subprocess.Popen([root/'cpu_mna','--pipe',*args],stdin=feeder.stdout,stdout=wr,stderr=log) as engine:
                 wr.close()
                 feeder.stdout.close()
                 return engine.wait() or feeder.wait()

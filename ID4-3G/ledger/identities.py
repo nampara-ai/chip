@@ -1,5 +1,6 @@
 import json
-from itertools import product
+from itertools import product, repeat
+from math import prod
 from fractions import Fraction as Q
 from .physics import (PS, NM, DT, PERIOD, TICKS, FULL_RAMP, SLEW, CORE, MEMORY_6, MEMORY_4_5,
                       LINK, CORE_HZ, VDD, VSS, VM, LOW, HIGH, CUTOFF, TRIODE, SATURATION,
@@ -34,17 +35,15 @@ class Polynomial:
         return Polynomial.of(other)+(-self)
 
     def __mul__(self, other):
-        return Polynomial((k+l, v*w) for k,v in self.terms.items() for l,w in Polynomial.of(other).terms.items())
+        pairs = product(self.terms.items(), Polynomial.of(other).terms.items())
+        return Polynomial((k+l, v*w) for (k,v),(l,w) in pairs)
 
     __rmul__ = __mul__
 
     def __pow__(self, n):
         if type(n) is not int or n<0:
             raise ValueError(n)
-        result = Polynomial.of(1)
-        for _ in range(n):
-            result = result*self
-        return result
+        return prod(repeat(self,n), start=Polynomial.of(1))
 
     def diff(self, name):
         return Polynomial((k.replace(name, '', 1), k.count(name)*v) for k,v in self.terms.items())

@@ -1,5 +1,4 @@
-import io,json,random,tempfile
-from contextlib import redirect_stdout
+import json,random
 from itertools import islice,product
 from pathlib import Path
 from tools.id4 import Net
@@ -209,10 +208,7 @@ def concrete(w):
 
 
 def header_match(net):
-    with tempfile.TemporaryDirectory() as d,redirect_stdout(io.StringIO()):
-        header=Path(d)/'id4.h'
-        net.generate(header)
-        return header.read_bytes()==Path('circuits/id4.h').read_bytes()
+    return net.layout()[0].encode()==Path('circuits/id4.h').read_bytes()
 
 
 def verify():

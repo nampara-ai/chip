@@ -50,22 +50,17 @@ static bool integrate(const CpuBusSample *b,double h){
     a->v[CLKB]=1.-b->clock;
     a->v[RESET]=b->reset;
     memcpy(a->v+I0,b->instr,sizeof b->instr);
-    double old[NC];
-    memcpy(old,a->q0,sizeof old);
     if(!id4_solve(a,h))return false;
-    double supply=a->r[VDD],external=0.,dq=0.;
     for(int j=0;j<NC;j++){
         double v=a->v[j];
-        if(j>=CLK)external+=v*a->r[j];
-        dq+=v*(a->q0[j]-old[j]);
         cpu.lo=fmin(cpu.lo,v);
         cpu.hi=fmax(cpu.hi,v);
     }
-    cpu.supply+=supply/h;
-    cpu.external+=external/h;
+    cpu.supply+=a->r[VDD]/h;
+    cpu.external+=a->input/h;
     cpu.heat+=a->heat/h;
-    cpu.dq+=dq;
-    cpu.error+=(supply+external-a->heat)/h-dq;
+    cpu.dq+=a->work;
+    cpu.error+=(a->r[VDD]+a->input-a->heat)/h-a->work;
     return true;
 }
 static int advance_at(const CpuBusSample *b,int phase,int scale){
@@ -98,17 +93,6 @@ static int advance(const CpuBusSample *b){
 }
 
 #ifndef ID4_WEB
-#if defined(__unix__) || defined(__APPLE__)
-#include <sys/stat.h>
-static bool same_file(const char *out,const char *in){
-    struct stat x,y;
-    if(!strcmp(out,"-"))return !strcmp(in,"-");
-    return !stat(out,&x)&&!(!strcmp(in,"-")?fstat(0,&y):stat(in,&y))&&
-           x.st_dev==y.st_dev&&x.st_ino==y.st_ino;
-}
-#else
-static bool same_file(const char *out,const char *in){return !strcmp(out,in);}
-#endif
 static FILE *csv;
 static void ports(bool names){
     const int *const groups[]={pin_instr,pin_pc,pin_r,pin_flags,pin_a,pin_b,pin_wb,pin_ram};
@@ -144,9 +128,9 @@ int main(int argc,char **argv){
         {"--rom",.text=&image},{"--csv",.text=&path},
         {"--cycles",.count=&cycles,.limit=CPU_CYCLE_LIMIT},{"--storage-ff",.unit=&cap},{0}
     };
-    if(!parse_args(argc,argv,options))return 64;
-    if((pipe&&(image||cycles||(!summary&&(!path||!strcmp(path,"-")))))||(!pipe&&(!image||!cycles))||
-       (path&&(summary||same_file(path,pipe?"-":image))))return 64;
+    if(!parse_args(argc,argv,options)||(pipe?image||cycles:!image||!cycles))return 64;
+    if(pipe&&!summary&&(!path||!strcmp(path,"-")))return 64;
+    if(path&&(summary||same_file(path,pipe?"-":image)))return 64;
     if(!start(cap,matched))return 1;
     WireHeader h;
     if(pipe){

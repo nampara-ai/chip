@@ -111,7 +111,7 @@ class SDK(unittest.TestCase):
                 self.assertEqual(int(row['step']),i)
                 self.assertAlmostEqual(float(row[x+'_V']),float(CORE.at((i-RISE_TICK)*DT)),delta=1e-15)
                 self.assertLessEqual(float(row['kcl_A']),5e-13)
-            for feed in ('','0 0','1 nan','1','-1 1'):
+            for feed in ('','0 0','1 nan','1','-1 1','0'*30+'11'):
                 self.assertNotEqual(subprocess.run([exe],input=feed,text=True,capture_output=True).returncode,0)
 
     def test_masks(self):

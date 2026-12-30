@@ -1,15 +1,13 @@
 from blocks import logic,arithmetic,control,datapath
-from .network import Circuit,PERIOD
+from .network import Circuit,PERIOD,Topology
 from .timing import lock,ripple_counter
 from . import memory,routing
 from .logic import id4_case
 
 
 class Loaded(Circuit):
+    output = Topology.output
     _ripple = staticmethod(ripple_counter)
-
-    def output(self,name,value,load=2.):
-        return super().output(name,value,load)
 
 
 def hold_cycles(c):

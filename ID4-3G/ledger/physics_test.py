@@ -138,7 +138,7 @@ def nodal(exe, matched, custom=None):
     require(n == len(labels) == len(ids))
     if custom:
         circuit, index, raw, edges = custom
-        require(index == ids)
+        require(index == ids and devices == len(raw))
     else:
         circuit = Net()
         raw = [(p,w,d,g,s) for p,d,g,s,w,_ in circuit.fets]
@@ -154,8 +154,9 @@ def nodal(exe, matched, custom=None):
     branches = [Branch(i,internal,value) for i,value in enumerate(loads) if value]
     branches.extend(Branch(ids[i],ids[j],cap*FF,Q(1,r) if r else VSS) for i,j,cap,r in edges)
     def vector(k):
-        return tuple(Q((i*17+k)%33,32) if i<internal or i>internal+1
-                     else Q(i-internal) for i in range(n))
+        values = [Q((i*17+k)%33,32) for i in range(n)]
+        values[internal:internal+2] = VSS,VDD
+        return tuple(values)
     v0, v1 = vector(5),vector(23)
     old = assemble(fets,branches,v0)
     new = assemble(fets,branches,v1,old)
@@ -164,9 +165,9 @@ def nodal(exe, matched, custom=None):
     if custom:
         adapter = Equations.from_circuit(circuit,matched)
         prev = None
+        order = [ids[node] for node in adapter.labels]
         for voltages, point in ((v0,old),(v1,new)):
             prev = adapter.evaluate(dict(zip(labels,voltages,strict=True)),prev)
-            order = [ids[node] for node in adapter.labels]
             require(prev.charge==tuple(point.charge[i] for i in order))
             require(prev.current==tuple(point.current[i] for i in order))
             require(prev.dissipation==point.dissipation)
@@ -184,9 +185,12 @@ def nodal(exe, matched, custom=None):
         near(charge, new.charge[i]/FF, 1, rel=5e-13)
         near(residual, new.current[i]*1000, 1, rel=5e-13)
         if i < internal:entry(i, i, diag)
+    last = (-1, -1)
     for _ in range(slots):
         left, right, upper, lower = next(rows).split()
         i, j = int(left), int(right)
+        require(0 <= i < j < internal and last < (i,j), last, i, j)
+        last = i, j
         entry(i, j, float.fromhex(upper))
         entry(j, i, float.fromhex(lower))
     require(not exact, len(exact))

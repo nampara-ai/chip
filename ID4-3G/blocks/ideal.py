@@ -86,12 +86,10 @@ class Solver:
         model=_search(self.clauses,given)
         if model is None:raise Inconsistent(known)
         values={}
-        for pins in self._query(query).values():
-            for pin in pins:
-                k=self.index[pin]
-                test=-k if k in model else k
-                forced=_search(self.clauses,given+[test]) is None
-                values[pin]=int(k in model) if forced else None
+        for pin in dict.fromkeys(p for group in self._query(query).values() for p in group):
+            k=self.index[pin]
+            test=-k if k in model else k
+            values[pin]=int(k in model) if _search(self.clauses,given+[test]) is None else None
         return values
 
     def solve(self,known,query=None):

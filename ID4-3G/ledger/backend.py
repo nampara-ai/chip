@@ -5,24 +5,18 @@ import shlex
 import subprocess
 import tempfile
 from pathlib import Path
-from tools.id4 import compile_layout
+from tools.id4 import compile_layout,pattern
 from .network import ticks
-from .physics import dimensions
+from .physics import dimensions,transistors
 
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def layout(c, cpu=False):
-    if c.diodes or c.inputs[:2] != [c.lo,c.hi]:
-        raise ValueError(c.name)
-    devices = []
-    for kind,(d,g,s,b),w,l,_,_ in c.fets:
-        if kind not in ('n','p') or b != (c.lo if kind=='n' else c.hi):
-            raise ValueError((kind,b))
-        width,length = map(float,dimensions(kind,w,l))
-        if not all(math.isfinite(x) and x>0 for x in (width,length)):
-            raise ValueError((width,length))
-        devices.append((1 if kind=='n' else -1,d,g,s,width,length))
+def layout(c, cpu=False, *, compact=False):
+    devices = [(p,d,g,s,float(w),float(l)) for p,d,g,s,_,w,l in transistors(c)]
+    for *_,w,l in devices:
+        if not (0<w<math.inf and 0<l<math.inf):
+            raise ValueError((w,l))
     passive = [(a,b,1000./float(r),0.) for a,b,r in c.res]
     passive.extend((a,b,0.,float(f)) for a,b,f in c.capacitors)
     for a,b,g,f in passive:
@@ -33,7 +27,7 @@ def layout(c, cpu=False):
     if not all(map(math.isfinite,initial.values())):
         raise ValueError(c.name)
     probes = None if cpu else (getattr(c,'locked',None),c.outputs,c.exclusive)
-    return compile_layout(c.nodes,c.inputs,devices,passive,initial,c.pads,probes)[:2]
+    return compile_layout(c.nodes,c.inputs,devices,passive,initial,c.pads,probes,compact=compact)[:2]
 
 
 def emit(c):
@@ -77,11 +71,8 @@ def run(c, matched=True):
         v = list(map(float,line.split()))
         if len(v)!=len(c.outputs) or not all(map(math.isfinite,v)):
             raise ArithmeticError((c.name,line))
-        frame = {}
-        i = 0
-        for k,pins in c.pads.items():
-            frame[k] = v[i:i+len(pins)]
-            i += len(pins)
+        stream = iter(v)
+        frame = {key:[next(stream) for _ in pins] for key,pins in c.pads.items()}
         results.append(frame)
     if len(results)!=len(c.samples) or summary['ticks']!=sum(ticks(ps) for ps,*_ in c.samples):
         raise ArithmeticError(c.name)
@@ -112,7 +103,7 @@ def check(c,matched=True):
 
 
 def source(c, cpu=False):
-    header = layout(c,cpu)[0]
+    header = layout(c,cpu,compact=True)[0]
     seen = set()
     def include(path):
         path = path.resolve()

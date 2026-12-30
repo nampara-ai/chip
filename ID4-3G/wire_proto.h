@@ -50,17 +50,15 @@ static inline void wire_reverse(unsigned char *p,size_t n){
     }
 }
 
-static inline void wire_header_order(WireHeader *h){
-    if(wire_little())return;
-    unsigned char *p=(unsigned char *)h;
-    for(size_t i=0;i<16;i+=4)wire_reverse(p+i,4);
-    for(size_t i=16;i<sizeof *h;i+=8)wire_reverse(p+i,8);
+static inline void wire_order(void *data,size_t count,size_t width){
+    if(!wire_little())for(size_t i=0;i<count;i++)wire_reverse((unsigned char *)data+i*width,width);
 }
 
-static inline void wire_sample_order(WireSample *s){
-    if(wire_little())return;
-    for(size_t i=0;i<48;i+=8)wire_reverse((unsigned char *)s+i,8);
+static inline void wire_header_order(WireHeader *h){
+    wire_order(h,4,4);
+    wire_order((unsigned char *)h+16,4,8);
 }
+static inline void wire_sample_order(WireSample *s){wire_order(s,6,8);}
 
 static inline bool wire_header_ok(const WireHeader *h){
     return h&&h->magic==WIRE_PROTO_MAGIC&&h->version==WIRE_PROTO_VERSION&&!h->_reserved&&
@@ -69,10 +67,8 @@ static inline bool wire_header_ok(const WireHeader *h){
 }
 
 static inline bool wire_sample_ok(const WireHeader *h,const WireSample *s,uint64_t step){
-    if(!s||!h||s->step!=step||step>h->total_steps||s->bit_val>1||
-       s->time_s!=step*h->dt_s||!isfinite(s->v_gate)||!isfinite(s->v_drain)||
-       !isfinite(s->v_source)||!isfinite(s->v_body))return false;
-    for(size_t i=0;i<7;i++)if(s->_pad[i]!=0)return false;
-    return true;
+    return s&&h&&s->step==step&&step<=h->total_steps&&s->bit_val<=1&&s->time_s==step*h->dt_s&&
+        isfinite(s->v_gate)&&isfinite(s->v_drain)&&isfinite(s->v_source)&&isfinite(s->v_body)&&
+        !memcmp(s->_pad,(uint8_t[7]){0},sizeof s->_pad);
 }
 #endif

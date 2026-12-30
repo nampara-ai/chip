@@ -38,8 +38,7 @@ class MemoryTests(unittest.TestCase):
             ram.write(row, 10)
             cell = ram.rows[row][i]
             cell.write(VM)
-            with self.assertRaises(ArithmeticError):
-                ram.read(row)
+            self.assertRaises(ArithmeticError,ram.read,row)
             for sign in (-1, 1):
                 cell.write(VM + sign*Q(1,10**20))
                 expected = (10 & ~(1<<i)) | (int(sign>0)<<i)
@@ -50,19 +49,13 @@ class MemoryTests(unittest.TestCase):
         ram = memory.IdealMemory(16, 4)
         prom = memory.FuseImage(16, 4)
         for addr, data in ((-1, 1), (0, 16), (16, 1), (0, -1)):
-            with self.assertRaises(ValueError):
-                ram.write(addr, data)
-            with self.assertRaises(ValueError):
-                prom.pulse(addr, data)
-        for arg in (-1, Q(66,100)):
-            with self.assertRaises(ValueError):
-                memory.dram_share(arg)
-            with self.assertRaises(ValueError):
-                memory.dram_share(0, arg)
-        with self.assertRaises(ValueError):
-            memory.bootstrap_voltage(0, -1)
-        with self.assertRaises(ValueError):
-            memory.bootstrap_voltage(0, 1, load=0)
+            self.assertRaises(ValueError,ram.write,addr,data)
+            self.assertRaises(ValueError,prom.pulse,addr,data)
+        for arg in (-1,Q(66,100)):
+            self.assertRaises(ValueError,memory.dram_share,arg)
+            self.assertRaises(ValueError,memory.dram_share,0,arg)
+        self.assertRaises(ValueError,memory.bootstrap_voltage,0,-1)
+        self.assertRaises(ValueError,memory.bootstrap_voltage,0,1,load=0)
 
     def test_sram_read_disturb(self):
         c = Circuit('sram_clamp')

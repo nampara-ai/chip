@@ -1,5 +1,6 @@
 from blocks.core import Circuit,_pins,_outputs,_rise
-from blocks.arithmetic import decoder,multiplexer,ripple_adder,BitParallel,_compare,_ports,_increment,_steps,_table,_width
+from blocks.arithmetic import decoder,multiplexer,ripple_adder,BitParallel
+from blocks.arithmetic import _compare,_ports,_increment,_steps,_table,_width
 from blocks.logic import cycle
 
 def choose(c,sel,a,b):
@@ -295,10 +296,11 @@ def _pointer_reference(depth,sp,push,pop,reset):
 def exhaustive():
     tests={}
     for depth in (1,2,3,4,7,8):
-        c,rows,(sp,pu,po,r)=_table(depth.bit_length(),None,None,None,limits=(depth+1,2,2,2))
+        c,rows,(sp,pu,po,r)=_table(depth.bit_length(),1,1,1,limits=(depth+1,2,2,2))
+        if depth==1:sp=[sp]
         tests['stack'+str(depth)]=_compare(c,'stack',stack_transition(c,sp,pu,po,r,depth),
             [_pointer_reference(depth,*x) for x in rows])
-    c,rows,pins=_table(6,6,None,None,None,None)
+    c,rows,pins=_table(6,6,1,1,1,1)
     expected=[(0 if r else x if not run else target if jump else (x+1+skip)&63,(x+1+skip)&63,(x+1+skip)>>6)
               for x,target,run,jump,skip,r in rows]
     tests['pc']=_compare(c,'pc',next_pc(c,*pins),expected)
