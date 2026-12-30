@@ -1,27 +1,6 @@
 #include "wire_proto.h"
 #include "device/ideal.h"
-#include <errno.h>
-#include <inttypes.h>
-#include <stdlib.h>
-
-static bool count(const char *s,uint64_t *v){
-    if(!*s||strspn(s,"0123456789")!=strlen(s))return false;
-    char *end;
-    errno=0;
-    uintmax_t n=strtoumax(s,&end,10);
-    if(errno||*end||!n||n>(UINT64_MAX-1)/1000)return false;
-    *v=n;
-    return true;
-}
-
-static bool number(const char *s,double *x){
-    char *end;
-    errno=0;
-    double v=strtod(s,&end);
-    if(errno||!*s||*end||!isfinite(v))return false;
-    *x=v;
-    return true;
-}
+#include "src/args.h"
 
 static WireSample samples[4096];
 static IdealBias table[4000];
@@ -39,7 +18,7 @@ int main(int argc,char **argv){
         const char *value=argv[i];
         if(!strcmp(key,"--bits"))bits=value;
         else if(!strcmp(key,"--cycles")){
-            if(!count(value,&cycles))return 64;
+            if(!unsigned_arg(value,&cycles)||!cycles||cycles>(UINT64_MAX-1)/1000)return 64;
         }else if(!strcmp(key,"--mode")){
             if(!strcmp(value,"clk"))mode=IDEAL_CLOCK;
             else if(!strcmp(value,"nrz"))mode=IDEAL_NRZ;
@@ -51,7 +30,7 @@ int main(int argc,char **argv){
             else return 64;
         }else{
             double x;
-            if(!number(value,&x))return 64;
+            if(!real_arg(value,&x))return 64;
             if(!strcmp(key,"--drain"))rails.d=x;
             else if(!strcmp(key,"--source"))rails.s=x;
             else if(!strcmp(key,"--body"))rails.b=x;

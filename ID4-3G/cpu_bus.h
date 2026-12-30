@@ -2,9 +2,7 @@
 #define CPU_BUS_H
 #include "wire_proto.h"
 #include "src/locked.h"
-#include <errno.h>
-#include <stdlib.h>
-#include <inttypes.h>
+#include "src/args.h"
 
 enum { CPU_FLAG=0x494434, READ_TICK=105, RISE_TICK=250, FETCH_TICK=READ_TICK+RISE_TICK };
 typedef struct {
@@ -15,11 +13,8 @@ _Static_assert(sizeof(CpuBusSample)==96&&offsetof(CpuBusSample,instr)==32,"CpuBu
 typedef struct {uint8_t image[256],seen[256],from,to;} Rom;
 
 static inline bool cycles_arg(const char *text,uint64_t *n){
-    if(!text||!*text||strspn(text,"0123456789")!=strlen(text))return false;
-    char *end;
-    errno=0;
-    uintmax_t k=strtoumax(text,&end,10);
-    if(errno||*end||!k||k>(UINT64_MAX-1000)/1000)return false;
+    uint64_t k;
+    if(!unsigned_arg(text,&k)||!k||k>(UINT64_MAX-1000)/1000)return false;
     *n=k;
     return true;
 }

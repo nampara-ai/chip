@@ -1,26 +1,16 @@
 from blocks.core import Circuit
-from blocks.arithmetic import decoder,priority_encoder
-
-
-def _tree(c,terms,op,identity):
-    row=list(terms)
-    if not row:return identity
-    while len(row)>1:
-        row=[op(a,b) for a,b in zip(row[::2],row[1::2])]+(row[-1:] if len(row)&1 else [])
-    return row[0]
-
-
-def _all(c,terms):
-    return _tree(c,terms,c.and_,c.hi)
+from blocks.arithmetic import decoder,priority_encoder,_reduce,_ports
 
 
 def _any(c,terms):
-    return _tree(c,terms,c.or_,c.lo)
+    row=list(terms)
+    return _reduce(c.or_,row) if row else c.lo
 
 
 def _match(c,bits,number):
     if number<0 or number>=1<<len(bits):raise ValueError(number)
-    return _all(c,(q if number>>i&1 else c.inv(q) for i,q in enumerate(bits)))
+    terms=[q if number>>i&1 else c.inv(q) for i,q in enumerate(bits)]
+    return _reduce(c.and_,terms) if terms else c.hi
 
 
 def instruction_register(c,data,clk,load,reset):
@@ -183,9 +173,7 @@ def _microcode(factory=Circuit):
     words=[1,2,4,8,18,36,24,49]
     word=microcode_rom(c,pc,words,6)
     control=control_gates(c,word,c.input('phase'),c.input('en'),c.input('inhibit'))
-    c.output('pc',pc)
-    c.output('word',word)
-    c.output('control',control)
+    _ports(c,dict(pc=pc,word=word,control=control))
     _cycle(c,dict(rst=1,run=1,phase=1,en=1),dict(pc=0,word=1,control=1))
     for i in range(1,9):
         addr=i%8
@@ -212,8 +200,7 @@ def _sequencer(factory=Circuit):
 def _clock(factory=Circuit):
     c=factory('phase_splitter')
     low,high=phase_generator(c,c.input('clk'))
-    c.output('p0',low)
-    c.output('p1',high)
+    _ports(c,dict(p0=low,p1=high))
     c.exclusive.append(('p0','p1'))
     c.output('low',clock_distribution(c,low))
     c.output('high',clock_distribution(c,high))
@@ -227,10 +214,7 @@ def _interrupt(factory=Circuit):
     mask=interrupt_enables(c,c.input('mask',4),c.input('write'),c.input('rst'))
     req=c.input('request',4)
     irq,vector,grants=interrupt_controller(c,req,mask,c.input('en'))
-    c.output('saved',mask)
-    c.output('irq',irq)
-    c.output('vector',vector)
-    c.output('grants',grants)
+    _ports(c,dict(saved=mask,irq=irq,vector=vector,grants=grants))
     c.test(dict(rst=1,en=1),dict(saved=0,irq=0,vector=0,grants=0))
     for m in (15,6):
         c.test(dict(rst=0,write=1,mask=m,request=0),dict(saved=m,irq=0,vector=0,grants=0),4000)
@@ -269,8 +253,7 @@ def _ripple(factory=Circuit):
 def _prescaler(factory=Circuit):
     c=factory('prescaler')
     count,tick=prescaler(c,c.input('clk'),c.input('run'),c.input('rst'),5)
-    c.output('count',count)
-    c.output('tick',tick)
+    _ports(c,dict(count=count,tick=tick))
     _cycle(c,dict(rst=1),dict(count=0,tick=0))
     q=0
     for run in (1,1,0,1,1,1,1,1,1,1,1,1):
@@ -284,8 +267,7 @@ def _timer(factory=Circuit):
     c=factory('timer')
     preset=c.input('preset',4)
     count,tick=timer(c,c.input('clk'),preset,c.input('load'),c.input('run'),c.input('periodic'),c.input('rst'))
-    c.output('count',count)
-    c.output('tick',tick)
+    _ports(c,dict(count=count,tick=tick))
     _cycle(c,dict(rst=1),dict(count=0,tick=0))
     q=0
     for n,load,run,repeat in [(3,1,1,0),(3,0,1,0),(3,0,0,0),(3,0,1,0),(3,0,1,0),(3,0,1,0),

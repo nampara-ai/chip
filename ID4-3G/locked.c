@@ -1,9 +1,6 @@
 #include "src/locked.h"
-#include <inttypes.h>
+#include "src/args.h"
 #include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <errno.h>
 
 typedef struct {
     uint64_t start,cycles;
@@ -13,25 +10,6 @@ typedef struct {
     const char *mbits,*lbits,*path;
     bool summary;
 } Config;
-
-static bool number(const char *s,double *out){
-    char *end;
-    errno=0;
-    double x=strtod(s,&end);
-    if(!*s||*end||errno||!isfinite(x))return false;
-    *out=x;
-    return true;
-}
-
-static bool uint_arg(const char *s,uint64_t *out){
-    if(!*s||strspn(s,"0123456789")!=strlen(s))return false;
-    char *end;
-    errno=0;
-    uintmax_t x=strtoumax(s,&end,10);
-    if(*end||errno||x>UINT64_MAX)return false;
-    *out=(uint64_t)x;
-    return true;
-}
 
 static bool options(int argc,char **argv,Config *c,LockedPlan *p){
     *c=(Config){0,2,1,1,LOCKED_LINEAR,5.,5.,1.,"10","10",NULL,false};
@@ -51,14 +29,14 @@ static bool options(int argc,char **argv,Config *c,LockedPlan *p){
             else if(!strcmp(v,"cosine"))c->shape=LOCKED_COSINE;
             else return false;
         }else if(!strcmp(key,"--core-ps")){
-            if(!number(v,&c->core))return false;
+            if(!real_arg(v,&c->core))return false;
         }else if(!strcmp(key,"--memory-ps")){
-            if(!number(v,&c->memory))return false;
+            if(!real_arg(v,&c->memory))return false;
         }else if(!strcmp(key,"--link-ps")){
-            if(!number(v,&c->link))return false;
+            if(!real_arg(v,&c->link))return false;
         }else{
             uint64_t n;
-            if(!uint_arg(v,&n))return false;
+            if(!unsigned_arg(v,&n))return false;
             if(!strcmp(key,"--cycles"))c->cycles=n;
             else if(!strcmp(key,"--start-cycle"))c->start=n;
             else if(n>UINT32_MAX)return false;

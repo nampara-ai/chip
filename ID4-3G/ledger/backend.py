@@ -43,7 +43,7 @@ def layout(c, cpu=False):
         if not all(math.isfinite(x) and x>=0 for x in (g,f)) or g+f==0:
             raise ValueError((a,b,g,f))
         connect(a,b)
-    order,ids,_,first,col,slots,start,scatter = pattern(unknown,edges,c.inputs)
+    order,ids,_,first,col,slots = pattern(unknown,edges,c.inputs,with_scatter=False)
     n,nz = len(unknown),len(col)
     pin_names = ', CLK, CLKB, RESET, I0' if cpu else ''
     lines = [f'enum {{ NN={n}, NC={len(order)}, NF={len(devices)}, NZ={nz}, ND={len(models)}, NR={len(passive)}, GND=NN, VDD{pin_names} }};']
@@ -62,8 +62,6 @@ def layout(c, cpu=False):
         return p,key,i,j,k,slot(i,j),slot(i,k),slot(j,k)
     array('int','head',first)
     array('int','col',col)
-    array('int','scatter_start',start)
-    array('unsigned short' if nz<65536 else 'int','scatter',scatter)
     array('double','initial',(1 if x==c.hi else 0 if x==c.lo else float(c.seeds.get(x,0)) for x in order))
     array('char *const','labels',map(json.dumps,order))
     structs('Geometry','geometry',models)
@@ -166,7 +164,7 @@ def source(c, cpu=False):
                 continue
             elif line.startswith('#include "'):
                 yield from include(path.parent/line.split('"')[1])
-            elif path.name in ('ideal.h','wire_proto.h','cpu_bus.h','locked.h'):
+            elif path.name in ('ideal.h','args.h','wire_proto.h','cpu_bus.h','locked.h'):
                 yield line.removeprefix('static inline ')
             else:
                 yield line

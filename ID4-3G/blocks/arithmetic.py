@@ -50,11 +50,14 @@ def _width(a,b):
     return len(a)
 
 
+def _tree(op,bits,limit=1):
+    while len(bits)>limit:
+        bits=[op(bits[i],bits[i+1]) if i+1<len(bits) else bits[i] for i in range(0,len(bits),2)]
+    return bits
+
 def _reduce(op,bits):
     if not bits:raise ValueError("empty bus")
-    while len(bits)>1:
-        bits=[op(bits[i],bits[i+1]) if i+1<len(bits) else bits[i] for i in range(0,len(bits),2)]
-    return bits[0]
+    return _tree(op,bits)[0]
 
 def multiplexer(c,inputs,select):
     if len(inputs)!=1<<len(select):raise ValueError("multiplexer width")
@@ -377,8 +380,7 @@ def cases(factory=Circuit):
     result,flags=arithmetic(c,a,b,sub,ci)
     stored=flag_latches(c,flags,en)
     names=("carry_link","zero","sign","overflow","borrow")
-    c.output("result",result)
-    c.output("live",flags)
+    _ports(c,dict(result=result,live=flags))
     for k,v in zip(names,stored):c.output(k,v)
     state={}
     vectors=[(0,0,0,0),(7,1,0,0),(8,8,0,0),(0,1,1,0),(8,1,1,0),(0,15,1,1),(15,0,0,1),(2,1,1,0),(7,8,1,0),(15,15,1,0)]

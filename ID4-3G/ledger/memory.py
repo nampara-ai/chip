@@ -1,5 +1,6 @@
 from fractions import Fraction
 from functools import cache
+from blocks.arithmetic import _tree,_ports
 from itertools import product
 from blocks.storage import FuseImage,IdealCapacitor,IdealMemory as Storage
 from ledger.network import Circuit,TICK
@@ -76,15 +77,11 @@ def bootstrap(c,sample,clock,capacitance=10,load=2):
 def word_lines(c,address,enable,drive=3):
     if not address:raise ValueError(address)
     pairs=[(c.inv(a),a) for a in address]
-    @cache
-    def match(x,y):
-        return c.and_(x,y)
+    match=cache(c.and_)
     rows=[]
     for index in range(1<<len(address)):
         terms=[p[index>>j&1] for j,p in enumerate(pairs)]
-        while len(terms)>2:
-            terms=[match(*terms[i:i+2]) if i+1<len(terms) else terms[i] for i in range(0,len(terms),2)]
-        rows.append(cmos_pair(c,c.nand(enable,*terms),wn=drive,wp=drive))
+        rows.append(cmos_pair(c,c.nand(enable,*_tree(match,terms,2)),wn=drive,wp=drive))
     return rows
 
 def precharge(c,bit,precharge_bar,complement=None,drive=2):
@@ -276,8 +273,7 @@ def divider_case():
     c.cap(b,c.input('r'),40)
     c.cap(a,c.lo,11)
     c.cap(b,c.lo,30)
-    c.output('a',a)
-    c.output('b',b)
+    _ports(c,dict(a=a,b=b))
     for l,r in ((0,0),(1,0),(1,1),(0,1),(0,0),(1,1)):
         x=Fraction(7*73*l+3*40*r,21*73-9)
         y=Fraction(40*21*r+3*7*l,21*73-9)
@@ -303,10 +299,7 @@ def sense_case():
         c.resistor(bit,c.input(pin),7200)
         c.cap(bit,c.lo,12)
     a,b=sense_amplifier(c,*pair,c.input('sense'))
-    c.output('y',a)
-    c.output('yb',b)
-    c.output('bl',pair[0])
-    c.output('blb',pair[1])
+    _ports(c,dict(y=a,yb=b,bl=pair[0],blb=pair[1]))
     for value in (0,1,0,1):
         levels=((.630,.633),(.683,.686))
         c.test(dict(d=value,db=1-value,sense=0),dict(y=0,yb=0,bl=levels[value],blb=levels[1-value]),150)
@@ -372,8 +365,7 @@ def dram_case():
     d=c.input('d')
     select,pre,write,sense=[c.input(k) for k in ('select','pre','write','sense')]
     bit,bar,cells=dram_column(c,addr,d,select,pre,write,sense)
-    c.output('bit',bit)
-    c.output('bar',bar)
+    _ports(c,dict(bit=bit,bar=bar))
     for i,node in enumerate(cells):c.output('cell'+str(i),node)
     state=[0]*len(cells)
     def stored():
@@ -417,15 +409,8 @@ def rom_case(fuses=False):
     return c
 
 def cases():
-    yield switching_case()
-    yield bilateral_case()
-    yield load_case()
-    yield divider_case()
-    yield charge_case()
-    yield bootstrap_case()
-    yield sense_case()
-    yield dynamic_case()
-    yield dram_case()
-    yield sram_case()
+    for build in (switching_case,bilateral_case,load_case,divider_case,charge_case,bootstrap_case,
+                  sense_case,dynamic_case,dram_case,sram_case):
+        yield build()
     yield rom_case()
     yield rom_case(True)

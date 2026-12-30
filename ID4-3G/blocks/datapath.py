@@ -1,6 +1,6 @@
 from itertools import product
 from blocks.core import Circuit
-from blocks.arithmetic import decoder,multiplexer,ripple_adder,BitParallel,_compare
+from blocks.arithmetic import decoder,multiplexer,ripple_adder,BitParallel,_compare,_ports
 from blocks.logic import cycle
 
 def _same(*buses):
@@ -179,8 +179,7 @@ def _file(factory=Circuit):
     d=c.input('data',4)
     dst,src,index=(c.input(k,2) for k in ('destination','source','index'))
     word,offset=register_file(c,d,dst,src,index,c.input('write'),c.input('clk'),c.input('rst'))
-    c.output('word',word)
-    c.output('offset',offset)
+    _ports(c,dict(word=word,offset=offset))
     _cycle(c,dict(write=1,rst=1,data=15),dict(word=0,offset=0),5000)
     reg=[0]*4
     for i in range(9):
@@ -197,8 +196,7 @@ def _memory_data(factory=Circuit):
     d,m=c.input('bus',4),c.input('memory',4)
     q=memory_data_register(c,d,m,c.input('read'),c.input('write'),c.input('clk'),c.input('rst'))
     y=io_latches(c,d,c.input('strobe'))
-    c.output('mdr',q)
-    c.output('io',y)
+    _ports(c,dict(mdr=q,io=y))
     _cycle(c,dict(rst=1,strobe=1),dict(mdr=0,io=0),4500)
     r=o=0
     for x,y,rd,wr,s in ((3,14,0,1,1),(7,9,1,0,0),(0,15,0,0,1),(6,0,1,1,0),(5,8,1,0,1),(12,13,0,1,0)):
@@ -230,8 +228,7 @@ def _bus(factory=Circuit):
     addresses=[c.input(k,6) for k in ('fetch','pointer')]
     control=c.input('control',5)
     data,address=control_lines(c,control)
-    c.output('data_control',data)
-    c.output('address_control',address)
+    _ports(c,dict(data_control=data,address_control=address))
     c.output('data',shared_bus(c,words,data[:2],data[2]))
     c.output('address',shared_bus(c,addresses,address[3:4],address[4]))
     for i,s in enumerate((0,20,21,22,23,28,29,30,31,3,5,18,24,4,0,31,0)):
@@ -307,14 +304,8 @@ def _stack(factory=Circuit):
     return c
 
 def cases(factory=Circuit):
-    yield _feedback(factory)
-    yield _file(factory)
-    yield _memory_data(factory)
-    yield _address(factory)
-    yield _bus(factory)
-    yield _program(factory)
-    yield _target(factory)
-    yield _stack(factory)
+    for build in (_feedback,_file,_memory_data,_address,_bus,_program,_target,_stack):
+        yield build(factory)
 
 def _pointer_reference(depth,sp,push,pop,reset):
     up=push and not (reset or pop or sp==depth)

@@ -17,8 +17,8 @@ def inventory():
         'tools':'__init__ harvard id4 id4_web order sdk'
     }
     names = [f'{folder}/{module}.py' for folder,spec in groups.items() for module in spec.split()]
-    names.extend('ledger/driver.c ledger/probe.c ledger/replay.c cpu_bus.h wire_proto.h feeder.c transistor.c cpu_feeder.c cpu_mna.c fanout.c locked.c web/id4.c web/id4.html device/ideal.h circuits/id4.h src/nodal.h src/locked.h tests/nodal.c tests/refine.c Makefile Virtual-Chip-7.html'.split())
-    if len(names)!=66 or len(set(names))!=len(names):
+    names.extend('ledger/driver.c ledger/probe.c ledger/replay.c cpu_bus.h wire_proto.h feeder.c transistor.c cpu_feeder.c cpu_mna.c fanout.c locked.c web/id4.c web/id4.html device/ideal.h circuits/id4.h src/args.h src/nodal.h src/locked.h tests/nodal.c tests/refine.c Makefile Virtual-Chip-7.html'.split())
+    if len(names)!=67 or len(set(names))!=len(names):
         raise ValueError(len(names))
     return sorted(names)
 

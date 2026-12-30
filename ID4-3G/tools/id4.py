@@ -7,7 +7,7 @@ if __package__:
 else:
     from order import directed
 
-def pattern(unknown,active,pins):
+def pattern(unknown,active,pins,*,with_scatter=True):
     order=directed(unknown,active)
     n=len(order)
     order+=pins
@@ -25,6 +25,7 @@ def pattern(unknown,active,pins):
             slots[i,j]=slots[j,i]=len(col)
             col.append(j)
         first.append(len(col))
+    if not with_scatter:return order,ids,adj,first,col,slots
     scatter=[]
     start=[]
     for row in adj:
@@ -229,29 +230,30 @@ class Net:
             for x,y in combinations((d,g,s),2):
                 if x in unknown and y in unknown:
                     active.update(((x,y),(y,x)))
-        order,ids,adj,first,col,slots,start,scatter=pattern(unknown,active,self.pins)
+        order,ids,adj,first,col,slots=pattern(unknown,active,self.pins,with_scatter=False)
         n=len(unknown)
         volt=self.initial()
         nf=len(self.fets)
+        geometry=dict.fromkeys((p,w,1) for p,_,_,_,w,_ in self.fets)
+        models={key:i for i,key in enumerate(geometry)}
         output=[]
         def emit(line):output.append(line)
-        emit('enum { NN=%d, NC=%d, NF=%d, NZ=%d, GND=NN, VDD, CLK, CLKB, RESET, I0 };'%(n,len(order),nf,len(col)))
+        emit('enum { NN=%d, NC=%d, NF=%d, NZ=%d, ND=%d, NR=0, GND=NN, VDD, CLK, CLKB, RESET, I0 };'%(n,len(order),nf,len(col),len(models)))
         def arr(t,s,v):
             emit('static const %s %s[]={'%(t,s))
             for i in range(0,len(v),14):emit(','.join(str(x) for x in v[i:i+14])+',')
             emit('};')
         arr('int','head',first)
         arr('int','col',col)
-        assert len(col)<65536
-        arr('int','scatter_start',start)
-        arr('unsigned short','scatter',scatter)
         arr('double','initial',[volt[x] for x in order])
         arr('char *const','labels',[json.dumps(x) for x in order])
         for k,bus in self.group.items():arr('int','pin_'+k,[ids[x] for x in bus])
+        arr('Geometry','geometry',['{%d,%d,%d}'%key for key in models])
+        arr('Branch','branches',['{0}'])
         emit('static const Device net[NF]={')
         for p,d,g,s,w,_ in self.fets:
             i,j,k=ids[d],ids[g],ids[s]
-            emit('{%d,%d,%d,%d,%d,%d,%d,%d},'%(p,w,i,j,k,slots.get((i,j),len(col)),slots.get((i,k),len(col)),slots.get((j,k),len(col))))
+            emit('{%d,%d,%d,%d,%d,%d,%d,%d},'%(p,models[p,w,1],i,j,k,slots.get((i,j),len(col)),slots.get((i,k),len(col)),slots.get((j,k),len(col))))
         emit('};')
         Path('circuits/id4.h').write_text('\n'.join(output)+'\n')
         print(n,nf,len(col),sum(len(a)**2 for a in adj),Counter(x[-1] for x in self.fets))

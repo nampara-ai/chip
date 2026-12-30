@@ -5,15 +5,6 @@
 #include <stdbool.h>
 #include <stddef.h>
 
-static inline double locked_core(uint64_t tick){
-    int i=(int)(tick%1000);
-    if(i<13)return (25+2*i)/50.;
-    if(i<488)return 1.;
-    if(i<513)return (1025-2*i)/50.;
-    if(i<988)return 0.;
-    return (2*i-1975)/50.;
-}
-
 enum LockedEdge {LOCKED_LINEAR,LOCKED_COSINE};
 
 typedef struct {
@@ -85,6 +76,11 @@ static inline double locked_voltage(const LockedPlan *p,uint64_t cycle,uint32_t 
 static inline double locked_lane(const LockedPlan *p,uint64_t cycle,uint32_t step,uint32_t phase,
         int edges,double slew,LockedPattern pattern){
     return locked_voltage(p,cycle,step,phase,edges,slew,pattern,NULL);
+}
+
+static inline double locked_core(uint64_t tick){
+    const LockedPlan plan={.steps=1000,.phases=1,.shape=LOCKED_LINEAR};
+    return locked_lane(&plan,0,tick%1000,0,2,5.,(LockedPattern){"10",2});
 }
 
 static inline bool locked_read(const LockedPlan *p,uint64_t cycle,uint32_t step,uint32_t phase,

@@ -4,7 +4,7 @@ BASE = -std=c17 -ffp-contract=off
 PY ?= python3 -B
 ZIG ?= zig
 STRICT = $(BASE) $(CFLAGS) -Wall -Wextra -Wpedantic -Werror
-ID4 = cpu_mna.c cpu_bus.h wire_proto.h circuits/id4.h src/nodal.h src/locked.h device/ideal.h
+ID4 = cpu_mna.c cpu_bus.h wire_proto.h circuits/id4.h src/args.h src/nodal.h src/locked.h device/ideal.h
 BINS = feeder transistor locked fanout cpu_feeder cpu_mna
 
 .PHONY: all clean test id4 id4-test id4-full id4-refine id4-parallel id4-web id4-browser sdk-math sdk-replay sdk-circuits sdk-test sdk-full sdk-package

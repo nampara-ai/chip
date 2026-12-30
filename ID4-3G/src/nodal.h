@@ -5,9 +5,9 @@
 #include <string.h>
 #include "../device/ideal.h"
 typedef struct {int p,w,d,g,s,dg,ds,gs;} Device;
-#ifdef V7_LAYOUT
 typedef struct {int p; double width,length;} Geometry;
 typedef struct {int i,j,k; double g,c;} Branch;
+#ifdef V7_LAYOUT
 #include V7_LAYOUT
 #else
 #include "../circuits/id4.h"
@@ -20,54 +20,30 @@ typedef struct {
     double idd,idg,ids;
 } Bias;
 typedef struct {
-#ifdef V7_LAYOUT
     double v[NC],last[NC],load[NC],r[NC],q[NC],q0[NC],dx[NN?NN:1];
-#else
-    double v[NC],last[NC],load[NC],r[NC],q[NC],q0[NC],dx[NN];
-#endif
     double d[NC],u[NZ+1],l[NZ+1];
     int worst;
-#ifdef V7_LAYOUT
     Bias stamp[NF?NF:1];
     IdealMos models[ND?ND:1];
-#else
-    Bias stamp[NF];
-    IdealMos mos[2][16];
-#endif
     double kcl,gauss,heat,peak,peak_q;
     uint64_t solves,updates;
 } Circuit;
 
 static bool setup(Circuit *a,double cap,int matched){
     memset(a,0,sizeof *a);
-#ifdef V7_LAYOUT
     for(int j=0;j<ND;j++){
         Geometry g=geometry[j];
         double width=matched?750.:(g.p<0?1000.:500.);
         double mu=matched?.03:(g.p<0?.0225:.045);
         if(!ideal_mos(&a->models[j],g.p,g.width*width*1.e-9,g.length*100.e-9,2.e-9,3.9,mu,.35))return false;
     }
-#else
-    for(int k=0;k<2;k++)for(int w=1;w<16;w++){
-        double width=matched?750.:(k?1000.:500.);
-        double mu=matched?.03:(k?.0225:.045);
-        if(!ideal_mos(&a->mos[k][w],k?-1:1,w*width*1.e-9,100.e-9,2.e-9,3.9,mu,.35))return false;
-    }
-#endif
     for(int j=0;j<NF;j++){
         const Device *e=net+j;
-#ifdef V7_LAYOUT
         if(e->w>=ND||e->w<0||geometry[e->w].p!=e->p)return false;
         double units=geometry[e->w].width;
         a->stamp[j].x=NAN;
         if(e->d<NN)a->load[e->d]+=cap*units;
         if(e->s<NN)a->load[e->s]+=cap*units;
-#else
-        if(e->w>=16||e->w<=0)return false;
-        a->stamp[j].x=NAN;
-        if(e->d<NN)a->load[e->d]+=cap*e->w;
-        if(e->s<NN)a->load[e->s]+=cap*e->w;
-#endif
     }
     memcpy(a->v,initial,sizeof a->v);
     memcpy(a->last,initial,sizeof a->v);
@@ -77,11 +53,7 @@ static bool setup(Circuit *a,double cap,int matched){
 static bool update(Bias *b,const Device *f,const Circuit *a){
     double x=a->v[f->d],y=a->v[f->g],z=a->v[f->s];
     if(b->x==x&&b->y==y&&b->z==z)return true;
-#ifdef V7_LAYOUT
     const IdealMos *m=&a->models[f->w];
-#else
-    const IdealMos *m=&a->mos[f->p<0][f->w];
-#endif
     IdealPins in={y,x,z,0.};
     IdealPoint t;
     IdealMatrix c={0};
@@ -94,11 +66,8 @@ static bool update(Bias *b,const Device *f,const Circuit *a){
 }
 
 static inline void cross(Circuit *a,int i,int j,int k,double ij,double ji){
-#ifdef V7_LAYOUT
     if(i==j){if(i<NN)a->d[i]+=ij+ji;return;}
     if(k<0||k>=NZ)return;
-#endif
-    if(k==NZ)return;
     if(i<j){a->u[k]+=ij;a->l[k]+=ji;}
     else {a->u[k]+=ji;a->l[k]+=ij;}
 }
@@ -130,7 +99,6 @@ static bool assemble_id4(Circuit *a,double h){
         cross(a,d,s,e->ds,b->ids+h*b->qds,h*b->qsd-b->idd);
         cross(a,g,s,e->gs,h*b->qgs,h*b->qsg-b->idg);
     }
-#ifdef V7_LAYOUT
     for(int j=0;j<NR;j++){
         const Branch *b=branches+j;
         int x=b->i,y=b->j;
@@ -141,7 +109,6 @@ static bool assemble_id4(Circuit *a,double h){
         a->d[x]+=t;a->d[y]+=t;
         cross(a,x,y,b->k,-t,-t);
     }
-#endif
     a->heat=heat;
     double peak=0.,sum=0.;
     for(int i=0;i<NN;i++){
@@ -173,9 +140,10 @@ static bool eliminate(Circuit *a){
             int k=col[j];
             d[k]-=v*u[j];
             x[k]-=v*x[i];
-            int r=scatter_start[j];
+            int t=head[k],limit=head[k+1];
             for(int p=j+1;p<end;p++){
-                int t=scatter[r++];
+                while(t<limit&&col[t]<col[p])t++;
+                if(t==limit||col[t]!=col[p])return false;
                 u[t]-=v*u[p];
                 l[t]-=w*l[p];
             }

@@ -27,23 +27,18 @@ def _search(clauses,known):
             if -value in state:break
             state.add(value)
             for row in watch[value]:
-                if any(lit in state for lit in row):continue
-                unresolved=[lit for lit in row if -lit not in state]
-                if not unresolved:break
-                if len(unresolved)==1:queue.append(unresolved[0])
+                if not state.isdisjoint(row):continue
+                free=[x for x in row if -x not in state]
+                if not free:break
+                if len(free)==1:queue.append(free[0])
             else:
                 continue
             break
         else:
-            for row in clauses:
-                if any(lit in state for lit in row):continue
-                pick=next((x for x in row if -x not in state),None)
-                if pick is not None:
-                    stack.append((state.copy(),[-pick]))
-                    stack.append((state,[pick]))
-                break
-            else:
-                return state
+            row=next((r for r in clauses if state.isdisjoint(r)),None)
+            if row is None:return state
+            choice=next(x for x in row if -x not in state)
+            stack.extend(((state.copy(),[-choice]),(state,[choice])))
     return None
 
 

@@ -87,38 +87,35 @@ class Circuit:
         y=out or self.node()
         self.tg(self.buf(a),y,enable)
         return y
+    def _stack(self,gates,out,series,parallel,rail,supply,width):
+        if not gates:raise ValueError()
+        y=out or self.node()
+        drain=y
+        for i,gate in enumerate(gates):
+            source=rail if i+1==len(gates) else self.node()
+            parallel(y,gate,supply)
+            series(drain,gate,source,width*len(gates))
+            drain=source
+        return y
     def nand(self,*args,out=None):
-        if not args:raise ValueError()
-        y=out or self.node()
-        t=y
-        for i,g in enumerate(args):
-            s=self.lo if i+1==len(args) else self.node()
-            self.p(y,g,self.hi)
-            self.n(t,g,s,.65*len(args))
-            t=s
-        return y
+        return self._stack(args,out,self.n,self.p,self.lo,self.hi,.65)
     def nor(self,*args,out=None):
-        if not args:raise ValueError()
-        y=out or self.node()
-        t=y
-        for i,g in enumerate(args):
-            s=self.hi if i+1==len(args) else self.node()
-            self.n(y,g,self.lo)
-            self.p(t,g,s,1.*len(args))
-            t=s
-        return y
+        return self._stack(args,out,self.p,self.n,self.hi,self.lo,1.)
     def and_(self,*x):return self.inv(self.nand(*x))
     def or_(self,*x):return self.inv(self.nor(*x))
+    def _compound(self,a,b,c,series,parallel,rail,supply,w,s):
+        y,u,v=self.bus(3)
+        series(y,a,u,w)
+        series(u,b,rail,w)
+        series(y,c,rail)
+        parallel(v,c,supply,s)
+        parallel(y,a,v,s)
+        parallel(y,b,v,s)
+        return y
     def aoi(self,a,b,c):
-        y,u,v=self.bus(3)
-        self.n(y,a,u,1.3);self.n(u,b,self.lo,1.3);self.n(y,c,self.lo)
-        self.p(v,c,self.hi,2.);self.p(y,a,v,2.);self.p(y,b,v,2.)
-        return y
+        return self._compound(a,b,c,self.n,self.p,self.lo,self.hi,1.3,2.)
     def oai(self,a,b,c):
-        y,u,v=self.bus(3)
-        self.p(y,a,u,2.);self.p(u,b,self.hi,2.);self.p(y,c,self.hi)
-        self.n(v,c,self.lo,1.3);self.n(y,a,v,1.3);self.n(y,b,v,1.3)
-        return y
+        return self._compound(a,b,c,self.p,self.n,self.hi,self.lo,2.,1.3)
     def mux(self,sel,a,b):
         return self.nand(self.nand(a,self.inv(sel)),self.nand(b,sel))
     def xor(self,a,b):

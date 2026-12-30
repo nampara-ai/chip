@@ -104,21 +104,21 @@ static int advance(const CpuBusSample *b){
 
 #ifndef ID4_WEB
 static FILE *csv;
-static void header(void){
-    fputs("step,time_s,clk_V,reset_V,VDD_V,VSS_V,IDD_A,heat_W,kcl_A,gauss_C",csv);
+static void ports(bool names){
     const int *const groups[]={pin_instr,pin_pc,pin_r,pin_flags,pin_a,pin_b,pin_wb,pin_ram};
     const int width[]={8,8,16,4,4,4,4,64};
-    for(int g=0;g<8;g++)for(int j=0;j<width[g];j++)fprintf(csv,",%s_V",labels[groups[g][j]]);
+    for(int g=0;g<8;g++)for(int j=0;j<width[g];j++){
+        int i=groups[g][j];
+        if(names)fprintf(csv,",%s_V",labels[i]);
+        else fprintf(csv,",%.17g",cpu.a.v[i]);
+    }
     fputc('\n',csv);
 }
 static void telemetry(const CpuBusSample *b){
     Circuit *a=&cpu.a;
     fprintf(csv,"%" PRIu64 ",%.17g,%.17g,%.17g,1,0,%.17g,%.17g,%.17g,%.17g",
         b->step,b->time_s,b->clock,b->reset,a->r[VDD]*.001,a->heat*.001,a->kcl*.001,a->gauss*1e-15);
-    const int *const groups[]={pin_instr,pin_pc,pin_r,pin_flags,pin_a,pin_b,pin_wb,pin_ram};
-    const int width[]={8,8,16,4,4,4,4,64};
-    for(int g=0;g<8;g++)for(int j=0;j<width[g];j++)fprintf(csv,",%.17g",a->v[groups[g][j]]);
-    fputc('\n',csv);
+    ports(false);
 }
 static void report(State s){
     fprintf(stderr,"{\"cycle\":%" PRIu64 ",\"address\":%u,\"instruction\":%u,\"pc\":%u,\"registers\":%u,\"flags\":%u,\"ram\":\"%016" PRIx64 "\","
@@ -168,7 +168,8 @@ int main(int argc,char **argv){
     if(!summary){
         csv=path&&strcmp(path,"-")?fopen(path,"w"):stdout;
         if(!csv)return 73;
-        header();
+        fputs("step,time_s,clk_V,reset_V,VDD_V,VSS_V,IDD_A,heat_W,kcl_A,gauss_C",csv);
+        ports(true);
     }
     double peak=0.,gauss=0.,energy=0.,input=0.;
     for(uint64_t step=0;step<=h.total_steps;step++){
