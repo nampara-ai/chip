@@ -14,9 +14,33 @@ jobs:
           persist-credentials: false
       - name: Check source files
         run: python3 -I -B .github/check_comments.py
+      - name: Build ID4-3G
+        working-directory: ID4-3G
+        run: make id4
       - name: Check ID4-3G catalog, packaged files and switch network
         working-directory: ID4-3G
         run: |
           make sdk-check
           python3 -B -c 'from tools.sdk import verify; print(verify())'
           python3 -B -m tests.switch_id4
+  gcc-12:
+    runs-on: ubuntu-latest
+    container: debian:12-slim
+    steps:
+      - name: Install the Debian 12 toolchain
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates git gcc libc6-dev make python3
+      - name: Checkout v4.2.2
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Build and run ID4-3G with GCC 12
+        working-directory: ID4-3G
+        run: |
+          cc --version
+          test "$(cc -dumpversion)" = 12
+          make id4
+          make build/nodal
+          build/nodal
+          python3 -B -m tests.id4

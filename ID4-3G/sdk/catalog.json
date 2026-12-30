@@ -2169,7 +2169,7 @@
   },
   "source_sha256": {
     "Makefile": "89c11d25e3e2aa16e96488e4deea9cc24fa2df0030454ab34d9aaeaf22d62588",
-    "Virtual-Chip-7.html": "d81476b45b692df0c6055fbbc385481696d88125a8b72c32d7ef6474b9b3e1f4",
+    "Virtual-Chip-7.html": "6d1420d13ca951b0522e4d20089e76ff18128c8644b577b2ac04071f134cea51",
     "blocks/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "blocks/arithmetic.py": "e108b620c76558fa16b82614debfec862be7ced28d92f6a8496de8950f9660da",
     "blocks/control.py": "8cfaee4abecbaad6f3f809312de4242fda3def52b4d16c3b452f372d011b5e77",
@@ -2211,7 +2211,7 @@
     "sdk/README.md": "87fb3d64fc7f45b18bfaf3fbcf49503d9aea66c52eb27d75ec109b6c8492dbf8",
     "src/args.h": "8db0c0a334043ddd17d6d7728c31fd3d1c4d8a54acd0e7cf28f5d5fc8c436dda",
     "src/locked.h": "5f60fa929a5f2f4e19fad8c552565fc14cd12dd8a4c005c645f93337852d891d",
-    "src/nodal.h": "0731b4f5417301a51b2977654038e126a70036aec5c53bfbcf6a3289581679b8",
+    "src/nodal.h": "d3932e0f76be726d7b8220a3a22db2dd62c9b2bb0c300558df17fa5774ce99cf",
     "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "tests/fanout.py": "d2f16490e0da59b959c6500192c356f8676589a6b37c2a9b9ed3a34c3a266953",
     "tests/id4.py": "79b415a6d7ba576ba67d5cdadc0f50c4bf43750e14764c5078378a58d8036a6a",

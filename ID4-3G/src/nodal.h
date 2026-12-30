@@ -130,10 +130,15 @@ static bool update(Circuit *a,int j,double h){
     const IdealMos *m=&a->models[V7_MODEL(j)];
     IdealPins in={y,x,z,0.};
     IdealPoint t;
+    if(!ideal_eval(m,in,&t))return false;
+    if(t.overdrive<=0.){
+        a->link[j].off=true;
+        b->x=x;b->y=y;b->z=z;
+        return true;
+    }
     IdealMatrix c;
-    if(!ideal_eval(m,in,&t)||(t.overdrive>0.&&!ideal_charge_gradient(m,in,&c)))return false;
-    a->link[j].off=t.overdrive<=0.;
-    if(a->link[j].off){b->x=x;b->y=y;b->z=z;return true;}
+    if(!ideal_charge_gradient(m,in,&c))return false;
+    a->link[j].off=false;
     double d=t.dId.d*1e3,g=t.dId.g*1e3,s=t.dId.s*1e3;
     *b=(Bias){x,y,z,t.dc.d*1e3,t.q.d*1e15,t.q.g*1e15,t.q.s*1e15,t.heat*1e3,
         d+h*(c.d.d*1e15),g+h*(c.d.g*1e15),s+h*(c.d.s*1e15),
