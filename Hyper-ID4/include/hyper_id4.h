@@ -1,7 +1,7 @@
 #ifndef HYPER_ID4_H
 #define HYPER_ID4_H
 
-#define HYPER_ID4_VERSION "3.7"
+#define HYPER_ID4_VERSION "3.8"
 
 #include "id4_state.h"
 #include "../layer1/oracle.h"

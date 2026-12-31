@@ -149,7 +149,7 @@ static bool stream_hold(Stream *s, const Logic *l, Wire w, unsigned field, uint6
     return true;
 }
 
-static bool stream_certify(Stream *s, const Flow *g, const Wiring *out, const Id4Rom *rom, unsigned head) {
+static bool stream_extract(Stream *s, const Flow *g, const Wiring *out, const Id4Rom *rom, unsigned head) {
     const Logic *l = &g->logic;
     if (l->overflow || !g->region.entry.length) return false;
     uint64_t ram[MAX_GATES]={0}, form[MAX_GATES]={0}, need=0;
@@ -187,7 +187,7 @@ static bool stream_certify(Stream *s, const Flow *g, const Wiring *out, const Id
         s->core |= form[w];
     }
     s->width=__builtin_popcountll(s->core);
-    if (s->width<WS_LOG || s->width>WS_MAX) return false;
+    if (!s->width || s->width>WS_MAX) return false;
     s->domain=stream_gather(need,s->core);
     unsigned index=0;
     for (unsigned j=0;j<STATE_BITS;++j) {
@@ -215,6 +215,11 @@ static bool stream_certify(Stream *s, const Flow *g, const Wiring *out, const Id
     Id4State start={0};
     for (unsigned i=0;i<256 && start.pc!=head;++i) start=id4_step_rom(start,rom);
     s->seed=stream_gather(start.ram,s->core);
+    return true;
+}
+
+static bool stream_certify(Stream *s, const Flow *g, const Wiring *out, const Id4Rom *rom, unsigned head) {
+    if (!stream_extract(s,g,out,rom,head) || s->width<WS_LOG) return false;
     if (!s->seed) s->seed=1;
     return stream_orbit(s);
 }

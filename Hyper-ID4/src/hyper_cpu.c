@@ -107,7 +107,7 @@ typedef struct {
     bool baseline, jit_only, exact, disable_cycle, disable_cache, disable_affine, enable_jit;
 } Config;
 
-static int run(const Id4Rom *image, const Config *cfg, Id4JitModule *module, unsigned run_id) {
+static int run(const Id4Rom *image, const Config *cfg, Id4JitModule *module, unsigned run_id, unsigned remaining) {
     double start_time = now_sec();
     const Id4Rom rom = *image;
     const uint64_t target_cycles = cfg->cycles;
@@ -187,6 +187,7 @@ static int run(const Id4Rom *image, const Config *cfg, Id4JitModule *module, uns
                 goto failed;
             }
             verify_s = now_sec() - t;
+            if (cfg->exact && !jit_expect_queries(module,remaining)) goto failed;
             t = now_sec();
             module->fn(&cur, rem);
             jit_s = now_sec() - t;
@@ -345,7 +346,7 @@ int main(int argc, char **argv) {
     Id4JitModule module = {0};
     int status = 0;
     for (unsigned i = 1; i <= runs && !status; i++) {
-        status = run(&rom, &cfg, &module, i);
+        status = run(&rom, &cfg, &module, i, runs+1-i);
         fflush(stdout);
     }
     jit_free(&module);

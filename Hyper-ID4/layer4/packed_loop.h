@@ -28,6 +28,75 @@ static uint8_t after(uint8_t pc, uint8_t ins) {
     return ins >= 0xf0 ? branch_to(pc, ins) : (uint8_t)(pc+1);
 }
 
+typedef struct {
+    uint8_t order[256], group[256];
+    bool leader[256], closed[256], picked[256];
+    unsigned count;
+} LoopGraph;
+
+static LoopGraph loop_graph(const Id4Rom *rom) {
+    LoopGraph g = {0};
+    uint64_t reach[256][4] = {{0}};
+    uint8_t next[256][2];
+    unsigned incoming[256] = {0};
+    bool entry[256] = {true}, target[256] = {false};
+    for (unsigned pc = 0; pc < 256; ++pc) {
+        uint8_t ins = rom->bytes[pc];
+        next[pc][0] = after(pc,ins);
+        next[pc][1] = ins >= 0xd0 ? branch_to(pc,ins) : next[pc][0];
+        if (ins >= 0xd0) target[next[pc][1]] = true;
+        for (unsigned k = 0; k < 2; ++k) {
+            unsigned b = next[pc][k];
+            reach[pc][b/64] |= UINT64_C(1) << (b%64);
+            if (!k || b != next[pc][0]) ++incoming[b];
+        }
+    }
+    for (unsigned via = 0; via < 256; ++via) {
+        uint64_t flag = UINT64_C(1) << (via%64);
+        for (unsigned pc = 0; pc < 256; ++pc)
+            if (reach[pc][via/64] & flag)
+                for (unsigned i = 0; i < 4; ++i) reach[pc][i] |= reach[via][i];
+    }
+    for (unsigned pc = 0; pc < 256; ++pc) {
+        g.group[pc] = pc;
+        g.closed[pc] = true;
+        for (unsigned other = 0; other < pc; ++other) {
+            if ((reach[pc][other/64] >> (other%64) & 1) && (reach[other][pc/64] >> (pc%64) & 1)) {
+                g.group[pc] = other;
+                break;
+            }
+        }
+    }
+    for (unsigned pc = 0; pc < 256; ++pc) for (unsigned i = 0; i < 2; ++i) {
+        unsigned b = next[pc][i];
+        if (g.group[pc] == g.group[b]) continue;
+        g.closed[g.group[pc]] = false;
+        if ((reach[0][pc/64] >> (pc%64) & 1) || !pc || !(reach[0][b/64] >> (b%64) & 1))
+            entry[b] = true;
+    }
+    uint8_t order[256];
+    bool visited[256] = {false};
+    unsigned n = 0;
+    Id4State s = id4_state_zero();
+    for (unsigned i = 0; i < 256; ++i) {
+        if (!visited[s.pc]) {
+            order[n++] = s.pc;
+            visited[s.pc] = true;
+        }
+        s = id4_step_rom(s,rom);
+    }
+    for (unsigned pc = 0; pc < 256; ++pc) if (!visited[pc]) order[n++] = pc;
+    for (unsigned rank = 0; rank < 8; ++rank) for (unsigned i = 0; i < n; ++i) {
+        unsigned pc = order[i];
+        if (!(reach[pc][pc/64] >> (pc%64) & 1)) continue;
+        unsigned priority = entry[pc] ? 0 : incoming[pc] > 1 ? 1 : target[pc] ? 2 : 3;
+        g.leader[pc] = priority < 3;
+        if (!(reach[0][pc/64] >> (pc%64) & 1)) priority += 4;
+        if (priority == rank) g.order[g.count++] = pc;
+    }
+    return g;
+}
+
 static unsigned writes(uint8_t ins) {
     unsigned op = ins >> 4;
     if (op == 9 || op == 11) return 1;
@@ -37,17 +106,15 @@ static unsigned writes(uint8_t ins) {
 
 static void entry_constants(Region *r, const Id4Rom *rom, unsigned head) {
     for (int i = 0; i < 4; ++i) r->entry.guard[i] = -1;
-    for (unsigned pc = 0; pc < head; ++pc) {
-        uint8_t ins = rom->bytes[pc];
-        if (ins >= 0xd0) {
-            for (int i = 0; i < 4; ++i) r->entry.guard[i] = -1;
-            return;
-        }
+    Id4State s = id4_state_zero();
+    for (unsigned i = 0; i < 256 && s.pc != head; ++i) {
+        uint8_t ins = rom->bytes[s.pc];
+        s = id4_step(s,ins);
         if ((ins >> 4) == 9) r->entry.guard[0] = ins & 15;
         else if ((ins >> 4) == 10) r->entry.guard[(ins >> 2)&3] = r->entry.guard[ins&3];
         else for (int i = 0; i < 4; ++i) if (writes(ins) & (1U << i)) r->entry.guard[i] = -1;
     }
-    for (int i = 0; i < 4; ++i) if (r->written & (1U << i)) r->entry.guard[i] = -1;
+    for (int i = 0; i < 4; ++i) if (s.pc != head || (r->written & (1U << i))) r->entry.guard[i] = -1;
 }
 
 static unsigned accessed_bits(uint8_t ins) {
@@ -560,27 +627,24 @@ static void emit_kernel(FILE *fp, unsigned pc, const Region *r, const Logic *l, 
 
 #include "linear_exact.h"
 
-static void plan_regions(FILE *fp, const Id4Rom *rom, Entry *plans, bool exact) {
-    bool member[256] = {false}, candidate[256] = {false};
-    for (int i = 0; i < 256; ++i) {
-        uint8_t ins = rom->bytes[i];
-        if (ins >= 0xd0 && (ins & 8)) candidate[branch_to((uint8_t)i, ins)] = true;
-    }
-    for (int pc = 0; pc < 256; ++pc) {
-        if (!candidate[pc] || member[pc]) continue;
+static LoopGraph plan_regions(FILE *fp, const Id4Rom *rom, Entry *plans, bool exact) {
+    LoopGraph graph = loop_graph(rom);
+    for (unsigned i = 0; i < graph.count; ++i) {
+        unsigned pc = graph.order[i], group = graph.group[pc];
+        if (!graph.closed[group] || graph.picked[group]) continue;
         Region r;
         if (!discover(&r, rom, (uint8_t)pc)) continue;
         Logic l;
         Wiring s;
         if (!lower_region(&r, rom, &l, &s)) continue;
-        for (int j = 0; j < 256; ++j) member[j] |= r.used[j];
+        if (exact) {
+            if (!emit_linear_exact(fp, pc, &r, &l, &s)) continue;
+            fprintf(fp,"const char id4_plan_%u[]=\"affine\";\n",pc);
+        } else emit_kernel(fp, pc, &r, &l, &s, NULL);
         plans[pc] = r.entry;
-        if (exact && emit_linear_exact(fp, (unsigned)pc, &r, &l, &s)) {
-            fprintf(fp,"const char id4_plan_%u[]=\"affine\";\n",(unsigned)pc);
-            continue;
-        }
-        emit_kernel(fp, (unsigned)pc, &r, &l, &s, NULL);
+        graph.picked[group] = true;
     }
+    return graph;
 }
 
 static void emit_entry(FILE *fp, int pc, const Entry *r) {

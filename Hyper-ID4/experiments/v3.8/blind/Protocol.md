@@ -1,0 +1,41 @@
+# Blind campaign for Hyper-ID4 v3.8
+
+## Commitment
+
+Freeze the processor, protocol, generator and checkers together. Bind the compiler sources to `experiments/v3.8/FROZEN.sha256` first. Draw one 256-bit random seed after freeze. Record the seed, manifest digest, selected cases, all failures and fallbacks. Any change to the compiler starts a new study with a fresh seed. No retries, eligibility screening or replacement images. The generator stream for a group is CPython's Random initialized with the big-endian integer value of SHA-256 of the raw seed concatenated with the two-byte big-endian group number. The set of normalized 256-byte images is compared against the v3.5 catalog, v3.6 blind, challenge and stride programs and the v3.7 unseen, variant and domain sets.
+
+This is a post-freeze draw from prespecified families. The author knew the research targets, older experiments, ISA, instrumentation interfaces and expected plan labels. The compiler team receives no realized programs before freeze. The coverage ratios describe the selected strata. Matching layouts share generated transition and price rules, so images are correlated. Extrapolation to random software, independent samples or physical transistors is unwarranted.
+
+## Candidate denominator
+
+The 48 candidate slots consist of 32 matched trials and 16 exploratory trials.
+
+* Eight generated programs each produce four images. Four programs have a single full-period linear map at widths 16, 20, 24 and 32. Four combine two disjoint linear maps in RAM, pairing 8, 12, 13 and 15 bits respectively with 16 bits. Joint periods include coprime and noncoprime cases. Price probes inspect a parity across the participating lanes and a masked zero test. The register permutation, RAM addresses, initial words, masks, orientation and probe parameters derive from the seed. Full periods require a word to return after P = 2^w − 1 steps and to fail to return at P divided by any prime factor. Binary composition computes those checks. A word of order P visits every nonzero word once. The candidate search shuffles every mask with two or four set bits including its top bit, then uses the first certificate.
+* The matched layouts use a backward relay, positive jumps including wrap from address 250, sequential fallthrough across 255, and a rotated suffix across the boundary with a separate boot path. The last three share a zero-flag gate. Each variant retains the same logical return transition and price deltas. Layout-specific overhead changes absolute clock costs.
+* The exploratory draw rotates through the same four layouts. It includes two odd full periods, four sparse unconstrained maps, two rotations, two singular maps, two nonlinear maps, two fixed-price controls and two equal-width pairs. Cases that converge or exhibit a single sampled clock price remain in the denominator. The nonlinear selector adds the product of two higher state bits to the low feedback bit over the binary field. Singular maps omit the highest feedback bit.
+
+## Independently predicting the endpoints
+
+The Python reference in `reference/ID4-3G/verify/id4.py` executes setup and the first 256 actual returns. For every visit the RAM words must match the independent integer update. The observed price plus the two branch discounts must be a constant. The harness records this constant and applies the generator's symbolic discount rules to every later return. This calibration uses the reference ISA alone. The proof of a constant base follows from the two explicit skip paths, equal-length feedback alternatives and the deterministic routing after the final register clear. These images have no other variable-length instruction paths.
+
+The C transition walker computes the last complete input word and residual clocks by forward stepping the integer model, independent of the generated CPU. Starting there, the Python ISA executes one complete traversal and its partial successor, once with all-zero scratch and once with all-one scratch. Each traversal overwrites all registers. None of these instructions writes overflow. Both reconstructions must retain their incoming overflow and agree in every other bit. The reset reference uses overflow zero. A separate signed-integer decoder from `experiments/v3.5/checks.c` checks the resulting state at 1,000,003 clocks by walking every instruction. Another stop at 1,000,000,007 clocks uses the independent recurrence and ISA suffix.
+
+An additional exact check covers certified complete laps. On a single full orbit exactly 2^(w−1) words have the tested parity set and 2^(w−popcount(mask))−1 nonzero words have the tested field clear. For two full periods a and b the joint period is lcm(a,b). Let g = gcd(a,b). A pair of component positions occurs exactly once per lap if their indices agree modulo g, by the generalized Chinese remainder theorem. Within each congruence class let u and v be component one counts. Exactly u(b/g−v)+v(a/g−u) positions have parity one. The second component's clear-field count repeats lcm(a,b)/b times. Rotations use direct enumeration up to the width. These counts give exact lap prices by summing the baseline and subtracting discounts. The one-return overwrite rule implies that a state after 256 full visits, and the two adjacent stops one instruction away, repeat when a lap is added. Demand these three states again after the largest common number of laps fitting in the unsigned budget. When the core period is at most 2^24, check a complete lap by direct stepping and also test UINT64_MAX via an independently stepped reduced remainder plus one full lap. Drop duplicate UINT64_MAX requests. No distant extrapolation is asserted for the unconstrained, singular or nonlinear groups.
+
+## Measurement and failure rules
+
+Compile a native module using `jit_compile_rom` and an exact module using `jit_compile_exact`. The native path has no external skip controller. Run each image in a fresh process. Start with the default reuse policy at 1,000,003 clocks. Request the largest unsigned reuse hint before the billion-clock stop. Each module must match the 92-bit state. Each native call must report zero analytical debit. The audited pass instruments both generated modules and sums executed work plus credit using 128-bit arithmetic. Compare release and audited reports field by field. No timing threshold ranks correctness.
+
+Measure planner labels separately from exercised acceleration. Record analytical debit, edge debit, rounds, index kind and bytes. The campaign's index-use metric requires a materialized kind and a positive debit above edge work at 1,000,000,007 clocks. Execute distant checks only after a materialized index and analytical credit exceeding 99 percent of that query. Report offered and completed counts. No full-state claim applies to skipped distant checks. A 15-second alarm around each distant call bounds a stalled fallback, with an outer timeout of 120 seconds per candidate per mode. Timeouts are retained as failures.
+
+After index checks, test every reset depth from zero through 4,096, all 256 PC values crossed with all 16 flags on randomized states, 256 loop-entry edits and 16 longer RAM edits including zero and all ones. Check three-call partitions on the edited starts and every thirteenth reset depth. Repeat the million-clock reset query. The independent signed-integer decoder is calibrated on 1,048,576 single instructions. Flipping each architectural bit must trip the comparator. Assertions stay enabled. Generation errors, duplicate images, timeouts, compiler errors, accounting errors and mismatches remain in the results.
+
+## Reproduction
+
+Run from Hyper-ID4 on Linux x86-64 with CPython 3.12, GNU SHA-256 utilities, GCC and an executable temporary directory. Supply the recorded 64 lowercase hexadecimal digits as SEED and a new output directory as OUT. The script verifies the frozen inputs before and after the campaign.
+
+```sh
+OMP_NUM_THREADS=1 python3 -B experiments/v3.8/blind/campaign.py "$SEED" "$OUT"
+```
+
+The executable obtains ROM bytes alone as compiler input. The driver separately consumes reference states and the header for comparison. The raw reports store deterministic counts and omit wall-clock timings. Each mode repeats the same inputs. Never combine their sample sizes as independent evidence.

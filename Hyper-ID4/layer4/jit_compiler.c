@@ -227,20 +227,43 @@ static void emit_arithmetic(FILE *fp, const Flow *g, const Id4Rom *rom, unsigned
     fputs("  st->ram=ram; st->regs=r0|(r1<<4)|(r2<<8)|(r3<<12); st->flags=z|(c<<1)|n|v;\n  return cycles;\n}\n",fp);
 }
 
-static void plan_weighted(FILE *fp, const Id4Rom *rom, Entry *plans) {
-    bool target[256] = {false}, cascade = false, stride = false, controller = false;
-    for (unsigned pc = 0; pc < 256; ++pc) {
-        uint8_t ins = rom->bytes[pc];
-        if (ins >= 0xd0 && (ins & 8)) target[branch_to((uint8_t)pc, ins)] = true;
+static void plan_stream(FILE *fp, const Id4Rom *rom, Entry *plans, LoopGraph *graph) {
+    bool load[256] = {false}, fork[256] = {false};
+    for (unsigned i = 0; i < graph->count; ++i) {
+        unsigned pc = graph->order[i], group = graph->group[pc], op = rom->bytes[pc] >> 4;
+        if (op == 11) load[group] = true;
+        if (op == 13 || op == 14) fork[group] = true;
     }
-    bool reserved[256] = {false};
-    for (unsigned pc = 0; pc < 256; ++pc) {
-        Carry pack;
-        if (target[pc] && certify_carry(&pack,rom,pc))
-            for (unsigned j = 0; j < 256; ++j) reserved[j] |= pack.used[j];
+    Flow *g = malloc(sizeof *g);
+    if (!g) return;
+    bool stream = false;
+    for (unsigned i = 0; i < graph->count; ++i) {
+        unsigned pc = graph->order[i], group = graph->group[pc];
+        if (graph->picked[group] || !graph->closed[group] || !load[group] || !fork[group]) continue;
+        Wiring out;
+        if (!compile_flow(g,rom,pc,&out)) continue;
+        bool fixed = g->weight[1] > 0 && (unsigned)g->weight[1] == g->region.entry.length;
+        for (unsigned j = INPUT_BASE; fixed && j < g->logic.next; ++j)
+            if (g->weight[j]) fixed = false;
+        if (fixed) {
+            if (!emit_linear_exact(fp,pc,&g->region,&g->logic,&out)) continue;
+            fprintf(fp,"const char id4_plan_%u[]=\"affine\";\n",pc);
+        } else {
+            if (stream || !emit_stream(fp,pc,g,&out,rom)) continue;
+            stream = true;
+        }
+        plans[pc] = g->region.entry;
+        graph->picked[group] = true;
     }
-    for (unsigned pc = 0; pc < 256; ++pc) {
-        if (!target[pc] || plans[pc].length || reserved[pc]) continue;
+    free(g);
+}
+
+static void plan_weighted(FILE *fp, const Id4Rom *rom, Entry *plans, LoopGraph *graph) {
+    bool cascade = false, stride = false, controller = false;
+    for (unsigned i = 0; i < graph->count; ++i) {
+        unsigned pc = graph->order[i], group = graph->group[pc];
+        if (!graph->leader[pc] || graph->picked[group]) continue;
+        Controller c;
         const char *kind;
         if (!cascade && plan_cascade(fp,rom,pc,&plans[pc])) {
             cascade = true;
@@ -248,60 +271,50 @@ static void plan_weighted(FILE *fp, const Id4Rom *rom, Entry *plans) {
         } else if (!stride && plan_stride(fp,rom,pc,&plans[pc])) {
             stride = true;
             kind = "stride";
-        } else if (!controller && plan_controller(fp,rom,pc,&plans[pc])) {
+        } else if (!controller && controller_domain(&c,rom,pc) && c.bits < WS_LOG &&
+                   plan_controller(fp,rom,pc,&plans[pc])) {
             controller = true;
             kind = "controller";
         } else continue;
+        graph->picked[group] = true;
         fprintf(fp,"const char id4_plan_%u[]=\"%s\";\n",pc,kind);
+    }
+    plan_stream(fp,rom,plans,graph);
+    if (controller) return;
+    for (unsigned i = 0; i < graph->count; ++i) {
+        unsigned pc = graph->order[i], group = graph->group[pc];
+        if (!graph->leader[pc] || graph->picked[group]) continue;
+        Controller c;
+        if (!controller_domain(&c,rom,pc) || c.bits < WS_LOG || !plan_controller(fp,rom,pc,&plans[pc])) continue;
+        graph->picked[group] = true;
+        fprintf(fp,"const char id4_plan_%u[]=\"controller\";\n",pc);
+        break;
     }
 }
 
-static void plan_flows(FILE *fp, const Id4Rom *rom, Entry *plans, bool exact) {
-    bool seen[256] = {false}, target[256] = {false}, first = true;
-    for (unsigned pc = 0; pc < 256; ++pc) {
-        uint8_t ins = rom->bytes[pc];
-        if (ins >= 0xd0 && (ins & 8)) target[branch_to((uint8_t)pc, ins)] = true;
+static void plan_flows(FILE *fp, const Id4Rom *rom, Entry *plans, bool exact, LoopGraph *graph) {
+    for (unsigned i = 0; i < graph->count; ++i) {
+        unsigned pc = graph->order[i], group = graph->group[pc];
+        if (graph->picked[group]) continue;
+        Carry pack;
+        if (!certify_carry(&pack,rom,pc)) continue;
+        plans[pc] = pack.entry;
+        graph->picked[group] = true;
+        emit_carry(fp,pc,&pack,exact);
+        if (exact) fprintf(fp,"const char id4_plan_%u[]=\"packed\";\n",pc);
     }
-    bool stream=false;
+    if (exact) plan_weighted(fp,rom,plans,graph);
     Flow *g = malloc(sizeof *g);
     if (!g) return;
-    for (unsigned pc = 0; pc < 256; ++pc) {
-        if (!target[pc] || plans[pc].length || seen[pc]) continue;
-        Carry pack;
-        if (certify_carry(&pack,rom,pc)) {
-            bool overlap = false;
-            for (unsigned i = 0; i < 256; ++i)
-                if (pack.used[i] && (plans[i].length || seen[i])) overlap = true;
-            if (!overlap) {
-                if (first) {
-                    fputs("#ifdef ID4_AUDIT\nvolatile uint64_t id4_dynamic_rounds, id4_dynamic_cycles;\n#endif\n",fp);
-                    first = false;
-                }
-                for (unsigned i = 0; i < 256; ++i) seen[i] |= pack.used[i];
-                plans[pc] = pack.entry;
-                emit_carry(fp,pc,&pack,exact);
-                if (exact) fprintf(fp,"const char id4_plan_%u[]=\"packed\";\n",pc);
-                continue;
-            }
-        }
+    for (unsigned i = 0; i < graph->count; ++i) {
+        unsigned pc = graph->order[i], group = graph->group[pc];
+        if (graph->picked[group] || !graph->closed[group]) continue;
         uint8_t path[32];
         if (short_loop(rom, (uint8_t)pc, path)) continue;
         Wiring s;
-        if (!compile_flow(g, rom, pc, &s)) continue;
-        bool overlap = false;
-        for (unsigned i = 0; i < 256; ++i)
-            if (g->region.used[i] && (plans[i].length || seen[i])) overlap = true;
-        if (overlap) continue;
-        if (first) {
-            fputs("#ifdef ID4_AUDIT\nvolatile uint64_t id4_dynamic_rounds, id4_dynamic_cycles;\n#endif\n", fp);
-            first = false;
-        }
-        for (unsigned i = 0; i < 256; ++i) seen[i] |= g->region.used[i];
+        if (!compile_flow(g,rom,pc,&s)) continue;
+        graph->picked[group] = true;
         plans[pc] = g->region.entry;
-        if (exact && !stream && emit_stream(fp,pc,g,&s,rom)) {
-            stream=true;
-            continue;
-        }
         unsigned limit = arithmetic_bound(g, rom, pc);
         if (limit) {
             plans[pc].length = limit;
@@ -348,14 +361,18 @@ static bool compile_module(Id4JitModule *mod, const Id4Rom *rom, bool exact) {
                      "_Thread_local uint64_t id4_stride_edge_rounds, id4_stride_edge_cycles;\n"
                      "_Thread_local uint64_t id4_stream_probes,id4_stream_history;\n"
                      "_Atomic uint64_t id4_stream_bytes,id4_stream_build_ns;\n",fp);
+    if (exact) stream_policy(fp);
     Entry *plans = calloc(256, sizeof *plans);
-    if (plans) plan_regions(fp, rom, plans, exact);
-    if (plans && exact) plan_weighted(fp, rom, plans);
-    if (plans) plan_flows(fp, rom, plans, exact);
     bool candidates[256] = {false}, members[256] = {false};
-    for (int pc = 0; pc < 256; ++pc) {
-        uint8_t ins = rom->bytes[pc];
-        if (ins >= 0xf8) candidates[branch_to((uint8_t)pc, ins)] = true;
+    if (plans) {
+        fputs("#ifdef ID4_AUDIT\nvolatile uint64_t id4_dynamic_rounds, id4_dynamic_cycles;\n#endif\n",fp);
+        LoopGraph graph = plan_regions(fp,rom,plans,exact);
+        plan_flows(fp,rom,plans,exact,&graph);
+        for (unsigned i = 0; i < graph.count; ++i) {
+            unsigned pc = graph.order[i];
+            if (plans[pc].length) is_target[pc] = 1;
+            if (graph.leader[pc] && !graph.picked[graph.group[pc]]) candidates[pc] = true;
+        }
     }
     fputs("void id4_jit_exec(Id4State *st, uint64_t cycles) {\n",fp);
     if (exact) fputs("  id4_exact_rounds=id4_exact_cycles=0;\n  id4_stride_edge_rounds=id4_stride_edge_cycles=0;\n  id4_stream_probes=id4_stream_history=0;\n",fp);
@@ -521,6 +538,19 @@ static uint64_t stream_counter(const Id4JitModule *mod, const char *name) {
     if (!mod || !mod->ready) return 0;
     _Atomic uint64_t *value = dlsym(mod->dl_handle,name);
     return value ? atomic_load(value) : 0;
+}
+
+uint64_t jit_stream_kind(const Id4JitModule *mod) {
+    if (!jit_stream_bytes(mod)) return 0;
+    return stream_counter(mod,"id4_stream_kind");
+}
+
+bool jit_expect_queries(Id4JitModule *mod, uint64_t queries) {
+    if (!mod || !mod->ready || !queries) return false;
+    _Atomic uint64_t *value = dlsym(mod->dl_handle,"id4_expected_queries");
+    if (!value) return false;
+    atomic_store(value,queries);
+    return true;
 }
 
 uint64_t jit_stream_bytes(const Id4JitModule *mod) {

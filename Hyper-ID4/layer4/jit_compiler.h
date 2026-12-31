@@ -26,6 +26,8 @@ uint64_t jit_stream_bytes(const Id4JitModule *mod);
 uint64_t jit_stream_build_ns(const Id4JitModule *mod);
 uint64_t jit_stream_probes(const Id4JitModule *mod);
 uint64_t jit_stream_history(const Id4JitModule *mod);
+uint64_t jit_stream_kind(const Id4JitModule *mod);
+bool jit_expect_queries(Id4JitModule *mod, uint64_t queries);
 void jit_free(Id4JitModule *mod);
 
 #endif

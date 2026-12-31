@@ -3,6 +3,28 @@
 
 #define WS_CODE(...) fputs(#__VA_ARGS__ "\n",fp)
 
+static void stream_policy(FILE *fp) {
+    fputs("#include <stdatomic.h>\n",fp);
+    WS_CODE(
+        _Atomic uint64_t id4_stream_kind, id4_expected_queries=1;
+        static _Atomic uint64_t ws_prior;
+        static inline int ws_want(uint64_t cycles,unsigned price,uint64_t build_equivalent){
+            uint64_t work=cycles/price;
+            if(!work)return 0;
+            uint64_t prior=atomic_load(&ws_prior);
+            while(prior<build_equivalent){
+                uint64_t left=build_equivalent-prior;
+                uint64_t next=work>=left?build_equivalent:prior+work;
+                if(atomic_compare_exchange_weak(&ws_prior,&prior,next)){
+                    uint64_t reuse=atomic_load(&id4_expected_queries);
+                    return work>=left || reuse>(left-1)/work;
+                }
+            }
+            return 1;
+        }
+    );
+}
+
 static void stream_bits(FILE *fp, const char *var, uint64_t mask, bool scatter) {
     fputs("(0ULL",fp);
     unsigned offset=0;
@@ -92,17 +114,28 @@ static void stream_restore(FILE *fp, const Stream *s) {
     fputs(";}\n",fp);
 }
 
-static void stream_declare(FILE *fp, const Stream *s) {
-    fputs("#include <time.h>\n#include <pthread.h>\n#include <stdatomic.h>\n",fp);
-    fprintf(fp,"enum {WS_N=%u,WS_K=%u,WS_COUNT=%u,WS_LIMIT=%u,WS_OBS=%u};\n",
-            s->width,1U<<WS_LOG,1U<<(s->width-WS_LOG),s->limit,s->observer);
+#include "subspace.h"
+
+static void stream_declare(FILE *fp, const Stream *s, bool split, unsigned terms) {
+    unsigned d=s->width/2;
+    unsigned log=split && d<WS_LOG ? d : WS_LOG;
+    unsigned panels=split ? 1U<<(d-log) : 1;
+    unsigned slots=split ? (2U<<d)*panels : 2U<<(s->width-log);
+    unsigned count=split ? slots/2-panels : slots/2;
+    uint64_t build=split ? (uint64_t)count*(8*d+48)+((1ULL<<d)+1)*(s->width+terms*4)
+                         : (1ULL<<s->width)/2;
+    fputs("#include <time.h>\n#include <stdlib.h>\n#include <pthread.h>\n#include <stdatomic.h>\n",fp);
+    fprintf(fp,"enum {WS_N=%u,WS_K=%u,WS_COUNT=%u,WS_LIMIT=%u,WS_OBS=%u,"
+               "WS_SLOTS=%u,WS_PANELS=%u,WS_SPLIT=%u,WS_LOG_PRICE=%u};\n",
+            s->width,1U<<log,count,s->limit,s->observer,slots,panels,(unsigned)split,WS_LOG);
+    fprintf(fp,"static const uint64_t ws_work=%" PRIu64 "ULL;\n",build);
     fprintf(fp,"static const uint32_t ws_seed=0x%xU,ws_period=0x%xU,ws_stride=%u;\n",
             s->seed,UINT32_MAX>>(32-s->width),s->stride);
     WS_CODE(
         typedef struct {uint32_t x;int32_t delta;} WsPoint;
         typedef struct {uint64_t a,b;uint32_t next;} WsGroup;
         static WsPoint ws_points[WS_COUNT];
-        static uint32_t ws_slots[2*WS_COUNT];
+        static uint32_t ws_slots[WS_SLOTS];
         static WsGroup ws_table[(WS_N+7)/8][256];
         static uint64_t ws_lap;
         static int64_t ws_min,ws_max;
@@ -146,15 +179,21 @@ static void stream_declare(FILE *fp, const Stream *s) {
         }
         static unsigned ws_slot(uint32_t x){
             uint32_t z=x*2654435761U;
-            return (z^(z>>16))&(2*WS_COUNT-1);
+            return (z^(z>>16))&(WS_SLOTS-1);
         }
         static unsigned ws_find(uint32_t x){
             unsigned k=ws_slot(x);
-            while(ws_slots[k] && ws_points[ws_slots[k]-1].x!=x) k=(k+1)&(2*WS_COUNT-1);
+            while(ws_slots[k] && ws_points[ws_slots[k]-1].x!=x) k=(k+1)&(WS_SLOTS-1);
             return k;
         }
+        static uint64_t ws_round(unsigned j){
+            return (uint64_t)j*WS_K+WS_SPLIT*(j/WS_PANELS);
+        }
+        static uint64_t ws_nominal(unsigned j){
+            return (ws_round(j)*ws_stride)>>WS_LOG_PRICE;
+        }
         static uint64_t ws_time(unsigned j){
-            return (uint64_t)j*ws_stride+ws_points[j].delta;
+            return ws_nominal(j)+ws_points[j].delta;
         }
         static uint64_t ws_ns(void){
             struct timespec t;
@@ -164,7 +203,7 @@ static void stream_declare(FILE *fp, const Stream *s) {
     );
 }
 
-static void stream_index(FILE *fp) {
+static void stream_sweep(FILE *fp) {
     WS_CODE(
         static void ws_build(void){
             uint64_t start=ws_ns(),w[WS_N],total=0;
@@ -194,13 +233,22 @@ static void stream_index(FILE *fp) {
             if(ws_lap!=(uint64_t)WS_COUNT*ws_stride-ws_price(0))return;
             uint64_t end=ws_ns();
             atomic_store(&id4_stream_build_ns,end>=start?end-start:0);
+            atomic_store(&id4_stream_kind,1);
             atomic_store(&id4_stream_bytes,sizeof ws_points+sizeof ws_slots);
         }
+    );
+}
+
+static void stream_index(FILE *fp) {
+    WS_CODE(
         static unsigned ws_block(uint64_t t){
-            if(ws_max-ws_min<ws_stride){
-                uint64_t k=(t-ws_min)/ws_stride;
+            if(ws_max-ws_min<ws_nominal(1)){
+                uint64_t approx=((t-ws_min)<<WS_LOG_PRICE)/ws_stride;
+                if(WS_SPLIT)approx-=approx/(WS_K*WS_PANELS+1);
+                uint64_t k=approx/WS_K;
                 unsigned j=k>=WS_COUNT?WS_COUNT-1:(unsigned)k;
-                return j-(ws_time(j)>t);
+                if(j && ws_time(j)>t)--j;
+                if(ws_time(j)<=t && (j+1==WS_COUNT || ws_time(j+1)>t))return j;
             }
             unsigned a=0,b=WS_COUNT;
             while(a+1<b){
@@ -224,7 +272,7 @@ static void stream_index(FILE *fp) {
                     ++id4_stream_probes;
                     ++first;
                     charge+=p;
-                    if(charge+ws_price(x)>*left || first>=WS_K)return;
+                    if(charge+ws_price(x)>*left || first>=WS_K+WS_SPLIT)return;
                 }
             }
             uint64_t t=*left-charge;
@@ -238,7 +286,7 @@ static void stream_index(FILE *fp) {
             }
             *word=ws_points[k].x;
             *left=t-ws_time(k);
-            *rounds=first+q*ws_period+(uint64_t)k*WS_K-(uint64_t)j*WS_K;
+            *rounds=first+q*ws_period+ws_round(k)-ws_round(j);
             *edges=first;
             *edge_cost=charge;
         }
@@ -257,10 +305,14 @@ static void stream_query(FILE *fp, unsigned pc, const Stream *s) {
             n=cycles/p-1;
             left-=n*p;
         }else{
-            if(cycles>=(1ULL<<26))pthread_once(&ws_once,ws_build);
+            if(!atomic_load(&id4_stream_bytes) && cycles>(uint64_t)WS_K*(ws_stride>>WS_LOG_PRICE) &&
+               ws_want(cycles,ws_stride>>WS_LOG_PRICE,ws_work)){
+                pthread_once(&ws_once,ws_build);
+                if(!atomic_load(&id4_stream_bytes))return ws_plain(st,cycles);
+            }
             if(atomic_load(&id4_stream_bytes)){
                 ws_locate(&x,&left,&n,&edges,&edge_cost);
-            }else if(cycles>=(1ULL<<26))return ws_plain(st,cycles);
+            }
             uint64_t begin=left,prior=n;
             while(left>=64+WS_LIMIT){
                 WsGroup q=ws_chunk(x);
@@ -293,18 +345,26 @@ static void stream_query(FILE *fp, unsigned pc, const Stream *s) {
     fputs("}\n",fp);
 }
 
+#include "components.h"
+
 static bool emit_stream(FILE *fp, unsigned pc, const Flow *g, const Wiring *out, const Id4Rom *rom) {
     Stream s={0};
-    if (!stream_certify(&s,g,out,rom,pc)) return false;
+    if (!stream_certify(&s,g,out,rom,pc)) return stream_components(fp,pc,g,out,rom);
     fprintf(fp,"#define region_%u ws_plain\n",pc);
     emit_kernel(fp,pc,&g->region,&g->logic,out,g);
     fprintf(fp,"#undef region_%u\n",pc);
-    stream_declare(fp,&s);
+    uint32_t basis[WS_MAX/2],feedback=0;
+    int32_t spectrum[1U<<WS_INPUTS];
+    unsigned terms=stream_spectrum(&s,spectrum);
+    bool split=!(s.width&1U) && stream_span(&s,basis,&feedback);
+    stream_declare(fp,&s,split,terms);
     stream_prices(fp,&s,g);
     stream_restore(fp,&s);
+    if (split) stream_transform(fp,&s,basis,feedback,spectrum);
+    else stream_sweep(fp);
     stream_index(fp);
     stream_query(fp,pc,&s);
-    fprintf(fp,"const char id4_plan_%u[]=\"stream\";\n",pc);
+    fprintf(fp,"const char id4_plan_%u[]=\"%s\";\n",pc,split?"subspace":"stream");
     return true;
 }
 
