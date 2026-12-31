@@ -1,0 +1,27 @@
+{
+  "projection": {
+    "answer_sha256": "558d8fa0773bc04be0c94ce8d03951ab9505fa73ce272a94dffa7bd82363263d",
+    "boards": 76,
+    "checked": {
+      "calls": 1712
+    },
+    "input_sha256": "b265556d62368288211b3b9746001fbe43677b9f8d1a06b173e9d6467634ebdb",
+    "roms": 169
+  },
+  "weighted": {
+    "answer_sha256": "8ed2d6122d7d57074dbdc4d98461819ea5d2bef3760463264ad6e3a18b82baae",
+    "boards": 80,
+    "checked": {
+      "calls": 3024,
+      "controls": 1760,
+      "cuts": 12,
+      "distant_clocks": 384,
+      "distant_rounds": 96,
+      "measured_and_reinverted": 752,
+      "partial": 84,
+      "split": 1952
+    },
+    "input_sha256": "f108c9bf052a9d3d8cc9926dad977033a01714fcbd61a0b44a7207efe94ee88d",
+    "roms": 156
+  }
+}

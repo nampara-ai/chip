@@ -1,0 +1,2595 @@
+{
+  "seed": "adb5d465315cf0623e73080b5c0b4c13c9c16651c6c9da749a472f1449b86098",
+  "node": "v24.24.0",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "affinity": "3",
+  "kernel": "6.18.64",
+  "rounds": 9,
+  "methods": [
+    "dispatch",
+    "projection",
+    "projectionHint",
+    "weighted",
+    "auto",
+    "hint",
+    "next",
+    "nextHint"
+  ],
+  "cases": [
+    {
+      "family": "carry",
+      "index": 0,
+      "regime": "short",
+      "signature": "4dcbb0cea4cb0338e5242e0536b26db85aa7c9c9fdaa75d8ca1ae725152a2841",
+      "descriptor": "3254f8f2e27a9a9b9868fe0b922a55fa5263b576c56b05d3300d7f2b76ba1642",
+      "deadlines": [
+        73
+      ],
+      "elapsed": [
+        73
+      ],
+      "transfers": 0,
+      "events": 0
+    },
+    {
+      "family": "carry",
+      "index": 0,
+      "regime": "cold",
+      "signature": "f3b2e497de0a9a9330fcd4eda4c5fd9661c854a18fdd8ccbcb31bbd875f5b455",
+      "descriptor": "ae544c0bf218b5297d0e1adc119ef1f00de0c97055eae27d88ce5144f2461403",
+      "deadlines": [
+        131071
+      ],
+      "elapsed": [
+        131071
+      ],
+      "transfers": 0,
+      "events": 0
+    },
+    {
+      "family": "carry",
+      "index": 0,
+      "regime": "medium",
+      "signature": "5d2c96fa0d3ce906bc5e272b713c648737473d8af679b3e168dc7dcec28e4119",
+      "descriptor": "5c9745031e0bee06fbc3bcf56d694a4182993527e72d8d82af1c84aa7b53b917",
+      "deadlines": [
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096
+      ],
+      "elapsed": [
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096
+      ],
+      "transfers": 0,
+      "events": 0
+    },
+    {
+      "family": "carry",
+      "index": 0,
+      "regime": "long",
+      "signature": "006f83e29b52e56d9f804f1ef6650e52bd183d4eedb4aca1801d621ce284094c",
+      "descriptor": "d755988e07ec991c16426060818e2794fef1f6698b52adcb2cfd9e12dd6ee332",
+      "deadlines": [
+        131071,
+        131071,
+        131071,
+        131071,
+        131071,
+        131071
+      ],
+      "elapsed": [
+        131071,
+        131071,
+        131071,
+        131071,
+        131071,
+        131071
+      ],
+      "transfers": 0,
+      "events": 0
+    },
+    {
+      "family": "carry",
+      "index": 0,
+      "regime": "mixed",
+      "signature": "69a0d76324920cd6ab99acbefd596d0b26449745b88b2e74f6be554f4894b459",
+      "descriptor": "610b6219868f921e00d799e8bb7a20981e9676f6218cd3ee100d150d875905bc",
+      "deadlines": [
+        97,
+        65535,
+        1023,
+        110003,
+        513,
+        2049,
+        9973,
+        33
+      ],
+      "elapsed": [
+        97,
+        65535,
+        1023,
+        110003,
+        513,
+        2049,
+        9973,
+        33
+      ],
+      "transfers": 0,
+      "events": 0
+    },
+    {
+      "family": "carry",
+      "index": 1,
+      "regime": "short",
+      "signature": "9a43f0b848c38d81794e3a8830dedac533eb505dfe241c66889b571be368cffb",
+      "descriptor": "1025813e32b56ae1c96e83770781bd3ad9d0019d14d727fdc52036832233f0c8",
+      "deadlines": [
+        73
+      ],
+      "elapsed": [
+        73
+      ],
+      "transfers": 0,
+      "events": 0
+    },
+    {
+      "family": "carry",
+      "index": 1,
+      "regime": "cold",
+      "signature": "5cba5397d94658bd1c4763e0bf068a8e624da64c70e9728bc9116540284e0471",
+      "descriptor": "0eb45a8c36ddf09541575cf888b51b4e2a3b7418a4e599f9a96b4e57b1194e1e",
+      "deadlines": [
+        131071
+      ],
+      "elapsed": [
+        131071
+      ],
+      "transfers": 0,
+      "events": 0
+    },
+    {
+      "family": "carry",
+      "index": 1,
+      "regime": "medium",
+      "signature": "b028deca74eb81b3e299ac0f6e3eb143b35a8be30c63b2e10663bc96d82ea3b0",
+      "descriptor": "9ca8c56dd16c77681b8e52fb1e7eceeb2dde35efb7923ad7a010a74cff5d5ed5",
+      "deadlines": [
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096
+      ],
+      "elapsed": [
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096
+      ],
+      "transfers": 0,
+      "events": 0
+    },
+    {
+      "family": "carry",
+      "index": 1,
+      "regime": "long",
+      "signature": "0de457cecf32dbad64ac16e265a5a88d7b5e41098ebe7aba1cfc30535726466f",
+      "descriptor": "12902a55aae2f486ecfedcb31f1e211d134190c223a1be541ebcf92b1aeb42ec",
+      "deadlines": [
+        131071,
+        131071,
+        131071,
+        131071,
+        131071,
+        131071
+      ],
+      "elapsed": [
+        131071,
+        131071,
+        131071,
+        131071,
+        131071,
+        131071
+      ],
+      "transfers": 0,
+      "events": 0
+    },
+    {
+      "family": "carry",
+      "index": 1,
+      "regime": "mixed",
+      "signature": "b02d2ede236e8ee8ad338fe878bc4d6f0b542984428b62df20a22dd6b5bdb7ff",
+      "descriptor": "7c7ee518866d9ab6aee99842793df6c571c3b920aaffa4a9c91cd4f16885c28a",
+      "deadlines": [
+        97,
+        65535,
+        1023,
+        110003,
+        513,
+        2049,
+        9973,
+        33
+      ],
+      "elapsed": [
+        97,
+        65535,
+        1023,
+        110003,
+        513,
+        2049,
+        9973,
+        33
+      ],
+      "transfers": 0,
+      "events": 0
+    },
+    {
+      "family": "carry",
+      "index": 1,
+      "regime": "deep",
+      "signature": "22aa767b1413165b45bc4a59c37e5198a2215e0a8c0e475bafaded33619aac5a",
+      "descriptor": "9c283bdc4f882c71a219d432f8123e075ba4df9ace71b262fa349431786a4b15",
+      "deadlines": [
+        1500001,
+        2000003
+      ],
+      "elapsed": [
+        1500001,
+        2000003
+      ],
+      "transfers": 0,
+      "events": 0
+    },
+    {
+      "family": "carry",
+      "index": 2,
+      "regime": "short",
+      "signature": "5101e101956c2ab42301ed9400af0b4a5bdb274c16319dbdebe12c4dabd38658",
+      "descriptor": "02bdc4dfe4bfc9186f74840b0b9674834a32027521a0197a6dec3ffdab385e50",
+      "deadlines": [
+        73
+      ],
+      "elapsed": [
+        73
+      ],
+      "transfers": 0,
+      "events": 0
+    },
+    {
+      "family": "carry",
+      "index": 2,
+      "regime": "cold",
+      "signature": "20e51c26f2de47b37167e6a9bac19e54084ef92110e42cf44248ffdd552d98df",
+      "descriptor": "eea6a201a7447f332b95150900006ae5240efccbace4b469a2d9ac733b10700e",
+      "deadlines": [
+        131071
+      ],
+      "elapsed": [
+        131071
+      ],
+      "transfers": 0,
+      "events": 0
+    },
+    {
+      "family": "carry",
+      "index": 2,
+      "regime": "medium",
+      "signature": "4e18157f4b6651386257ae2a4af359f40f13ca0ed13884828ea9be56d41c014d",
+      "descriptor": "050f5edcf6b05524fe1cf8ab246de9e105cad6e84e07713f09a459f5adca984c",
+      "deadlines": [
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096
+      ],
+      "elapsed": [
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096
+      ],
+      "transfers": 0,
+      "events": 0
+    },
+    {
+      "family": "carry",
+      "index": 2,
+      "regime": "long",
+      "signature": "9dcbe4262a62f1543c575ab632538b8f9756d765c547a2297ee84d07a3ac1e0d",
+      "descriptor": "d8d9caa971bb614d8d01dd7a9928aced7ba7749246d7669a352d6e707fef63d4",
+      "deadlines": [
+        131071,
+        131071,
+        131071,
+        131071,
+        131071,
+        131071
+      ],
+      "elapsed": [
+        131071,
+        131071,
+        131071,
+        131071,
+        131071,
+        131071
+      ],
+      "transfers": 0,
+      "events": 0
+    },
+    {
+      "family": "carry",
+      "index": 2,
+      "regime": "mixed",
+      "signature": "53645813357dbb81253cd4c4db8c584eac6349f67af582e999b67089ca601d1c",
+      "descriptor": "fd7af4ffcef32bf5cf4df5f36ae08064fc54c31264b35c8cd935b50c8af7da5b",
+      "deadlines": [
+        97,
+        65535,
+        1023,
+        110003,
+        513,
+        2049,
+        9973,
+        33
+      ],
+      "elapsed": [
+        97,
+        65535,
+        1023,
+        110003,
+        513,
+        2049,
+        9973,
+        33
+      ],
+      "transfers": 0,
+      "events": 0
+    },
+    {
+      "family": "carry",
+      "index": 3,
+      "regime": "short",
+      "signature": "cffef4f36de2655eaef53c414d13be5c476859e519af22f450475592e5469df2",
+      "descriptor": "746823a66d2d07921c978b22621905cd70f3b6e44016b5890f81b0fb24b4f6dd",
+      "deadlines": [
+        73
+      ],
+      "elapsed": [
+        73
+      ],
+      "transfers": 0,
+      "events": 0
+    },
+    {
+      "family": "carry",
+      "index": 3,
+      "regime": "cold",
+      "signature": "1c9c10406888f1d5cd18bf57241263f507b02744921a52b297866143de083198",
+      "descriptor": "f8a5e84a69cc2fad9d87bf38a9a83d03b50e7d8cb84aed649fd035807419ea4f",
+      "deadlines": [
+        131071
+      ],
+      "elapsed": [
+        131071
+      ],
+      "transfers": 0,
+      "events": 0
+    },
+    {
+      "family": "carry",
+      "index": 3,
+      "regime": "medium",
+      "signature": "be2e9508230545267738a05ad1586828a09b8722c94ccc34f2d373d669b5badd",
+      "descriptor": "9955c7115871d06087b47a828d3f2fb57256278d3e6d1c3ed85b5bd13d9a98ae",
+      "deadlines": [
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096
+      ],
+      "elapsed": [
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096
+      ],
+      "transfers": 0,
+      "events": 0
+    },
+    {
+      "family": "carry",
+      "index": 3,
+      "regime": "long",
+      "signature": "c5466154776e80b30c025466b5aef21a3865509701e6b23409ceaf00decf14df",
+      "descriptor": "0bb444d6469011f9c6ee68c5d63ab22f6bc9e4a96950204372a2caa0fa4a2b2a",
+      "deadlines": [
+        131071,
+        131071,
+        131071,
+        131071,
+        131071,
+        131071
+      ],
+      "elapsed": [
+        131071,
+        131071,
+        131071,
+        131071,
+        131071,
+        131071
+      ],
+      "transfers": 0,
+      "events": 0
+    },
+    {
+      "family": "carry",
+      "index": 3,
+      "regime": "mixed",
+      "signature": "10b6c03177888c651a8cb7eda3dd2e1c3af2b1bef31f3fcb2f1423f351951355",
+      "descriptor": "b12b57947059fae266bc262de5d824cc2a58fee9df18611d066848c9c3183c60",
+      "deadlines": [
+        97,
+        65535,
+        1023,
+        110003,
+        513,
+        2049,
+        9973,
+        33
+      ],
+      "elapsed": [
+        97,
+        65535,
+        1023,
+        110003,
+        513,
+        2049,
+        9973,
+        33
+      ],
+      "transfers": 0,
+      "events": 0
+    },
+    {
+      "family": "borrow",
+      "index": 0,
+      "regime": "short",
+      "signature": "84e1efabdefcc2dc1d30832b5012035f13e02085cf9053b62f960c51f38f0c97",
+      "descriptor": "fdff246fd1c55a20a761c7de60020d9a6573135e3ec4e1493e2e24e789066bcc",
+      "deadlines": [
+        73
+      ],
+      "elapsed": [
+        73
+      ],
+      "transfers": 0,
+      "events": 0
+    },
+    {
+      "family": "borrow",
+      "index": 0,
+      "regime": "cold",
+      "signature": "8a0e6d34dfe04d98c3011eae0cbef64f3148a709b47d19419a5af3c994e39bef",
+      "descriptor": "796ab52a6499ec22bb8705adb20c16f0013791c53d0ab5f83fbd20ad70cb7ad3",
+      "deadlines": [
+        131071
+      ],
+      "elapsed": [
+        131071
+      ],
+      "transfers": 0,
+      "events": 0
+    },
+    {
+      "family": "borrow",
+      "index": 0,
+      "regime": "medium",
+      "signature": "87ab1012a787610fcb6052ae407c2f87bf9119e556f67e6162533549919ff2fe",
+      "descriptor": "4cbe5da5e08835e92e0cf82babbb0abb1b8b4fc725a060dc496971dadf25eea4",
+      "deadlines": [
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096
+      ],
+      "elapsed": [
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096
+      ],
+      "transfers": 0,
+      "events": 0
+    },
+    {
+      "family": "borrow",
+      "index": 0,
+      "regime": "long",
+      "signature": "e22c43991b7198dbc427e6fe2d543f009d3299205e9d9441ad2487777ecbb16d",
+      "descriptor": "16494cba06ef2bf6acc01be9e720348ed93d5441e9c7ecb4eb65d8280f6e164e",
+      "deadlines": [
+        131071,
+        131071,
+        131071,
+        131071,
+        131071,
+        131071
+      ],
+      "elapsed": [
+        131071,
+        131071,
+        131071,
+        131071,
+        131071,
+        131071
+      ],
+      "transfers": 0,
+      "events": 0
+    },
+    {
+      "family": "borrow",
+      "index": 0,
+      "regime": "mixed",
+      "signature": "f77fb8b3ec494a2a380a3623010836f6b1f882fb678395d96525664948104fb9",
+      "descriptor": "c118a47ba6aede73e00a336987a83fdbd2e8d7dd82ad5608e6fc9854777a2330",
+      "deadlines": [
+        97,
+        65535,
+        1023,
+        110003,
+        513,
+        2049,
+        9973,
+        33
+      ],
+      "elapsed": [
+        97,
+        65535,
+        1023,
+        110003,
+        513,
+        2049,
+        9973,
+        33
+      ],
+      "transfers": 0,
+      "events": 0
+    },
+    {
+      "family": "borrow",
+      "index": 1,
+      "regime": "short",
+      "signature": "c358855247b79e8f6903299d414adf89e03c012a94beba860fb980625ee0acd6",
+      "descriptor": "a4c40364862fbfd460c81da2fa13a22b2cc0a20e17cc3a354a0a472db1232d7e",
+      "deadlines": [
+        73
+      ],
+      "elapsed": [
+        73
+      ],
+      "transfers": 0,
+      "events": 0
+    },
+    {
+      "family": "borrow",
+      "index": 1,
+      "regime": "cold",
+      "signature": "15802695e77d7457df51e9d64a65506282f7ea52e51bce790de5a7b7a3c1520b",
+      "descriptor": "c397da2a7dd718526704a8ba152ad65a4358859c3aa203a03f360f034838aff8",
+      "deadlines": [
+        131071
+      ],
+      "elapsed": [
+        131071
+      ],
+      "transfers": 0,
+      "events": 0
+    },
+    {
+      "family": "borrow",
+      "index": 1,
+      "regime": "medium",
+      "signature": "06aa8b5508fb9659126f0db83903e12e03e8d1480cef6e9eccee02f24eac7a71",
+      "descriptor": "9ed7957e775aaa98c4310586b8b55e43b3f6e78bb3825d609ec16c788a8e0db6",
+      "deadlines": [
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096
+      ],
+      "elapsed": [
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096
+      ],
+      "transfers": 0,
+      "events": 0
+    },
+    {
+      "family": "borrow",
+      "index": 1,
+      "regime": "long",
+      "signature": "1083560371e2411b44e62223d63933ee18dd76a3c1f18e818117bf2e4e81498c",
+      "descriptor": "ee5ef7dc7170aae43df9a15ef4ad2031c8ba791b28f53dbb12fc15a815b78f72",
+      "deadlines": [
+        131071,
+        131071,
+        131071,
+        131071,
+        131071,
+        131071
+      ],
+      "elapsed": [
+        131071,
+        131071,
+        131071,
+        131071,
+        131071,
+        131071
+      ],
+      "transfers": 0,
+      "events": 0
+    },
+    {
+      "family": "borrow",
+      "index": 1,
+      "regime": "mixed",
+      "signature": "cac11aa72f0f4bd9e551cdec3a45a0e457474cc79a8892390836deb44bb2f374",
+      "descriptor": "35c7a7b5525ccdd09d83c36f135b6ab932dff1ca26c1b38e2de08317f520b280",
+      "deadlines": [
+        97,
+        65535,
+        1023,
+        110003,
+        513,
+        2049,
+        9973,
+        33
+      ],
+      "elapsed": [
+        97,
+        65535,
+        1023,
+        110003,
+        513,
+        2049,
+        9973,
+        33
+      ],
+      "transfers": 0,
+      "events": 0
+    },
+    {
+      "family": "borrow",
+      "index": 1,
+      "regime": "deep",
+      "signature": "8a4085eea59ca082ae688d18c2f583f4d420721e2bc3885870d2c6002dd8efe5",
+      "descriptor": "df58071eb83696cd09a45c8302f2a699ba32218e1c4f4a2eb001539ec14e885f",
+      "deadlines": [
+        1500001,
+        2000003
+      ],
+      "elapsed": [
+        1500001,
+        2000003
+      ],
+      "transfers": 0,
+      "events": 0
+    },
+    {
+      "family": "borrow",
+      "index": 2,
+      "regime": "short",
+      "signature": "fa1c7b2a8b1b241a666f6c32599cf63ad5b8b191b2f33975e5e0f8d8b2588fed",
+      "descriptor": "e0816ca20e9ffa9c3af4726d0282e7dbefcab234244467f8983bcef839e722b6",
+      "deadlines": [
+        73
+      ],
+      "elapsed": [
+        73
+      ],
+      "transfers": 0,
+      "events": 0
+    },
+    {
+      "family": "borrow",
+      "index": 2,
+      "regime": "cold",
+      "signature": "b01f0d39a930df1fc8b3a9e4f269e9fd6e9f2861a59b98439d7750ba9515f032",
+      "descriptor": "5e8c1f7d80970e74f1458b51434ae10822903c51877d8e155b2776734d819e2b",
+      "deadlines": [
+        131071
+      ],
+      "elapsed": [
+        131071
+      ],
+      "transfers": 0,
+      "events": 0
+    },
+    {
+      "family": "borrow",
+      "index": 2,
+      "regime": "medium",
+      "signature": "7a648b3adb22614d6b4f12a1a5e13cdf0e62a85266d50f7182c1cac578de0b33",
+      "descriptor": "b329b2f8447499fe223c3ce0ccd83908a85d1fe82f8cc8b7d0b1d5b23c49a4fc",
+      "deadlines": [
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096
+      ],
+      "elapsed": [
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096
+      ],
+      "transfers": 0,
+      "events": 0
+    },
+    {
+      "family": "borrow",
+      "index": 2,
+      "regime": "long",
+      "signature": "6ea1fa8931a16a4d4dfec36d9824197897f2087c7fddf4fcc74a416ab4b0c68f",
+      "descriptor": "516ab9790f5dfc6298282b4e8e361659f0a57ca55fc82b1757bcb19221765d8c",
+      "deadlines": [
+        131071,
+        131071,
+        131071,
+        131071,
+        131071,
+        131071
+      ],
+      "elapsed": [
+        131071,
+        131071,
+        131071,
+        131071,
+        131071,
+        131071
+      ],
+      "transfers": 0,
+      "events": 0
+    },
+    {
+      "family": "borrow",
+      "index": 2,
+      "regime": "mixed",
+      "signature": "0d90e4b55af857128ccec7c7149b1296dbbd2592ccf3b515b429992b9a71c1cb",
+      "descriptor": "f80572da637d092f5365a2a222b98726f3e4f8ae876808307946d12fdb60dd3f",
+      "deadlines": [
+        97,
+        65535,
+        1023,
+        110003,
+        513,
+        2049,
+        9973,
+        33
+      ],
+      "elapsed": [
+        97,
+        65535,
+        1023,
+        110003,
+        513,
+        2049,
+        9973,
+        33
+      ],
+      "transfers": 0,
+      "events": 0
+    },
+    {
+      "family": "borrow",
+      "index": 3,
+      "regime": "short",
+      "signature": "420337f2d6f80d62ae133b0ae6d28ac4f0c2eafc02e69a07fca04ff0cab76429",
+      "descriptor": "22afa1b51eac360ebd3afc9530f63046afcf5795f7b47fc83723023dc7a34f76",
+      "deadlines": [
+        73
+      ],
+      "elapsed": [
+        73
+      ],
+      "transfers": 0,
+      "events": 0
+    },
+    {
+      "family": "borrow",
+      "index": 3,
+      "regime": "cold",
+      "signature": "9864554786b717e2b87ae17059833879d2ae9c58d7e9d351d456d3ff40925222",
+      "descriptor": "458d3ffbf32257f3a08e88c617c257ef49f51f9d238620d0ef07bf3ba97e69dd",
+      "deadlines": [
+        131071
+      ],
+      "elapsed": [
+        131071
+      ],
+      "transfers": 0,
+      "events": 0
+    },
+    {
+      "family": "borrow",
+      "index": 3,
+      "regime": "medium",
+      "signature": "8d3ee1c2d88fc30ad0a02f366ea34ce0344e4bcb513e73a6a6820b87317d8812",
+      "descriptor": "5b82fa989e6468d050bd71f47e38dfe8e39f6f9815296818c939c50932932a7a",
+      "deadlines": [
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096
+      ],
+      "elapsed": [
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096
+      ],
+      "transfers": 0,
+      "events": 0
+    },
+    {
+      "family": "borrow",
+      "index": 3,
+      "regime": "long",
+      "signature": "deeb02e4aa312f9e5e7ee3f80a616037559f5d8aca0d6587270ea32fc2a56efb",
+      "descriptor": "55e2be42394503d3c7e43c4dc1f00edc3f053737512a7f9de7d53ead527ff29d",
+      "deadlines": [
+        131071,
+        131071,
+        131071,
+        131071,
+        131071,
+        131071
+      ],
+      "elapsed": [
+        131071,
+        131071,
+        131071,
+        131071,
+        131071,
+        131071
+      ],
+      "transfers": 0,
+      "events": 0
+    },
+    {
+      "family": "borrow",
+      "index": 3,
+      "regime": "mixed",
+      "signature": "6c39f74277e40e6f0beebe77108d49a10e9560462aa9f0de5352559c01e3a62c",
+      "descriptor": "d624979507fda3e888aa182b5f38a0bc43def9e201147428f1680ae96997fbb4",
+      "deadlines": [
+        97,
+        65535,
+        1023,
+        110003,
+        513,
+        2049,
+        9973,
+        33
+      ],
+      "elapsed": [
+        97,
+        65535,
+        1023,
+        110003,
+        513,
+        2049,
+        9973,
+        33
+      ],
+      "transfers": 0,
+      "events": 0
+    },
+    {
+      "family": "delay",
+      "index": 0,
+      "regime": "short",
+      "signature": "4378f16cfe256399e0986e5f3502d0d211864369035a45a29323aa059af8f408",
+      "descriptor": "d0171bbfe3807de2fbc21dafb00ea488b94b8e94fed63839ed3883cadaf01249",
+      "deadlines": [
+        73
+      ],
+      "elapsed": [
+        73
+      ],
+      "transfers": 5,
+      "events": 0
+    },
+    {
+      "family": "delay",
+      "index": 0,
+      "regime": "cold",
+      "signature": "e3c743424ea2592a34f0e7999b84c242ec97c70f3ae904c6f49fbd982122fc65",
+      "descriptor": "8e0fde8d4bcaec9fed84531115e499881f9324557d7efd876da2e6dea840a220",
+      "deadlines": [
+        131071
+      ],
+      "elapsed": [
+        131071
+      ],
+      "transfers": 8962,
+      "events": 0
+    },
+    {
+      "family": "delay",
+      "index": 0,
+      "regime": "medium",
+      "signature": "e30e265eb65ddb878ff229ee551723376195131f0b034fb8e99f064a464e3b23",
+      "descriptor": "0711f4c3f54c555e9d821c36d1bfdf53157079330c130bf4ae43802cfb5af8b5",
+      "deadlines": [
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096
+      ],
+      "elapsed": [
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096
+      ],
+      "transfers": 3360,
+      "events": 0
+    },
+    {
+      "family": "delay",
+      "index": 0,
+      "regime": "long",
+      "signature": "7c4e5b8d11875d78995e87352bb042aef2d691ae33d399c9fa2fd86bb4244c83",
+      "descriptor": "8de0eded47f2549cd2ca3f5e801ad5502d670781902771ec0a4cd5dd2a2fdef3",
+      "deadlines": [
+        131071,
+        131071,
+        131071,
+        131071,
+        131071,
+        131071
+      ],
+      "elapsed": [
+        131071,
+        131071,
+        131071,
+        131071,
+        131071,
+        131071
+      ],
+      "transfers": 53772,
+      "events": 0
+    },
+    {
+      "family": "delay",
+      "index": 0,
+      "regime": "mixed",
+      "signature": "d431a18fed10779b500d2dfc606638b455f4f002d93c22d82f923d51a0180a34",
+      "descriptor": "104c3453203eec13febd86a941c2d073c539776876972dba232a94bfe3513e8a",
+      "deadlines": [
+        97,
+        65535,
+        1023,
+        110003,
+        513,
+        2049,
+        9973,
+        33
+      ],
+      "elapsed": [
+        97,
+        65535,
+        1023,
+        110003,
+        513,
+        2049,
+        9973,
+        33
+      ],
+      "transfers": 12940,
+      "events": 0
+    },
+    {
+      "family": "delay",
+      "index": 1,
+      "regime": "short",
+      "signature": "2540dd5bea6fbb2ee6a560c2053dc8a7a3d0aaa58c931973d340e69a2098da9d",
+      "descriptor": "7fd4b917ffc7499210ecfa4f456d1042b5c8014cd01584d74951c3a284408df3",
+      "deadlines": [
+        73
+      ],
+      "elapsed": [
+        73
+      ],
+      "transfers": 6,
+      "events": 0
+    },
+    {
+      "family": "delay",
+      "index": 1,
+      "regime": "cold",
+      "signature": "4aeab8418759cc2ad05f1851a454ece4ee7cb2003f93a9ec8bff3e196a253d9c",
+      "descriptor": "a509a80cdd4ddabb81124c2502debd07477351b56b96671e58d3a88924b1fe88",
+      "deadlines": [
+        131071
+      ],
+      "elapsed": [
+        131071
+      ],
+      "transfers": 9427,
+      "events": 0
+    },
+    {
+      "family": "delay",
+      "index": 1,
+      "regime": "medium",
+      "signature": "29002838e810e421c595238a14b406df8e6a43e4cc589c26c4173367a6ae6a39",
+      "descriptor": "8ecd0bc890a23a27a7b14865c68bad2c0a8e476c528d7a548508efbd64702753",
+      "deadlines": [
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096
+      ],
+      "elapsed": [
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096
+      ],
+      "transfers": 3530,
+      "events": 0
+    },
+    {
+      "family": "delay",
+      "index": 1,
+      "regime": "long",
+      "signature": "5d83fda59c88069cf2763732d807ace87e4286026fd005a0f3c203d6e8ed5065",
+      "descriptor": "4048d79f90a424b6178d4411d7c349bd7351bd5c7c5acd00dc11f63e026e40ab",
+      "deadlines": [
+        131071,
+        131071,
+        131071,
+        131071,
+        131071,
+        131071
+      ],
+      "elapsed": [
+        131071,
+        131071,
+        131071,
+        131071,
+        131071,
+        131071
+      ],
+      "transfers": 56563,
+      "events": 0
+    },
+    {
+      "family": "delay",
+      "index": 1,
+      "regime": "mixed",
+      "signature": "748efd976cf37747fb9d9edcd63f38332ee50bc8ffd6fda8722587b664413cb6",
+      "descriptor": "67d1b5db65b6d216ab574ef7382be0f3fc570a585df8cf9e627d786d8c4c739f",
+      "deadlines": [
+        97,
+        65535,
+        1023,
+        110003,
+        513,
+        2049,
+        9973,
+        33
+      ],
+      "elapsed": [
+        97,
+        65535,
+        1023,
+        110003,
+        513,
+        2049,
+        9973,
+        33
+      ],
+      "transfers": 13612,
+      "events": 0
+    },
+    {
+      "family": "delay",
+      "index": 2,
+      "regime": "short",
+      "signature": "9a6faf808879617a1183c386be77b92e08230e682659f6924c4a82e8cdd4f965",
+      "descriptor": "3a572ee0e3b54f5720549178eb236002ca302a4925a0847e77ca5c3c88118286",
+      "deadlines": [
+        73
+      ],
+      "elapsed": [
+        73
+      ],
+      "transfers": 5,
+      "events": 0
+    },
+    {
+      "family": "delay",
+      "index": 2,
+      "regime": "cold",
+      "signature": "ba7652f34917669a140f7d0b4515370f504433cb07b8bea0bf9b3300592eaa98",
+      "descriptor": "0d3c7340e6d1f8b3f59b1923d68a00f458713ab955456fdbc391fcd30d1b27dd",
+      "deadlines": [
+        131071
+      ],
+      "elapsed": [
+        131071
+      ],
+      "transfers": 8525,
+      "events": 0
+    },
+    {
+      "family": "delay",
+      "index": 2,
+      "regime": "medium",
+      "signature": "8d8fd1dbf0fa8d8e5ba60f27bb51965a6cef1edfb18b17dda95a3d576a18c870",
+      "descriptor": "07262ef4a23efa53d41981cafd19fcf9d99e20d80ca35608361ef2e431c8ccb9",
+      "deadlines": [
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096
+      ],
+      "elapsed": [
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096
+      ],
+      "transfers": 3204,
+      "events": 0
+    },
+    {
+      "family": "delay",
+      "index": 2,
+      "regime": "long",
+      "signature": "100ac07700b3ac10e83fb6304ac802b985f238da86c5956e59a50637f9e9853c",
+      "descriptor": "26ec80a15b5340288027b3ab0ed10129c0eb999af1b79bcf1ce2b30279bbdf32",
+      "deadlines": [
+        131071,
+        131071,
+        131071,
+        131071,
+        131071,
+        131071
+      ],
+      "elapsed": [
+        131071,
+        131071,
+        131071,
+        131071,
+        131071,
+        131071
+      ],
+      "transfers": 51150,
+      "events": 0
+    },
+    {
+      "family": "delay",
+      "index": 2,
+      "regime": "mixed",
+      "signature": "573565acf42c630b200cc98d383e2109d9148a8861254dceb2320fe8670f9fd6",
+      "descriptor": "ec772d5e71a452c906687d0b95fccf29d39cf5cf3bcf060ff489f231f4d24bdf",
+      "deadlines": [
+        97,
+        65535,
+        1023,
+        110003,
+        513,
+        2049,
+        9973,
+        33
+      ],
+      "elapsed": [
+        97,
+        65535,
+        1023,
+        110003,
+        513,
+        2049,
+        9973,
+        33
+      ],
+      "transfers": 12311,
+      "events": 0
+    },
+    {
+      "family": "delay",
+      "index": 3,
+      "regime": "short",
+      "signature": "48571cc07a97f34881fe551d58ef5dbf0525976bbcd9e293219239fa2ed68050",
+      "descriptor": "fd637579b63ef4ba85cc91b6fdf95252bc5add5364a340e247d442ef1016962b",
+      "deadlines": [
+        73
+      ],
+      "elapsed": [
+        73
+      ],
+      "transfers": 5,
+      "events": 0
+    },
+    {
+      "family": "delay",
+      "index": 3,
+      "regime": "cold",
+      "signature": "4a4a7ee841f9efbf8a66e8cf49f79469f829c2645ceab7c308cd9dea7b661258",
+      "descriptor": "cd7043b7adbca535903ceeabeec337529b90ca9931481343eb983f5a2788485a",
+      "deadlines": [
+        131071
+      ],
+      "elapsed": [
+        131071
+      ],
+      "transfers": 8389,
+      "events": 0
+    },
+    {
+      "family": "delay",
+      "index": 3,
+      "regime": "medium",
+      "signature": "1315640ea2e3d66d13467db5124e4dc7f1054e46c5c4164001958082ceaf54fc",
+      "descriptor": "cf14f6d7007f42cd35b88477b44d82be6472b54906bc9ba7397705b4a4f07aa7",
+      "deadlines": [
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096
+      ],
+      "elapsed": [
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096
+      ],
+      "transfers": 3146,
+      "events": 0
+    },
+    {
+      "family": "delay",
+      "index": 3,
+      "regime": "long",
+      "signature": "bcca5b483a775db2bbf86a8d0b4ac37605e13dbcad4021c2182c18249b3ad585",
+      "descriptor": "3e1238e44213799610908e485611cb70109da8101d5bdb35257b8549c40607bb",
+      "deadlines": [
+        131071,
+        131071,
+        131071,
+        131071,
+        131071,
+        131071
+      ],
+      "elapsed": [
+        131071,
+        131071,
+        131071,
+        131071,
+        131071,
+        131071
+      ],
+      "transfers": 50334,
+      "events": 0
+    },
+    {
+      "family": "delay",
+      "index": 3,
+      "regime": "mixed",
+      "signature": "3b93512fc6dd0e08c3dca4bc5441de86aea0bf65b8ee97d8d11795f26a09d175",
+      "descriptor": "5717c881a1da9bd58166eafb57de5ab7eb7b1f01f29334aa6c686313e0040671",
+      "deadlines": [
+        97,
+        65535,
+        1023,
+        110003,
+        513,
+        2049,
+        9973,
+        33
+      ],
+      "elapsed": [
+        97,
+        65535,
+        1023,
+        110003,
+        513,
+        2049,
+        9973,
+        33
+      ],
+      "transfers": 12114,
+      "events": 0
+    },
+    {
+      "family": "joint",
+      "index": 0,
+      "regime": "short",
+      "signature": "0d8f805e839a1471c2b28033399ee1c6d883ee9c1778a7fe58457eccaa33a3a7",
+      "descriptor": "6db0f5c2765fddf5766a2f9accd2bfe17f64be22878600779c91e22193863986",
+      "deadlines": [
+        73
+      ],
+      "elapsed": [
+        73
+      ],
+      "transfers": 22,
+      "events": 0
+    },
+    {
+      "family": "joint",
+      "index": 0,
+      "regime": "cold",
+      "signature": "e55e19c2ad8b4addb5d92b58e13abc4b1d6f17126a38fe45445b2eb4b8479c7b",
+      "descriptor": "2f89a5b6efe9899b6aa151d54efc9378e5d9dee3fa850c51d51a479c94c50d74",
+      "deadlines": [
+        131071
+      ],
+      "elapsed": [
+        131071
+      ],
+      "transfers": 39795,
+      "events": 0
+    },
+    {
+      "family": "joint",
+      "index": 0,
+      "regime": "medium",
+      "signature": "4dff1ee18ab9b8277e4115f3601b0f3f862c2566e9301d01c152f3b9ffbc4b26",
+      "descriptor": "14dbf62644c62bedf6ae99424b5c3c63091e221ba4f3137e957e61e21286c395",
+      "deadlines": [
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096
+      ],
+      "elapsed": [
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096
+      ],
+      "transfers": 14928,
+      "events": 0
+    },
+    {
+      "family": "joint",
+      "index": 0,
+      "regime": "long",
+      "signature": "665c0eb3b522d3d621c6996210dfab6f37dfaee8776bee3eb0685195b1344ed5",
+      "descriptor": "2e93177778ea92d34bc3ef56683ba3aa29d89779271efeb44d7300953ac4009f",
+      "deadlines": [
+        131071,
+        131071,
+        131071,
+        131071,
+        131071,
+        131071
+      ],
+      "elapsed": [
+        131071,
+        131071,
+        131071,
+        131071,
+        131071,
+        131071
+      ],
+      "transfers": 238770,
+      "events": 0
+    },
+    {
+      "family": "joint",
+      "index": 0,
+      "regime": "mixed",
+      "signature": "96dcf7ad3d02a641407f120d7d73beae3678580d8e4db5d2ce6173730c029658",
+      "descriptor": "5fae4da75b4840f8c7f468f0efe5081e9d7e440ae48e4bc27e54400dc36c90bb",
+      "deadlines": [
+        97,
+        65535,
+        1023,
+        110003,
+        513,
+        2049,
+        9973,
+        33
+      ],
+      "elapsed": [
+        97,
+        65535,
+        1023,
+        110003,
+        513,
+        2049,
+        9973,
+        33
+      ],
+      "transfers": 57456,
+      "events": 0
+    },
+    {
+      "family": "joint",
+      "index": 1,
+      "regime": "short",
+      "signature": "add78c6186cf4be14d57ac897105a9c9200f56d6a0eeef06dffbfbb53fc10b22",
+      "descriptor": "aba479d4a784cb5691b31f1a0a68ff4f63e009e7d59d681b9fea294ecdeb0391",
+      "deadlines": [
+        73
+      ],
+      "elapsed": [
+        73
+      ],
+      "transfers": 23,
+      "events": 0
+    },
+    {
+      "family": "joint",
+      "index": 1,
+      "regime": "cold",
+      "signature": "5d9437f3cd0c09c0e507fe77aab477c74f1d3ae1bf0b0e391249ebcb58bbb343",
+      "descriptor": "e4a9d7bf744ad1138c1450e31fad995a3eb9b23ad63a04d2bae559760716e7d0",
+      "deadlines": [
+        131071
+      ],
+      "elapsed": [
+        131071
+      ],
+      "transfers": 40464,
+      "events": 0
+    },
+    {
+      "family": "joint",
+      "index": 1,
+      "regime": "medium",
+      "signature": "48d74aa53f2e08eac7b85377845e93fdeda83831945179ce4d68a9300e6a9fae",
+      "descriptor": "e1f71f7225cceb26f3788110c8398aa765da8970e425422b7059e77770dedb55",
+      "deadlines": [
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096
+      ],
+      "elapsed": [
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096
+      ],
+      "transfers": 15180,
+      "events": 0
+    },
+    {
+      "family": "joint",
+      "index": 1,
+      "regime": "long",
+      "signature": "efbe5c6330163561ab73e8d4e250cfa1d934bbe4f5ed005b93405a7c9eeab5e5",
+      "descriptor": "637be2287c2b4e8b8644f3f4c70e8137948c37620fc83fce85db39cc1ea68167",
+      "deadlines": [
+        131071,
+        131071,
+        131071,
+        131071,
+        131071,
+        131071
+      ],
+      "elapsed": [
+        131071,
+        131071,
+        131071,
+        131071,
+        131071,
+        131071
+      ],
+      "transfers": 242785,
+      "events": 0
+    },
+    {
+      "family": "joint",
+      "index": 1,
+      "regime": "mixed",
+      "signature": "8643ac4fea05d825f66ed198a1662ac26ecf4cc5c3d1c0703b5f40e3db9057b4",
+      "descriptor": "47bedd2684f237e9557e85c9b1798775b9182ea0dbc80a6dd338fc38b9d9f4e7",
+      "deadlines": [
+        97,
+        65535,
+        1023,
+        110003,
+        513,
+        2049,
+        9973,
+        33
+      ],
+      "elapsed": [
+        97,
+        65535,
+        1023,
+        110003,
+        513,
+        2049,
+        9973,
+        33
+      ],
+      "transfers": 58421,
+      "events": 0
+    },
+    {
+      "family": "joint",
+      "index": 2,
+      "regime": "short",
+      "signature": "424f57a984ce38195978c62325760df3c41a5b069d0a83d2ead599d970c2abbc",
+      "descriptor": "a7971032af64f8d04c10ce7372f456be0470b66d635fca8b3fc988672c9aa5e8",
+      "deadlines": [
+        73
+      ],
+      "elapsed": [
+        73
+      ],
+      "transfers": 22,
+      "events": 0
+    },
+    {
+      "family": "joint",
+      "index": 2,
+      "regime": "cold",
+      "signature": "adc61af31f788b5a486dae19d3e247663483ebe0e93f7c29f6473dec830fac28",
+      "descriptor": "31d2a32bffcaa02c420fd7fbce0ae3a1be498388b67b490e27e9d228d5c60937",
+      "deadlines": [
+        131071
+      ],
+      "elapsed": [
+        131071
+      ],
+      "transfers": 38589,
+      "events": 0
+    },
+    {
+      "family": "joint",
+      "index": 2,
+      "regime": "medium",
+      "signature": "1ed35b9b10107fb043528677b6cbf02856d36c45d54025b485d3d908df17eccf",
+      "descriptor": "3d10f75aadbb7517a6ffaca28bf88ad52ee9ebff9e98ae4ebf45dc98ac5fbe2e",
+      "deadlines": [
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096
+      ],
+      "elapsed": [
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096
+      ],
+      "transfers": 14472,
+      "events": 0
+    },
+    {
+      "family": "joint",
+      "index": 2,
+      "regime": "long",
+      "signature": "7579c29bf37666194d1a93536a77d766eb5d2d0db3767289b263871577add23c",
+      "descriptor": "697438a14c1f6ba81739d0f85394f07e7411c45cb89eba92525b9b041ac71c2f",
+      "deadlines": [
+        131071,
+        131071,
+        131071,
+        131071,
+        131071,
+        131071
+      ],
+      "elapsed": [
+        131071,
+        131071,
+        131071,
+        131071,
+        131071,
+        131071
+      ],
+      "transfers": 231538,
+      "events": 0
+    },
+    {
+      "family": "joint",
+      "index": 2,
+      "regime": "mixed",
+      "signature": "92036326f9b82e69d07fbf247eada1a0ea6a4c1153f9eb60a9c4ec3bd4381b44",
+      "descriptor": "8913a39fb958e3b8f75c8c418c0dc12a47d229daf101c0fb39c2d9f280a530f9",
+      "deadlines": [
+        97,
+        65535,
+        1023,
+        110003,
+        513,
+        2049,
+        9973,
+        33
+      ],
+      "elapsed": [
+        97,
+        65535,
+        1023,
+        110003,
+        513,
+        2049,
+        9973,
+        33
+      ],
+      "transfers": 55714,
+      "events": 0
+    },
+    {
+      "family": "joint",
+      "index": 3,
+      "regime": "short",
+      "signature": "e88a440e87967f52d7bab25a6c86542bafd554f4a839f35308e1f8c6c53c3ac7",
+      "descriptor": "e4df2369a2875a92dc38dd60fd96179ad4022942f7e4aea04639990fe735cd00",
+      "deadlines": [
+        73
+      ],
+      "elapsed": [
+        73
+      ],
+      "transfers": 20,
+      "events": 0
+    },
+    {
+      "family": "joint",
+      "index": 3,
+      "regime": "cold",
+      "signature": "4ef78dbfc31fa78d10d030990fbfd30a17cc90269fc38bb7620d411ee00bbb19",
+      "descriptor": "19100b8e1b92becaa7580f3255fee6732c3a5bcf404618531be379862405c3bb",
+      "deadlines": [
+        131071
+      ],
+      "elapsed": [
+        131071
+      ],
+      "transfers": 35040,
+      "events": 0
+    },
+    {
+      "family": "joint",
+      "index": 3,
+      "regime": "medium",
+      "signature": "4df78331610420c5421ce26bdba07d610c9ceddcc3cf11edef8ceeec45efccc5",
+      "descriptor": "6a65367ec1c7ebf2093af46115efb4d574e6905f6ce05fb7a84a1b4e9dda43cb",
+      "deadlines": [
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096
+      ],
+      "elapsed": [
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096
+      ],
+      "transfers": 13140,
+      "events": 0
+    },
+    {
+      "family": "joint",
+      "index": 3,
+      "regime": "long",
+      "signature": "bca471c620d7783fd0a612eb3ccfbeb4ccc6e72cb887c52bb52228b8e7fce6c0",
+      "descriptor": "9f8b3c2f1afa39b5f0575698ddde049afa4e043f641cb72f235d250378fb4f71",
+      "deadlines": [
+        131071,
+        131071,
+        131071,
+        131071,
+        131071,
+        131071
+      ],
+      "elapsed": [
+        131071,
+        131071,
+        131071,
+        131071,
+        131071,
+        131071
+      ],
+      "transfers": 210240,
+      "events": 0
+    },
+    {
+      "family": "joint",
+      "index": 3,
+      "regime": "mixed",
+      "signature": "4589d9374b0dfd7c258f5c7e0fc09eceac4b09bf78954e7ce673e76ca6f9261b",
+      "descriptor": "4c621339039ee5c8fb8e2d733427c047b0f2cf2163a2d54ca418f8b48a234be2",
+      "deadlines": [
+        97,
+        65535,
+        1023,
+        110003,
+        513,
+        2049,
+        9973,
+        33
+      ],
+      "elapsed": [
+        97,
+        65535,
+        1023,
+        110003,
+        513,
+        2049,
+        9973,
+        33
+      ],
+      "transfers": 50591,
+      "events": 0
+    },
+    {
+      "family": "signal",
+      "index": 0,
+      "regime": "short",
+      "signature": "e606f4f1b2a594f13ea75ef6e4f8364497156ceb0dc20019ca27eea8e131d8a7",
+      "descriptor": "a8a14bd615b83ffff9149dd05d76cc9266d79d22bdba78a69a9845e6c35eb461",
+      "deadlines": [
+        73
+      ],
+      "elapsed": [
+        73
+      ],
+      "transfers": 6,
+      "events": 0
+    },
+    {
+      "family": "signal",
+      "index": 0,
+      "regime": "cold",
+      "signature": "e4c72356b94a896d191ed1d44d2f40596b268c79d6cc5835b287813f688b6634",
+      "descriptor": "7e0003808d81351a7edaebe729f2feaaeaf441fc839e11509cc5615266ddd2b5",
+      "deadlines": [
+        131071
+      ],
+      "elapsed": [
+        131071
+      ],
+      "transfers": 9342,
+      "events": 0
+    },
+    {
+      "family": "signal",
+      "index": 0,
+      "regime": "medium",
+      "signature": "f4be07844b526f4dd16d05615357fef5e38eea5032988d5a1dc8b1b436fb1617",
+      "descriptor": "bb4a4482018932b3eda5b79db8813082f8ecee2c054bd3bb69ddd90123a92323",
+      "deadlines": [
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096
+      ],
+      "elapsed": [
+        4096,
+        137,
+        4096,
+        3,
+        4096,
+        89,
+        4096,
+        175,
+        4096,
+        31,
+        4096,
+        117
+      ],
+      "transfers": 1789,
+      "events": 6
+    },
+    {
+      "family": "signal",
+      "index": 0,
+      "regime": "long",
+      "signature": "b8eba2a16fb6f99abee854d82f6ea22bf2e3483462e4cb3f0380f4fc7e8c6a72",
+      "descriptor": "b3ad09e019183b15dea7e66086ec9a550efac9a171de0afe025bde7cf6c861f2",
+      "deadlines": [
+        131071,
+        131071,
+        131071,
+        131071,
+        131071,
+        131071
+      ],
+      "elapsed": [
+        131071,
+        137,
+        131071,
+        3,
+        131071,
+        89
+      ],
+      "transfers": 28041,
+      "events": 3
+    },
+    {
+      "family": "signal",
+      "index": 0,
+      "regime": "mixed",
+      "signature": "06e6eb04d397fd54931d44c4b144ded724e107016ecac8cb3003ce96221d03ae",
+      "descriptor": "032af24d45e0db02586e62dd8cd16ab95c2c1e57a1cb66526ec4d029d7e9a407",
+      "deadlines": [
+        97,
+        65535,
+        1023,
+        110003,
+        513,
+        2049,
+        9973,
+        33
+      ],
+      "elapsed": [
+        97,
+        137,
+        1023,
+        3,
+        513,
+        89,
+        9973,
+        33
+      ],
+      "transfers": 850,
+      "events": 3
+    },
+    {
+      "family": "signal",
+      "index": 1,
+      "regime": "short",
+      "signature": "f2c88295a0661a97ac81a73d716834143ffb08dc760ce1d2cf0c3d0f705d2914",
+      "descriptor": "040f0c395e5fcb3d95c4eb1700161cb459d084b0ffd52e3b5da754af912c0f22",
+      "deadlines": [
+        73
+      ],
+      "elapsed": [
+        73
+      ],
+      "transfers": 5,
+      "events": 0
+    },
+    {
+      "family": "signal",
+      "index": 1,
+      "regime": "cold",
+      "signature": "77832ee7fdd2b785446a8ab436319c5ca6dd1ac9321ef1ddb62e0c5d1d397e05",
+      "descriptor": "d16ffe4cb3c1d3b44833c5eecc450f7f4c554a07879df214149275d57a99f53d",
+      "deadlines": [
+        131071
+      ],
+      "elapsed": [
+        121
+      ],
+      "transfers": 9,
+      "events": 1
+    },
+    {
+      "family": "signal",
+      "index": 1,
+      "regime": "medium",
+      "signature": "1baf9715bef87ccafe592a7203dd0e8352baecd29fd9ef7a3d61eb4d6295f8e1",
+      "descriptor": "f410b86ccb59ff6f4f0200d82815ea77ba794486678e41a37d68b90370bbb6c7",
+      "deadlines": [
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096
+      ],
+      "elapsed": [
+        121,
+        4096,
+        33,
+        4096,
+        179,
+        4096,
+        85,
+        4096,
+        3,
+        4096,
+        145,
+        4096
+      ],
+      "transfers": 1727,
+      "events": 6
+    },
+    {
+      "family": "signal",
+      "index": 1,
+      "regime": "long",
+      "signature": "49265ebceb2cd1b5517093b7839b5efe228df44ac874321735a08a1477306438",
+      "descriptor": "e7888d2a24fb1d7e9babde11365d6767542555c1f0f2c5ff222d4381fe51fc96",
+      "deadlines": [
+        131071,
+        131071,
+        131071,
+        131071,
+        131071,
+        131071
+      ],
+      "elapsed": [
+        121,
+        131071,
+        33,
+        131071,
+        179,
+        131071
+      ],
+      "transfers": 26912,
+      "events": 3
+    },
+    {
+      "family": "signal",
+      "index": 1,
+      "regime": "mixed",
+      "signature": "15c213cfb2a1fa3b26955a7ff6dff23bd67088c0df156eb47d2ede8660995c4b",
+      "descriptor": "791b0de7c8da2890c6b928945c2313d88fac03f9e238cc6fde09f7051512674d",
+      "deadlines": [
+        97,
+        65535,
+        1023,
+        110003,
+        513,
+        2049,
+        9973,
+        33
+      ],
+      "elapsed": [
+        97,
+        65535,
+        33,
+        110003,
+        179,
+        2049,
+        85,
+        33
+      ],
+      "transfers": 12176,
+      "events": 3
+    },
+    {
+      "family": "signal",
+      "index": 2,
+      "regime": "short",
+      "signature": "86f3acdb0c1a28483b662ae4a87c0c38babe53e5cd2c7d00aaaf2d61ca1adb1a",
+      "descriptor": "63725caa47ef0cf6e22c7d5f5d8d9178bfd69bdcc5c93d351eb142deab0fdc8e",
+      "deadlines": [
+        73
+      ],
+      "elapsed": [
+        73
+      ],
+      "transfers": 5,
+      "events": 0
+    },
+    {
+      "family": "signal",
+      "index": 2,
+      "regime": "cold",
+      "signature": "94eb5810c3a538d66d1db099730eee5bc16aed66a429560ff60ae86a8a0e0bb9",
+      "descriptor": "5f0f3291ef2807450077d3f4d0a77e6b9aa60dee7bb2d3b77c46cc71a98b43c9",
+      "deadlines": [
+        131071
+      ],
+      "elapsed": [
+        131071
+      ],
+      "transfers": 8962,
+      "events": 0
+    },
+    {
+      "family": "signal",
+      "index": 2,
+      "regime": "medium",
+      "signature": "24137e53e5e2537df5d95d7975e015c9b3c9440cbf73513fe545e28ee3a2a94c",
+      "descriptor": "fb4c4cfe21abe58fb902d9b496c8d546f1c006b399c2c0c42ee2d8d2a803c3f0",
+      "deadlines": [
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096
+      ],
+      "elapsed": [
+        4096,
+        17,
+        4096,
+        219,
+        4096,
+        191,
+        4096,
+        163,
+        4096,
+        133,
+        4096,
+        103
+      ],
+      "transfers": 1745,
+      "events": 6
+    },
+    {
+      "family": "signal",
+      "index": 2,
+      "regime": "long",
+      "signature": "8e702a5a02e882838abaa18e4436ff72254011e8dac5d222228d0bc11f7daa56",
+      "descriptor": "8060267b8e012c4c1fdac09e0ccc5f4815fbe3057f7218d074ad3b0e39067524",
+      "deadlines": [
+        131071,
+        131071,
+        131071,
+        131071,
+        131071,
+        131071
+      ],
+      "elapsed": [
+        131071,
+        17,
+        131071,
+        219,
+        131071,
+        191
+      ],
+      "transfers": 26918,
+      "events": 3
+    },
+    {
+      "family": "signal",
+      "index": 2,
+      "regime": "mixed",
+      "signature": "0cc2965f8f22ca2557192a75d8c1c6768d47da658273a01a69ad717dc911c98d",
+      "descriptor": "52e35ba2109b0f34b4f5b0729a907c1dbebc510a222dece214ab95543a537fb3",
+      "deadlines": [
+        97,
+        65535,
+        1023,
+        110003,
+        513,
+        2049,
+        9973,
+        33
+      ],
+      "elapsed": [
+        97,
+        17,
+        1023,
+        219,
+        513,
+        191,
+        9973,
+        33
+      ],
+      "transfers": 829,
+      "events": 3
+    },
+    {
+      "family": "signal",
+      "index": 3,
+      "regime": "short",
+      "signature": "d399d2eebe3b306cd5a6ac17fbb4889385d52ce281a3c92c40355b3036b1847d",
+      "descriptor": "c995138c8878b660c916b858fc3a57b54fae8cdef0f4f8836caffb8262782524",
+      "deadlines": [
+        73
+      ],
+      "elapsed": [
+        73
+      ],
+      "transfers": 5,
+      "events": 0
+    },
+    {
+      "family": "signal",
+      "index": 3,
+      "regime": "cold",
+      "signature": "e5bb166cfb8dd0916b7e70c1a0989942fa7f178aecbac5be3954ab2506a3a5c0",
+      "descriptor": "9f540ffc341b1f9781859b7c92bab4d7321ca5b54c19ed792972a4df857d2942",
+      "deadlines": [
+        131071
+      ],
+      "elapsed": [
+        209
+      ],
+      "transfers": 15,
+      "events": 1
+    },
+    {
+      "family": "signal",
+      "index": 3,
+      "regime": "medium",
+      "signature": "796976448b5cd80131050a49e60ff47b107f78ed6872c9724e56f152d300bc3a",
+      "descriptor": "f3f41f1d8671908d0c72dbaf874bbcac36535f7ca27245b8f1178d878f16ce3a",
+      "deadlines": [
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096
+      ],
+      "elapsed": [
+        209,
+        4096,
+        121,
+        4096,
+        33,
+        4096,
+        179,
+        4096,
+        91,
+        4096,
+        3,
+        4096
+      ],
+      "transfers": 1729,
+      "events": 6
+    },
+    {
+      "family": "signal",
+      "index": 3,
+      "regime": "long",
+      "signature": "b2385442595edfb475e0dc14314b6de3ba0cda172e4fad7672b12cb499bc339d",
+      "descriptor": "69d65c0adc9923db25b2666ea70a4ab7bc8227818cbfd31d02c4739a0edf982a",
+      "deadlines": [
+        131071,
+        131071,
+        131071,
+        131071,
+        131071,
+        131071
+      ],
+      "elapsed": [
+        209,
+        131071,
+        121,
+        131071,
+        33,
+        131071
+      ],
+      "transfers": 26913,
+      "events": 3
+    },
+    {
+      "family": "signal",
+      "index": 3,
+      "regime": "mixed",
+      "signature": "18569172648f6202a80f6c8d2095bbef891605f3a5a44edbd8820a6970962ff9",
+      "descriptor": "3c34d095bc3c66ab7fa4641f1ed764a3ba05c06ca014d23ab20ee3f393838c46",
+      "deadlines": [
+        97,
+        65535,
+        1023,
+        110003,
+        513,
+        2049,
+        9973,
+        33
+      ],
+      "elapsed": [
+        97,
+        65535,
+        121,
+        110003,
+        33,
+        2049,
+        179,
+        33
+      ],
+      "transfers": 12178,
+      "events": 3
+    },
+    {
+      "family": "rail",
+      "index": 0,
+      "regime": "short",
+      "signature": "386e84cfd40d78db08b63ba77da03f6f1bc41b0cf08b8da59e9d07d6e52836ab",
+      "descriptor": "0d68e351873be30cfc3b9d7b8b45015c99a1454362587e3605493806be213a99",
+      "deadlines": [
+        81
+      ],
+      "elapsed": [
+        81
+      ],
+      "transfers": 10,
+      "events": 0
+    },
+    {
+      "family": "rail",
+      "index": 0,
+      "regime": "cold",
+      "signature": "06a963bc7d461904d75b03f5e71aa5154b0b5a0ef10bd8f56af7868d9356517f",
+      "descriptor": "47d1dd5d727b5e8ca73219a0a92f8b389d0047d66a87a1da84db9c60744fb95f",
+      "deadlines": [
+        131085
+      ],
+      "elapsed": [
+        131085
+      ],
+      "transfers": 11338,
+      "events": 0
+    },
+    {
+      "family": "rail",
+      "index": 0,
+      "regime": "medium",
+      "signature": "ba1fe60a92210893bb634d6b6b813ce7d343cace07ec7da479c62651c9c4288d",
+      "descriptor": "36f74f267a32618c8e0c6fd4f8eaf9c54c8a15fcd04306b017f8145054cac5ae",
+      "deadlines": [
+        4104,
+        4104,
+        4104,
+        4104,
+        4104,
+        4104,
+        4104,
+        4104,
+        4104,
+        4104,
+        4104,
+        4104
+      ],
+      "elapsed": [
+        4104,
+        4104,
+        4104,
+        4104,
+        4104,
+        4104,
+        4104,
+        4104,
+        4104,
+        4104,
+        4104,
+        4104
+      ],
+      "transfers": 4091,
+      "events": 0
+    },
+    {
+      "family": "rail",
+      "index": 0,
+      "regime": "long",
+      "signature": "4bd303ad8384b7a6c7effeeb91cf8a95849306eec2b9b118ade93cc85a7aa491",
+      "descriptor": "d5d6759c787852f5b00970f9bcf559e6b7819dbdd8cebfcdf0f8de57e4be8d1e",
+      "deadlines": [
+        131085,
+        131085,
+        131085,
+        131085,
+        131085,
+        131085
+      ],
+      "elapsed": [
+        131085,
+        131085,
+        131085,
+        131085,
+        131085,
+        131085
+      ],
+      "transfers": 59899,
+      "events": 0
+    },
+    {
+      "family": "rail",
+      "index": 0,
+      "regime": "mixed",
+      "signature": "f4503ebed606a8240842d85aa2e9ab60e50d8c5bef4601c4389a9cfb16a88c60",
+      "descriptor": "395378e5b081fb8968dc3a52d2eb19d32bc38248ea0cd94470048095be1e1edb",
+      "deadlines": [
+        108,
+        65556,
+        1026,
+        110025,
+        513,
+        2052,
+        9990,
+        54
+      ],
+      "elapsed": [
+        108,
+        65556,
+        1026,
+        110025,
+        513,
+        2052,
+        9990,
+        54
+      ],
+      "transfers": 16335,
+      "events": 0
+    }
+  ]
+}

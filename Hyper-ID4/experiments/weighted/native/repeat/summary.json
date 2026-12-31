@@ -1,0 +1,72 @@
+{
+  "median_deploy_ns": 228047443.5,
+  "median_verification_ns": 138274.5,
+  "min_bytes": 269808,
+  "max_bytes": 270952,
+  "horizons": {
+    "64": {
+      "median_scalar_ns": 185.28125,
+      "median_prefix_ns": 129.421875,
+      "paired_median": 1.393896349544222,
+      "crossings": [
+        77102687,
+        7290000,
+        3013015,
+        2731185,
+        102276087,
+        2873374,
+        2835524,
+        15785699
+      ],
+      "finite_median": 5151507.5
+    },
+    "4096": {
+      "median_scalar_ns": 15451.6484375,
+      "median_prefix_ns": 149.9921875,
+      "paired_median": 100.50971096953494,
+      "crossings": [
+        18849,
+        17091,
+        13800,
+        13094,
+        21000,
+        12435,
+        12701,
+        20730
+      ],
+      "finite_median": 15445.5
+    },
+    "131072": {
+      "median_scalar_ns": 540945.390625,
+      "median_prefix_ns": 342.8671875,
+      "paired_median": 1410.1460455725387,
+      "crossings": [
+        398,
+        560,
+        428,
+        446,
+        399,
+        399,
+        600,
+        576
+      ],
+      "finite_median": 437.0
+    },
+    "1048576": {
+      "median_scalar_ns": 4486947.4765625,
+      "median_prefix_ns": 379.8046875,
+      "paired_median": 11240.597746652542,
+      "crossings": [
+        52,
+        48,
+        54,
+        69,
+        49,
+        72,
+        76,
+        50
+      ],
+      "finite_median": 53.0
+    }
+  }
+}

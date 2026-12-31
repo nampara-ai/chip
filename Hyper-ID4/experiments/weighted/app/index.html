@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Clockwork · Hyper-ID4</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<div class="wrap mast">
+<div class="brand"><svg viewBox="0 0 38 38" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#12353c"/><path d="M6 23h6V12h7v11h7V12h6" fill="none" stroke="#83f3c7" stroke-width="3" stroke-linejoin="round"/><circle cx="26" cy="23" r="3.5" fill="#ffbf66"/></svg>Clockwork</div>
+<div class="tag">Hyper-ID4 <i></i> Weighted</div>
+<span class="gap"></span>
+<button id="reset" class="flat" aria-label="Reset lab"><i data-icon="reset"></i>Reset</button>
+<button id="guide" class="flat" aria-label="Open guide"><i data-icon="help"></i>Guide</button>
+</div>
+</header>
+<main class="wrap">
+<form id="controls" class="panel">
+<div class="group"><label for="program">Program</label>
+<div class="line"><div class="select wide"><select id="program">
+<option value="0">12-bit carry</option>
+<option value="1">12-bit borrow</option>
+<option value="2">Gated update</option>
+<option value="3">Custom ROM</option>
+</select></div>
+<button id="edit" class="outline" type="button" aria-label="Inspect or edit ROM" title="Inspect or edit ROM"><i data-icon="code"></i></button></div>
+</div>
+<div class="group"><label for="seed">Initial value</label><div class="hex"><span>0x</span><input id="seed" type="text" spellcheck="false" autocapitalize="characters" maxlength="3"></div></div>
+<div class="group"><label for="unit">Inspect by</label>
+<div class="select"><select id="unit"><option value="clock">Clock</option><option value="round">Rounds completed</option></select></div>
+</div>
+<div class="group">
+<div class="top"><label for="cursor" id="amountLabel">Clock deadline</label><button type="button" class="inline" id="max">Max</button></div>
+<div class="line"><div class="adjust wide"><button id="minus" type="button" aria-label="Subtract one"><i data-icon="minus"></i></button>
+<input id="cursor" type="text" autocomplete="off" inputmode="numeric" maxlength="24" aria-labelledby="amountLabel">
+<button id="plus" type="button" aria-label="Add one"><i data-icon="plus"></i></button></div>
+<button class="primary" type="submit" id="go">Inspect<i data-icon="arrow"></i></button></div>
+</div>
+</form>
+<div id="error" class="error" role="alert" hidden></div>
+<div id="dirty" hidden>Values changed. Press Inspect to update this result.</div>
+<div id="results">
+<div class="columns">
+<section class="scope panel">
+<div class="metrics">
+<div><p>Cumulative clocks</p><strong id="clock"></strong></div>
+<div><p>Completed rounds</p><strong id="rounds"></strong></div>
+<div><p id="offsetLabel">Into this round</p><strong id="offset"></strong></div>
+</div>
+<div class="barhead"><h1>Round costs</h1><span class="gap"></span><div class="legend"><span>Clocks</span><span>Current</span></div></div>
+<div class="plot" id="plot">
+<div id="chart" role="group" aria-label="Jump to the start of a round"></div>
+<div id="tip" hidden></div>
+</div>
+<div class="chartfoot"><span id="roundWindow"></span><span class="gap"></span><span id="span"></span></div>
+<div class="pathhead"><h2 id="pathTitle">Instruction path</h2><span class="gap"></span>
+<button id="prev" aria-label="Previous round" title="Previous round"><i data-icon="prev"></i></button>
+<button id="next" aria-label="Next round" title="Next round"><i data-icon="next"></i></button>
+</div>
+<div id="path" role="group" aria-label="Jump to an instruction"></div>
+<div class="equation" id="equation"></div>
+</section>
+<section class="panel inspect">
+<div class="rail"><h2>Processor state</h2><span class="gap"></span><span id="match" class="verified" role="status"></span></div>
+<div class="fetch">
+<div><h3>PC</h3><strong id="pc"></strong></div>
+<div><h3>Opcode</h3><strong id="opcode"></strong></div>
+<div><h3>Next instruction</h3><strong id="nextOp"></strong></div>
+</div>
+<div class="pair"><div><h3>Registers</h3><div id="regs" class="cells"></div></div>
+<div><h3>Flags</h3><div id="flags" class="cells"></div></div></div>
+<div><div class="rail"><h3>RAM</h3><span class="gap"></span><small>Hex addresses 0 to F</small></div><div id="ram" class="cells"></div></div>
+<div id="reference"></div>
+</section>
+</div>
+<section class="panel execution">
+<div class="rail">
+<h2>Execution</h2><span class="gap"></span>
+<div id="policies" role="group" aria-label="Execution policy"><button data-policy="auto">Auto</button><button data-policy="auto2" hidden>Auto 2</button><button data-policy="weighted">Weighted</button><button data-policy="projection">Projection</button><button data-policy="dispatch">Dispatch</button></div>
+</div>
+<div class="work">
+<div><h3>Selected strategy</h3><strong id="mode"></strong></div>
+<div><h3><i class="explicit"></i>Explicit clocks</h3><strong id="explicit"></strong></div>
+<div><h3><i class="generated"></i>Compiled clocks</h3><strong id="compiled"></strong></div>
+<div><h3><i class="folded"></i>Folded clocks</h3><strong id="folded"></strong></div>
+</div>
+<div id="coverage" aria-hidden="true"></div>
+<div class="rail decision">
+<div class="forecast"><span id="reason"></span><span id="forecast"></span></div>
+<span class="gap"></span><button id="diagnose" class="inline">Planner detail <i data-icon="next"></i></button></div>
+</section>
+</div>
+<footer><span>Hyper-ID4 <i></i> 4-bit processor</span><span>Local execution <i></i> All clocks are guest clocks</span></footer>
+</main>
+<dialog id="romDialog">
+<form id="editor">
+<div class="rail"><h2>Edit a ROM</h2><span class="gap"></span><button type="button" class="close" aria-label="Close editor" data-close><i data-icon="close"></i></button></div>
+<p>Supply one to 256 instruction bytes in hexadecimal. The first byte maps to address 00. A short image is padded with zeros unless repeated.</p>
+<label for="rom">ROM bytes</label>
+<textarea id="rom" rows="4" spellcheck="false"></textarea>
+<label class="check"><input type="checkbox" id="tile">Repeat this tile across all 256 addresses</label>
+<div class="editrow">
+<label>PC<input id="startPC" maxlength="2"></label>
+<label>Registers · R3 to R0<input id="startRegs" maxlength="4"></label>
+<label>Flags<input id="startFlags" maxlength="1"></label>
+</div>
+<label>RAM · one digit per address from 0 to F<input id="startRAM" maxlength="16"></label>
+<p>Custom images use the independent interpreter for validation. The lab accepts up to 65,536 clocks or 256 rounds. A 256-clock interval without a return ends the round walk. Later clock deadlines use the dispatch fallback in Weighted.</p>
+<div id="editError" class="error" role="alert" hidden></div>
+<div class="actions"><button type="button" class="outline" data-close>Cancel</button><button type="submit" class="primary">Load custom ROM</button></div>
+</form>
+</dialog>
+<dialog id="details">
+<div class="rail"><h2 id="detailTitle"></h2><span class="gap"></span><button class="close" aria-label="Close details" data-close><i data-icon="close"></i></button></div>
+<div id="body"></div>
+<div class="actions"><button class="primary" data-close>Done</button></div>
+</dialog>
+<script src="../../dispatch/web/compiler.js"></script>
+<script src="../../projection/web/projection.js"></script>
+<script src="../web/costs.js"></script>
+<script src="../web/weighted.js"></script>
+<script id="selector"></script>
+<script src="oracle.js"></script>
+<script src="view.js"></script>
+</body>
+</html>
