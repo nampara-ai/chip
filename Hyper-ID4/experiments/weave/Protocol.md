@@ -1,0 +1,8 @@
+# Weave evaluation plan
+
+Base the cycle on the unchanged [Confluence release](https://github.com/nampara-ai/chip/tree/9280233fa5e615550fa8737c4d8ef0b4065ea0bb), tree 8b09099d85c2860782e1178f372275115e316c68. Commit a manifest covering the compiler, mathematics, study plans, generators, scoring software, controls and dependencies before drawing. Keep all trials, including refusals. A compiler change after the draw requires preserving the outcomes, a new freeze and a new draw.
+
+1. Exercise development controls on known programs. Include the 768 inherited scalar orbits, multiple edits, a 64-root chain, exact and partial clocks, extrapolated deadlines, publication, negative policies, budget exhaustion, the [wide analytic family](tests/span.js) and [wrong source variants](tests/faults.js). Use a zero seed for development.
+2. After verifying the freeze, obtain one 256-bit OS seed and run the [fresh study](lab/Protocol.md). Check all images for exact byte uniqueness against the prior 244 images. The program families, construction and scoring are known. This is an internal holdout.
+3. After other CPU-intensive work ends, run the [timing, dense control and retention studies](bench/Protocol.md) in order on known programs. Retain the first measurements. Separate guest work, execution latency, construction and heap snapshots. No wall-time threshold affects acceptance.
+4. Supplement with an independent C17 audit of the new programs and an interactive demonstration. Verify all artifacts and the parent suite from a clean Git archive. The compiler knows the architecture, limits and decision rules. Input construction and expected answers reside in test or demonstration files.

@@ -1,0 +1,81 @@
+{
+  "controls": 20,
+  "results": [
+    {
+      "label": "shorten",
+      "j": 16,
+      "fields": [
+        "join",
+        "shared"
+      ]
+    },
+    {
+      "label": "private-at-deadline",
+      "j": 18,
+      "fields": [
+        "shared"
+      ]
+    },
+    {
+      "label": "copy-history",
+      "j": 16,
+      "fields": [
+        "counts"
+      ]
+    },
+    {
+      "label": "missing-first-hop",
+      "j": 1,
+      "fields": [
+        "counts"
+      ]
+    },
+    {
+      "label": "merge-depth",
+      "j": 2,
+      "fields": [
+        "graph"
+      ]
+    },
+    {
+      "label": "pin-count",
+      "j": 1,
+      "fields": [
+        "graph"
+      ]
+    },
+    {
+      "label": "ancestors",
+      "j": 6,
+      "fields": [
+        "evicted",
+        "graph",
+        "hops"
+      ]
+    },
+    {
+      "label": "charge-root",
+      "j": 6,
+      "fields": [
+        "evicted",
+        "graph",
+        "hops"
+      ]
+    },
+    {
+      "label": "reused-prefix",
+      "j": 16,
+      "fields": [
+        "shared"
+      ]
+    },
+    {
+      "label": "wrong-sign",
+      "j": 1,
+      "fields": [
+        "rounds"
+      ]
+    }
+  ],
+  "rejections": 2
+}
