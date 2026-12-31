@@ -1,4 +1,4 @@
-# Hyper-ID4 v3.7 · SDK field guide
+# Hyper-ID4 v3.8 · SDK field guide
 
 **[Product](../README.md) · [Offline workbench](../Hyper-ID4.html) · [Component catalog](Parts.md) · [Machine index](catalog.json) · [Exact queries](Exact.md) · [Programming](Programming.md) · [Engine](Engine.md) · [Release checks](Release.md)**
 
@@ -219,6 +219,8 @@ cycles = scalar_cycles + spec_committed + l4_jit_cycles + skipped_cycles
 The three round and edge counters first appeared in v3.6. In `exact_state`, subtract `l4_edge_cycles` from `skipped_cycles` to get the cost of all remaining exact work. Subtract `l4_edge_rounds` from `l4_exact_rounds` for the corresponding traversal count. Each nonempty group has at least one guest clock per traversal. [Worked example](Exact.md#reading-the-clock-ledger).
 
 The four `l4_stream_*` fields first appeared in v3.7. Each is an unsigned diagnostic value separate from the guest-clock totals. A fresh module builds the index on demand. Its build time and size persist until the module is released. Read [the indexed example](Exact.md#variable-cost-linear-recurrences) to distinguish a cold call, a warm lookup and a query priced one traversal at a time.
+
+The v3.8 CLI supplies the number of remaining `--repeat` calls, including the current one, to the demand estimator. Library clients can call `jit_expect_queries(&module, remaining)` before each comparable group. The hint applies to the whole module and defaults to one. `jit_stream_kind(&module)` returns 0 before publication, 1 for an enumerated full period, 2 for a subspace index or 3 for periodic components. Both methods require a live module. No hint is necessary for correctness.
 
 For a strict, one-million-cycle run of `lfsr32.rom` with the default batch size, the tested build committed 4,131 verified steps and 995,869 JIT steps. All jump and reuse counts were zero. A native-only run charges the entire million to `l4_jit_cycles`. Both runs finish with PC 9, registers `0x471D`, flags 6 and RAM `0000000081da7dfd`.
 

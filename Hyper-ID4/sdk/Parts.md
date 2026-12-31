@@ -1,8 +1,8 @@
-# Hyper-ID4 v3.7 component catalog
+# Hyper-ID4 v3.8 component catalog
 
 [Field guide](README.md) · [Machine index](catalog.json) · [Programming](Programming.md) · [Execution](Engine.md) · [Exact queries](Exact.md)
 
-Find any of the 161 functions by name, follow the implementation link, then run the associated check from the product directory. Each command exercises a whole fixture. The C library and inline functions are available through [hyper_id4.h](../include/hyper_id4.h). Internal C names locate implementation details. The Python entries name their defining modules. For local JSON lookup, run the following commands.
+Find any of the 185 functions by name, follow the implementation link, then run the associated check from the product directory. Each command exercises a whole fixture. The C library and inline functions are available through [hyper_id4.h](../include/hyper_id4.h). Internal C names locate implementation details. The Python entries name their defining modules. For local JSON lookup, run the following commands.
 
 ```sh
 python3 -B -m tools.atlas id4_step
@@ -14,7 +14,7 @@ python3 -B -m tools.atlas --option=--exact
 python3 -B -m tools.atlas --field skipped_cycles
 ```
 
-[Instructions](#instructions) · [ROMs](#roms) · [Published workloads](#published-workloads) · [Options](#options) · [Types](#types) · [State](#state) · [Silicon](#silicon) · [Prediction](#prediction) · [Verification](#verification) · [Cache](#cache) · [Persistence](#persistence) · [Compiler](#compiler) · [Exact evaluation](#exact-evaluation) · [Stream certification](#stream-certification) · [Stream emission](#stream-emission) · [Stream counters](#stream-counters) · [Event cascades](#event-cascades) · [Finite controllers](#finite-controllers) · [Modular strides](#modular-strides) · [RAM carry and borrow](#ram-carry-and-borrow) · [Loop analysis](#loop-analysis) · [Logic](#logic) · [Native emission](#native-emission) · [Execution](#execution) · [Programming](#programming) · [Checks](#checks)
+[Instructions](#instructions) · [ROMs](#roms) · [Published workloads](#published-workloads) · [Options](#options) · [Types](#types) · [State](#state) · [Silicon](#silicon) · [Prediction](#prediction) · [Verification](#verification) · [Cache](#cache) · [Persistence](#persistence) · [Compiler](#compiler) · [Exact evaluation](#exact-evaluation) · [Stream certification](#stream-certification) · [Periodic components](#periodic-components) · [Subspace builder](#subspace-builder) · [Stream emission](#stream-emission) · [Stream counters](#stream-counters) · [Event cascades](#event-cascades) · [Finite controllers](#finite-controllers) · [Modular strides](#modular-strides) · [RAM carry and borrow](#ram-carry-and-borrow) · [Loop analysis](#loop-analysis) · [Logic](#logic) · [Native emission](#native-emission) · [Execution](#execution) · [Programming](#programming) · [Checks](#checks)
 
 ## Instructions
 
@@ -81,20 +81,20 @@ These options belong to the native executable `build/hyper_cpu`. The [programmin
 
 | Argument | Action |
 |---|---|
-| [`--rom`](../src/hyper_cpu.c#L315-L315) | Read a 1 to 256 byte file. Use - for standard input. |
-| [`--hex`](../src/hyper_cpu.c#L316-L316) | Read the ROM as hexadecimal pairs. Choose exactly one of --rom and --hex. |
-| [`--cycles`](../src/hyper_cpu.c#L317-L317) | Set the positive cycle budget per reset run, up to 2^64 − 1. |
-| [`--repeat`](../src/hyper_cpu.c#L318-L318) | Run from reset 1 through 10,000 times. Default 1. A loaded JIT module persists across runs. |
-| [`--spec-k`](../src/hyper_cpu.c#L319-L319) | Propose batches of 1 through 256 transitions. Default 64. |
-| [`--cache`](../src/hyper_cpu.c#L320-L320) | Load and save full-state transitions at a trusted file path. Requires Hyper with caching enabled. |
-| [`--no-cycle`](../src/hyper_cpu.c#L321-L321) | Disable the period witness and its replay-based jump. |
-| [`--no-cache`](../src/hyper_cpu.c#L322-L322) | Disable full-state and masked-state cache dispatch. |
-| [`--no-affine`](../src/hyper_cpu.c#L323-L323) | Disable the bounded increment certificate. |
-| [`--no-skip`](../src/hyper_cpu.c#L324-L324) | Disable cycle, cache and affine jumps together. Automatic native compilation remains available. |
-| [`--no-jit`](../src/hyper_cpu.c#L325-L325) | Disable automatic native compilation. Combine with --no-skip to exercise the verifier alone. |
-| [`--jit-only`](../src/hyper_cpu.c#L326-L326) | Compile and run from reset with cycle skipping and cache reuse disabled. |
-| [`--exact`](../src/hyper_cpu.c#L327-L327) | Query the state at the requested clock from reset. The exact_state record counts evaluated clocks in skipped_cycles. Use wall_s or jit_s for timing. Select this mode alone, with all skip and cache controls at their defaults. |
-| [`--baseline`](../src/hyper_cpu.c#L328-L328) | Execute the scalar transition function once per requested cycle. |
+| [`--rom`](../src/hyper_cpu.c#L316-L316) | Read a 1 to 256 byte file. Use - for standard input. |
+| [`--hex`](../src/hyper_cpu.c#L317-L317) | Read the ROM as hexadecimal pairs. Choose exactly one of --rom and --hex. |
+| [`--cycles`](../src/hyper_cpu.c#L318-L318) | Set the positive cycle budget per reset run, up to 2^64 − 1. |
+| [`--repeat`](../src/hyper_cpu.c#L319-L319) | Run from reset 1 through 10,000 times. Default 1. A loaded JIT module persists across runs. |
+| [`--spec-k`](../src/hyper_cpu.c#L320-L320) | Propose batches of 1 through 256 transitions. Default 64. |
+| [`--cache`](../src/hyper_cpu.c#L321-L321) | Load and save full-state transitions at a trusted file path. Requires Hyper with caching enabled. |
+| [`--no-cycle`](../src/hyper_cpu.c#L322-L322) | Disable the period witness and its replay-based jump. |
+| [`--no-cache`](../src/hyper_cpu.c#L323-L323) | Disable full-state and masked-state cache dispatch. |
+| [`--no-affine`](../src/hyper_cpu.c#L324-L324) | Disable the bounded increment certificate. |
+| [`--no-skip`](../src/hyper_cpu.c#L325-L325) | Disable cycle, cache and affine jumps together. Automatic native compilation remains available. |
+| [`--no-jit`](../src/hyper_cpu.c#L326-L326) | Disable automatic native compilation. Combine with --no-skip to exercise the verifier alone. |
+| [`--jit-only`](../src/hyper_cpu.c#L327-L327) | Compile and run from reset with cycle skipping and cache reuse disabled. |
+| [`--exact`](../src/hyper_cpu.c#L328-L328) | Query the state at the requested clock from reset. The exact_state record counts evaluated clocks in skipped_cycles. Use wall_s or jit_s for timing. Select this mode alone, with all skip and cache controls at their defaults. |
+| [`--baseline`](../src/hyper_cpu.c#L329-L329) | Execute the scalar transition function once per requested cycle. |
 
 ## Types
 
@@ -119,6 +119,8 @@ Select a type to inspect its exact field order. The machine index includes the d
 | [`Carry`](../layer4/carry.h#L4-L9) | C | Private certificate with the RAM interval, operation, guarded source, address footprint, costs by propagation depth and exit digits with flags. |
 | [`Digit`](../layer4/cascade.h#L4-L6) | C | One cascade stage with the selected field, output digit, continuation bit and clock charge for each possible input. |
 | [`Cascade`](../layer4/cascade.h#L8-L13) | C | Private event-chain certificate carrying the stage array, field masks, register guards and history replay length. |
+| [`PeriodicPart`](../layer4/components.h#L6-L8) | C | Projected RAM contribution and certified return period. |
+| [`ComponentPlan`](../layer4/components.h#L10-L16) | C | Transient, periodic core, independent parts, bounded affine basis and clock and history limits. |
 | [`Controller`](../layer4/controller.h#L6-L9) | C | Finite controller certificate with the guarded entry, live field mask and packed input width. |
 | [`Id4JitFn`](../layer4/jit_compiler.h#L8-L8) | C | Native callback. Mutates a complete state for the requested budget. Zero cycles preserves the input. |
 | [`Id4JitModule`](../layer4/jit_compiler.h#L10-L16) | C | Ownership of one loaded ROM implementation. Keep the module alive while calling its function pointer. |
@@ -129,7 +131,8 @@ Select a type to inspect its exact field order. The machine index includes the d
 | [`Level`](../layer4/packed_loop.h#L11-L11) | C | The taken and fallthrough addresses at one execution depth, with a possible branch predicate. |
 | [`Entry`](../layer4/packed_loop.h#L12-L15) | C | A proven upper bound on round length and four optional guard digits. A zero length disables the entry. |
 | [`Region`](../layer4/packed_loop.h#L16-L21) | C | One candidate loop with its paired paths, used addresses, guard and write footprint. |
-| [`Flow`](../layer4/packed_loop.h#L261-L267) | C | Private compiler state for the postdominators, Boolean gates, region footprint and signed cost weights. |
+| [`LoopGraph`](../layer4/packed_loop.h#L31-L35) | C | Cyclic PC order, component representatives, candidate priorities, closure and installed-plan markers for one padded ROM. |
+| [`Flow`](../layer4/packed_loop.h#L328-L334) | C | Private compiler state for the postdominators, Boolean gates, region footprint and signed cost weights. |
 | [`StreamHold`](../layer4/stream.h#L5-L9) | C | A conditional bit output. The projected key selects a replacement flag and a new value in two truth masks. |
 | [`Stream`](../layer4/stream.h#L11-L18) | C | Variable-cost linear recurrence certificate with projection, forward and inverse matrices, observation decoder, price table and held-field rules. |
 | [`StrideEvent`](../layer4/stride.h#L6-L9) | C | A clock charge and packed modular accumulator deltas for one observed driver key. |
@@ -890,7 +893,7 @@ Compile the padded ROM and load its native entry point.
 
 Pass unused module storage. Check for success before invoking fn. The compiler creates a private directory in /tmp, calls GCC and loads the shared object before removing its files.
 
-C library · [Implementation](../layer4/jit_compiler.c#L490-L492) · [Declaration](../layer4/jit_compiler.h#L19-L19) · [jit fixture](../tests/test_jit.c)
+C library · [Implementation](../layer4/jit_compiler.c#L507-L509) · [Declaration](../layer4/jit_compiler.h#L19-L19) · [jit fixture](../tests/test_jit.c)
 
 `make build/test_jit && ./build/test_jit`
 
@@ -904,7 +907,7 @@ Generate and load one module for the requested execution policy.
 
 Both modes share the guarded dispatch and instruction tail. Exact modules also expose thread-local round and cycle counters. Each invocation resets these counters, including a zero-cycle call.
 
-Internal C · [Implementation](../layer4/jit_compiler.c#L314-L488) · [jit fixture](../tests/test_jit.c)
+Internal C · [Implementation](../layer4/jit_compiler.c#L327-L505) · [jit fixture](../tests/test_jit.c)
 
 `make build/test_jit && ./build/test_jit`
 
@@ -918,7 +921,7 @@ Unload native code after all calls have finished.
 
 All copies of the function pointer expire when the module unloads.
 
-C library · [Implementation](../layer4/jit_compiler.c#L542-L549) · [Declaration](../layer4/jit_compiler.h#L29-L29) · [jit fixture](../tests/test_jit.c)
+C library · [Implementation](../layer4/jit_compiler.c#L572-L579) · [Declaration](../layer4/jit_compiler.h#L31-L31) · [jit fixture](../tests/test_jit.c)
 
 `make build/test_jit && ./build/test_jit`
 
@@ -982,13 +985,13 @@ Internal C · [Implementation](../layer4/jit_compiler.c#L198-L228) · [jit fixtu
 
 Select variable-cost loops with disjoint footprints.
 
-`static void plan_flows(FILE *fp, const Id4Rom *rom, Entry *plans, bool exact)`
+`static void plan_flows(FILE *fp, const Id4Rom *rom, Entry *plans, bool exact, LoopGraph *graph)`
 
-`one plan per candidate header`
+`at most one installed plan per strongly connected component`
 
-After earlier regions, try a certified RAM carry or borrow chain, then the short-loop and general flow paths. Exact mode can certify one stream from a lowered flow graph before native emission.
+After fixed regions, reserve each certified RAM carry or borrow chain. Exact mode then tries weighted plans. Remaining closed components can use bounded flow lowering. The ordinary dispatch keeps a short-loop path.
 
-Internal C · [Implementation](../layer4/jit_compiler.c#L259-L312) · [jit fixture](../tests/test_jit.c)
+Internal C · [Implementation](../layer4/jit_compiler.c#L295-L325) · [jit fixture](../tests/test_jit.c)
 
 `make build/test_jit && ./build/test_jit`
 
@@ -1074,7 +1077,7 @@ Compile a module for state queries at arbitrary clock budgets.
 
 Pass unused module storage. On success call fn with the input state and budget, then inspect jit_evaluated_cycles before the next query. Unrecognized regions use native execution. Release the loaded module with jit_free.
 
-C library · [Implementation](../layer4/jit_compiler.c#L494-L496) · [Declaration](../layer4/jit_compiler.h#L20-L20) · [exact fixture](../tests/test_exact.py)
+C library · [Implementation](../layer4/jit_compiler.c#L511-L513) · [Declaration](../layer4/jit_compiler.h#L20-L20) · [exact fixture](../tests/test_exact.py)
 
 `make all && python3 -B -m unittest tests.test_exact`
 
@@ -1088,21 +1091,35 @@ Read the guest clocks covered by mathematical evaluation in the last call on thi
 
 The count excludes ordinary execution and partial instruction tails. Read it on the calling thread while the exact module is loaded. A native module, null argument or inactive module returns zero.
 
-C library · [Implementation](../layer4/jit_compiler.c#L504-L506) · [Declaration](../layer4/jit_compiler.h#L21-L21) · [exact fixture](../tests/test_exact.py)
+C library · [Implementation](../layer4/jit_compiler.c#L521-L523) · [Declaration](../layer4/jit_compiler.h#L21-L21) · [exact fixture](../tests/test_exact.py)
 
 `make all && python3 -B -m unittest tests.test_exact`
 
+### plan_stream
+
+Try alternate headers of closed components containing loads and conditional branches.
+
+`static void plan_stream(FILE *fp, const Id4Rom *rom, Entry *plans, LoopGraph *graph)`
+
+`at most one stream per module`
+
+Check the complete first-return graph at each candidate. A positive constant price equal to the length bound can use certified affine evaluation. Variable costs require a certified stream or component plan.
+
+Internal C · [Implementation](../layer4/jit_compiler.c#L230-L259) · [weighted fixture](../tests/test_sdk.py)
+
+`make all && python3 -B -m unittest tests.test_sdk.WeightedTests`
+
 ### plan_weighted
 
-Try the three weighted region planners for exact mode.
+Select weighted region planners for exact mode.
 
-`static void plan_weighted(FILE *fp, const Id4Rom *rom, Entry *plans)`
+`static void plan_weighted(FILE *fp, const Id4Rom *rom, Entry *plans, LoopGraph *graph)`
 
 `at most one cascade, one stride index and one controller per module`
 
-Find negative-displacement branch targets. Reserve certified packed RAM chains, skip existing plans, then try event propagation, modular stride and finite-state evaluation at the remaining targets in address order.
+Try cascades, modular strides and controllers below the stream index width on component entries, joins and jump targets. Give stream discovery priority over larger controllers.
 
-Internal C · [Implementation](../layer4/jit_compiler.c#L230-L257) · [weighted fixture](../tests/test_sdk.py)
+Internal C · [Implementation](../layer4/jit_compiler.c#L261-L293) · [weighted fixture](../tests/test_sdk.py)
 
 `make all && python3 -B -m unittest tests.test_sdk.WeightedTests`
 
@@ -1116,7 +1133,7 @@ Look up a named query counter in the loaded module.
 
 Read the symbol after execution on the calling thread. Missing symbols, null module pointers and inactive modules yield zero. The lookup resolves thread-local storage on each call.
 
-Internal C · [Implementation](../layer4/jit_compiler.c#L498-L502) · [weighted fixture](../tests/test_sdk.py)
+Internal C · [Implementation](../layer4/jit_compiler.c#L515-L519) · [weighted fixture](../tests/test_sdk.py)
 
 `make all && python3 -B -m unittest tests.test_sdk.WeightedTests`
 
@@ -1130,7 +1147,7 @@ Read complete traversals handled by exact evaluation during the last call.
 
 Includes individually accumulated stride and stream edges. Ordinary replay and partial traversals stay outside the total. The counter resets on every callback, including a zero-cycle call.
 
-C library · [Implementation](../layer4/jit_compiler.c#L508-L510) · [Declaration](../layer4/jit_compiler.h#L22-L22) · [weighted fixture](../tests/test_sdk.py)
+C library · [Implementation](../layer4/jit_compiler.c#L525-L527) · [Declaration](../layer4/jit_compiler.h#L22-L22) · [weighted fixture](../tests/test_sdk.py)
 
 `make all && python3 -B -m unittest tests.test_sdk.WeightedTests`
 
@@ -1144,7 +1161,7 @@ Count individually evaluated traversals on either side of indexed blocks.
 
 An indexed query may spend its whole analytical budget on edges. Subtract this count from total evaluated rounds to isolate the remaining evaluations.
 
-C library · [Implementation](../layer4/jit_compiler.c#L512-L514) · [Declaration](../layer4/jit_compiler.h#L23-L23) · [weighted fixture](../tests/test_sdk.py)
+C library · [Implementation](../layer4/jit_compiler.c#L529-L531) · [Declaration](../layer4/jit_compiler.h#L23-L23) · [weighted fixture](../tests/test_sdk.py)
 
 `make all && python3 -B -m unittest tests.test_sdk.WeightedTests`
 
@@ -1158,7 +1175,7 @@ Read the guest cost of individually evaluated stride and stream edges.
 
 This debit is already part of the analytical total. Subtract it to isolate the clock cost of other summarized work. Read on the invoking thread before another call.
 
-C library · [Implementation](../layer4/jit_compiler.c#L516-L518) · [Declaration](../layer4/jit_compiler.h#L24-L24) · [weighted fixture](../tests/test_sdk.py)
+C library · [Implementation](../layer4/jit_compiler.c#L533-L535) · [Declaration](../layer4/jit_compiler.h#L24-L24) · [weighted fixture](../tests/test_sdk.py)
 
 `make all && python3 -B -m unittest tests.test_sdk.WeightedTests`
 
@@ -1304,6 +1321,20 @@ Internal C · [Implementation](../layer4/stream.h#L120-L150) · [weighted fixtur
 
 `make all && python3 -B -m unittest tests.test_sdk.WeightedTests`
 
+### stream_extract
+
+Extract a transition, observer map, positive price table and held-bit witnesses.
+
+`static bool stream_extract(Stream *s, const Flow *g, const Wiring *out, const Id4Rom *rom, unsigned head)`
+
+`1 to 32 projected bits, up to 10 price bits`
+
+Trace XOR dependencies and the actual entry guards. Preserve singular and shorter-period candidates for the component planner.
+
+Internal C · [Implementation](../layer4/stream.h#L152-L219) · [weighted fixture](../tests/test_sdk.py)
+
+`make all && python3 -B -m unittest tests.test_sdk.WeightedTests`
+
 ### stream_certify
 
 Derive a linear RAM projection, clock table and historical output rules.
@@ -1314,11 +1345,267 @@ Derive a linear RAM projection, clock table and historical output rules.
 
 Close the price dependencies under linear transition rows. Validate guards and all other changed outputs. Enumerate clock costs and require a positive bounded charge in every cell. The seed supplies an indexing origin and the orbit check validates coverage.
 
-Internal C · [Implementation](../layer4/stream.h#L152-L220) · [weighted fixture](../tests/test_sdk.py)
+Internal C · [Implementation](../layer4/stream.h#L221-L225) · [weighted fixture](../tests/test_sdk.py)
+
+`make all && python3 -B -m unittest tests.test_sdk.WeightedTests`
+
+## Periodic components
+
+### cp_relation
+
+Derive the least annihilating polynomial of the starting word.
+
+`static uint64_t cp_relation(const Stream *s)`
+
+`p(A)x = 0, degree at most width`
+
+Insert successive projected words in a binary basis. A second bit mask tracks polynomial coefficients through each elimination. The first dependence supplies the polynomial.
+
+Internal C · [Implementation](../layer4/components.h#L18-L38) · [weighted fixture](../tests/test_sdk.py)
+
+`make all && python3 -B -m unittest tests.test_sdk.WeightedTests`
+
+### cp_divide
+
+Divide binary polynomials.
+
+`static uint64_t cp_divide(uint64_t x, uint64_t p, uint64_t *remainder)`
+
+`x = q p XOR remainder with remainder degree below degree(p)`
+
+Cancel the leading bit with a shifted divisor and record the shift in the quotient. The divisor must be nonzero.
+
+Internal C · [Implementation](../layer4/components.h#L40-L50) · [weighted fixture](../tests/test_sdk.py)
+
+`make all && python3 -B -m unittest tests.test_sdk.WeightedTests`
+
+### cp_product
+
+Multiply residues in a binary polynomial quotient.
+
+`static uint64_t cp_product(uint64_t x, uint64_t y, uint64_t p)`
+
+`x y modulo p`
+
+Accumulate selected shifted copies of x. Reduce each shift by the monic modulus before using it again. The inputs must already be reduced.
+
+Internal C · [Implementation](../layer4/components.h#L52-L60) · [weighted fixture](../tests/test_sdk.py)
+
+`make all && python3 -B -m unittest tests.test_sdk.WeightedTests`
+
+### cp_power
+
+Raise a polynomial residue to an integer power.
+
+`static uint64_t cp_power(uint64_t x, uint64_t n, uint64_t p)`
+
+`result = x^n modulo p`
+
+Repeated squaring uses exact binary polynomial multiplication. Exponent zero returns the identity.
+
+Internal C · [Implementation](../layer4/components.h#L62-L69) · [weighted fixture](../tests/test_sdk.py)
+
+`make all && python3 -B -m unittest tests.test_sdk.WeightedTests`
+
+### cp_order
+
+Find the return period of an irreducible component.
+
+`static uint32_t cp_order(uint64_t irreducible)`
+
+`the order divides 2^degree minus one`
+
+Remove a prime divisor from the candidate order whenever the reduced power still gives one. Test every prime in the initial candidate.
+
+Internal C · [Implementation](../layer4/components.h#L71-L81) · [weighted fixture](../tests/test_sdk.py)
+
+`make all && python3 -B -m unittest tests.test_sdk.WeightedTests`
+
+### cp_jump
+
+Advance an independently chosen projected word.
+
+`static uint32_t cp_jump(const Stream *s, uint32_t x, uint32_t n)`
+
+`result = A^n x`
+
+Use a private stream copy so period checks leave the compiler's original seed unchanged.
+
+Internal C · [Implementation](../layer4/components.h#L83-L87) · [weighted fixture](../tests/test_sdk.py)
+
+`make all && python3 -B -m unittest tests.test_sdk.WeightedTests`
+
+### cp_factors
+
+Separate transient and periodic components from the actual seed.
+
+`static bool cp_factors(ComponentPlan *p, const Stream *s)`
+
+`period = least common multiple of primary orders`
+
+Remove powers of X from the least relation. Factor the remainder and use polynomial projections to recover independent words. Check their XOR, component returns and minimal joint period by matrix powers.
+
+Internal C · [Implementation](../layer4/components.h#L89-L146) · [weighted fixture](../tests/test_sdk.py)
+
+`make all && python3 -B -m unittest tests.test_sdk.WeightedTests`
+
+### cp_history
+
+Certify bounded reconstruction of retained bits on this orbit.
+
+`static bool cp_history(ComponentPlan *p, const Stream *s)`
+
+`window = 1 + w + w(w-1)/2`
+
+Find a visited subcube fixing at most two input bits that implies a write. Its indicator obeys a recurrence of order at most the window. Reject any unresolved held bit.
+
+Internal C · [Implementation](../layer4/components.h#L148-L171) · [weighted fixture](../tests/test_sdk.py)
+
+`make all && python3 -B -m unittest tests.test_sdk.WeightedTests`
+
+### cp_span
+
+Price a proposed partition by an affine dimension estimate.
+
+`static void cp_span(ComponentPlan *p, const Stream *s, unsigned m, unsigned terms)`
+
+`block starts = origin XOR B^j z with B = A^m`
+
+Freeze the periodic parts whose orders divide m. Reduce the other block-start words by elimination. Require at most eighteen dimensions and cap block length and count separately.
+
+Internal C · [Implementation](../layer4/components.h#L173-L221) · [weighted fixture](../tests/test_sdk.py)
+
+`make all && python3 -B -m unittest tests.test_sdk.WeightedTests`
+
+### cp_plan
+
+Select a compact component index.
+
+`static bool cp_plan(ComponentPlan *p, const Stream *s, int32_t *coeff)`
+
+`m divides the proved steady period`
+
+Score feasible divisors using parity support, block length, transform size and table population. An empty candidate set leaves the native path available.
+
+Internal C · [Implementation](../layer4/components.h#L223-L233) · [weighted fixture](../tests/test_sdk.py)
+
+`make all && python3 -B -m unittest tests.test_sdk.WeightedTests`
+
+### cp_data
+
+Emit component constants and clock primitives.
+
+`static void cp_data(FILE *fp, const ComponentPlan *p, const Stream *s, const int32_t *coeff)`
+
+`one positive price per observed bit pattern`
+
+Store the origin, basis, transition, price masks and proof metadata. The generated stepping code works in the projected RAM coordinate order.
+
+Internal C · [Implementation](../layer4/components.h#L235-L265) · [weighted fixture](../tests/test_sdk.py)
+
+`make all && python3 -B -m unittest tests.test_sdk.WeightedTests`
+
+### cp_builder
+
+Emit an exact index for the selected periodic components.
+
+`static void cp_builder(FILE *fp)`
+
+`price(h) = (m a(0) + Walsh(H)[h]) / 2^q`
+
+Collect signed parity coefficients using the offset origin and evolving basis. Check basis closure, integral charges, unique words and the complete block cycle before atomic publication.
+
+Internal C · [Implementation](../layer4/components.h#L267-L345) · [weighted fixture](../tests/test_sdk.py)
+
+`make all && python3 -B -m unittest tests.test_sdk.WeightedTests`
+
+### cp_query
+
+Emit an indexed search from arbitrary incoming machine state.
+
+`static void cp_query(FILE *fp, unsigned pc, const Stream *s)`
+
+`at most m + width forward probes`
+
+Search for an indexed state, pay the probes, advance by full laps and blocks, and finish the bounded edge. Run the reserved suffix to restore history. A failed probe returns to native execution with the original state.
+
+Internal C · [Implementation](../layer4/components.h#L347-L410) · [weighted fixture](../tests/test_sdk.py)
+
+`make all && python3 -B -m unittest tests.test_sdk.WeightedTests`
+
+### stream_components
+
+Lower a recognized flow into a component evaluator.
+
+`static bool stream_components(FILE *fp, unsigned pc, const Flow *g, const Wiring *out, const Id4Rom *rom)`
+
+`the exact plan is named component`
+
+Extract a closed RAM projection from ROM logic, prove the partition and emit the native kernel, constants, lazy index and query function together.
+
+Internal C · [Implementation](../layer4/components.h#L412-L425) · [weighted fixture](../tests/test_sdk.py)
+
+`make all && python3 -B -m unittest tests.test_sdk.WeightedTests`
+
+## Subspace builder
+
+### stream_span
+
+Prove the span of block starts.
+
+`static bool stream_span(const Stream *s, uint32_t *columns, uint32_t *feedback)`
+
+`B = A^(2^(w/2)+1), rank = w/2`
+
+Eliminate successive block starts and check the first dependence. The reduction word advances coordinates in the independent basis.
+
+Internal C · [Implementation](../layer4/subspace.h#L4-L29) · [weighted fixture](../tests/test_sdk.py)
+
+`make all && python3 -B -m unittest tests.test_sdk.WeightedTests`
+
+### stream_spectrum
+
+Express a clock table in signed parity functions.
+
+`static unsigned stream_spectrum(const Stream *s, int32_t *a)`
+
+`Walsh transform applied twice multiplies every entry by the table length`
+
+Count nonzero terms excluding the constant. Integer coefficients are common to full-period and component pricing.
+
+Internal C · [Implementation](../layer4/subspace.h#L31-L44) · [weighted fixture](../tests/test_sdk.py)
+
+`make all && python3 -B -m unittest tests.test_sdk.WeightedTests`
+
+### stream_transform
+
+Generate the integer block price transform.
+
+`static void stream_transform(FILE *fp, const Stream *s, const uint32_t *columns, uint32_t feedback, const int32_t *a)`
+
+`sum = (length times base plus transformed histogram) / table length`
+
+Verify divisibility, bounds, subspace traversal, distinct starts, signed corrections and the total lap before publishing the lookup arrays.
+
+Internal C · [Implementation](../layer4/subspace.h#L46-L129) · [weighted fixture](../tests/test_sdk.py)
 
 `make all && python3 -B -m unittest tests.test_sdk.WeightedTests`
 
 ## Stream emission
+
+### stream_policy
+
+Emit a module-wide demand estimator.
+
+`static void stream_policy(FILE *fp)`
+
+`build when prior demand plus estimated remaining work reaches the construction estimate`
+
+Atomic demand saturates at the estimate. The reuse comparison uses division to avoid overflowing a product of two 64-bit counts.
+
+Internal C · [Implementation](../layer4/stream_emit.h#L6-L26) · [weighted fixture](../tests/test_sdk.py)
+
+`make all && python3 -B -m unittest tests.test_sdk.WeightedTests`
 
 ### stream_bits
 
@@ -1330,7 +1617,7 @@ Generate extraction or insertion of a sparse word.
 
 Pack in increasing bit order. The scatter form restores the positions of the same projection. Callers preserve unselected fields explicitly.
 
-Internal C · [Implementation](../layer4/stream_emit.h#L6-L19) · [weighted fixture](../tests/test_sdk.py)
+Internal C · [Implementation](../layer4/stream_emit.h#L28-L41) · [weighted fixture](../tests/test_sdk.py)
 
 `make all && python3 -B -m unittest tests.test_sdk.WeightedTests`
 
@@ -1344,7 +1631,7 @@ Generate binary matrix application as a sum of masked shifts.
 
 The transition, inverse transition and observation decoder use the same lowering. Contributions combine by XOR across shift distances.
 
-Internal C · [Implementation](../layer4/stream_emit.h#L21-L30) · [weighted fixture](../tests/test_sdk.py)
+Internal C · [Implementation](../layer4/stream_emit.h#L43-L52) · [weighted fixture](../tests/test_sdk.py)
 
 `make all && python3 -B -m unittest tests.test_sdk.WeightedTests`
 
@@ -1358,7 +1645,7 @@ Emit single-return prices and a parallel sum for 64 consecutive returns.
 
 Decode the required input planes from two adjacent observation words. Evaluate the clock dependency graph bitwise. The scalar price table uses the same projected inputs.
 
-Internal C · [Implementation](../layer4/stream_emit.h#L32-L66) · [weighted fixture](../tests/test_sdk.py)
+Internal C · [Implementation](../layer4/stream_emit.h#L54-L88) · [weighted fixture](../tests/test_sdk.py)
 
 `make all && python3 -B -m unittest tests.test_sdk.WeightedTests`
 
@@ -1372,7 +1659,7 @@ Recover held fields at the end of the credited span.
 
 Walk the inverse transition from newest to oldest. Stop at a qualifying overwrite for each pending bit or the start of the interval. A zero word needs at most one predecessor. Merge the projected state into the caller's RAM.
 
-Internal C · [Implementation](../layer4/stream_emit.h#L68-L93) · [weighted fixture](../tests/test_sdk.py)
+Internal C · [Implementation](../layer4/stream_emit.h#L90-L115) · [weighted fixture](../tests/test_sdk.py)
 
 `make all && python3 -B -m unittest tests.test_sdk.WeightedTests`
 
@@ -1380,19 +1667,33 @@ Internal C · [Implementation](../layer4/stream_emit.h#L68-L93) · [weighted fix
 
 Emit the stream transition, short lookup tables and index storage.
 
-`static void stream_declare(FILE *fp, const Stream *s)`
+`static void stream_declare(FILE *fp, const Stream *s, bool split, unsigned terms)`
 
-`K = 8192, block count = 2^width / K`
+`nominal spacing at most 8192, final subspace panel one return longer`
 
 The module constructor fills the byte tables used to advance 64 positions. The large checkpoint and reverse lookup arrays have static storage. Their contents are built lazily on a qualifying call.
 
-Internal C · [Implementation](../layer4/stream_emit.h#L95-L165) · [weighted fixture](../tests/test_sdk.py)
+Internal C · [Implementation](../layer4/stream_emit.h#L119-L204) · [weighted fixture](../tests/test_sdk.py)
+
+`make all && python3 -B -m unittest tests.test_sdk.WeightedTests`
+
+### stream_sweep
+
+Emit the full-period traversal builder.
+
+`static void stream_sweep(FILE *fp)`
+
+`one extra return closes the power-of-two grid`
+
+The odd-width full-period plan uses the parallel word recurrence and removes the extra price when closing a lap.
+
+Internal C · [Implementation](../layer4/stream_emit.h#L206-L240) · [weighted fixture](../tests/test_sdk.py)
 
 `make all && python3 -B -m unittest tests.test_sdk.WeightedTests`
 
 ### stream_index
 
-Emit construction and lookup of the weighted orbit index.
+Emit inverse lookup of the weighted orbit index.
 
 `static void stream_index(FILE *fp)`
 
@@ -1400,7 +1701,7 @@ Emit construction and lookup of the weighted orbit index.
 
 Check the origin, checkpoint uniqueness, signed correction range, terminal state and charge before publishing the index. A bounded-discrepancy estimate or binary search selects a block. Keep a full traversal available for the ordinary tail.
 
-Internal C · [Implementation](../layer4/stream_emit.h#L167-L246) · [weighted fixture](../tests/test_sdk.py)
+Internal C · [Implementation](../layer4/stream_emit.h#L242-L294) · [weighted fixture](../tests/test_sdk.py)
 
 `make all && python3 -B -m unittest tests.test_sdk.WeightedTests`
 
@@ -1410,11 +1711,11 @@ Emit the dispatcher for exact stream evaluation.
 
 `static void stream_query(FILE *fp, unsigned pc, const Stream *s)`
 
-`header budget below 4096 uses the native loop, nonzero queries from 2^26 clocks request construction`
+`header budget below 4096 uses the native loop, the build decision uses demand, remaining calls and the plan estimate`
 
 Track individually evaluated edges and historical recovery separately. At the zero projection divide by the fixed return price and reserve the final update. The caller handles the last complete return and partial stop.
 
-Internal C · [Implementation](../layer4/stream_emit.h#L248-L294) · [weighted fixture](../tests/test_sdk.py)
+Internal C · [Implementation](../layer4/stream_emit.h#L296-L346) · [weighted fixture](../tests/test_sdk.py)
 
 `make all && python3 -B -m unittest tests.test_sdk.WeightedTests`
 
@@ -1428,7 +1729,7 @@ Compile a linear recurrence with a verified variable clock.
 
 Certify the return graph before emitting any fragment. Include a native implementation for short budgets and a failed index build. The plan marker is available to the laboratory.
 
-Internal C · [Implementation](../layer4/stream_emit.h#L296-L309) · [weighted fixture](../tests/test_sdk.py)
+Internal C · [Implementation](../layer4/stream_emit.h#L350-L369) · [weighted fixture](../tests/test_sdk.py)
 
 `make all && python3 -B -m unittest tests.test_sdk.WeightedTests`
 
@@ -1442,9 +1743,37 @@ Read a module-owned stream construction diagnostic.
 
 `result = atomic unsigned 64-bit value or zero`
 
-Resolve the exported object for a live module. The two module diagnostics remain available until release. Missing symbols and inactive modules report zero.
+Resolve the exported object for a live module. The module diagnostics remain available until release. Missing symbols and inactive modules report zero.
 
-Internal C · [Implementation](../layer4/jit_compiler.c#L520-L524) · [weighted fixture](../tests/test_sdk.py)
+Internal C · [Implementation](../layer4/jit_compiler.c#L537-L541) · [weighted fixture](../tests/test_sdk.py)
+
+`make all && python3 -B -m unittest tests.test_sdk.WeightedTests`
+
+### jit_stream_kind
+
+Identify the published stream index.
+
+`uint64_t jit_stream_kind(const Id4JitModule *mod)`
+
+`0 absent, 1 full sweep, 2 subspace, 3 periodic components`
+
+Look up the published byte count first. Sharing callers can observe construction only after the payload is ready.
+
+C library · [Implementation](../layer4/jit_compiler.c#L543-L546) · [Declaration](../layer4/jit_compiler.h#L29-L29) · [weighted fixture](../tests/test_sdk.py)
+
+`make all && python3 -B -m unittest tests.test_sdk.WeightedTests`
+
+### jit_expect_queries
+
+Estimate remaining invocations including the current one.
+
+`bool jit_expect_queries(Id4JitModule *mod, uint64_t queries)`
+
+`positive uint64 count on a live exact module`
+
+This atomic hint influences only the choice to build an index. The default is one. Use the remaining batch length for comparable requests.
+
+C library · [Implementation](../layer4/jit_compiler.c#L548-L554) · [Declaration](../layer4/jit_compiler.h#L30-L30) · [weighted fixture](../tests/test_sdk.py)
 
 `make all && python3 -B -m unittest tests.test_sdk.WeightedTests`
 
@@ -1458,7 +1787,7 @@ Read the size of the module's stream index.
 
 The value persists across callbacks. It excludes code size, loader state and the compiler's temporary storage. A module with no allocated stream index reports zero.
 
-C library · [Implementation](../layer4/jit_compiler.c#L526-L528) · [Declaration](../layer4/jit_compiler.h#L25-L25) · [weighted fixture](../tests/test_sdk.py)
+C library · [Implementation](../layer4/jit_compiler.c#L556-L558) · [Declaration](../layer4/jit_compiler.h#L25-L25) · [weighted fixture](../tests/test_sdk.py)
 
 `make all && python3 -B -m unittest tests.test_sdk.WeightedTests`
 
@@ -1472,7 +1801,7 @@ Read the stream index construction time.
 
 This is module metadata. Report it once per index. Each warm query sees the stored value and does not repeat the build.
 
-C library · [Implementation](../layer4/jit_compiler.c#L530-L532) · [Declaration](../layer4/jit_compiler.h#L26-L26) · [weighted fixture](../tests/test_sdk.py)
+C library · [Implementation](../layer4/jit_compiler.c#L560-L562) · [Declaration](../layer4/jit_compiler.h#L26-L26) · [weighted fixture](../tests/test_sdk.py)
 
 `make all && python3 -B -m unittest tests.test_sdk.WeightedTests`
 
@@ -1486,7 +1815,7 @@ Count the projected steps used to find an incoming stream phase.
 
 Phase recovery is additional host work outside the guest clock budget. A call with zero guest clocks resets this counter.
 
-C library · [Implementation](../layer4/jit_compiler.c#L534-L536) · [Declaration](../layer4/jit_compiler.h#L27-L27) · [weighted fixture](../tests/test_sdk.py)
+C library · [Implementation](../layer4/jit_compiler.c#L564-L566) · [Declaration](../layer4/jit_compiler.h#L27-L27) · [weighted fixture](../tests/test_sdk.py)
 
 `make all && python3 -B -m unittest tests.test_sdk.WeightedTests`
 
@@ -1500,7 +1829,7 @@ Count backward positions inspected to reconstruct historical writes.
 
 Recovery follows the final complete return backwards. These inspections are extra work outside the charged guest clocks. A call with zero guest clocks resets this counter.
 
-C library · [Implementation](../layer4/jit_compiler.c#L538-L540) · [Declaration](../layer4/jit_compiler.h#L28-L28) · [weighted fixture](../tests/test_sdk.py)
+C library · [Implementation](../layer4/jit_compiler.c#L568-L570) · [Declaration](../layer4/jit_compiler.h#L28-L28) · [weighted fixture](../tests/test_sdk.py)
 
 `make all && python3 -B -m unittest tests.test_sdk.WeightedTests`
 
@@ -1972,7 +2301,21 @@ Identify which register an instruction may change.
 
 Both LD and LDI write R0. The set of writes across every arm constrains which entry constants survive.
 
-Internal C · [Implementation](../layer4/packed_loop.h#L31-L36) · [regions fixture](../tests/test_regions.c)
+Internal C · [Implementation](../layer4/packed_loop.h#L100-L105) · [regions fixture](../tests/test_regions.c)
+
+`make build/test_regions && ./build/test_regions`
+
+### loop_graph
+
+Enumerate cyclic PCs from both outcomes of the padded ROM control graph.
+
+`static LoopGraph loop_graph(const Id4Rom *rom)`
+
+`reach(i,j) and reach(j,i) place distinct PCs in the same component`
+
+Use nonempty paths and modulo-256 successors. Prioritize reachable component entries, joins, explicit targets and remaining cyclic PCs in that order. A reset trace breaks ties. Discovery proposes headers and every plan must pass its own certificate.
+
+Internal C · [Implementation](../layer4/packed_loop.h#L37-L98) · [regions fixture](../tests/test_regions.c)
 
 `make build/test_regions && ./build/test_regions`
 
@@ -1984,9 +2327,9 @@ Propagate immediate loads and moves from reset to a possible loop header.
 
 `guard[i] = known digit or -1`
 
-Any control transfer in the prefix discards these facts. Only read-only registers retain constants. Runtime guards recheck their values on entry.
+Follow the actual reset path for up to 256 instructions, including branches and address wraparound. A missing header or a write to the register invalidates the proposed constant. Runtime guards recheck the surviving values.
 
-Internal C · [Implementation](../layer4/packed_loop.h#L38-L51) · [regions fixture](../tests/test_regions.c)
+Internal C · [Implementation](../layer4/packed_loop.h#L107-L118) · [regions fixture](../tests/test_regions.c)
 
 `make build/test_regions && ./build/test_regions`
 
@@ -2000,7 +2343,7 @@ Bound the RAM width needed for a memory access.
 
 Other operations return zero. The loop tracks the maximum over both sides of every fork.
 
-Internal C · [Implementation](../layer4/packed_loop.h#L53-L55) · [regions fixture](../tests/test_regions.c)
+Internal C · [Implementation](../layer4/packed_loop.h#L120-L122) · [regions fixture](../tests/test_regions.c)
 
 `make build/test_regions && ./build/test_regions`
 
@@ -2014,7 +2357,7 @@ Trace one loop at matching instruction depths on both branch arms.
 
 Both arms must return to the header together. Early revisits and nested forks before a join reject the candidate. Ordinary JIT execution remains available.
 
-Internal C · [Implementation](../layer4/packed_loop.h#L57-L90) · [regions fixture](../tests/test_regions.c)
+Internal C · [Implementation](../layer4/packed_loop.h#L124-L157) · [regions fixture](../tests/test_regions.c)
 
 `make build/test_regions && ./build/test_regions`
 
@@ -2030,7 +2373,7 @@ Fold constants and share a pair of Boolean inputs.
 
 Inputs use canonical order. Wires 0 and 1 represent constants. Exceeding the 2,048-slot limit marks the graph unusable.
 
-Internal C · [Implementation](../layer4/packed_loop.h#L92-L111) · [logic fixture](../tests/test_logic.c)
+Internal C · [Implementation](../layer4/packed_loop.h#L159-L178) · [logic fixture](../tests/test_logic.c)
 
 `make build/test_logic && ./build/test_logic`
 
@@ -2044,7 +2387,7 @@ Apply one data instruction to the current bit expressions.
 
 Addition propagates a carry through four bits. Overflow is the XOR of the carry into and out of the sign bit. Subtraction complements its second operand and starts with carry one.
 
-Internal C · [Implementation](../layer4/packed_loop.h#L113-L159) · [logic fixture](../tests/test_logic.c)
+Internal C · [Implementation](../layer4/packed_loop.h#L180-L226) · [logic fixture](../tests/test_logic.c)
 
 `make build/test_logic && ./build/test_logic`
 
@@ -2058,7 +2401,7 @@ Join the symbolic outcomes of equal-cost paths.
 
 The predicate is the flag at the fork. Each arm can subsequently change the flags used at later forks.
 
-Internal C · [Implementation](../layer4/packed_loop.h#L161-L190) · [logic fixture](../tests/test_logic.c)
+Internal C · [Implementation](../layer4/packed_loop.h#L228-L257) · [logic fixture](../tests/test_logic.c)
 
 `make build/test_logic && ./build/test_logic`
 
@@ -2074,7 +2417,7 @@ Recognize a constant, RAM wire or pairwise XOR of those inputs.
 
 Other sources retain their individual bit expressions.
 
-Internal C · [Implementation](../layer4/packed_loop.h#L192-L195) · [codegen fixture](../tests/test_codegen.py)
+Internal C · [Implementation](../layer4/packed_loop.h#L259-L262) · [codegen fixture](../tests/test_codegen.py)
 
 `make codegen`
 
@@ -2088,7 +2431,7 @@ Align one set of bit operands to their destination lanes.
 
 Build a mask per distance, including repeated sources and constant contributions.
 
-Internal C · [Implementation](../layer4/packed_loop.h#L197-L212) · [codegen fixture](../tests/test_codegen.py)
+Internal C · [Implementation](../layer4/packed_loop.h#L264-L279) · [codegen fixture](../tests/test_codegen.py)
 
 `make codegen`
 
@@ -2102,7 +2445,7 @@ Compute control flow through the first return to the header.
 
 Node 256 terminates a trip. Every reachable node must have a route to it. The closest common postdominator supplies a branch join.
 
-Internal C · [Implementation](../layer4/packed_loop.h#L269-L331) · [codegen fixture](../tests/test_codegen.py)
+Internal C · [Implementation](../layer4/packed_loop.h#L336-L398) · [codegen fixture](../tests/test_codegen.py)
 
 `make codegen`
 
@@ -2116,7 +2459,7 @@ Compile one interval between a fork and its join.
 
 Both paths begin with the same wiring. Join the effects of the selected path. Recursion, instruction growth and gate allocation have independent bounds.
 
-Internal C · [Implementation](../layer4/packed_loop.h#L333-L373) · [codegen fixture](../tests/test_codegen.py)
+Internal C · [Implementation](../layer4/packed_loop.h#L400-L440) · [codegen fixture](../tests/test_codegen.py)
 
 `make codegen`
 
@@ -2130,7 +2473,7 @@ Construct a bounded variable-cost round and its entry conditions.
 
 A second lowering pass can specialize registers proven to leave a round with constant values. The emitter checks each such assumption on entry.
 
-Internal C · [Implementation](../layer4/packed_loop.h#L375-L413) · [codegen fixture](../tests/test_codegen.py)
+Internal C · [Implementation](../layer4/packed_loop.h#L442-L480) · [codegen fixture](../tests/test_codegen.py)
 
 `make codegen`
 
@@ -2144,7 +2487,7 @@ Reduce a complex function to one host constant.
 
 Compute every combination of the selected input bits. For debit functions, factor out a common scale and minimum. The result represents one nibble or the current trip cost.
 
-Internal C · [Implementation](../layer4/packed_loop.h#L415-L483) · [codegen fixture](../tests/test_codegen.py)
+Internal C · [Implementation](../layer4/packed_loop.h#L482-L550) · [codegen fixture](../tests/test_codegen.py)
 
 `make codegen`
 
@@ -2158,7 +2501,7 @@ Emit the signed branch contributions for one iteration.
 
 A population count combines RAM bits with an equal weight. All terms use the pre-update state.
 
-Internal C · [Implementation](../layer4/packed_loop.h#L485-L502) · [codegen fixture](../tests/test_codegen.py)
+Internal C · [Implementation](../layer4/packed_loop.h#L552-L569) · [codegen fixture](../tests/test_codegen.py)
 
 `make codegen`
 
@@ -2172,7 +2515,7 @@ Combine wires that move the same distance into masked shifts.
 
 A reused bit expands through unsigned subtraction from zero and a destination mask. XOR combines contributions to the new word.
 
-Internal C · [Implementation](../layer4/packed_loop.h#L214-L259) · [codegen fixture](../tests/test_codegen.py)
+Internal C · [Implementation](../layer4/packed_loop.h#L281-L326) · [codegen fixture](../tests/test_codegen.py)
 
 `make codegen`
 
@@ -2186,21 +2529,21 @@ Emit a native loop that advances one complete guest round per pass.
 
 The 32-bit form preserves upper RAM on exit. The function returns a residual cycle count. Compiling with ID4_AUDIT adds per-round counters.
 
-Internal C · [Implementation](../layer4/packed_loop.h#L504-L559) · [codegen fixture](../tests/test_codegen.py)
+Internal C · [Implementation](../layer4/packed_loop.h#L571-L626) · [codegen fixture](../tests/test_codegen.py)
 
 `make codegen`
 
 ### plan_regions
 
-Find candidates from backward jump and branch targets.
+Find balanced first returns in closed strongly connected components.
 
-`static void plan_regions(FILE *fp, const Id4Rom *rom, Entry *plans, bool exact)`
+`static LoopGraph plan_regions(FILE *fp, const Id4Rom *rom, Entry *plans, bool exact)`
 
-`candidate = branch target with signed displacement below zero`
+`each component receives at most one plan`
 
-Candidates are visited in address order. A header already covered by a previously accepted region is skipped. Exact mode tries an affine recurrence after lowering a balanced region.
+Try candidate headers in graph order. Native mode emits the first certified balanced kernel. Exact mode keeps searching after an affine rejection.
 
-Internal C · [Implementation](../layer4/packed_loop.h#L563-L584) · [codegen fixture](../tests/test_codegen.py)
+Internal C · [Implementation](../layer4/packed_loop.h#L630-L648) · [codegen fixture](../tests/test_codegen.py)
 
 `make codegen`
 
@@ -2214,7 +2557,7 @@ Guard the fast path and return an exact partial-round state.
 
 An exact round boundary returns at the loop header. A residual budget enters single-step code. A failed guard keeps the ordinary block path.
 
-Internal C · [Implementation](../layer4/packed_loop.h#L586-L594) · [codegen fixture](../tests/test_codegen.py)
+Internal C · [Implementation](../layer4/packed_loop.h#L650-L658) · [codegen fixture](../tests/test_codegen.py)
 
 `make codegen`
 
@@ -2230,7 +2573,7 @@ Load a single ROM and execute one or more reset runs.
 
 Exit codes are 0 for success, 1 for an execution failure and 2 for invalid arguments or ROM input. Repeats can reuse the compiled module.
 
-Internal C · [Implementation](../src/hyper_cpu.c#L309-L358) · [dispatch fixture](../tests/test_all.py)
+Internal C · [Implementation](../src/hyper_cpu.c#L310-L359) · [dispatch fixture](../tests/test_all.py)
 
 `make engine-test`
 
@@ -2238,13 +2581,13 @@ Internal C · [Implementation](../src/hyper_cpu.c#L309-L358) · [dispatch fixtur
 
 Dispatch one execution and reconcile its cycle counts.
 
-`static int run(const Id4Rom *image, const Config *cfg, Id4JitModule *module, unsigned run_id)`
+`static int run(const Id4Rom *image, const Config *cfg, Id4JitModule *module, unsigned run_id, unsigned remaining)`
 
 `cycles = scalar_cycles + spec_committed + l4_jit_cycles + skipped_cycles`
 
 Hyper tries cache dispatch and cycle checks before the JIT handoff. The automatic JIT threshold is 4,096 completed cycles with at least 500,000 left. In exact_state mode, skipped_cycles records mathematical evaluation and l4_jit_cycles records the remaining execution. eff_ghz and speedup_vs_3ghz both report zero.
 
-Internal C · [Implementation](../src/hyper_cpu.c#L110-L299) · [dispatch fixture](../tests/test_all.py)
+Internal C · [Implementation](../src/hyper_cpu.c#L110-L300) · [dispatch fixture](../tests/test_all.py)
 
 `make engine-test`
 
@@ -2272,7 +2615,7 @@ Validate a positive decimal command-line quantity.
 
 The zero result marks invalid input. Each caller chooses its field limit.
 
-Internal C · [Implementation](../src/hyper_cpu.c#L301-L307) · [dispatch fixture](../tests/test_all.py)
+Internal C · [Implementation](../src/hyper_cpu.c#L302-L308) · [dispatch fixture](../tests/test_all.py)
 
 `make engine-test`
 

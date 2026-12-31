@@ -1,6 +1,6 @@
 {
   "schema": "hyper-id4.sdk/1",
-  "version": "3.7",
+  "version": "3.8",
   "guide": "sdk/README.md",
   "parts": {
     "id4_state_zero": {
@@ -603,7 +603,7 @@
       "law": "256 fast labels + 256 single-step labels",
       "note": "Pass unused module storage. Check for success before invoking fn. The compiler creates a private directory in /tmp, calls GCC and loads the shared object before removing its files.",
       "signature": "bool jit_compile_rom(Id4JitModule *mod, const Id4Rom *rom)",
-      "source": "layer4/jit_compiler.c#L490-L492",
+      "source": "layer4/jit_compiler.c#L507-L509",
       "builder": "jit_compile_rom",
       "header": "layer4/jit_compiler.h#L19-L19",
       "bench": "jit"
@@ -615,7 +615,7 @@
       "law": "exact = false for native runs, true for state queries",
       "note": "Both modes share the guarded dispatch and instruction tail. Exact modules also expose thread-local round and cycle counters. Each invocation resets these counters, including a zero-cycle call.",
       "signature": "static bool compile_module(Id4JitModule *mod, const Id4Rom *rom, bool exact)",
-      "source": "layer4/jit_compiler.c#L314-L488",
+      "source": "layer4/jit_compiler.c#L327-L505",
       "builder": "compile_module",
       "bench": "jit"
     },
@@ -626,9 +626,9 @@
       "law": "dl_handle = NULL, fn = NULL, ready = false",
       "note": "All copies of the function pointer expire when the module unloads.",
       "signature": "void jit_free(Id4JitModule *mod)",
-      "source": "layer4/jit_compiler.c#L542-L549",
+      "source": "layer4/jit_compiler.c#L572-L579",
       "builder": "jit_free",
-      "header": "layer4/jit_compiler.h#L29-L29",
+      "header": "layer4/jit_compiler.h#L31-L31",
       "bench": "jit"
     },
     "emit_op_body": {
@@ -679,10 +679,10 @@
       "family": "Compiler",
       "role": "Internal C",
       "purpose": "Select variable-cost loops with disjoint footprints.",
-      "law": "one plan per candidate header",
-      "note": "After earlier regions, try a certified RAM carry or borrow chain, then the short-loop and general flow paths. Exact mode can certify one stream from a lowered flow graph before native emission.",
-      "signature": "static void plan_flows(FILE *fp, const Id4Rom *rom, Entry *plans, bool exact)",
-      "source": "layer4/jit_compiler.c#L259-L312",
+      "law": "at most one installed plan per strongly connected component",
+      "note": "After fixed regions, reserve each certified RAM carry or borrow chain. Exact mode then tries weighted plans. Remaining closed components can use bounded flow lowering. The ordinary dispatch keeps a short-loop path.",
+      "signature": "static void plan_flows(FILE *fp, const Id4Rom *rom, Entry *plans, bool exact, LoopGraph *graph)",
+      "source": "layer4/jit_compiler.c#L295-L325",
       "builder": "plan_flows",
       "bench": "jit"
     },
@@ -748,7 +748,7 @@
       "law": "state after C clocks = C applications of the guest transition",
       "note": "Pass unused module storage. On success call fn with the input state and budget, then inspect jit_evaluated_cycles before the next query. Unrecognized regions use native execution. Release the loaded module with jit_free.",
       "signature": "bool jit_compile_exact(Id4JitModule *mod, const Id4Rom *rom)",
-      "source": "layer4/jit_compiler.c#L494-L496",
+      "source": "layer4/jit_compiler.c#L511-L513",
       "builder": "jit_compile_exact",
       "header": "layer4/jit_compiler.h#L20-L20",
       "bench": "exact"
@@ -760,19 +760,30 @@
       "law": "0 <= evaluated <= requested clocks",
       "note": "The count excludes ordinary execution and partial instruction tails. Read it on the calling thread while the exact module is loaded. A native module, null argument or inactive module returns zero.",
       "signature": "uint64_t jit_evaluated_cycles(const Id4JitModule *mod)",
-      "source": "layer4/jit_compiler.c#L504-L506",
+      "source": "layer4/jit_compiler.c#L521-L523",
       "builder": "jit_evaluated_cycles",
       "header": "layer4/jit_compiler.h#L21-L21",
       "bench": "exact"
     },
+    "plan_stream": {
+      "family": "Exact evaluation",
+      "role": "Internal C",
+      "purpose": "Try alternate headers of closed components containing loads and conditional branches.",
+      "law": "at most one stream per module",
+      "note": "Check the complete first-return graph at each candidate. A positive constant price equal to the length bound can use certified affine evaluation. Variable costs require a certified stream or component plan.",
+      "signature": "static void plan_stream(FILE *fp, const Id4Rom *rom, Entry *plans, LoopGraph *graph)",
+      "source": "layer4/jit_compiler.c#L230-L259",
+      "builder": "plan_stream",
+      "bench": "weighted"
+    },
     "plan_weighted": {
       "family": "Exact evaluation",
       "role": "Internal C",
-      "purpose": "Try the three weighted region planners for exact mode.",
+      "purpose": "Select weighted region planners for exact mode.",
       "law": "at most one cascade, one stride index and one controller per module",
-      "note": "Find negative-displacement branch targets. Reserve certified packed RAM chains, skip existing plans, then try event propagation, modular stride and finite-state evaluation at the remaining targets in address order.",
-      "signature": "static void plan_weighted(FILE *fp, const Id4Rom *rom, Entry *plans)",
-      "source": "layer4/jit_compiler.c#L230-L257",
+      "note": "Try cascades, modular strides and controllers below the stream index width on component entries, joins and jump targets. Give stream discovery priority over larger controllers.",
+      "signature": "static void plan_weighted(FILE *fp, const Id4Rom *rom, Entry *plans, LoopGraph *graph)",
+      "source": "layer4/jit_compiler.c#L261-L293",
       "builder": "plan_weighted",
       "bench": "weighted"
     },
@@ -783,7 +794,7 @@
       "law": "result = current thread's unsigned 64-bit value or zero",
       "note": "Read the symbol after execution on the calling thread. Missing symbols, null module pointers and inactive modules yield zero. The lookup resolves thread-local storage on each call.",
       "signature": "static uint64_t exact_counter(const Id4JitModule *mod, const char *name)",
-      "source": "layer4/jit_compiler.c#L498-L502",
+      "source": "layer4/jit_compiler.c#L515-L519",
       "builder": "exact_counter",
       "bench": "weighted"
     },
@@ -794,7 +805,7 @@
       "law": "0 <= rounds <= jit_evaluated_cycles(module)",
       "note": "Includes individually accumulated stride and stream edges. Ordinary replay and partial traversals stay outside the total. The counter resets on every callback, including a zero-cycle call.",
       "signature": "uint64_t jit_evaluated_rounds(const Id4JitModule *mod)",
-      "source": "layer4/jit_compiler.c#L508-L510",
+      "source": "layer4/jit_compiler.c#L525-L527",
       "builder": "jit_evaluated_rounds",
       "header": "layer4/jit_compiler.h#L22-L22",
       "bench": "weighted"
@@ -806,7 +817,7 @@
       "law": "0 <= edge rounds <= jit_evaluated_rounds(module)",
       "note": "An indexed query may spend its whole analytical budget on edges. Subtract this count from total evaluated rounds to isolate the remaining evaluations.",
       "signature": "uint64_t jit_edge_rounds(const Id4JitModule *mod)",
-      "source": "layer4/jit_compiler.c#L512-L514",
+      "source": "layer4/jit_compiler.c#L529-L531",
       "builder": "jit_edge_rounds",
       "header": "layer4/jit_compiler.h#L23-L23",
       "bench": "weighted"
@@ -818,7 +829,7 @@
       "law": "edge rounds <= edge cycles <= jit_evaluated_cycles(module)",
       "note": "This debit is already part of the analytical total. Subtract it to isolate the clock cost of other summarized work. Read on the invoking thread before another call.",
       "signature": "uint64_t jit_edge_cycles(const Id4JitModule *mod)",
-      "source": "layer4/jit_compiler.c#L516-L518",
+      "source": "layer4/jit_compiler.c#L533-L535",
       "builder": "jit_edge_cycles",
       "header": "layer4/jit_compiler.h#L24-L24",
       "bench": "weighted"
@@ -922,6 +933,17 @@
       "builder": "stream_hold",
       "bench": "weighted"
     },
+    "stream_extract": {
+      "family": "Stream certification",
+      "role": "Internal C",
+      "purpose": "Extract a transition, observer map, positive price table and held-bit witnesses.",
+      "law": "1 to 32 projected bits, up to 10 price bits",
+      "note": "Trace XOR dependencies and the actual entry guards. Preserve singular and shorter-period candidates for the component planner.",
+      "signature": "static bool stream_extract(Stream *s, const Flow *g, const Wiring *out, const Id4Rom *rom, unsigned head)",
+      "source": "layer4/stream.h#L152-L219",
+      "builder": "stream_extract",
+      "bench": "weighted"
+    },
     "stream_certify": {
       "family": "Stream certification",
       "role": "Internal C",
@@ -929,8 +951,206 @@
       "law": "13 to 32 projected bits and 1 to 10 RAM price inputs",
       "note": "Close the price dependencies under linear transition rows. Validate guards and all other changed outputs. Enumerate clock costs and require a positive bounded charge in every cell. The seed supplies an indexing origin and the orbit check validates coverage.",
       "signature": "static bool stream_certify(Stream *s, const Flow *g, const Wiring *out, const Id4Rom *rom, unsigned head)",
-      "source": "layer4/stream.h#L152-L220",
+      "source": "layer4/stream.h#L221-L225",
       "builder": "stream_certify",
+      "bench": "weighted"
+    },
+    "cp_relation": {
+      "family": "Periodic components",
+      "role": "Internal C",
+      "purpose": "Derive the least annihilating polynomial of the starting word.",
+      "law": "p(A)x = 0, degree at most width",
+      "note": "Insert successive projected words in a binary basis. A second bit mask tracks polynomial coefficients through each elimination. The first dependence supplies the polynomial.",
+      "signature": "static uint64_t cp_relation(const Stream *s)",
+      "source": "layer4/components.h#L18-L38",
+      "builder": "cp_relation",
+      "bench": "weighted"
+    },
+    "cp_divide": {
+      "family": "Periodic components",
+      "role": "Internal C",
+      "purpose": "Divide binary polynomials.",
+      "law": "x = q p XOR remainder with remainder degree below degree(p)",
+      "note": "Cancel the leading bit with a shifted divisor and record the shift in the quotient. The divisor must be nonzero.",
+      "signature": "static uint64_t cp_divide(uint64_t x, uint64_t p, uint64_t *remainder)",
+      "source": "layer4/components.h#L40-L50",
+      "builder": "cp_divide",
+      "bench": "weighted"
+    },
+    "cp_product": {
+      "family": "Periodic components",
+      "role": "Internal C",
+      "purpose": "Multiply residues in a binary polynomial quotient.",
+      "law": "x y modulo p",
+      "note": "Accumulate selected shifted copies of x. Reduce each shift by the monic modulus before using it again. The inputs must already be reduced.",
+      "signature": "static uint64_t cp_product(uint64_t x, uint64_t y, uint64_t p)",
+      "source": "layer4/components.h#L52-L60",
+      "builder": "cp_product",
+      "bench": "weighted"
+    },
+    "cp_power": {
+      "family": "Periodic components",
+      "role": "Internal C",
+      "purpose": "Raise a polynomial residue to an integer power.",
+      "law": "result = x^n modulo p",
+      "note": "Repeated squaring uses exact binary polynomial multiplication. Exponent zero returns the identity.",
+      "signature": "static uint64_t cp_power(uint64_t x, uint64_t n, uint64_t p)",
+      "source": "layer4/components.h#L62-L69",
+      "builder": "cp_power",
+      "bench": "weighted"
+    },
+    "cp_order": {
+      "family": "Periodic components",
+      "role": "Internal C",
+      "purpose": "Find the return period of an irreducible component.",
+      "law": "the order divides 2^degree minus one",
+      "note": "Remove a prime divisor from the candidate order whenever the reduced power still gives one. Test every prime in the initial candidate.",
+      "signature": "static uint32_t cp_order(uint64_t irreducible)",
+      "source": "layer4/components.h#L71-L81",
+      "builder": "cp_order",
+      "bench": "weighted"
+    },
+    "cp_jump": {
+      "family": "Periodic components",
+      "role": "Internal C",
+      "purpose": "Advance an independently chosen projected word.",
+      "law": "result = A^n x",
+      "note": "Use a private stream copy so period checks leave the compiler's original seed unchanged.",
+      "signature": "static uint32_t cp_jump(const Stream *s, uint32_t x, uint32_t n)",
+      "source": "layer4/components.h#L83-L87",
+      "builder": "cp_jump",
+      "bench": "weighted"
+    },
+    "cp_factors": {
+      "family": "Periodic components",
+      "role": "Internal C",
+      "purpose": "Separate transient and periodic components from the actual seed.",
+      "law": "period = least common multiple of primary orders",
+      "note": "Remove powers of X from the least relation. Factor the remainder and use polynomial projections to recover independent words. Check their XOR, component returns and minimal joint period by matrix powers.",
+      "signature": "static bool cp_factors(ComponentPlan *p, const Stream *s)",
+      "source": "layer4/components.h#L89-L146",
+      "builder": "cp_factors",
+      "bench": "weighted"
+    },
+    "cp_history": {
+      "family": "Periodic components",
+      "role": "Internal C",
+      "purpose": "Certify bounded reconstruction of retained bits on this orbit.",
+      "law": "window = 1 + w + w(w-1)/2",
+      "note": "Find a visited subcube fixing at most two input bits that implies a write. Its indicator obeys a recurrence of order at most the window. Reject any unresolved held bit.",
+      "signature": "static bool cp_history(ComponentPlan *p, const Stream *s)",
+      "source": "layer4/components.h#L148-L171",
+      "builder": "cp_history",
+      "bench": "weighted"
+    },
+    "cp_span": {
+      "family": "Periodic components",
+      "role": "Internal C",
+      "purpose": "Price a proposed partition by an affine dimension estimate.",
+      "law": "block starts = origin XOR B^j z with B = A^m",
+      "note": "Freeze the periodic parts whose orders divide m. Reduce the other block-start words by elimination. Require at most eighteen dimensions and cap block length and count separately.",
+      "signature": "static void cp_span(ComponentPlan *p, const Stream *s, unsigned m, unsigned terms)",
+      "source": "layer4/components.h#L173-L221",
+      "builder": "cp_span",
+      "bench": "weighted"
+    },
+    "cp_plan": {
+      "family": "Periodic components",
+      "role": "Internal C",
+      "purpose": "Select a compact component index.",
+      "law": "m divides the proved steady period",
+      "note": "Score feasible divisors using parity support, block length, transform size and table population. An empty candidate set leaves the native path available.",
+      "signature": "static bool cp_plan(ComponentPlan *p, const Stream *s, int32_t *coeff)",
+      "source": "layer4/components.h#L223-L233",
+      "builder": "cp_plan",
+      "bench": "weighted"
+    },
+    "cp_data": {
+      "family": "Periodic components",
+      "role": "Internal C",
+      "purpose": "Emit component constants and clock primitives.",
+      "law": "one positive price per observed bit pattern",
+      "note": "Store the origin, basis, transition, price masks and proof metadata. The generated stepping code works in the projected RAM coordinate order.",
+      "signature": "static void cp_data(FILE *fp, const ComponentPlan *p, const Stream *s, const int32_t *coeff)",
+      "source": "layer4/components.h#L235-L265",
+      "builder": "cp_data",
+      "bench": "weighted"
+    },
+    "cp_builder": {
+      "family": "Periodic components",
+      "role": "Internal C",
+      "purpose": "Emit an exact index for the selected periodic components.",
+      "law": "price(h) = (m a(0) + Walsh(H)[h]) / 2^q",
+      "note": "Collect signed parity coefficients using the offset origin and evolving basis. Check basis closure, integral charges, unique words and the complete block cycle before atomic publication.",
+      "signature": "static void cp_builder(FILE *fp)",
+      "source": "layer4/components.h#L267-L345",
+      "builder": "cp_builder",
+      "bench": "weighted"
+    },
+    "cp_query": {
+      "family": "Periodic components",
+      "role": "Internal C",
+      "purpose": "Emit an indexed search from arbitrary incoming machine state.",
+      "law": "at most m + width forward probes",
+      "note": "Search for an indexed state, pay the probes, advance by full laps and blocks, and finish the bounded edge. Run the reserved suffix to restore history. A failed probe returns to native execution with the original state.",
+      "signature": "static void cp_query(FILE *fp, unsigned pc, const Stream *s)",
+      "source": "layer4/components.h#L347-L410",
+      "builder": "cp_query",
+      "bench": "weighted"
+    },
+    "stream_components": {
+      "family": "Periodic components",
+      "role": "Internal C",
+      "purpose": "Lower a recognized flow into a component evaluator.",
+      "law": "the exact plan is named component",
+      "note": "Extract a closed RAM projection from ROM logic, prove the partition and emit the native kernel, constants, lazy index and query function together.",
+      "signature": "static bool stream_components(FILE *fp, unsigned pc, const Flow *g, const Wiring *out, const Id4Rom *rom)",
+      "source": "layer4/components.h#L412-L425",
+      "builder": "stream_components",
+      "bench": "weighted"
+    },
+    "stream_span": {
+      "family": "Subspace builder",
+      "role": "Internal C",
+      "purpose": "Prove the span of block starts.",
+      "law": "B = A^(2^(w/2)+1), rank = w/2",
+      "note": "Eliminate successive block starts and check the first dependence. The reduction word advances coordinates in the independent basis.",
+      "signature": "static bool stream_span(const Stream *s, uint32_t *columns, uint32_t *feedback)",
+      "source": "layer4/subspace.h#L4-L29",
+      "builder": "stream_span",
+      "bench": "weighted"
+    },
+    "stream_spectrum": {
+      "family": "Subspace builder",
+      "role": "Internal C",
+      "purpose": "Express a clock table in signed parity functions.",
+      "law": "Walsh transform applied twice multiplies every entry by the table length",
+      "note": "Count nonzero terms excluding the constant. Integer coefficients are common to full-period and component pricing.",
+      "signature": "static unsigned stream_spectrum(const Stream *s, int32_t *a)",
+      "source": "layer4/subspace.h#L31-L44",
+      "builder": "stream_spectrum",
+      "bench": "weighted"
+    },
+    "stream_transform": {
+      "family": "Subspace builder",
+      "role": "Internal C",
+      "purpose": "Generate the integer block price transform.",
+      "law": "sum = (length times base plus transformed histogram) / table length",
+      "note": "Verify divisibility, bounds, subspace traversal, distinct starts, signed corrections and the total lap before publishing the lookup arrays.",
+      "signature": "static void stream_transform(FILE *fp, const Stream *s, const uint32_t *columns, uint32_t feedback, const int32_t *a)",
+      "source": "layer4/subspace.h#L46-L129",
+      "builder": "stream_transform",
+      "bench": "weighted"
+    },
+    "stream_policy": {
+      "family": "Stream emission",
+      "role": "Internal C",
+      "purpose": "Emit a module-wide demand estimator.",
+      "law": "build when prior demand plus estimated remaining work reaches the construction estimate",
+      "note": "Atomic demand saturates at the estimate. The reuse comparison uses division to avoid overflowing a product of two 64-bit counts.",
+      "signature": "static void stream_policy(FILE *fp)",
+      "source": "layer4/stream_emit.h#L6-L26",
+      "builder": "stream_policy",
       "bench": "weighted"
     },
     "stream_bits": {
@@ -940,7 +1160,7 @@
       "law": "one masked shift per contiguous run",
       "note": "Pack in increasing bit order. The scatter form restores the positions of the same projection. Callers preserve unselected fields explicitly.",
       "signature": "static void stream_bits(FILE *fp, const char *var, uint64_t mask, bool scatter)",
-      "source": "layer4/stream_emit.h#L6-L19",
+      "source": "layer4/stream_emit.h#L28-L41",
       "builder": "stream_bits",
       "bench": "weighted"
     },
@@ -951,7 +1171,7 @@
       "law": "group by output position minus input position",
       "note": "The transition, inverse transition and observation decoder use the same lowering. Contributions combine by XOR across shift distances.",
       "signature": "static void stream_matrix(FILE *fp, const char *name, const uint32_t *rows, unsigned n)",
-      "source": "layer4/stream_emit.h#L21-L30",
+      "source": "layer4/stream_emit.h#L43-L52",
       "builder": "stream_matrix",
       "bench": "weighted"
     },
@@ -962,7 +1182,7 @@
       "law": "group cost = 64 times the constant plus signed weights times predicate population counts",
       "note": "Decode the required input planes from two adjacent observation words. Evaluate the clock dependency graph bitwise. The scalar price table uses the same projected inputs.",
       "signature": "static void stream_prices(FILE *fp, const Stream *s, const Flow *g)",
-      "source": "layer4/stream_emit.h#L32-L66",
+      "source": "layer4/stream_emit.h#L54-L88",
       "builder": "stream_prices",
       "bench": "weighted"
     },
@@ -973,7 +1193,7 @@
       "law": "one pending bit per conditionally retained output",
       "note": "Walk the inverse transition from newest to oldest. Stop at a qualifying overwrite for each pending bit or the start of the interval. A zero word needs at most one predecessor. Merge the projected state into the caller's RAM.",
       "signature": "static void stream_restore(FILE *fp, const Stream *s)",
-      "source": "layer4/stream_emit.h#L68-L93",
+      "source": "layer4/stream_emit.h#L90-L115",
       "builder": "stream_restore",
       "bench": "weighted"
     },
@@ -981,21 +1201,32 @@
       "family": "Stream emission",
       "role": "Internal C",
       "purpose": "Emit the stream transition, short lookup tables and index storage.",
-      "law": "K = 8192, block count = 2^width / K",
+      "law": "nominal spacing at most 8192, final subspace panel one return longer",
       "note": "The module constructor fills the byte tables used to advance 64 positions. The large checkpoint and reverse lookup arrays have static storage. Their contents are built lazily on a qualifying call.",
-      "signature": "static void stream_declare(FILE *fp, const Stream *s)",
-      "source": "layer4/stream_emit.h#L95-L165",
+      "signature": "static void stream_declare(FILE *fp, const Stream *s, bool split, unsigned terms)",
+      "source": "layer4/stream_emit.h#L119-L204",
       "builder": "stream_declare",
+      "bench": "weighted"
+    },
+    "stream_sweep": {
+      "family": "Stream emission",
+      "role": "Internal C",
+      "purpose": "Emit the full-period traversal builder.",
+      "law": "one extra return closes the power-of-two grid",
+      "note": "The odd-width full-period plan uses the parallel word recurrence and removes the extra price when closing a lap.",
+      "signature": "static void stream_sweep(FILE *fp)",
+      "source": "layer4/stream_emit.h#L206-L240",
+      "builder": "stream_sweep",
       "bench": "weighted"
     },
     "stream_index": {
       "family": "Stream emission",
       "role": "Internal C",
-      "purpose": "Emit construction and lookup of the weighted orbit index.",
+      "purpose": "Emit inverse lookup of the weighted orbit index.",
       "law": "nonzero lap charge = 2^width times the uniform mean minus the zero-word price",
       "note": "Check the origin, checkpoint uniqueness, signed correction range, terminal state and charge before publishing the index. A bounded-discrepancy estimate or binary search selects a block. Keep a full traversal available for the ordinary tail.",
       "signature": "static void stream_index(FILE *fp)",
-      "source": "layer4/stream_emit.h#L167-L246",
+      "source": "layer4/stream_emit.h#L242-L294",
       "builder": "stream_index",
       "bench": "weighted"
     },
@@ -1003,10 +1234,10 @@
       "family": "Stream emission",
       "role": "Internal C",
       "purpose": "Emit the dispatcher for exact stream evaluation.",
-      "law": "header budget below 4096 uses the native loop, nonzero queries from 2^26 clocks request construction",
+      "law": "header budget below 4096 uses the native loop, the build decision uses demand, remaining calls and the plan estimate",
       "note": "Track individually evaluated edges and historical recovery separately. At the zero projection divide by the fixed return price and reserve the final update. The caller handles the last complete return and partial stop.",
       "signature": "static void stream_query(FILE *fp, unsigned pc, const Stream *s)",
-      "source": "layer4/stream_emit.h#L248-L294",
+      "source": "layer4/stream_emit.h#L296-L346",
       "builder": "stream_query",
       "bench": "weighted"
     },
@@ -1017,7 +1248,7 @@
       "law": "one accepted stream per exact module",
       "note": "Certify the return graph before emitting any fragment. Include a native implementation for short budgets and a failed index build. The plan marker is available to the laboratory.",
       "signature": "static bool emit_stream(FILE *fp, unsigned pc, const Flow *g, const Wiring *out, const Id4Rom *rom)",
-      "source": "layer4/stream_emit.h#L296-L309",
+      "source": "layer4/stream_emit.h#L350-L369",
       "builder": "emit_stream",
       "bench": "weighted"
     },
@@ -1026,10 +1257,34 @@
       "role": "Internal C",
       "purpose": "Read a module-owned stream construction diagnostic.",
       "law": "result = atomic unsigned 64-bit value or zero",
-      "note": "Resolve the exported object for a live module. The two module diagnostics remain available until release. Missing symbols and inactive modules report zero.",
+      "note": "Resolve the exported object for a live module. The module diagnostics remain available until release. Missing symbols and inactive modules report zero.",
       "signature": "static uint64_t stream_counter(const Id4JitModule *mod, const char *name)",
-      "source": "layer4/jit_compiler.c#L520-L524",
+      "source": "layer4/jit_compiler.c#L537-L541",
       "builder": "stream_counter",
+      "bench": "weighted"
+    },
+    "jit_stream_kind": {
+      "family": "Stream counters",
+      "role": "C library",
+      "purpose": "Identify the published stream index.",
+      "law": "0 absent, 1 full sweep, 2 subspace, 3 periodic components",
+      "note": "Look up the published byte count first. Sharing callers can observe construction only after the payload is ready.",
+      "signature": "uint64_t jit_stream_kind(const Id4JitModule *mod)",
+      "source": "layer4/jit_compiler.c#L543-L546",
+      "builder": "jit_stream_kind",
+      "header": "layer4/jit_compiler.h#L29-L29",
+      "bench": "weighted"
+    },
+    "jit_expect_queries": {
+      "family": "Stream counters",
+      "role": "C library",
+      "purpose": "Estimate remaining invocations including the current one.",
+      "law": "positive uint64 count on a live exact module",
+      "note": "This atomic hint influences only the choice to build an index. The default is one. Use the remaining batch length for comparable requests.",
+      "signature": "bool jit_expect_queries(Id4JitModule *mod, uint64_t queries)",
+      "source": "layer4/jit_compiler.c#L548-L554",
+      "builder": "jit_expect_queries",
+      "header": "layer4/jit_compiler.h#L30-L30",
       "bench": "weighted"
     },
     "jit_stream_bytes": {
@@ -1039,7 +1294,7 @@
       "law": "bytes = size of the stream payload",
       "note": "The value persists across callbacks. It excludes code size, loader state and the compiler's temporary storage. A module with no allocated stream index reports zero.",
       "signature": "uint64_t jit_stream_bytes(const Id4JitModule *mod)",
-      "source": "layer4/jit_compiler.c#L526-L528",
+      "source": "layer4/jit_compiler.c#L556-L558",
       "builder": "jit_stream_bytes",
       "header": "layer4/jit_compiler.h#L25-L25",
       "bench": "weighted"
@@ -1051,7 +1306,7 @@
       "law": "duration in nanoseconds",
       "note": "This is module metadata. Report it once per index. Each warm query sees the stored value and does not repeat the build.",
       "signature": "uint64_t jit_stream_build_ns(const Id4JitModule *mod)",
-      "source": "layer4/jit_compiler.c#L530-L532",
+      "source": "layer4/jit_compiler.c#L560-L562",
       "builder": "jit_stream_build_ns",
       "header": "layer4/jit_compiler.h#L26-L26",
       "bench": "weighted"
@@ -1063,7 +1318,7 @@
       "law": "read after the callback on its invoking thread",
       "note": "Phase recovery is additional host work outside the guest clock budget. A call with zero guest clocks resets this counter.",
       "signature": "uint64_t jit_stream_probes(const Id4JitModule *mod)",
-      "source": "layer4/jit_compiler.c#L534-L536",
+      "source": "layer4/jit_compiler.c#L564-L566",
       "builder": "jit_stream_probes",
       "header": "layer4/jit_compiler.h#L27-L27",
       "bench": "weighted"
@@ -1075,7 +1330,7 @@
       "law": "read after the callback on its invoking thread",
       "note": "Recovery follows the final complete return backwards. These inspections are extra work outside the charged guest clocks. A call with zero guest clocks resets this counter.",
       "signature": "uint64_t jit_stream_history(const Id4JitModule *mod)",
-      "source": "layer4/jit_compiler.c#L538-L540",
+      "source": "layer4/jit_compiler.c#L568-L570",
       "builder": "jit_stream_history",
       "header": "layer4/jit_compiler.h#L28-L28",
       "bench": "weighted"
@@ -1450,8 +1705,19 @@
       "law": "bit i set means Ri can change",
       "note": "Both LD and LDI write R0. The set of writes across every arm constrains which entry constants survive.",
       "signature": "static unsigned writes(uint8_t ins)",
-      "source": "layer4/packed_loop.h#L31-L36",
+      "source": "layer4/packed_loop.h#L100-L105",
       "builder": "writes",
+      "bench": "regions"
+    },
+    "loop_graph": {
+      "family": "Loop analysis",
+      "role": "Internal C",
+      "purpose": "Enumerate cyclic PCs from both outcomes of the padded ROM control graph.",
+      "law": "reach(i,j) and reach(j,i) place distinct PCs in the same component",
+      "note": "Use nonempty paths and modulo-256 successors. Prioritize reachable component entries, joins, explicit targets and remaining cyclic PCs in that order. A reset trace breaks ties. Discovery proposes headers and every plan must pass its own certificate.",
+      "signature": "static LoopGraph loop_graph(const Id4Rom *rom)",
+      "source": "layer4/packed_loop.h#L37-L98",
+      "builder": "loop_graph",
       "bench": "regions"
     },
     "entry_constants": {
@@ -1459,9 +1725,9 @@
       "role": "Internal C",
       "purpose": "Propagate immediate loads and moves from reset to a possible loop header.",
       "law": "guard[i] = known digit or -1",
-      "note": "Any control transfer in the prefix discards these facts. Only read-only registers retain constants. Runtime guards recheck their values on entry.",
+      "note": "Follow the actual reset path for up to 256 instructions, including branches and address wraparound. A missing header or a write to the register invalidates the proposed constant. Runtime guards recheck the surviving values.",
       "signature": "static void entry_constants(Region *r, const Id4Rom *rom, unsigned head)",
-      "source": "layer4/packed_loop.h#L38-L51",
+      "source": "layer4/packed_loop.h#L107-L118",
       "builder": "entry_constants",
       "bench": "regions"
     },
@@ -1472,7 +1738,7 @@
       "law": "LD or ST uses 4 * (address + 1) bits",
       "note": "Other operations return zero. The loop tracks the maximum over both sides of every fork.",
       "signature": "static unsigned accessed_bits(uint8_t ins)",
-      "source": "layer4/packed_loop.h#L53-L55",
+      "source": "layer4/packed_loop.h#L120-L122",
       "builder": "accessed_bits",
       "bench": "regions"
     },
@@ -1483,7 +1749,7 @@
       "law": "4 <= length <= 256, forks >= 1",
       "note": "Both arms must return to the header together. Early revisits and nested forks before a join reject the candidate. Ordinary JIT execution remains available.",
       "signature": "static bool discover(Region *r, const Id4Rom *rom, uint8_t head)",
-      "source": "layer4/packed_loop.h#L57-L90",
+      "source": "layer4/packed_loop.h#L124-L157",
       "builder": "discover",
       "bench": "regions"
     },
@@ -1494,7 +1760,7 @@
       "law": "a XOR a = 0, a AND a = a, a OR a = a",
       "note": "Inputs use canonical order. Wires 0 and 1 represent constants. Exceeding the 2,048-slot limit marks the graph unusable.",
       "signature": "static Wire gate(Logic *l, char op, Wire a, Wire b)",
-      "source": "layer4/packed_loop.h#L92-L111",
+      "source": "layer4/packed_loop.h#L159-L178",
       "builder": "gate",
       "bench": "logic"
     },
@@ -1505,7 +1771,7 @@
       "law": "84 bits = 64 RAM + 16 registers + 4 flags",
       "note": "Addition propagates a carry through four bits. Overflow is the XOR of the carry into and out of the sign bit. Subtraction complements its second operand and starts with carry one.",
       "signature": "static void lower_op(Logic *l, Wiring *s, uint8_t ins)",
-      "source": "layer4/packed_loop.h#L113-L159",
+      "source": "layer4/packed_loop.h#L180-L226",
       "builder": "lower_op",
       "bench": "logic"
     },
@@ -1516,7 +1782,7 @@
       "law": "output = fallthrough XOR (predicate AND (taken XOR fallthrough))",
       "note": "The predicate is the flag at the fork. Each arm can subsequently change the flags used at later forks.",
       "signature": "static bool lower_region(const Region *r, const Id4Rom *rom, Logic *l, Wiring *s)",
-      "source": "layer4/packed_loop.h#L161-L190",
+      "source": "layer4/packed_loop.h#L228-L257",
       "builder": "lower_region",
       "bench": "logic"
     },
@@ -1527,7 +1793,7 @@
       "law": "0 and 1 are constant wires",
       "note": "Other sources retain their individual bit expressions.",
       "signature": "static bool simple_inputs(const Logic *l, Wire w)",
-      "source": "layer4/packed_loop.h#L192-L195",
+      "source": "layer4/packed_loop.h#L259-L262",
       "builder": "simple_inputs",
       "bench": "codegen"
     },
@@ -1538,7 +1804,7 @@
       "law": "shift = destination - source",
       "note": "Build a mask per distance, including repeated sources and constant contributions.",
       "signature": "static void scatter_input(FILE *fp, const Logic *l, const Wire *lane, unsigned width)",
-      "source": "layer4/packed_loop.h#L197-L212",
+      "source": "layer4/packed_loop.h#L264-L279",
       "builder": "scatter_input",
       "bench": "codegen"
     },
@@ -1549,7 +1815,7 @@
       "law": "post(v) = {v} union the intersection of successor sets",
       "note": "Node 256 terminates a trip. Every reachable node must have a route to it. The closest common postdominator supplies a branch join.",
       "signature": "static bool map_flow(Flow *g, const Id4Rom *rom, unsigned head)",
-      "source": "layer4/packed_loop.h#L269-L331",
+      "source": "layer4/packed_loop.h#L336-L398",
       "builder": "map_flow",
       "bench": "codegen"
     },
@@ -1560,7 +1826,7 @@
       "law": "debit = base + sum(weight × active predicate)",
       "note": "Both paths begin with the same wiring. Join the effects of the selected path. Recursion, instruction growth and gate allocation have independent bounds.",
       "signature": "static bool lower_span(Flow *g, const Id4Rom *rom, Wiring *s, unsigned pc, unsigned end, Wire active, unsigned depth, int *base, unsigned *bound)",
-      "source": "layer4/packed_loop.h#L333-L373",
+      "source": "layer4/packed_loop.h#L400-L440",
       "builder": "lower_span",
       "bench": "codegen"
     },
@@ -1571,7 +1837,7 @@
       "law": "minimum available budget = largest compiled path bound",
       "note": "A second lowering pass can specialize registers proven to leave a round with constant values. The emitter checks each such assumption on entry.",
       "signature": "static bool compile_flow(Flow *g, const Id4Rom *rom, unsigned head, Wiring *s)",
-      "source": "layer4/packed_loop.h#L375-L413",
+      "source": "layer4/packed_loop.h#L442-L480",
       "builder": "compile_flow",
       "bench": "codegen"
     },
@@ -1582,7 +1848,7 @@
       "law": "16 four-bit outputs or 64 single-bit outputs",
       "note": "Compute every combination of the selected input bits. For debit functions, factor out a common scale and minimum. The result represents one nibble or the current trip cost.",
       "signature": "static bool emit_cell(FILE *fp, const Logic *l, const Wire *bits, const int *weight, unsigned id, unsigned size)",
-      "source": "layer4/packed_loop.h#L415-L483",
+      "source": "layer4/packed_loop.h#L482-L550",
       "builder": "emit_cell",
       "bench": "codegen"
     },
@@ -1593,7 +1859,7 @@
       "law": "cost = constant + sum(weight × bit)",
       "note": "A population count combines RAM bits with an equal weight. All terms use the pre-update state.",
       "signature": "static void emit_cost(FILE *fp, const Flow *g)",
-      "source": "layer4/packed_loop.h#L485-L502",
+      "source": "layer4/packed_loop.h#L552-L569",
       "builder": "emit_cost",
       "bench": "codegen"
     },
@@ -1604,7 +1870,7 @@
       "law": "displacement = destination bit - source bit",
       "note": "A reused bit expands through unsigned subtraction from zero and a destination mask. XOR combines contributions to the new word.",
       "signature": "static void emit_packed_ram(FILE *fp, const Logic *l, const Wiring *s, unsigned width, bool pack)",
-      "source": "layer4/packed_loop.h#L214-L259",
+      "source": "layer4/packed_loop.h#L281-L326",
       "builder": "emit_packed_ram",
       "bench": "codegen"
     },
@@ -1615,18 +1881,18 @@
       "law": "cycles' = cycles - actual cost",
       "note": "The 32-bit form preserves upper RAM on exit. The function returns a residual cycle count. Compiling with ID4_AUDIT adds per-round counters.",
       "signature": "static void emit_kernel(FILE *fp, unsigned pc, const Region *r, const Logic *l, const Wiring *s, const Flow *flow)",
-      "source": "layer4/packed_loop.h#L504-L559",
+      "source": "layer4/packed_loop.h#L571-L626",
       "builder": "emit_kernel",
       "bench": "codegen"
     },
     "plan_regions": {
       "family": "Native emission",
       "role": "Internal C",
-      "purpose": "Find candidates from backward jump and branch targets.",
-      "law": "candidate = branch target with signed displacement below zero",
-      "note": "Candidates are visited in address order. A header already covered by a previously accepted region is skipped. Exact mode tries an affine recurrence after lowering a balanced region.",
-      "signature": "static void plan_regions(FILE *fp, const Id4Rom *rom, Entry *plans, bool exact)",
-      "source": "layer4/packed_loop.h#L563-L584",
+      "purpose": "Find balanced first returns in closed strongly connected components.",
+      "law": "each component receives at most one plan",
+      "note": "Try candidate headers in graph order. Native mode emits the first certified balanced kernel. Exact mode keeps searching after an affine rejection.",
+      "signature": "static LoopGraph plan_regions(FILE *fp, const Id4Rom *rom, Entry *plans, bool exact)",
+      "source": "layer4/packed_loop.h#L630-L648",
       "builder": "plan_regions",
       "bench": "codegen"
     },
@@ -1637,7 +1903,7 @@
       "law": "cycles >= length, flags <= 15, all register guards match",
       "note": "An exact round boundary returns at the loop header. A residual budget enters single-step code. A failed guard keeps the ordinary block path.",
       "signature": "static void emit_entry(FILE *fp, int pc, const Entry *r)",
-      "source": "layer4/packed_loop.h#L586-L594",
+      "source": "layer4/packed_loop.h#L650-L658",
       "builder": "emit_entry",
       "bench": "codegen"
     },
@@ -1648,7 +1914,7 @@
       "law": "one JSON line per successful run",
       "note": "Exit codes are 0 for success, 1 for an execution failure and 2 for invalid arguments or ROM input. Repeats can reuse the compiled module.",
       "signature": "int main(int argc, char **argv)",
-      "source": "src/hyper_cpu.c#L309-L358",
+      "source": "src/hyper_cpu.c#L310-L359",
       "builder": "main",
       "bench": "dispatch"
     },
@@ -1658,8 +1924,8 @@
       "purpose": "Dispatch one execution and reconcile its cycle counts.",
       "law": "cycles = scalar_cycles + spec_committed + l4_jit_cycles + skipped_cycles",
       "note": "Hyper tries cache dispatch and cycle checks before the JIT handoff. The automatic JIT threshold is 4,096 completed cycles with at least 500,000 left. In exact_state mode, skipped_cycles records mathematical evaluation and l4_jit_cycles records the remaining execution. eff_ghz and speedup_vs_3ghz both report zero.",
-      "signature": "static int run(const Id4Rom *image, const Config *cfg, Id4JitModule *module, unsigned run_id)",
-      "source": "src/hyper_cpu.c#L110-L299",
+      "signature": "static int run(const Id4Rom *image, const Config *cfg, Id4JitModule *module, unsigned run_id, unsigned remaining)",
+      "source": "src/hyper_cpu.c#L110-L300",
       "builder": "run",
       "bench": "dispatch"
     },
@@ -1681,7 +1947,7 @@
       "law": "accepted values = 1 through max",
       "note": "The zero result marks invalid input. Each caller chooses its field limit.",
       "signature": "static uint64_t number(const char *s, uint64_t max)",
-      "source": "src/hyper_cpu.c#L301-L307",
+      "source": "src/hyper_cpu.c#L302-L308",
       "builder": "number",
       "bench": "dispatch"
     },
@@ -1818,7 +2084,7 @@
       "source": "tests/test_catalog.py",
       "command": "python3 -B -m unittest tests.test_catalog",
       "purpose": "State and energy fields in the electrical adapter",
-      "sha256": "066f8bcea5b81a918b0cdad8341ac5da69567904849b9a27e1209fa42a2ed872"
+      "sha256": "e06c4bbf2b453a4912c303df2869532d60aa07cd6e30a2a4c97949799cfc08da"
     },
     "anchors": {
       "source": "tests/test_anchors.py",
@@ -1878,7 +2144,7 @@
       "source": "tests/test_sdk.py",
       "command": "make all && python3 -B -m unittest tests.test_sdk.WeightedTests",
       "purpose": "Sixteen published images, independent replay, exact debits, native and exact C calls, split execution and thread-local counters",
-      "sha256": "f04e8e286ff22245d268c3f0335463f77fd3de23ac55d9ce80b6cf1f1b932aaf"
+      "sha256": "1663f3e1522ba08987748d8367a2e6edd891cf42b31b37bc39d8dc1549ba7b51"
     },
     "logic": {
       "source": "tests/test_logic.c",
@@ -1902,7 +2168,7 @@
       "source": "tests/test_sdk.py",
       "command": "make all && python3 -B -m unittest tests.test_sdk",
       "purpose": "Assembly, disassembly, tracing and native execution",
-      "sha256": "f04e8e286ff22245d268c3f0335463f77fd3de23ac55d9ce80b6cf1f1b932aaf"
+      "sha256": "1663f3e1522ba08987748d8367a2e6edd891cf42b31b37bc39d8dc1549ba7b51"
     }
   },
   "types": {
@@ -2008,6 +2274,18 @@
       "declaration": "typedef struct { Entry entry; Digit digit[16]; unsigned count, prefix, history, reads, fields; bool ram; } Cascade;",
       "purpose": "Private event-chain certificate carrying the stage array, field masks, register guards and history replay length."
     },
+    "PeriodicPart": {
+      "source": "layer4/components.h#L6-L8",
+      "language": "C",
+      "declaration": "typedef struct { uint32_t word, period; } PeriodicPart;",
+      "purpose": "Projected RAM contribution and certified return period."
+    },
+    "ComponentPlan": {
+      "source": "layer4/components.h#L10-L16",
+      "language": "C",
+      "declaration": "typedef struct { uint32_t steady, period, base, span, blocks, reduce; uint32_t basis[CP_RANK]; unsigned rank, tail, history, factors; uint64_t estimate; PeriodicPart part[WS_MAX]; } ComponentPlan;",
+      "purpose": "Transient, periodic core, independent parts, bounded affine basis and clock and history limits."
+    },
     "Controller": {
       "source": "layer4/controller.h#L6-L9",
       "language": "C",
@@ -2068,8 +2346,14 @@
       "declaration": "typedef struct { Level level[256]; bool used[256]; Entry entry; unsigned written, memory_width; } Region;",
       "purpose": "One candidate loop with its paired paths, used addresses, guard and write footprint."
     },
+    "LoopGraph": {
+      "source": "layer4/packed_loop.h#L31-L35",
+      "language": "C",
+      "declaration": "typedef struct { uint8_t order[256], group[256]; bool leader[256], closed[256], picked[256]; unsigned count; } LoopGraph;",
+      "purpose": "Cyclic PC order, component representatives, candidate priorities, closure and installed-plan markers for one padded ROM."
+    },
     "Flow": {
-      "source": "layer4/packed_loop.h#L261-L267",
+      "source": "layer4/packed_loop.h#L328-L334",
       "language": "C",
       "declaration": "typedef struct { Logic logic; Region region; uint64_t post[257][4]; unsigned succ[256][2], join[256], count; int weight[MAX_GATES]; } Flow;",
       "purpose": "Private compiler state for the postdominators, Boolean gates, region footprint and signed cost weights."
@@ -2538,266 +2822,266 @@
   "options": {
     "--rom": {
       "purpose": "Read a 1 to 256 byte file. Use - for standard input.",
-      "source": "src/hyper_cpu.c#L315-L315"
+      "source": "src/hyper_cpu.c#L316-L316"
     },
     "--hex": {
       "purpose": "Read the ROM as hexadecimal pairs. Choose exactly one of --rom and --hex.",
-      "source": "src/hyper_cpu.c#L316-L316"
+      "source": "src/hyper_cpu.c#L317-L317"
     },
     "--cycles": {
       "purpose": "Set the positive cycle budget per reset run, up to 2^64 − 1.",
-      "source": "src/hyper_cpu.c#L317-L317"
+      "source": "src/hyper_cpu.c#L318-L318"
     },
     "--repeat": {
       "purpose": "Run from reset 1 through 10,000 times. Default 1. A loaded JIT module persists across runs.",
-      "source": "src/hyper_cpu.c#L318-L318"
+      "source": "src/hyper_cpu.c#L319-L319"
     },
     "--spec-k": {
       "purpose": "Propose batches of 1 through 256 transitions. Default 64.",
-      "source": "src/hyper_cpu.c#L319-L319"
+      "source": "src/hyper_cpu.c#L320-L320"
     },
     "--cache": {
       "purpose": "Load and save full-state transitions at a trusted file path. Requires Hyper with caching enabled.",
-      "source": "src/hyper_cpu.c#L320-L320"
+      "source": "src/hyper_cpu.c#L321-L321"
     },
     "--no-cycle": {
       "purpose": "Disable the period witness and its replay-based jump.",
-      "source": "src/hyper_cpu.c#L321-L321"
+      "source": "src/hyper_cpu.c#L322-L322"
     },
     "--no-cache": {
       "purpose": "Disable full-state and masked-state cache dispatch.",
-      "source": "src/hyper_cpu.c#L322-L322"
+      "source": "src/hyper_cpu.c#L323-L323"
     },
     "--no-affine": {
       "purpose": "Disable the bounded increment certificate.",
-      "source": "src/hyper_cpu.c#L323-L323"
+      "source": "src/hyper_cpu.c#L324-L324"
     },
     "--no-skip": {
       "purpose": "Disable cycle, cache and affine jumps together. Automatic native compilation remains available.",
-      "source": "src/hyper_cpu.c#L324-L324"
+      "source": "src/hyper_cpu.c#L325-L325"
     },
     "--no-jit": {
       "purpose": "Disable automatic native compilation. Combine with --no-skip to exercise the verifier alone.",
-      "source": "src/hyper_cpu.c#L325-L325"
+      "source": "src/hyper_cpu.c#L326-L326"
     },
     "--jit-only": {
       "purpose": "Compile and run from reset with cycle skipping and cache reuse disabled.",
-      "source": "src/hyper_cpu.c#L326-L326"
+      "source": "src/hyper_cpu.c#L327-L327"
     },
     "--exact": {
       "purpose": "Query the state at the requested clock from reset. The exact_state record counts evaluated clocks in skipped_cycles. Use wall_s or jit_s for timing. Select this mode alone, with all skip and cache controls at their defaults.",
-      "source": "src/hyper_cpu.c#L327-L327"
+      "source": "src/hyper_cpu.c#L328-L328"
     },
     "--baseline": {
       "purpose": "Execute the scalar transition function once per requested cycle.",
-      "source": "src/hyper_cpu.c#L328-L328"
+      "source": "src/hyper_cpu.c#L329-L329"
     }
   },
   "fields": {
     "mode": {
       "type": "string",
       "purpose": "Selected execution mode, baseline, jit_native, hyper_v3 or exact_state",
-      "source": "src/hyper_cpu.c#L268-L268"
+      "source": "src/hyper_cpu.c#L269-L269"
     },
     "run": {
       "type": "integer",
       "purpose": "One-based index in the current repeat series",
-      "source": "src/hyper_cpu.c#L268-L268"
+      "source": "src/hyper_cpu.c#L269-L269"
     },
     "cycles": {
       "type": "integer",
       "purpose": "Requested architectural cycles in this reset run",
-      "source": "src/hyper_cpu.c#L268-L268"
+      "source": "src/hyper_cpu.c#L269-L269"
     },
     "pc": {
       "type": "integer",
       "purpose": "Next instruction address, 0 through 255",
-      "source": "src/hyper_cpu.c#L268-L268"
+      "source": "src/hyper_cpu.c#L269-L269"
     },
     "registers": {
       "type": "integer",
       "purpose": "Unsigned packed register word with R0 in bits 3 through 0",
-      "source": "src/hyper_cpu.c#L268-L268"
+      "source": "src/hyper_cpu.c#L269-L269"
     },
     "flags": {
       "type": "integer",
       "purpose": "Z, C, N and V in bits 0, 1, 2 and 3 respectively",
-      "source": "src/hyper_cpu.c#L268-L268"
+      "source": "src/hyper_cpu.c#L269-L269"
     },
     "ram": {
       "type": "string",
       "purpose": "16 lowercase hexadecimal digits, with RAM[0] on the right",
-      "source": "src/hyper_cpu.c#L269-L269"
+      "source": "src/hyper_cpu.c#L270-L270"
     },
     "wall_s": {
       "type": "number",
       "purpose": "Elapsed seconds from entry to the run through optional disk cache saving. Includes setup, prediction, verification, compilation when needed, and execution",
-      "source": "src/hyper_cpu.c#L269-L269"
+      "source": "src/hyper_cpu.c#L270-L270"
     },
     "compile_s": {
       "type": "number",
       "purpose": "Time to emit, compile, load and resolve a new module. Zero when a module already exists or the JIT stays idle",
-      "source": "src/hyper_cpu.c#L269-L269"
+      "source": "src/hyper_cpu.c#L270-L270"
     },
     "verify_s": {
       "type": "number",
       "purpose": "Live JIT equivalence checks from the handoff state. General Layer 2 work is part of `wall_s`",
-      "source": "src/hyper_cpu.c#L269-L269"
+      "source": "src/hyper_cpu.c#L270-L270"
     },
     "jit_s": {
       "type": "number",
       "purpose": "Generated function time after live checks, including analytical evaluation in `exact_state`",
-      "source": "src/hyper_cpu.c#L269-L269"
+      "source": "src/hyper_cpu.c#L270-L270"
     },
     "eff_ghz": {
       "type": "number",
       "purpose": "`cycles / wall_s / 1e9`, measured in billions of architectural cycles per second. The engine returns zero in `exact_state` or for a nonpositive interval",
-      "source": "src/hyper_cpu.c#L270-L270"
+      "source": "src/hyper_cpu.c#L271-L271"
     },
     "speedup_vs_3ghz": {
       "type": "number",
       "purpose": "`eff_ghz / 3`, relative to a model retiring one instruction per cycle at 3 GHz. Zero in `exact_state`",
-      "source": "src/hyper_cpu.c#L270-L270"
+      "source": "src/hyper_cpu.c#L271-L271"
     },
     "cache_loaded": {
       "type": "boolean",
       "purpose": "A disk cache passed validation and loaded at the start of this run. It may contain entries for other ROMs",
-      "source": "src/hyper_cpu.c#L270-L270"
+      "source": "src/hyper_cpu.c#L271-L271"
     },
     "skipped_cycles": {
       "type": "integer",
       "purpose": "Sum of jumps and reuse, or analytical cycles in `exact_state`",
-      "source": "src/hyper_cpu.c#L271-L271"
+      "source": "src/hyper_cpu.c#L272-L272"
     },
     "scalar_cycles": {
       "type": "integer",
       "purpose": "All steps under `--baseline`, or the residual steps after a certified recurrence",
-      "source": "src/hyper_cpu.c#L271-L271"
+      "source": "src/hyper_cpu.c#L272-L272"
     },
     "spec_committed": {
       "type": "integer",
       "purpose": "Guest transitions committed through the speculative verifier, including the corrected transition on each miss",
-      "source": "src/hyper_cpu.c#L271-L271"
+      "source": "src/hyper_cpu.c#L272-L272"
     },
     "l3_hits": {
       "type": "integer",
       "purpose": "Successful full-state dispatches",
-      "source": "src/hyper_cpu.c#L272-L272"
+      "source": "src/hyper_cpu.c#L273-L273"
     },
     "l3_probe_hits": {
       "type": "integer",
       "purpose": "Successful exact-key lookups, including internal composition probes and full-state dispatches",
-      "source": "src/hyper_cpu.c#L272-L272"
+      "source": "src/hyper_cpu.c#L273-L273"
     },
     "l3_slice_hits": {
       "type": "integer",
       "purpose": "Successful masked dispatches",
-      "source": "src/hyper_cpu.c#L272-L272"
+      "source": "src/hyper_cpu.c#L273-L273"
     },
     "l3_compositions": {
       "type": "integer",
       "purpose": "Successful joins of two consecutive full-state records of the same size",
-      "source": "src/hyper_cpu.c#L273-L273"
+      "source": "src/hyper_cpu.c#L274-L274"
     },
     "l3_cycles_skipped": {
       "type": "integer",
       "purpose": "Total guest steps covered by full-state and sliced dispatches",
-      "source": "src/hyper_cpu.c#L273-L273"
+      "source": "src/hyper_cpu.c#L274-L274"
     },
     "l3_max_k": {
       "type": "integer",
       "purpose": "Largest full-state exponent seen. A record of exponent k spans $2^k$ steps. The initial value is zero",
-      "source": "src/hyper_cpu.c#L273-L273"
+      "source": "src/hyper_cpu.c#L274-L274"
     },
     "l2_cycle_certs": {
       "type": "integer",
       "purpose": "Number of accepted whole-state recurrence certificates",
-      "source": "src/hyper_cpu.c#L274-L274"
+      "source": "src/hyper_cpu.c#L275-L275"
     },
     "l2_cycle_jumped": {
       "type": "integer",
       "purpose": "Complete periods covered by accepted recurrence certificates",
-      "source": "src/hyper_cpu.c#L274-L274"
+      "source": "src/hyper_cpu.c#L275-L275"
     },
     "l2_proof_cycles": {
       "type": "integer",
       "purpose": "Scalar transitions spent replaying candidate periods, including unsuccessful completed proofs. This counts extra work outside the guest budget",
-      "source": "src/hyper_cpu.c#L274-L274"
+      "source": "src/hyper_cpu.c#L275-L275"
     },
     "l2_affine_certs": {
       "type": "integer",
       "purpose": "Accepted increment certificates",
-      "source": "src/hyper_cpu.c#L275-L275"
+      "source": "src/hyper_cpu.c#L276-L276"
     },
     "l2_affine_jumped": {
       "type": "integer",
       "purpose": "Guest steps covered by accepted increment certificates",
-      "source": "src/hyper_cpu.c#L275-L275"
+      "source": "src/hyper_cpu.c#L276-L276"
     },
     "l2_avx512_chunks": {
       "type": "integer",
       "purpose": "Complete 16-transition chunks evaluated with AVX-512F. Scalar builds report zero",
-      "source": "src/hyper_cpu.c#L276-L276"
+      "source": "src/hyper_cpu.c#L277-L277"
     },
     "l2_spec_batches": {
       "type": "integer",
       "purpose": "Batches submitted to the speculative verifier",
-      "source": "src/hyper_cpu.c#L276-L276"
+      "source": "src/hyper_cpu.c#L277-L277"
     },
     "l2_spec_hit_pct": {
       "type": "number",
       "purpose": "100 times the total correct prefix lengths divided by total predicted transitions. Zero when no predictions ran",
-      "source": "src/hyper_cpu.c#L277-L277"
+      "source": "src/hyper_cpu.c#L278-L278"
     },
     "l2_rollbacks": {
       "type": "integer",
       "purpose": "Batches that encountered a first mismatch. Later predictions in those batches contribute to the denominator above",
-      "source": "src/hyper_cpu.c#L277-L277"
+      "source": "src/hyper_cpu.c#L278-L278"
     },
     "l1_online_updates": {
       "type": "integer",
       "purpose": "Transition-learning events from corrected predictions",
-      "source": "src/hyper_cpu.c#L277-L277"
+      "source": "src/hyper_cpu.c#L278-L278"
     },
     "l4_exact_rounds": {
       "type": "integer",
       "purpose": "Complete first returns evaluated by the exact module, including individually evaluated stride and stream edges. Zero in other modes",
-      "source": "src/hyper_cpu.c#L278-L278"
+      "source": "src/hyper_cpu.c#L279-L279"
     },
     "l4_edge_rounds": {
       "type": "integer",
       "purpose": "Subset of exact rounds evaluated individually by modular-stride and stream queries, including queries entirely resolved by individual edges",
-      "source": "src/hyper_cpu.c#L278-L278"
+      "source": "src/hyper_cpu.c#L279-L279"
     },
     "l4_edge_cycles": {
       "type": "integer",
       "purpose": "Guest clocks charged for those edges. Already included in `skipped_cycles` in exact mode",
-      "source": "src/hyper_cpu.c#L278-L278"
+      "source": "src/hyper_cpu.c#L279-L279"
     },
     "l4_stream_bytes": {
       "type": "integer",
       "purpose": "Published stream index payload in bytes for the loaded module. Excludes compiler, code, loader and process overhead",
-      "source": "src/hyper_cpu.c#L279-L279"
+      "source": "src/hyper_cpu.c#L280-L280"
     },
     "l4_stream_build_ns": {
       "type": "integer",
       "purpose": "Nanoseconds charged to the module's stream index construction. This value persists on warm calls",
-      "source": "src/hyper_cpu.c#L279-L279"
+      "source": "src/hyper_cpu.c#L280-L280"
     },
     "l4_stream_probes": {
       "type": "integer",
       "purpose": "Projected steps used to locate an incoming phase in the stream index, per call",
-      "source": "src/hyper_cpu.c#L280-L280"
+      "source": "src/hyper_cpu.c#L281-L281"
     },
     "l4_stream_history": {
       "type": "integer",
       "purpose": "Earlier positions inspected for historical field reconstruction, per call",
-      "source": "src/hyper_cpu.c#L280-L280"
+      "source": "src/hyper_cpu.c#L281-L281"
     },
     "l4_jit_cycles": {
       "type": "integer",
       "purpose": "Generated execution including its per-instruction tail, excluding cycles evaluated analytically",
-      "source": "src/hyper_cpu.c#L281-L281"
+      "source": "src/hyper_cpu.c#L282-L282"
     }
   },
   "roms": {
@@ -2995,21 +3279,21 @@
   "source_sha256": {
     ".gitignore": "59e3d0d4485f3cd996528d52bc57be10b7d9a72a830ae5981d738e486fb093d2",
     "Hyper-ID4-v3.2-Benchmarks.html": "b73f1e7e95c0ee48a4bef16e5974e604d51be7fdc5e77b5e254970b5cfd9ac4a",
-    "Hyper-ID4.html": "82f295000653a5ab81fd1e5b5e2b6e273459f6ab072340b42279b684f5ad6355",
+    "Hyper-ID4.html": "44b87e616ed1cfd4eaa0e2d16721bd065e1930b3300410d8ff1cd61124fd0976",
     "LICENSE": "534990fbeead4d316dad7829e068cacda5e83984d0c40447891b4fa633044909",
-    "Makefile": "45b41acfa5de5920ca89ebcd0f3cef3b6835bc907cc5988b5ce7077e08ec66bb",
-    "README.md": "dace25fd0cc4b261110f538e28d42ae3bc912539f9e1f643a40621a4a0590b6d",
+    "Makefile": "1a390f655013c7bc3655ca9033fb8e621f48f7cc9a459be4f1dd8cd4f3eacf3e",
+    "README.md": "487db0e90fa601df18874b229bbca01c8a4d3822223e6671735741bffe701a8f",
     "baseline/Hyper-ID4-v3.1-source.zip": "24355eb1d489550b3804e5889f72bb62a309a6be01e70e9a7000a6b4f664d90c",
     "benchmarks/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "benchmarks/bench_realtime.py": "7a6eb80378a1de43a2d597b62c5e34c51b3c67691a23f852f596d320d945362d",
-    "benchmarks/compare.py": "ea15f693d545786c40818a35295657f14a31b7c2b1221e6895dda1a93abc55e6",
+    "benchmarks/compare.py": "ba3d4a85745b992571ab745080ddaacef878df52c1578ecabf6695a08f42be27",
     "benchmarks/lfsr.py": "1bf2451babdc5e392866e3c33c31b7d504349b7339f1a1fc143a6d711d0f8e7d",
     "benchmarks/workloads.py": "611fc7d81c547118c3c9c7f8b4203e53164c304a18ab85f55256f28f469512d2",
     "examples/add.asm": "3cca2717a209299a97e4458abe75a3725accfa7d14c10e5ba30ab63eb2e570d9",
     "examples/counter12.asm": "de5a02fa81c7e70ad73b1399ab73b72775faee18b816ac417366fe87a0d0d154",
     "examples/embed.c": "656169e8eef15bbf473fe96bbbdc2facb21e2e08885088984cbc1cd50d4a04a2",
     "examples/fib.asm": "477a52d487015ed42160b8336437fdd6cf91c3ac8e7ad60a59881b1f7f616193",
-    "include/hyper_id4.h": "8c9c5fe86bab75fdf5dbb071cae4ddb39867d92617aeee5e94315240f1c17807",
+    "include/hyper_id4.h": "d73a7df3f947a266198dadd3202dfb5f492f7c7702e46b97e076580f8d941cf6",
     "include/id4_state.h": "feab703f37caf8b536998dd731979bbb9bf8bb0cdc14f09bcb6a8a52a0b2cb3f",
     "layer0/silicon_kernel.py": "a89895df0e6e9d89ff34ff0d7f419814c033c5e34de4c7317fb66e86f36197a8",
     "layer1/oracle.c": "2aebd8824fa13e11539625695a80fbfb905ba7384741eff883ddf53e8961a5ed",
@@ -3020,14 +3304,16 @@
     "layer3/spacetime_cache.h": "781d4d823388c05f5ef10edbfa3750135de8f3d62741d592a3807873ae07cb03",
     "layer4/carry.h": "54853f9092e2a30ddf4c18c4c03fb43926ad243a3fd5f601a412c3bed5f55d09",
     "layer4/cascade.h": "862d6d3faae7a572e48ddb1ee3d12216fd21c7723ab8d0e4a97b99076928fc37",
+    "layer4/components.h": "9595bb640f7018fab7ec056d49a3a0f4976ec048d6345ff9aa01df7947a11554",
     "layer4/controller.h": "dd3e0f871a01991899dd0a7078905f06f61a530133a2a3890aa2d7640a2eef9d",
-    "layer4/jit_compiler.c": "fcae5ad6b39222c26a196e498fe708cd5f913b9142abfcd35bb134d1853aa694",
-    "layer4/jit_compiler.h": "37302cde9b6ded97a75f32fb4e514a35bcedf4f283d3e97254be0a33e62e9d1b",
+    "layer4/jit_compiler.c": "629abe6c250ab18e892e5dad88757c0b9524c43e18a51f0376ab05dd8960fdbd",
+    "layer4/jit_compiler.h": "39e5bd81e3aaa748accde6e89d29917ce6968c11694632c8cf6460fc00ad4c7c",
     "layer4/linear_exact.h": "95e5d1d29642df183e2dc4682c7c0b2a1c5613f1e30d9c9cb4c174b54a6bbb4d",
-    "layer4/packed_loop.h": "962466c34f19a9bda9c10eacc25e9fe7b5c8df5ee5fe80a392b62a7822f3d5a1",
-    "layer4/stream.h": "c25aa0ca2f747ca649ac325fa7cd65f1ff368d013de69d6574e94ce1c51ceb2a",
-    "layer4/stream_emit.h": "b3be69e70e93aa84bc4461359ec677593bba1703a8f94ba2c3c799a9ca52efb0",
+    "layer4/packed_loop.h": "d5d675b64570dc0047d5fc3d1c185b5854db82ec9ff20583f81eba67494e5855",
+    "layer4/stream.h": "81165b22fa88b98d4736a7d6ec67371119afe9817394901c5bf0322e5d24185f",
+    "layer4/stream_emit.h": "347fe093df427d52d29d79897b8594041ea5087c6a990e5f9fe78de1b0f0b303",
     "layer4/stride.h": "b9949fcf8dc2db6593a1157e411085eb66c38f12e09c4f5503bbec2e8d7172b1",
+    "layer4/subspace.h": "b7ab75a801b3bf5825584df77256ce8831f5ca9a902c9e24c67908ea5dfe547b",
     "reference/ID4-3G/Makefile": "9ecad03a81d5cd5b2eefedb02726b4a1f93922cf1bc0b0146c9c9505b02eb63f",
     "reference/ID4-3G/circuits/id4.h": "aabd7a72753cb38b683c1fef669414d41304629434f70f63a40f0f8ae6287870",
     "reference/ID4-3G/cpu_bus.h": "75cd1a9c604a11dba38c987a27568bbd40ad6396a7064d3363b381fefa1ea12e",
@@ -3072,29 +3358,29 @@
     "roms/lfsr32.rom": "3572e9beba245139b6d9c5fdc65646ea83e659f974702a00387bc109d9247b49",
     "roms/mix32.rom": "4f32a18c7a0fa93e4962719290a5425c8f7a2450cef54c9b8d29f86cd3ad4c60",
     "roms/ram64.rom": "3bf909eaddfe1134d35fd0af4b726f6737fd8084345d910a330587118c06a842",
-    "sdk/Engine.md": "99e96f95841303df795d4f2a16eb3aed7b7dffa3e137187ee7edfc94e3321440",
-    "sdk/Exact.md": "61ff31f5affb03f7190f412c950fb360ccbf5fff02fea14b3dc5e9e52784a508",
-    "sdk/Programming.md": "cbde06cf7e959d6f869c0059663b75e3bfe989ab55a645c3b760352d50841b08",
-    "sdk/README.md": "e9743fda919e03121bb35148347c67ecb4a44e1ad5543e54d23f8f1373fa7444",
-    "sdk/Release.md": "ac723b30cce47784ff917db6bfbf54883314f895ea94e78d88990ca9cbb71f52",
+    "sdk/Engine.md": "aa5b12523440555e5ecc38382718fc02b0ac4095ea9c0d2857f5a0a329314352",
+    "sdk/Exact.md": "c9cec90eadcb105d4c0a2e1e65a9dddd671df7937a684c97a10029a872fb11b1",
+    "sdk/Programming.md": "5ab6b5f3b68c5c119d3d690d6f63ed4432e5a67f6ab736dce12c7824d7f45576",
+    "sdk/README.md": "c3171b1cc9d2eb73ab860d837a0befb9713608569feeec69f9d1fc018315b3c5",
+    "sdk/Release.md": "ffb1bc695ea2cb5c56145296f941a76d5cb67447a28a65d83d1dae59bceeac4f",
     "sdk/__init__.py": "7d091062f380abc406c68cc1ea6edb0ac60d8d3b14c9d3e128d67dfb0d784921",
     "sdk/__main__.py": "ce603b524a85a3ea7137346bb824fb1f5fdb3de7e201fbe0d298388045f666e3",
     "sdk/isa.py": "00cc1adff320c11d6702b34b1a21a3e7917471b8dd15b89b5b815cfeedd982b9",
     "sdk/runtime.py": "6076d470dec0b012b51fc8ca5a63c664da82632ab13d3222fb1de9283bd6dccf",
-    "src/hyper_cpu.c": "05a6a62304eafff2cdfec04c26bef2b2fc8f4e9df49c31c6707c1a0325da3872",
+    "src/hyper_cpu.c": "dbcf195a38750699bb299cf6f6fafe712906cc4003c43b51252fb2cd631ca2c6",
     "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "tests/check_affine.c": "71983b4d5dce7e94c7f7f09795de4f305a141b8ce4d4fa16c072dfc6418b62c2",
     "tests/check_batch.c": "92ab845ae880cf6945698935d615c31c0120d5cbbb638a98dd1ee8973e21bebf",
     "tests/check_compiler.sh": "18ff9f30b3f1654476c2cae79fab9d137113b8b9c3bfae51aec3d4243628f34b",
     "tests/check_portable.sh": "97e4368c6f090cdfc764526e9eb01e41e28caf86f92b72286e8f320f320ba71a",
-    "tests/check_weighted.c": "918d2755787f5fcec0eeab29f3eeb8fc90a4758597530fa1b02e6cf876d418d1",
+    "tests/check_weighted.c": "55650fd3ba374e6e4554d5618a203d17ff1797a58559372b2954b3586a721d3f",
     "tests/fixtures.py": "b7947b516cefa32defd5c4f33bacef8577cfd332e86692ecacacec63312322b7",
     "tests/stress.py": "750f7babfcd09e8eb0b3a8802f3983e19a72ef1252b6ec07dd490780cf4fe597",
     "tests/test_all.py": "c4598b7861b6a58a6721709bdcae133a197d9e04a5eeec007dd95b0a1195e92e",
     "tests/test_anchors.py": "de6f2017af0a64fa5c6513ccd13a451f0618dfcf41b99c06686d148283e0a05d",
     "tests/test_avx512.c": "7033bfadd841744d95dd7cd9fe95566da5dfdea4fca1e5ec6a536cfa7b68c3b2",
     "tests/test_cache.c": "2a83db6a78f004f4ad56463b98e6d10a01d824a1fcb6971a0dffc25e3c053001",
-    "tests/test_catalog.py": "066f8bcea5b81a918b0cdad8341ac5da69567904849b9a27e1209fa42a2ed872",
+    "tests/test_catalog.py": "e06c4bbf2b453a4912c303df2869532d60aa07cd6e30a2a4c97949799cfc08da",
     "tests/test_codegen.py": "97e19f87f2363c1e55dd092e9121be90eb28c9e7fb7051321e7aa1ec4e5a58de",
     "tests/test_components.c": "d605d263cac0c2a2dc9327247883d4eae4ff06ec4bb4c4000bb2fd5da447e9e6",
     "tests/test_counters.py": "000f39d31733b0cdf8fa4477cfd3eb153ccfbe72cddeef311020ed15dff5fa3d",
@@ -3102,23 +3388,23 @@
     "tests/test_exact.py": "9941a1fc281cdc951c2da69d8858c12f13776a464f38d3609a3d74c2b9018efb",
     "tests/test_jit.c": "1d599974f1b80326aaddedf372a6eec08963494e98a3ebe1a5265cae091e0676",
     "tests/test_logic.c": "29b0524f4c2b33e153242ab3b3a44a0625ff8e5269fdf1d0c7f8190ed51df409",
-    "tests/test_measurements.py": "e7d3a8b1d3aff6696b57ba69b6c36b537df0334bf3bea279ed7bbf5a66a73d03",
+    "tests/test_measurements.py": "9ea602db5791fe0db950cb60ce4f629856a2c52f29b28c329e0f687cbedcba1c",
     "tests/test_orbit.c": "65ba3cdada3cbf328a93b8c795cb1f78657ad33313630044f3089698de8f0297",
     "tests/test_regions.c": "575b96bc7dc958afbe2c3424622879a65d98d96b02020d23de9236dc2819bf3b",
-    "tests/test_release.py": "a1247fa080a17ab0ba9f27606f7b54c0fc588c1a5fc7f5ae66ad2a652a3b12c1",
-    "tests/test_sdk.py": "f04e8e286ff22245d268c3f0335463f77fd3de23ac55d9ce80b6cf1f1b932aaf",
+    "tests/test_release.py": "3d70c79d623f71ece8b72a549dc64fe549960905e1fce6fd93be40ebb0d697ea",
+    "tests/test_sdk.py": "1663f3e1522ba08987748d8367a2e6edd891cf42b31b37bc39d8dc1549ba7b51",
     "tests/test_slices.c": "ea2785abae61a7fd115567472d2de3830ab1c44970a71047f214580c521b2683",
-    "tests/test_workbench.py": "4d4b259eb5e382eb4ce9216f2bf9dccee931c4859e2be0355c0c926b4f88656a",
+    "tests/test_workbench.py": "e1a267615e92aeba675322646be1c1edc6966d61c6e72b4cf268ad0d021ef584",
     "tests/test_workloads.c": "f59f06d4366e989461e4278f8b41340c86ed2c23478ab7a35ba253c0d672bf40",
     "tests/verify_results.py": "eeeafef4c486d5e6dd65aaefa21ea582f48e5da53d85fde317176c16cf92320a",
     "tests/weighted.json": "1880501dff0fef2ca5778951abfc47d5b91f629958933e783b36bd3e2f2c845f",
     "tools/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "tools/atlas.py": "ddd33e51b5a6ee64fb65e065145f10fbea768a13f1fc3f29e3bfdbd8bd9d724f",
+    "tools/atlas.py": "df886303268042ff15641a04b88fddf445a9308d899bfe122994acd8e4d77994",
     "tools/check_source.py": "f6a9068c1dc5eb2d628dbeccdc84ee37460b700c7e8ed0b78f8890f0a0e5b379",
-    "tools/inventory.txt": "68387861641781459f95e45223c21cf1c15637b717fecd69701ad6d6249ea69a",
-    "tools/parts.py": "20504954f024541aa0dcc7b746c120bfc0c73cedf890eb31dfe44769fe45f8b2",
-    "tools/sdk.py": "0a8c063ef40d0a103d73ba8ff445d3c9b8a3e4885459cfc8d2cb849292aedc53",
-    "tools/workbench.py": "00d3237dc5ca6bb356effc123a3dcd8e49dcdb8a65d83802b02bb2a2edc9f5e5"
+    "tools/inventory.txt": "ecc46bcab43eaafcdcabb9145e44630733bfadaa6dce98f87d84399c28bcbaf6",
+    "tools/parts.py": "7b1c33b906c31264316d673f295a10996233efeb5f5b9944a18760abed7f72da",
+    "tools/sdk.py": "7d186ae209d30aa298994bf8d8a922fca3d2b0ad55d67c5a4a4ffdd6758462c5",
+    "tools/workbench.py": "ff142e05dcaa92e8aa571077471b04a37060fb4a31c98c97c000b5b1730d67cc"
   },
-  "api_sha256": "cc7c4566f1807c5d14e4dc08662ab9b88096a2f9f41801fae9203281517b4e4e"
+  "api_sha256": "d01ef1f016210ecb0276dbcb0106476ed91651e78eb0407303628249f641b446"
 }

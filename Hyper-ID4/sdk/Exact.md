@@ -1,4 +1,4 @@
-# Hyper-ID4 v3.7 · Exact state queries
+# Hyper-ID4 v3.8 · Exact state queries
 
 [Field guide](README.md) · [C and Python catalog](Parts.md) · [Engine](Engine.md) · [Measurement guide](Release.md)
 
@@ -109,7 +109,7 @@ $$
 
 Function composition and addition give associativity by substitution. Iterating gives a cumulative cost $C_x(k)=\sum_{j=0}^{k-1}c(T^jx)$, strictly increasing in $k$. That makes the largest affordable complete traversal count unique. The evaluator may reserve some affordable work for reconstruction. The dispatcher checks the entry PC, budget, flag range and any proposed register constants. A failed guard leaves ordinary execution available.
 
-Balanced regions have first choice. The weighted pass protects certified packed carry chains, then visits the other backward targets in address order. At each target it tries event cascades, modular strides and finite controllers in that order. At most one plan of each of those three kinds is emitted per module. The flow planner installs packed chains and tries at most one accepted stream certificate per exact module after lowering eligible variable-cost control flow. Remaining cases use suitable native paths. These limits bound preprocessing and may leave mathematically tractable programs unaccelerated. All choices depend on instructions and proved structure.
+The compiler groups the 256 PCs into strongly connected components using fallthrough and branch edges modulo 256. It tries balanced regions, packed chains, cascades, modular strides and small controllers. The next pass examines recurrent headers for constant-cost binary affine powers or variable clock certificates. Larger controllers and native flows remain available. At most one stream plan is emitted per module. Each fast entry checks its actual PC, remaining budget, flag range and register assumptions. Selection order can leave mathematically tractable programs unaccelerated.
 
 ### Binary affine powers
 
@@ -153,8 +153,8 @@ Try two independent reset calls in a single process on the same compiled module.
 
 ```sh
 image=$(python3 -B -c 'import json; print(json.load(open("tests/weighted.json"))["scan32"])')
-build/hyper_cpu --hex "$image" --cycles 100000003 --exact --repeat 2
-build/hyper_cpu --hex "$image" --cycles 100000003 --jit-only --no-skip
+build/hyper_cpu --hex "$image" --cycles 10000000003 --exact --repeat 2
+build/hyper_cpu --hex "$image" --cycles 10000000003 --jit-only --no-skip
 ```
 
 Compare the PC, registers, flags and RAM across all three records. The first exact call pays for the stream index. The repeat retains the index and its recorded build time. The native command executes the guest budget with analytical evaluation disabled. `l4_stream_build_ns` reports an interval inside the cold invocation. Adding it to the elapsed time would count the build twice.
@@ -162,9 +162,9 @@ Compare the PC, registers, flags and RAM across all three records. The first exa
 #### Admission
 
 1. Collect the input dependencies of the first-return clock expression. It must depend on one through ten RAM bits after constant propagation. Enumerate every assignment and check that its price lies between one and the first-return bound.
-2. Start the projection with these bits. Include the inputs of their next-value expressions until that set closes. Only linear XOR forms with zero constant term qualify. The resulting RAM mask must select 13 through 32 bits. Selected bits can occupy nonadjacent positions.
+2. Start the projection with these bits. Include the inputs of their next-value expressions until that set closes. Only linear XOR forms with zero constant term qualify. The resulting RAM mask must select 1 through 32 bits. Selected bits can occupy nonadjacent positions.
 3. Check the return values of guarded registers. Outputs outside the projection may be unchanged, fully determined by the projection, or conditionally assigned from it. A conditional assignment can inspect its own previous bit and up to six projected inputs. For every key, evaluate this output with the old bit zero and one. Equal results specify an overwrite. The pair (0,1) preserves the bit. Toggling the old bit or reading a second mutable bit outside the projection rejects the certificate. Each genuine hold needs a sufficient overwrite condition on one or two projected bits. At most 64 held bits are admitted.
-4. Require invertible $A$. Check a nonzero seed at $P=2^w-1$ updates and at $P/p$ for each distinct prime factor $p$ of $P$, where $w$ is the projected width. A return at $P$ and none at the proper candidates proves least period $P$. This covers every nonzero word in a single orbit. The origin selected during planning supplies an index coordinate. Incoming calls can start elsewhere on the orbit.
+4. For a full-period stream at widths 13 through 32 require invertible $A$. Check a nonzero seed at $P=2^w-1$ updates and at $P/p$ for each distinct prime factor $p$ of $P$, where $w$ is the projected width. A return at $P$ and none at the proper candidates proves least period $P$. This covers every nonzero word in a single orbit. The origin selected during planning supplies an index coordinate. Incoming calls can start elsewhere on the orbit.
 
 #### Why a single stream suffices
 
@@ -172,27 +172,43 @@ For a row $u$, form the matrix of observations $u,uA,\ldots,uA^{w-1}$. An invert
 
 Let $E$ denote a shift by one position and let $p(E)b=0$ express the recurrence for the binary sequence $b$. For any power of two $L$, repeated squaring over the binary field gives $p(E)^L=p(E^L)$. Thus $L$ consecutive observations packed into a word obey the same recurrence at word spacing. The clock sum uses ordinary integer arithmetic. Bitwise parity is sufficient for the recurrence alone.
 
-#### Index construction and inversion
+#### Demand and construction
 
-For an accepted header the decision uses the remaining budget at entry, after startup or any earlier instructions.
+Every direct group, indexed jump and final traversal represents exact integer clock charges. Time estimates choose a route. A wrong prediction changes host time and allocation. It cannot change the returned state.
 
-| Situation | Action |
-|---|---|
-| Fewer than 4,096 clocks | Use the ordinary native kernel or instruction tail |
-| Zero projected word with at least 4,096 clocks | Divide by the constant return price, reserving the final traversal |
-| Nonzero word, 4,096 through 67,108,863 clocks, fresh module | Accumulate complete groups and short edges directly. Every analytically charged traversal counts as edge work |
-| Nonzero word with at least 67,108,864 clocks | Request the module’s shared index once. Use native execution on construction failure |
-| Nonzero word, at least 4,096 clocks, index ready | Recover the starting phase, take full laps and blocks where affordable, and price the remaining edge |
+Call `jit_expect_queries(&module, count)` after a successful exact compilation to forecast a positive number of comparable calls including this one. The hint is atomic and persistent. Invalid arguments or a native module return false. The CLI refreshes the hint for every repetition. Use one for an isolated call. The module adds eligible prior demand with saturation, so unexpected reuse can trigger construction. Concurrent callers may cause earlier publication. Each construction uses `pthread_once`. Any construction failure leaves the ordinary kernel available.
 
-Write K = 8,192 for the checkpoint spacing. The index has M = 2^w / K points. Each point stores a 32-bit projected word and a signed 32-bit correction to the nominal clock. A reverse table with twice as many 32-bit slots maps checkpoint words back to point numbers. The two arrays occupy 16M bytes, or 8 MiB for a 32-bit projection. Each compiled module owns its own arrays. They have static storage in the loaded object. A zero byte diagnostic means that construction has yet to publish the index. It gives no measure of virtual address space or physical residency. Additional byte lookup tables, executable code, loading costs, stack and process overhead are outside the count.
+A full-period stream uses the native path below 4,096 clocks. At a zero projection it divides by the constant price while reserving the final traversal. Otherwise, before building it estimates direct work as remaining clocks divided by the integer part of the uniform mean return price. Jobs at or below the nominal checkpoint size use the direct path. Larger jobs request a build when the sum of prior demand and forecast work reaches the construction estimate. The comparison uses division to avoid overflow. The full-period code generator uses these work estimates in equivalent returns.
 
-Let S be K times the mean cost across all projected inputs, including zero. It is integral because the cost function observes at most ten independent bits and K is a multiple of every possible truth-table size. With C(n) the accumulated charge from the chosen origin, the stored correction at point j is D(j) = C(jK) − jS. A full sweep covers 2^w positions, including the initial nonzero word a second time. Subtract its repeated charge to get the lap price. Confirm that this equals MS minus the zero-word price. The constructor also checks the origin, terminal successor, distinct checkpoint words and correction range before publishing the index.
+* For an even-width plan with half-width $d$, $M$ checkpoints and $s$ nonconstant parity terms, the score is $M(8d+48)+(2^d+1)(2d+4s)$. The weights approximate transform passes, reverse insertion and packed plane updates.
+* The odd-width sweep score is half the size of the projected word space.
+* The periodic component planner uses its chosen block score below and a minimum per-return cost to estimate demand. It can run the native kernel while demand is low.
 
-To resume at a supplied nonzero word, look it up or advance until the next checkpoint. The greatest distance to a checkpoint is K−1. The probe count measures projected steps examined during this search. Successful forward alignment debits those steps as edges. If the budget cannot cover alignment and a final traversal, pricing resumes from the original word. A probe contributes no independent guest-clock debit.
+These are engineering estimates. Hardware, storage, the incoming word and price distribution affect the crossover. Use `jit_stream_kind` and `jit_stream_bytes` to identify actual builds.
 
-Divide the available charge into complete laps and a remainder. Add the starting checkpoint’s clock to the remainder, carrying one more lap if necessary. For a target t inside a lap, let L and U be the minimum and maximum stored corrections. When U−L is smaller than S, the estimate min(M−1, floor((t−L)/S)) selects the desired point or its immediate successor. The true block starts at or before t, and its successor starts after t. Substituting both inequalities into C(jK) = jS+D(j) gives this one-point bound. Compare against the actual checkpoint clock and step back once if needed. For a wider spread, search the increasing checkpoint times by bisection.
+#### Subspace prices and clock inversion
 
-The evaluator may back up one additional block, wrapping if necessary, to reserve a complete final traversal for scratch state. It prices the remaining edge in groups of 64 and then individual updates. The ordinary final traversal restores scratch outputs and the partial tail can stop at any instruction. A single call can therefore combine indexed work, edge work, historical recovery and native execution.
+For $w=2d$, split $2^w-1$ into $(2^d-1)$ blocks of $L=2^d+1$ returns. Write $B=A^L$. On the nonzero orbit, evaluation at the seed maps the algebra of polynomials in $A$ onto all words. A polynomial vanishing on the seed vanishes on every $A^j x$ by commutation. Thus evaluation is injective as well. The nonzero elements are all powers of $A$, hence invertible. The algebra is a field. The powers of $B$ have order $2^d-1$ as a group and together with zero exhaust the roots of $z^{2^d}=z$, a subfield. Applying these roots to the seed places every block start in a space of dimension $d$. Elimination verifies the rank and the reduction rule for advancing block coordinates.
+
+Let $U$ contain the basis columns and $R$ select the $q$ observed inputs. For a price table $c$ form the integer Walsh coefficients $a_u=\sum_y c(y)(-1)^{u\cdot y}$. At offset $i$, add each nonconstant coefficient to histogram cell $(RA^iU)^T u$, including cell zero. Orthogonality of the binary sign functions gives the total cost for coordinates $h$ in an interval of $l$ offsets.
+
+$$
+C(h)=\frac{l a_0+\sum_j H_j(-1)^{j\cdot h}}{2^q}.
+$$
+
+The integer transform evaluates this expression for all coordinates together. The code checks positivity, exact divisibility, price limits, cycle closure, origin, distinct checkpoint words, signed corrections and total charge. For $q\le10$, $l\le2^{18}$ and prices up to 256, the absolute sum of histogram contributions and constant is at most $l 2^{2q} 256\le 2^{46}$. Signed 64-bit accumulators suffice.
+
+Each block is divided into $b=2^{\max(0,d-13)}$ panels. Put $K=2^d/b$. Checkpoint $j$ starts at round $jK+\lfloor j/b\rfloor$. The last panel in each block is one return longer. At width 32, 524,280 points and 1,048,576 reverse slots occupy 8,388,544 bytes. Temporary transform storage costs 524,288 bytes. Odd-width full-period streams retain the 8,192-return sweep, with the repeated origin removed from the lap total. The nonzero lap charge must equal the cost across all words minus the zero-word price.
+
+Each point stores a word and a signed correction from the floor of the nominal round count times the uniform mean. The query aligns an incoming nonzero word by exact reverse lookup or bounded forward probes. It divides the remaining budget into laps, adds the starting phase and selects a checkpoint. Both sides of an estimated interval are checked. Binary search resolves a miss. The code reserves one complete return for scratch outputs and prices remaining groups of 64 with the generated v3.7 kernel. Exact single-return prices resolve the final edge. The ordinary tail can stop at any instruction.
+
+#### Independently periodic components
+
+The [component planner](../layer4/components.h) finds the first dependence among $x,Ax,A^2x,\ldots$. Removing the power of the polynomial variable from the resulting relation gives the transient length. After the transient, factor the remaining polynomial into coprime primary powers. For each power form a projector congruent to one on that power and zero on all others. Applying the projectors to the steady word gives independent contributions that XOR back to the original. The compiler verifies each return, their sum and the least common period, including its prime-divisor exclusions.
+
+For each admissible divisor $m$ of the period $P$, combine parts fixed by $A^m$ into a constant origin $y$. Compute the span of the remaining starts by elimination. The starts have the form $y+Uh$ over the binary field. The extra sign $(-1)^{u\cdot RA^iy}$ multiplies the histogram contribution above. The planner limits rank to 18 and each of $m$ and $n=P/m$ to 262,144. A single block is capped at 1,024 returns. The implementation chooses the smallest score $m(r+1)(s+1)+n(r+2)+r2^r$ for rank $r$ and $s$ nonconstant terms.
+
+A query must reach a verified checkpoint within a bounded search before using the index. Unrelated starting words can fall back to native execution. A zero projection stays zero. Conditional historical writes need a witnessed sufficient overwrite cube on this specific periodic orbit. The planner reserves enough ordinary suffix work to guarantee every such write and one final traversal. This also permits singular transitions. The component suffix is charged to native work. Its history counter therefore differs from a backward search.
 
 #### Recovery and observation
 
@@ -214,7 +230,7 @@ python3 -B -m tools.atlas jit_edge_cycles
 python3 -B -m tools.atlas --field l4_exact_rounds
 ```
 
-The [Python driver](../tests/test_sdk.py) loads the [sixteen published images](../tests/weighted.json). It checks the fixture digest, the current JSON field set and independent instruction replay at 1,000,003 clocks. The [C client](../tests/check_weighted.c) checks native and exact endpoints against scalar execution, callback splits, counter isolation on a second thread, zero-length calls and module release. For the three variable-cost linear recurrence fixtures the suite also tests 100,000,003 clocks, using the C scalar model for the long reference. The Python driver compares the complete state, all six per-call counts and published stream bytes to the CLI record. The C test synchronizes two callers at first use on a fresh module, checks adjacent long-budget endpoints against scalar execution, and confirms that module metadata remains stable across threads and zero-budget calls. Build times can differ between module instances. Corrupted accounting examples must be rejected by the Python wrapper.
+The [Python driver](../tests/test_sdk.py) loads the [sixteen published images](../tests/weighted.json). It checks the fixture digest, the current JSON field set and independent instruction replay at 1,000,003 clocks. The [C client](../tests/check_weighted.c) checks native and exact endpoints against scalar execution, callback splits, counter isolation on a second thread, zero-length calls and module release. For the three variable-cost linear recurrence fixtures the suite also tests 100,000,003 clocks, using the C scalar model for the long reference. The Python driver compares the complete state, all six per-call counts and published stream bytes to the CLI record. The C test synchronizes two callers at first index construction following direct calls on the same module, checks adjacent long-budget endpoints against scalar execution, and confirms that module metadata remains stable across threads and zero-budget calls. Build times can differ between module instances. Corrupted accounting examples must be rejected by the Python wrapper.
 
 | Published image family | Method from reset |
 |---|---|

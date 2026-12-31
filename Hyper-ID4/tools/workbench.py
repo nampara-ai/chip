@@ -221,7 +221,7 @@ footer{padding:16px 2px 0}
       <rect x="8" y="8" width="32" height="32" rx="5"/>
       <path d="M14 2v6m10-6v6m10-6v6M14 40v6m10-6v6m10-6v6M2 14h6m-6 10h6m-6 10h6M40 14h6m-6 10h6m-6 10h6M14 29h6V19h9v10h6"/>
     </svg>
-    <div><h1>Hyper-ID4 <span>v3.7</span></h1><small>Offline ROM workbench</small></div>
+    <div><h1>Hyper-ID4 <span>v3.8</span></h1><small>Offline ROM workbench</small></div>
   </div>
   <div id="status" role="status">Ready</div>
 </header>

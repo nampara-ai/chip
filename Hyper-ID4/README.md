@@ -1,12 +1,12 @@
-# Hyper-ID4 v3.7
+# Hyper-ID4 v3.8
 
-v3.7 builds on [frozen v3.6](https://github.com/nampara-ai/chip/tree/8cc4a73431d510ac86a4a8d9ff13f079e522d036/Hyper-ID4). The [exact query guide](sdk/Exact.md) explains how to evaluate variable-cost linear recurrences, weighted controllers, event cascades, modular-stride accumulators, affine powers and packed counters. The native JIT remains the control. The development tree keeps the study in `experiments/v3.7/` and preserves the earlier `experiments/v3.6/` study alongside the historical v3.2 measurements in `results/`.
+v3.8 builds on [frozen v3.7](https://github.com/nampara-ai/chip/tree/fb72cf6ec830f4bfdc2bc706c31976e054eec779/Hyper-ID4). The [exact query guide](sdk/Exact.md) explains how the compiler proves a clock model, prices subspaces and periodic components, reconstructs state and chooses when to build an index. See `experiments/v3.8/` in the development checkout for the freeze manifest, verification and blind campaign. Historical experiments retain their own versions and measurement conventions.
 
 [Field guide](sdk/README.md) · [Programming](sdk/Programming.md) · [Engine](sdk/Engine.md) · [Parts](sdk/Parts.md) · [Catalog JSON](sdk/catalog.json) · [Release checks](sdk/Release.md)
 
 Hyper-ID4 is a four-bit virtual processor. Supply a ROM of up to 256 bytes and a cycle budget. The result gives the program counter, four registers, four flags and sixteen RAM cells at exactly that stop. You can assemble a program, trace individual steps, compile it to native code, or compare its state with the bundled electrical reference.
 
-Work directly in this directory or extract the v3.7 SDK. The kit includes the C17 processor, a static library build, the Python tools, six standalone ROMs, sixteen test images, the test suite and two offline HTML files. The build has no dependency on a sibling checkout.
+Work directly in this directory or extract the v3.8 SDK. The kit includes the C17 processor, a static library build, the Python tools, six standalone ROMs, sixteen test images, the test suite and two offline HTML files. The build has no dependency on a sibling checkout.
 
 ## Run the first three cycles
 

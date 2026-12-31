@@ -25,7 +25,7 @@ def node(script, data=None):
 class Workbench(unittest.TestCase):
     def test_generated(self):
         self.assertEqual(OUTPUT.read_bytes(), render())
-        self.assertIn("<span>v3.7</span>", PAGE)
+        self.assertIn("<span>v3.8</span>", PAGE)
         recorded = json.loads((OUTPUT.parent / "tests/weighted.json").read_text())
         self.assertEqual(set(DEMOS), set(recorded) | {"fib", "add"})
         for key, image in recorded.items():

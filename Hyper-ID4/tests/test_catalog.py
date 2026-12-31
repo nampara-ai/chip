@@ -13,6 +13,7 @@ from tools import atlas
 
 API_V32 = "e99c4a53b098ff8b313d18eb9d629f46ff0dac449df219ea6fc1d28c0e12b83a"
 API_V33 = "82b5512788738ca515ccd18cea2572b060566f3052ebd06d800cd7ea25b415f3"
+API_V38 = "d01ef1f016210ecb0276dbcb0106476ed91651e78eb0407303628249f641b446"
 API_V37 = "cc7c4566f1807c5d14e4dc08662ab9b88096a2f9f41801fae9203281517b4e4e"
 API_V36 = "f4ef53fe934d993ac02a9e22c3c8cc945db3f37a3741c88bc42452de157322c6"
 API_V35 = "e2de00b4b4764f921b53badbd4ae1d8bf7f2d55ff16d55f9fae9c7b9f05214bd"
@@ -31,8 +32,8 @@ class CatalogTests(unittest.TestCase):
         cls.doc = atlas.build()
 
     def test_reproducible(self):
-        self.assertEqual(self.doc["version"], "3.7")
-        self.assertEqual(self.doc["api_sha256"], API_V37)
+        self.assertEqual(self.doc["version"], "3.8")
+        self.assertEqual(self.doc["api_sha256"], API_V38)
         self.assertEqual(self.doc["api_sha256"], atlas.api_fingerprint(self.doc))
         for path, expected in atlas.outputs(self.doc).items():
             self.assertEqual(path.read_bytes(), expected, path)
@@ -41,6 +42,11 @@ class CatalogTests(unittest.TestCase):
 
     def test_previous_contracts(self):
         previous = {key: dict(self.doc[key]) for key in ("parts", "types", "options", "instructions")}
+        for key in ("jit_stream_kind", "jit_expect_queries"):
+            self.assertEqual(previous["parts"].pop(key)["role"], "C library")
+        for key in ("LoopGraph", "PeriodicPart", "ComponentPlan"):
+            previous["types"].pop(key)
+        self.assertEqual(atlas.api_fingerprint(previous), API_V37)
         for key in ("jit_stream_bytes", "jit_stream_build_ns", "jit_stream_probes", "jit_stream_history"):
             self.assertEqual(previous["parts"].pop(key)["role"], "C library")
         for key, item in self.doc["types"].items():

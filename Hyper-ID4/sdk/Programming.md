@@ -1,4 +1,4 @@
-# Hyper-ID4 v3.7 · Programming guide
+# Hyper-ID4 v3.8 · Programming guide
 
 **[Offline workbench](../Hyper-ID4.html) · [Field guide](README.md) · [Instruction card](README.md#instruction-card) · [Component catalog](Parts.md) · [Machine index](catalog.json) · [Exact queries](Exact.md)**
 
@@ -167,7 +167,7 @@ assert result["skipped_cycles"] == 0
 | `disassemble(image)` | Return source text with one instruction per line, including a final newline |
 | `trace(image, cycles)` | Stream `TraceStep` records from reset. The input image is copied when the iterator is created |
 | `TraceStep` | Named tuple of integers. `cycle` starts at one. `address` and `instruction` identify the executed byte. `pc`, `registers`, `flags`, `ram` describe the resulting state |
-| `run(image, cycles, *, mode="strict", verify=False, executable=None)` | Launch `build/hyper_cpu` or a compatible v3.7 executable path and return its parsed JSON dictionary |
+| `run(image, cycles, *, mode="strict", verify=False, executable=None)` | Launch `build/hyper_cpu` or a compatible v3.8 executable path and return its parsed JSON dictionary |
 
 Image arguments accept `bytes`, `bytearray` or `memoryview`. A Python trace represents RAM as a 64-bit unsigned integer. The trace CLI and native JSON represent the same word as a 16-digit hex string. RAM[0] occupies the lowest four bits.
 

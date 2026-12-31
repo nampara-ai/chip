@@ -1,12 +1,12 @@
 # chip
 
-**Hyper-ID4 v3.7** · [Implementation](Hyper-ID4/layer4/) · [Proofs, measurements and replay](Hyper-ID4/experiments/v3.7/) · [Frozen v3.6](https://github.com/nampara-ai/chip/tree/8cc4a73431d510ac86a4a8d9ff13f079e522d036/Hyper-ID4) · [Frozen v3.5](https://github.com/nampara-ai/chip/tree/cd58ffbe3cddf1823806f69948eed3bc0cc471c9/Hyper-ID4) · [Frozen v3.3](https://github.com/nampara-ai/chip/tree/ad2af97f830b40411d1b01784ee03451d6c10c92/Hyper-ID4) · [Published v3.2](https://github.com/nampara-ai/chip/tree/56cd0d320c10e3e0d09d50045c81a37996e36516/Hyper-ID4)
+**Hyper-ID4 v3.8** · [Implementation](Hyper-ID4/layer4/) · [Proofs, measurements and replay](Hyper-ID4/experiments/v3.8/) · [Frozen v3.7](https://github.com/nampara-ai/chip/tree/fb72cf6ec830f4bfdc2bc706c31976e054eec779/Hyper-ID4) · [Frozen v3.6](https://github.com/nampara-ai/chip/tree/8cc4a73431d510ac86a4a8d9ff13f079e522d036/Hyper-ID4) · [Frozen v3.5](https://github.com/nampara-ai/chip/tree/cd58ffbe3cddf1823806f69948eed3bc0cc471c9/Hyper-ID4) · [Frozen v3.3](https://github.com/nampara-ai/chip/tree/ad2af97f830b40411d1b01784ee03451d6c10c92/Hyper-ID4) · [Published v3.2](https://github.com/nampara-ai/chip/tree/56cd0d320c10e3e0d09d50045c81a37996e36516/Hyper-ID4)
 
-This branch adds an indexed exact evaluator for variable-cost linear recurrences. Its compiler derives the recurrence, path costs and history conditions from the ROM. A 32-bit index requires an initial sweep and 8 MiB per loaded module. The [v3.7 study](Hyper-ID4/experiments/v3.7/README.md) covers startup, warm queries, native controls and held-out programs. Read the [query guide](Hyper-ID4/sdk/Exact.md) for state, clock and replay guarantees. Use `--jit-only --no-skip` for native execution and `--exact` for a state query. The latter can evaluate a large number of iterations at once. Report query latency separately from native throughput.
+This branch derives variable clock costs from the ROM. Hyper-ID4 v3.8 groups periodic states into low-dimensional blocks, computes their charges with integer transforms and reuses the generated packed query engine. Its planner uses graph structure, estimated setup work and expected demand. See the [study](Hyper-ID4/experiments/v3.8/) and the [query guide](Hyper-ID4/sdk/Exact.md). Measure native execution with `--jit-only --no-skip` and exact-state latency with `--exact`.
 
 Two four-bit processors share one instruction set. Each directory contains a complete build, SDK, component catalog, examples and checks. A ROM you write for one runs on both.
 
-| | [ID4-3G](ID4-3G/) | [Hyper-ID4 v3.7](Hyper-ID4/) |
+| | [ID4-3G](ID4-3G/) | [Hyper-ID4 v3.8](Hyper-ID4/) |
 |---|---|---|
 | What it models | 2,626 ideal MOSFETs and their connections | Program counter, registers, flags and RAM at instruction boundaries |
 | What you can measure | Voltage, current, charge, energy and settling at a simulated 3 GHz | Guest cycles per second, verified execution, native compilation and state reuse |

@@ -11,7 +11,7 @@ from tools.check_source import scan
 ROOT = atlas.ROOT
 ARCHIVE = "Hyper-ID4-SDK.zip"
 PREFIX = "Hyper-ID4/"
-INVENTORY_SHA256 = "68387861641781459f95e45223c21cf1c15637b717fecd69701ad6d6249ea69a"
+INVENTORY_SHA256 = "ecc46bcab43eaafcdcabb9145e44630733bfadaa6dce98f87d84399c28bcbaf6"
 
 
 def digest(data):

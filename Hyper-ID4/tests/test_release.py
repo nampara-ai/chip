@@ -17,14 +17,14 @@ class ReleaseTests(unittest.TestCase):
         self.assertEqual(len(paths), len(set(paths)))
         for name in ("LICENSE", "include/hyper_id4.h", "layer4/jit_compiler.h", "layer4/carry.h",
                      "layer4/linear_exact.h", "layer4/controller.h", "layer4/cascade.h", "layer4/stride.h",
-                     "layer4/stream.h", "layer4/stream_emit.h",
+                     "layer4/stream.h", "layer4/stream_emit.h", "layer4/subspace.h", "layer4/components.h",
                      "sdk/Exact.md", "tests/check_weighted.c", "tests/weighted.json", "tests/test_exact.py", "sdk/catalog.json", "sdk/Parts.md"):
             self.assertIn(name, paths)
         self.assertEqual((ROOT / "SHA256SUMS").read_bytes(), sdk.manifest())
         for name in paths:
             self.assertNotIn("build", Path(name).parts)
             self.assertNotIn(Path(name).suffix, (".pyc", ".o", ".so", ".a"))
-        self.assertIn('#define HYPER_ID4_VERSION "3.7"', (ROOT / "include/hyper_id4.h").read_text().splitlines())
+        self.assertIn('#define HYPER_ID4_VERSION "3.8"', (ROOT / "include/hyper_id4.h").read_text().splitlines())
 
     def test_inventory_integrity(self):
         with tempfile.TemporaryDirectory() as tmp:

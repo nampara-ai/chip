@@ -106,9 +106,8 @@ int main(int argc, char **argv) {
         bool ok = mode ? jit_compile_exact(&module,&rom) : jit_compile_rom(&module,&rom);
         if (!ok || !empty(&module)) return 4;
         Id4State s = id4_state_zero();
-        if (mode && clocks > (UINT64_C(1)<<26)) {
-            if (!concurrent(&module,clocks,previous,&s)) return 11;
-        } else module.fn(&s,clocks);
+        if (jit_expect_queries(&module,0) || jit_expect_queries(&module,1)!=(bool)mode) return 12;
+        module.fn(&s,clocks);
         Counts c = counters(&module);
         Index index = {&module,jit_stream_bytes(&module),jit_stream_build_ns(&module)};
         if (!id4_state_eq(s,expected) || (!mode && !empty(&module))) return 5;
@@ -123,7 +122,23 @@ int main(int argc, char **argv) {
         if (!id4_state_eq(s,half) || !stable(index)) return 8;
         module.fn(&s,clocks-clocks/2);
         if (!id4_state_eq(s,expected) || !stable(index)) return 9;
+        if (mode && clocks > (UINT64_C(1)<<26)) {
+            if (jit_stream_kind(&module) || index.bytes) return 13;
+            if (!jit_expect_queries(&module,UINT64_MAX)) return 14;
+            s=id4_state_zero();
+            if (!concurrent(&module,clocks,previous,&s) || !id4_state_eq(s,expected)) return 11;
+            Index built={&module,jit_stream_bytes(&module),jit_stream_build_ns(&module)};
+            if (jit_stream_kind(&module)!=2 || built.bytes!=8388544) return 15;
+            Counts priced=counters(&module);
+            if (priced.cycles!=c.cycles || priced.rounds!=c.rounds || priced.edges>=priced.rounds) return 16;
+            s=id4_state_zero();
+            module.fn(&s,clocks/2);
+            if (!id4_state_eq(s,half)) return 17;
+            module.fn(&s,clocks-clocks/2);
+            if (!id4_state_eq(s,expected) || !stable(built)) return 18;
+        }
         jit_free(&module);
+        if (jit_expect_queries(&module,1) || jit_stream_kind(&module)) return 19;
         if (!empty(&module)) return 10;
         if (mode) printf("%u %u %u %" PRIu64 " %" PRIu64 " %" PRIu64 " %" PRIu64 " %" PRIu64
                          " %" PRIu64 " %" PRIu64 " %" PRIu64 "\n",

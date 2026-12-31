@@ -1,0 +1,24 @@
+{"blocks": 3, "factors": 3, "lap": 96020, "mutants": 2, "name": "unt_00serial16", "period": 1533, "rank": 2, "recognized": true, "span": 511, "states": 1927, "transient": 0}
+{"blocks": 341, "factors": 2, "lap": 8513406, "mutants": 2, "name": "unt_01serial19", "period": 74679, "rank": 10, "recognized": true, "span": 219, "states": 1927, "transient": 0}
+{"blocks": 889, "factors": 4, "lap": 105041139, "mutants": 2, "name": "unt_02serial23", "period": 909447, "rank": 10, "recognized": true, "span": 1023, "states": 1927, "transient": 0}
+{"blocks": 2047, "factors": 3, "lap": 1089720450, "mutants": 2, "name": "unt_03serial26", "period": 8382465, "rank": 11, "recognized": true, "span": 4095, "states": 1927, "transient": 0}
+{"blocks": 1533, "factors": 4, "lap": 2069582598, "mutants": 2, "name": "unt_04serial30", "period": 13395354, "rank": 11, "recognized": true, "span": 8738, "states": 1927, "transient": 0}
+{"blocks": 1905, "factors": 4, "lap": 1090306115, "mutants": 2, "name": "unt_05serial32", "period": 8322945, "rank": 11, "recognized": true, "span": 4369, "states": 1927, "transient": 0}
+{"blocks": 217, "factors": 2, "lap": 11425051, "mutants": 2, "name": "unt_06serial17", "period": 126945, "rank": 8, "recognized": true, "span": 585, "states": 1927, "transient": 0}
+{"blocks": 15, "factors": 3, "lap": 585528, "mutants": 2, "name": "unt_07serial20", "period": 5115, "rank": 6, "recognized": true, "span": 341, "states": 1927, "transient": 0}
+{"blocks": 381, "factors": 4, "lap": 134025354, "mutants": 2, "name": "unt_08serial22", "period": 1003935, "rank": 9, "recognized": true, "span": 2635, "states": 1927, "transient": 0}
+{"blocks": 7665, "factors": 3, "lap": 2391292206, "mutants": 2, "name": "unt_09serial25", "period": 16548735, "rank": 13, "recognized": true, "span": 2159, "states": 1927, "transient": 0}
+{"blocks": 3937, "factors": 6, "lap": 249464029, "mutants": 2, "name": "unt_10serial28", "period": 2011807, "rank": 12, "recognized": true, "span": 511, "states": 1927, "transient": 0}
+{"name": "unt_11serial31", "recognized": false}
+{"blocks": 14, "factors": 3, "lap": 12442134, "mutants": 2, "name": "unt_12serial18", "period": 114674, "rank": 5, "recognized": true, "span": 8191, "states": 1927, "transient": 1}
+{"blocks": 255, "factors": 2, "lap": 297640461, "mutants": 2, "name": "unt_13serial21", "period": 2088705, "rank": 8, "recognized": true, "span": 8191, "states": 1927, "transient": 1}
+{"blocks": 2047, "factors": 2, "lap": 564133754, "mutants": 2, "name": "unt_14serial24", "period": 4194303, "rank": 11, "recognized": true, "span": 2049, "states": 1927, "transient": 0}
+{"blocks": 155, "factors": 4, "lap": 2488710619, "mutants": 2, "name": "unt_15serial27", "period": 20316005, "rank": 9, "recognized": true, "span": 131071, "states": 1927, "transient": 0}
+{"name": "unt_16serial29", "recognized": false}
+{"name": "unt_17serial32", "recognized": false}
+{"blocks": 2047, "factors": 2, "lap": 98064090, "mutants": 2, "name": "unt_18serial20", "period": 1046017, "rank": 11, "recognized": true, "span": 511, "states": 1927, "transient": 0}
+{"blocks": 3937, "factors": 2, "lap": 786320176, "mutants": 2, "name": "unt_19serial25", "period": 5586603, "rank": 12, "recognized": true, "span": 1419, "states": 1927, "transient": 0}
+{"blocks": 889, "factors": 4, "lap": 68388438, "mutants": 2, "name": "unt_20serial32", "period": 520065, "rank": 10, "recognized": true, "span": 585, "states": 1927, "transient": 0}
+{"blocks": 127, "factors": 2, "lap": 1223748, "mutants": 2, "name": "unt_23paired16", "period": 9271, "rank": 7, "recognized": true, "span": 73, "states": 1927, "transient": 0}
+{"blocks": 2047, "factors": 1, "lap": 234180210, "mutants": 2, "name": "unt_24paired24", "period": 1398101, "rank": 11, "recognized": true, "span": 683, "states": 1927, "transient": 0}
+{"blocks": 131071, "factors": 4, "lap": 543633946192, "mutants": 2, "name": "unt_25paired32", "period": 3612185689, "rank": 17, "recognized": true, "span": 27559, "states": 1927, "transient": 0}

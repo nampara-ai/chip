@@ -25,7 +25,7 @@ def check_candidate_metadata(archive):
                            l4_stream_build_ns=0, l4_stream_probes=0, l4_stream_history=0)
     with redirect_stdout(StringIO()):
         verify(fixture)
-    for change in ("missing", "version", "hash", "group", "jit time", "rate", "speedup",
+    for change in ("missing", "version", "hash", "subspace", "components", "group", "jit time", "rate", "speedup",
                    "l4_exact_rounds", "l4_edge_rounds", "l4_edge_cycles", "missing edges", "boolean",
                    "l4_stream_bytes", "l4_stream_build_ns", "l4_stream_probes", "l4_stream_history",
                    "missing stream"):
@@ -37,6 +37,8 @@ def check_candidate_metadata(archive):
             bad["candidate_version"] = "v3.2"
         elif change == "hash":
             bad["candidate_sha256"]["src/hyper_cpu.c"] = "0" * 64
+        elif change in ("subspace", "components"):
+            bad["candidate_sha256"].pop(f"layer4/{change}.h")
         elif change.startswith("l4_"):
             row[change] = 1
         elif change == "missing edges":
@@ -87,7 +89,7 @@ def main():
             trials += 1
     print(f"PASS rejected {trials} altered records including a balanced one-cycle skip in each group")
     check_candidate_metadata(doc)
-    print("PASS rejected seventeen alterations to the v3.7 verification fixture")
+    print(f"PASS rejected nineteen alterations to the {VERSION} verification fixture")
 
 
 if __name__ == "__main__":

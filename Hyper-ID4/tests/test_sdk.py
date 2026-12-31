@@ -186,7 +186,7 @@ class WeightedTests(unittest.TestCase):
                         self.assertGreater(rounds, 0)
                         self.assertEqual(edges > 0, name == "hist32" or name in streams)
                         self.assertEqual(probes, 0)
-                        self.assertEqual(size, 8*1024*1024 if clocks != budgets[0] else 0)
+                        self.assertEqual(size, 0)
                         if not size:
                             self.assertEqual(row["l4_stream_build_ns"], 0)
                         self.assertEqual(history > 0, name in streams)
