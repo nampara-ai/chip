@@ -1,0 +1,7 @@
+# Cascade freeze and replication
+
+Base is [published Weighted](https://github.com/nampara-ai/chip/tree/d3bd785f093c4c43877918c6d15d84133330882b), tree 0beb26d83e065a8a2a03a87dd3f84d52d6640426. The local mirror uses 7b2fda8 with the same tree. All implementation changes stay in this directory.
+
+Freeze the engine, [derivation](Proof.md), [fresh study](lab/Protocol.md), [paired comparison](bench/Protocol.md), drivers and executable dependencies together. Check FROZEN.sha256 before drawing one local seed. The source team controls sampling. This tests new instances from disclosed families. Keep the first draw, any refusals and all timings. Changes to the primary engine require a new freeze and a new draw with the earlier result retained. Record later verifier work and extra controls separately as supplemental checks. The regular arithmetic and timing checks are independent. Timing variability never decides correctness.
+
+The original six Weighted programs are known development examples. The dense unresolved profile is array index four. Its baseline continuation limit ended the earlier series at 2^24 returns. Test that exact target under both methods and compare the new answers at 2^40 returns and 2^48 clocks to independent calculations. The separate stress suite checks guard changes, translated PC phases, flags, simultaneous local deliveries, unreachable events, arbitrary-precision deadlines and full periods. A separate C checker may independently certify the isolated, count-only subset.
