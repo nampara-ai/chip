@@ -1,0 +1,236 @@
+{
+  "clean": {
+    "answers": 3486,
+    "skipped": 0
+  },
+  "equivalent": {
+    "answers": 3486,
+    "skipped": 0
+  },
+  "list": [
+    {
+      "label": "clock-join",
+      "id": 0,
+      "kind": "measure",
+      "budget": 7,
+      "fields": [
+        "elapsed"
+      ],
+      "skipped": 0
+    },
+    {
+      "label": "flag-keep",
+      "id": 2,
+      "kind": "measure",
+      "budget": 1,
+      "fields": [
+        "states"
+      ],
+      "skipped": 0
+    },
+    {
+      "label": "pc-displacement",
+      "id": 2,
+      "kind": "measure",
+      "budget": 7,
+      "fields": [
+        "states"
+      ],
+      "skipped": 0
+    },
+    {
+      "label": "digit-join",
+      "id": 0,
+      "kind": "run",
+      "budget": 2506,
+      "fields": [
+        "states"
+      ],
+      "skipped": 0
+    },
+    {
+      "label": "cycle-ram",
+      "id": 0,
+      "kind": "run",
+      "budget": 2506,
+      "fields": [
+        "states"
+      ],
+      "skipped": 0
+    },
+    {
+      "label": "cycle-counts",
+      "id": 0,
+      "kind": "measure",
+      "budget": 497,
+      "fields": [
+        "counts"
+      ],
+      "skipped": 0
+    },
+    {
+      "label": "cycle-cost",
+      "id": 0,
+      "kind": "measure",
+      "budget": 497,
+      "fields": [
+        "elapsed"
+      ],
+      "skipped": 0
+    },
+    {
+      "label": "return-clipping",
+      "id": 0,
+      "kind": "measure",
+      "budget": 3,
+      "fields": [
+        "states",
+        "counts",
+        "elapsed"
+      ],
+      "skipped": 0
+    },
+    {
+      "label": "stopping-atom",
+      "id": 5,
+      "kind": "run",
+      "budget": 14,
+      "fields": [
+        "hits"
+      ],
+      "skipped": 0
+    },
+    {
+      "label": "stopping-ram",
+      "id": 0,
+      "kind": "run",
+      "budget": 3,
+      "fields": [
+        "states"
+      ],
+      "skipped": 0
+    },
+    {
+      "label": "terminal-counts",
+      "id": 0,
+      "kind": "run",
+      "budget": 3,
+      "fields": [
+        "counts"
+      ],
+      "skipped": 0
+    },
+    {
+      "label": "carry-restart",
+      "id": 0,
+      "kind": "measure",
+      "budget": 7,
+      "fields": [
+        "states"
+      ],
+      "skipped": 0
+    },
+    {
+      "label": "set-add",
+      "id": 7,
+      "kind": "measure",
+      "budget": 31,
+      "fields": [
+        "states",
+        "counts",
+        "elapsed"
+      ],
+      "skipped": 0
+    },
+    {
+      "label": "xor-write",
+      "id": 1,
+      "kind": "measure",
+      "budget": 3,
+      "fields": [
+        "states"
+      ],
+      "skipped": 0
+    },
+    {
+      "label": "add-write",
+      "id": 0,
+      "kind": "measure",
+      "budget": 7,
+      "fields": [
+        "states"
+      ],
+      "skipped": 0
+    },
+    {
+      "label": "prefix-count",
+      "id": 1,
+      "kind": "measure",
+      "budget": 1,
+      "fields": [
+        "counts"
+      ],
+      "skipped": 0
+    },
+    {
+      "label": "group-period",
+      "id": 1,
+      "kind": "measure",
+      "budget": 15,
+      "fields": [
+        "elapsed"
+      ],
+      "skipped": 0
+    },
+    {
+      "label": "group-count",
+      "id": 1,
+      "kind": "measure",
+      "budget": 15,
+      "fields": [
+        "counts"
+      ],
+      "skipped": 0
+    },
+    {
+      "label": "group-upper",
+      "id": 1,
+      "kind": "measure",
+      "budget": 1,
+      "fields": [
+        "states"
+      ],
+      "skipped": 0
+    },
+    {
+      "label": "group-unpack",
+      "id": 1,
+      "kind": "measure",
+      "budget": 1,
+      "fields": [
+        "states"
+      ],
+      "skipped": 0
+    },
+    {
+      "label": "group-tail",
+      "id": 1,
+      "kind": "run",
+      "budget": 3,
+      "fields": [
+        "states"
+      ],
+      "skipped": 0
+    },
+    {
+      "label": "public-offset",
+      "id": 10,
+      "kind": "run",
+      "budget": 10,
+      "fields": [
+        "hits"
+      ],
+      "skipped": 0
+    }
+  ]
+}

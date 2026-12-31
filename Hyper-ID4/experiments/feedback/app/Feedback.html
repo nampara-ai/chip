@@ -1,0 +1,2896 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Feedback lab · Hyper-ID4</title>
+<style>:root{color-scheme:dark;--lime:#c4f67c;--ink:#f6f6ed;--muted:#a7afa9;--line:#343e39;--panel:#171f1c;--mono:ui-monospace,"SF Mono",Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+body{margin:0;background:#101613;color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+.wrap{max-width:1190px;width:92%;margin:auto}
+header{border-bottom:1px solid var(--line)}
+.nav,.brand,.title,.head,.adjust,#presets{display:flex;align-items:center}
+.nav{height:68px;gap:18px}
+.brand{font-size:18px;letter-spacing:-.6px;font-weight:700;gap:10px}
+.label{border-left:1px solid var(--line);color:var(--muted);padding-left:18px}
+button,select,input{font:inherit;border-radius:7px;padding:8px 12px;background:#111814;color:var(--ink);border:1px solid #445048;min-width:0;cursor:pointer}
+button:hover,select:hover{border-color:var(--lime)}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+#reset{margin-left:auto;padding:6px 16px;background:transparent}
+.title,.head{justify-content:space-between;gap:12px}
+.title{margin-top:34px}
+.eyebrow,small,#metrics span{font:12px var(--mono);letter-spacing:1px;color:var(--muted);text-transform:uppercase}
+.eyebrow,.accent,#verified{color:var(--lime)}
+h1,h2,p{margin:0}
+h1{font-size:clamp(37px,4.3vw,60px);letter-spacing:-.055em;line-height:1.2;margin:7px 0}
+h2{font-size:20px;letter-spacing:-.6px}
+#verified{font:13px var(--mono)}
+.intro{max-width:740px;font-size:17px;color:#c1c9c3;margin-bottom:23px}
+.panel,.notes{border:1px solid var(--line);background:var(--panel);padding:22px 25px;border-radius:14px;margin:14px 0}
+form{display:grid;grid-template-columns:1fr 1fr 1.1fr 1.65fr 3.5fr auto;align-items:end;gap:12px}
+label{display:grid;gap:6px;font-size:13px;color:#c4cec6;min-width:0}
+label select,input,#go{height:42px;width:100%;font-size:15px}
+input{cursor:text;font-family:var(--mono)}
+#go{background:var(--lime);color:#141e14;font-weight:700;border:0;padding:0 22px}
+#presets{flex-wrap:wrap;gap:8px;margin-top:16px}
+#presets button{font-size:13px;padding:6px 12px;background:transparent}
+.adjust{margin-left:auto;gap:6px}
+#difference,#caption,.notes,footer{color:var(--muted);font-size:14px}
+.track,.loop{display:grid;grid-template-columns:116px 1fr;align-items:center}
+.track.active{margin-top:18px}
+.key{display:grid;gap:1px}
+.key span{color:var(--muted);font:12px var(--mono)}
+.cells{display:grid;grid-template-columns:repeat(var(--width),minmax(0,1fr));gap:5px}
+.cells button{padding:9px 0;display:grid;gap:5px;text-align:center;justify-items:center;border:1px solid #38493e;background:#1f2c24}
+.cells small{font-size:11px}
+.cells b{font:600 25px var(--mono)}
+.muted .cells button{background:#202625;color:#c5cac7;border-color:#39413e}
+.cells button.diff{background:var(--lime);color:#142415}
+.cells button.diff small{color:#34442b}
+.muted .cells button.diff{background:#523a29;color:#ffd5a7;border-color:#896448}
+.muted .cells button.diff small{color:#ffc098}
+.cells button[aria-pressed=true],.cells button:hover{outline:1px solid #afbdb0;outline-offset:1px}
+.loop{height:49px;align-items:flex-start}
+.rail{margin:4px 3% 0;height:21px;border:1.5px solid #96c369;border-top:none;border-radius:0 0 10px 10px;position:relative;text-align:center}
+.rail:before{content:"";display:block;position:absolute;left:-5px;top:1px;width:7px;height:7px;transform:rotate(45deg);border-left:2px solid var(--lime);border-top:2px solid var(--lime)}
+.rail span{font:12px var(--mono);color:var(--lime);background:var(--panel);position:relative;top:9px;padding:0 12px}
+#meaning{margin:17px 0;color:#d4ddd4;max-width:960px}
+#metrics{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:17px;border-top:1px solid var(--line);padding-top:19px}
+#metrics div{display:grid;align-content:start;gap:6px;min-width:0}
+#metrics b{font:clamp(14px,1.65vw,21px) var(--mono);overflow-wrap:anywhere}
+#metrics.wide{grid-template-columns:1fr 1fr}
+.readout select{font-size:14px}
+#caption{margin:5px 0 14px}
+.table{display:grid;grid-template-columns:1fr 1.3fr 1.3fr}
+.table>*{min-width:0;padding:8px 4px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.table b{font:14px/1.6 var(--mono);text-align:right}
+.table span{font-size:14px;color:var(--muted)}
+.table span:nth-child(2),.table span:nth-child(3){color:var(--ink);text-align:right}
+summary{cursor:pointer;font-weight:600;color:var(--ink)}
+.notes p{margin-top:12px}
+footer{margin:24px 0;font:12px var(--mono)}
+#error{padding:14px;color:#ffb780}
+@media(max-width:940px){
+form{grid-template-columns:repeat(6,1fr)}
+label:nth-child(-n+3),label:nth-child(4){grid-column:span 2}
+label:nth-child(5){grid-column:span 3}
+.track,.loop{grid-template-columns:1fr}
+.key{display:flex;justify-content:space-between;margin:0 0 7px}
+#metrics{grid-template-columns:1fr 1fr}
+#presets .adjust{margin-left:0}
+}
+@media(max-width:680px){
+.wrap{width:94%}
+.nav{gap:10px;height:56px}
+.label{padding-left:10px;font-size:13px}
+#reset{padding:5px 10px}
+.title{margin-top:20px;align-items:start;flex-direction:column;gap:0}
+.eyebrow{font-size:10px}
+#verified{margin-bottom:10px;font-size:12px}
+.intro{font-size:15px}
+.panel,.notes{padding:15px 12px}
+form{gap:9px}
+label:nth-child(4){grid-column:span 2}
+label:nth-child(5){grid-column:span 4}
+#go{grid-column:1/-1}
+label select,input{padding:7px 4px;font-size:16px}
+#presets{gap:6px}
+#presets button{font-size:12px;padding:7px 9px}
+h2{font-size:16px}
+#difference{font-size:12px}
+.cells{grid-template-columns:repeat(min(var(--width),8),minmax(0,1fr));gap:5px}
+.cells b{font-size:19px}
+.cells button{padding:5px 0}
+.loop{height:39px}
+.rail{height:15px}
+.rail span{top:3px;font-size:11px}
+#metrics span{font-size:10px}
+#metrics b{font-size:14px}
+.table span,.table b{font-size:12px}
+.readout select{font-size:12px;padding:6px}
+#meaning{font-size:14px}
+}
+@media(max-width:410px){
+label:nth-child(4){grid-column:1/-1}
+label:nth-child(5){grid-column:1/-1}
+.table{grid-template-columns:24% 38% 38%}
+}
+@media(max-width:540px){
+label:nth-child(4),label:nth-child(5){grid-column:1/-1}
+}
+@media(max-width:680px){
+.rail:before{display:none}
+.rail span:before{content:"← "}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap nav"><div class="brand"><svg width="31" height="31" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#c4f67c"/><path d="M9 16V10H24V22H9 M6 13L9 16L12 13" fill="none" stroke="#15201a" stroke-width="2.4"/><circle cx="9" cy="22" r="2.7" fill="#15201a"/></svg>Hyper-ID4</div><span class="label">Feedback lab</span><button id="reset">Reset</button></div></header>
+<main class="wrap">
+<div class="title"><div><div class="eyebrow">Experiment 01 &nbsp; / &nbsp; Causal intervention</div><h1>Close the loop</h1></div><span id="verified" role="status"></span></div>
+<p class="intro">Run the same program twice. In one copy, the last stage sends its result back to the first. In the other, the return wire carries zero.</p>
+<section class="panel">
+<form id="controls">
+<label>Stages<select id="width"><option>4</option><option>8</option><option selected>16</option></select></label>
+<label>Step<select id="step"></select></label>
+<label>Last digit<select id="seed"></select></label>
+<label>Unit<select id="unit"><option value="clocks">Guest clocks</option><option value="rounds">Rounds</option></select></label>
+<label>Target<input id="target" type="text" maxlength="171" autocomplete="off" inputmode="numeric"></label>
+<button id="go" type="submit">Evaluate</button>
+</form>
+<div id="presets"><button data-pick="first">First feedback</button><button data-pick="reenter">Next carry</button><button data-pick="large">2⁴⁸ clocks</button><button data-pick="period">One RAM period</button><button data-pick="wide">10¹⁰⁰ clocks</button><div class="adjust"><button id="prev" aria-label="Previous unit">−1</button><button id="next" aria-label="Next unit">+1</button></div></div>
+</section>
+<div id="error" role="alert" hidden></div>
+<div id="result">
+<section class="panel board">
+<div class="head"><h2>RAM by execution order</h2><span id="difference"></span></div>
+<div class="track active"><div class="key"><strong>Feedback on</strong><span>Renewal</span></div><div class="cells" id="live"></div></div>
+<div class="loop"><div></div><div class="rail"><span id="loopLabel"></span></div></div>
+<div class="track muted"><div class="key"><strong>Wire muted</strong><span>Cascade</span></div><div class="cells" id="silent"></div></div>
+<p id="meaning"></p>
+<div id="metrics">
+<div><span>Guest clocks</span><b id="time"></b></div>
+<div><span>Completed rounds</span><b id="rounds"></b></div>
+<div><span>Return wire firings</span><b id="fires"></b></div>
+<div><span>Nodes inspected</span><b id="nodes"></b></div>
+</div>
+</section>
+<section class="panel readout">
+<div class="head"><h2>Trace a stage</h2><select id="focus" aria-label="Selected stage"></select></div>
+<div id="caption"></div>
+<div class="table" id="details"></div>
+</section>
+</div>
+<details class="notes"><summary>How the cross-check works</summary>
+<p>Each stage adds the selected odd step modulo sixteen. Reaching zero activates its successor. The final store sends the updated digit back to stage one through XOR. Both copies count every wire firing, even a zero payload. The target includes the instruction that reaches it.</p>
+<p>All earlier stages start one step from zero. The two devices share an initial state and a ROM. Each evaluation starts from that state. Every active wire has a muted counterpart with the same watch. The compiler receives the image and interface. A separate test uses modular arithmetic for these particular rings and the dense CPU for the final instructions. It verifies every state bit, elapsed clocks, round position, wire counts and public mask. Any disagreement hides the result.</p>
+<p>The RAM period is measured at return boundaries. Registers and flags may have an initial transient. Node inspections measure operations on the compressed execution history. Host time also includes certification, arbitrary-precision arithmetic and the independent cross-check.</p>
+</details>
+<footer>Hyper-ID4 &nbsp; / &nbsp; Feedback &nbsp; · &nbsp; Offline digital simulation</footer>
+</main>
+<script>
+"use strict";
+const ID4 = (() => {
+  const maxMask=(1n<<64n)-1n;
+  const range=(v,lo,hi)=>{
+    if(!Number.isSafeInteger(v)||v<lo||v>hi)throw RangeError("integer outside range");
+    return v;
+  };
+  const mask=v=>{
+    if(typeof v!=="bigint"||v<0n||v>maxMask)throw RangeError("watch mask");
+    return v;
+  };
+  function list(v,min,max){
+    if(!Array.isArray(v)||v.length<min||v.length>max)throw TypeError("invalid array");
+    for(let i=0;i<v.length;i++)if(!(i in v))throw TypeError("missing array element");
+    return v;
+  }
+  function clone(s){
+    return {pc:s.pc,regs:s.regs,flags:s.flags,ram:s.ram.slice()};
+  }
+  function input(s){
+    range(s.pc,0,255);
+    range(s.regs,0,65535);
+    range(s.flags,0,15);
+    for(const digit of list(s.ram,16,16))range(digit,0,15);
+    return clone(s);
+  }
+  function field(w,k,cap){
+    const [m,v]=list(w[k]===undefined?[0,0]:w[k],2,2);
+    range(m,0,cap);
+    return [m,range(v,0,k==="flags"?255:cap)&m];
+  }
+  function lowerWatch(w,i){
+    const [om,ov]=field(w,"op",255),[pm,pv]=field(w,"pc",255);
+    const [rm,rv]=field(w,"regs",65535),[fm,fv]=field(w,"flags",15);
+    const ram=[];
+    for(const item of list(w.ram===undefined?[]:w.ram,0,256)){
+      const [d,m,v]=list(item,3,3);
+      ram.push(range(d,0,15),range(m,0,15),range(v,0,15)&m);
+    }
+    if(Object.keys(w).some(k=>!["op","pc","regs","flags","ram"].includes(k)))throw TypeError("unknown watch field");
+    return {om,ov,pm,pv,rm,rv,fm,fv,ram,bit:1n<<BigInt(i)};
+  }
+  function lowerDevice(d){
+    const bytes=list(d.rom,1,256),words=list(d.watches,0,64).map(lowerWatch);
+    for(const op of bytes)range(op,0,255);
+    let live=0n,edges=0;
+    const program=Array.from({length:256},(_,pc)=>{
+      const op=bytes[pc]||0,kind=op>>4,x=op&15,to=(x>>2)*4;
+      const branch=(pc+((x^8)-8))&255, fall=kind===15?branch:(pc+1)&255;
+      const cond=kind===13?1:kind===14?2:0;
+      const checks=[];
+      for(const w of words){
+        if((op&w.om)!==w.ov)continue;
+        if((fall&w.pm)!==w.pv&&(!cond||(branch&w.pm)!==w.pv))continue;
+        if(kind===9&&(x&w.rm&15)!==(w.rv&15))continue;
+        if(kind===12){
+          let ok=true;
+          for(let i=0;i<w.ram.length;i+=3)
+            if(w.ram[i]===x&&((w.ram[i+2]^w.rv)&w.ram[i+1]&w.rm))ok=false;
+          if(!ok)continue;
+        }
+        checks.push(w);
+        live|=w.bit;
+        edges++;
+      }
+      return {kind,x,to,from:(x&3)*4,branch,fall,cond,checks};
+    });
+    return {program,live,publish:mask(d.publish)&live,edges};
+  }
+  function step(s,program){
+    const p=program[s.pc], a=(s.regs>>>p.to)&15, b=(s.regs>>>p.from)&15;
+    let value=-1, to=p.to, f=s.flags;
+    s.pc=(f&p.cond)?p.branch:p.fall;
+    switch(p.kind){
+      case 1:case 2:{
+        const y=p.kind===2?b^15:b;
+        value=a+y+Number(p.kind===2);
+        f=(~(a^y)&(a^value)&8)|((value>>>3)&2);
+        break;
+      }
+      case 3:value=a&b;break;
+      case 4:value=a|b;break;
+      case 5:value=a^b;break;
+      case 6:value=a^15;break;
+      case 7:value=a<<1;f=(f&8)|((a>>2)&2);break;
+      case 8:value=a>>1;f=(f&8)|((a&1)<<1);break;
+      case 9:s.regs=(s.regs&65520)|p.x;break;
+      case 10:s.regs=(s.regs&~(15<<to))|(b<<to);break;
+      case 11:value=s.ram[p.x];to=0;break;
+      case 12:s.ram[p.x]=s.regs&15;break;
+    }
+    if(value>=0){
+      value&=15;
+      s.regs=(s.regs&~(15<<to))|(value<<to);
+      s.flags=(f&10)|((value&8)>>1)|Number(value===0);
+    }
+    let bits=0n;
+    scan:for(let j=0;j<p.checks.length;j++){
+      const w=p.checks[j];
+      if((s.pc&w.pm)!==w.pv||(s.regs&w.rm)!==w.rv||(s.flags&w.fm)!==w.fv)continue;
+      for(let k=0;k<w.ram.length;k+=3)if((s.ram[w.ram[k]]&w.ram[k+1])!==w.ram[k+2])continue scan;
+      bits|=w.bit;
+    }
+    return bits;
+  }
+  function identical(s,t){
+    if(s.pc!==t.pc||s.regs!==t.regs||s.flags!==t.flags)return false;
+    for(let k=0;k<16;k++)if(s.ram[k]!==t.ram[k])return false;
+    return true;
+  }
+  function compile(devices,wires,policy="auto"){
+    if(!["auto","sparse","dense"].includes(policy))throw RangeError("policy");
+    const units=list(devices,1,65536).map(lowerDevice), n=units.length;
+    const parent=Array.from({length:n},(_,i)=>i);
+    function root(i){
+      while(parent[i]!==i){parent[i]=parent[parent[i]];i=parent[i]}
+      return i;
+    }
+    const all=[];
+    list(wires,0,1048576).forEach((w,id)=>{
+      const a=range(w.source,0,n-1), b=range(w.target,0,n-1);
+      const field=["ram","reg","flags","pc"].indexOf(w.field);
+      const phase=["set","xor","add"].indexOf(w.mode);
+      if(field<0||phase<0||!mask(w.trigger))throw RangeError("wire");
+      const index=range(w.index,0,[15,3,0,1][field]);
+      const digit=range(w.digit,0,15),scale=range(w.scale,-128,127),bias=range(w.bias,-128,127);
+      const trigger=w.trigger&units[a].live;
+      if(!trigger)return;
+      const noop=phase!==0&&!(scale&15)&&!(bias&15);
+      if(!noop&&(trigger&~units[a].publish))parent[root(a)]=root(b);
+      all.push({a,b,id,trigger,index,field,phase,digit,scale,bias,noop});
+    });
+    all.sort((a,b)=>a.phase-b.phase||a.id-b.id);
+    const ids=parent.map((_,i)=>root(i)), parts=new Map();
+    for(let i=0;i<n;i++){
+      if(!parts.has(ids[i]))parts.set(ids[i],{members:[],edges:[],visible:false});
+      const g=parts.get(ids[i]);
+      g.members.push(i);
+      g.visible||=!!units[i].publish;
+    }
+    for(const w of all)if(w.noop||ids[w.a]===ids[w.b])parts.get(ids[w.a]).edges.push(w);
+    const groups=[...parts.values()].sort((a,b)=>Number(b.visible)-Number(a.visible));
+    const competing=groups.filter(g=>g.visible).length>1;
+    const flat={members:units.map((_,i)=>i),edges:all};
+    const m=wires.length, data=new Int8Array(m);
+    function deliver(edges,states,hits,counts){
+      for(let k=0;k<edges.length;k++){
+        const w=edges[k];
+        if(!(w.trigger&hits[w.a])){data[k]=-1;continue}
+        counts[w.id]++;
+        if(w.noop){data[k]=-1;continue}
+        const s=states[w.a];
+        const x=w.field===0?s.ram[w.index]:w.field===1?(s.regs>>>(4*w.index))&15:
+          w.field===2?s.flags:(s.pc>>>(4*w.index))&15;
+        data[k]=(x*w.scale+w.bias)&15;
+      }
+      for(let k=0;k<edges.length;k++){
+        if(data[k]===-1)continue;
+        const w=edges[k],ram=states[w.b].ram,v=data[k],old=ram[w.digit];
+        ram[w.digit]=w.phase===0?v:w.phase===1?v^old:(v+old)&15;
+      }
+    }
+    function local(g,states,hits,counts,cap,fold){
+      const a=g.members;
+      let mark=fold?a.map(i=>clone(states[i])):null;
+      let origin=0,span=1,streak=0,skip=0;
+      let before=fold?g.edges.map(w=>counts[w.id]):null;
+      for(let t=1;;++t){
+        let raw=false,expose=false;
+        for(let k=0;k<a.length;k++){
+          const i=a[k],p=units[i],h=step(states[i],p.program);
+          hits[i]=h;
+          if(h){raw=true;if(h&p.publish)expose=true}
+        }
+        if(t===cap||expose)return {elapsed:t,steps:(t-skip)*a.length,folded:skip*a.length,expose};
+        if(raw)deliver(g.edges,states,hits,counts);
+        if(!mark)continue;
+        let same=true;
+        for(let k=0;k<a.length;k++)if(!identical(states[a[k]],mark[k])){same=false;break}
+        if(same){
+          const period=t-origin, reps=Math.floor((cap-t-1)/period);
+          skip=reps*period;
+          t+=skip;
+          for(let k=0;k<g.edges.length;k++){
+            const id=g.edges[k].id;
+            counts[id]+=(counts[id]-before[k])*reps;
+          }
+          mark=null;
+        }else if(++streak===span){
+          origin=t;span*=2;streak=0;
+          for(let k=0;k<a.length;k++)mark[k]=clone(states[a[k]]);
+          for(let k=0;k<g.edges.length;k++)before[k]=counts[g.edges[k].id];
+        }
+      }
+    }
+    let recent="",spacing=Infinity;
+    const cost={dense:0,sparse:0}, attempts={dense:0,sparse:0};
+    function choose(limit){
+      if(policy!=="auto")return policy;
+      const horizon=Math.min(spacing,limit);
+      if(horizon<128)return "dense";
+      if(horizon>=4096)return "sparse";
+      if(!attempts.sparse)return "sparse";
+      if(!attempts.dense)return "dense";
+      if((attempts.dense+attempts.sparse)%32===0)return recent==="dense"?"sparse":"dense";
+      const bias=recent==="sparse"?1.2:0.84;
+      return cost.sparse<bias*cost.dense?"sparse":"dense";
+    }
+    function run(inputStates,limit){
+      range(limit,0,Math.min(2**48,Math.floor(Number.MAX_SAFE_INTEGER/(2*n))));
+      const states=list(inputStates,n,n).map(input);
+      const hits=Array(n).fill(0n),counts=Array(m).fill(0);
+      const work={mode:choose(limit),steps:0,folded:0,replays:0,switches:0,groups:groups.length};
+      let elapsed=0,exposed=false;
+      while(elapsed<limit&&!exposed){
+        const left=limit-elapsed;
+        const mode=policy==="auto"&&elapsed>=4096&&left>=4096?"sparse":choose(left);
+        const start=performance.now();
+        if(recent&&recent!==mode)work.switches++;
+        recent=mode;work.mode=mode;
+        let dt=mode==="dense"&&policy==="auto"?Math.min(left,4096):left;
+        if(mode==="sparse"&&competing)dt=Math.min(dt,Math.max(1024,elapsed*2));
+        if(mode==="dense"){
+          const q=local(flat,states,hits,counts,dt,false);
+          work.steps+=q.steps;
+          dt=q.elapsed;
+          exposed=q.expose;
+        }else{
+          const entry=states.map(clone),base=counts.slice(),runs=[];
+          for(const g of groups){
+            const q=local(g,states,hits,counts,dt,true);
+            work.steps+=q.steps;
+            dt=q.elapsed;
+            runs.push(q);
+          }
+          let hot=-1;
+          for(let i=0;i<groups.length;i++){
+            const g=groups[i];
+            let q=runs[i];
+            if(q.elapsed>dt){
+              work.replays++;
+              for(const k of g.members)states[k]=entry[k];
+              for(const w of g.edges)counts[w.id]=base[w.id];
+              q=local(g,states,hits,counts,dt,true);
+              if(q.elapsed!==dt)throw Error("invalid replay");
+              work.steps+=q.steps;
+            }
+            if(q.expose&&hot<0)hot=i;
+            work.folded+=q.folded;
+          }
+          exposed=hot>=0;
+          if(hot>0)[groups[0],groups[hot]]=[groups[hot],groups[0]];
+        }
+        deliver(all,states,hits,counts);
+        elapsed+=dt;
+        const sample=Math.max(0.0001,performance.now()-start)/dt;
+        cost[mode]=cost[mode]?0.75*cost[mode]+0.25*sample:sample;
+        attempts[mode]++;
+      }
+      for(let i=0;i<n;i++)hits[i]&=units[i].publish;
+      if(exposed)spacing=Number.isFinite(spacing)?(spacing+3*elapsed)/4:elapsed;
+      else if(limit&&Number.isFinite(spacing))spacing=Math.max(spacing,elapsed);
+      return {states,hits,elapsed,counts,work};
+    }
+    const info=()=>({groups:groups.length,liveWires:all.length,candidates:units.reduce((a,d)=>a+d.edges,0),
+      live:units.map(d=>d.live),spacing,cost:{...cost},attempts:{...attempts}});
+    return {run,info};
+  }
+  return {compile};
+})();
+if(typeof module!=="undefined")module.exports=ID4;
+
+</script>
+<script>
+"use strict";
+const Projection=(()=>{
+  const legacy=typeof module==="undefined"?ID4:require("../../dispatch/web/compiler.js");
+  const width=21,base=65536;
+  const cap=Object.freeze({devices:64,wires:512,clocks:256,paths:32,nodes:12000,visits:32768,words:200000});
+  class Reject extends Error{}
+  function requireFit(ok,reason){if(!ok)throw new Reject(reason)}
+  const lo=x=>x&15;
+  function read(s,j){
+    return j<4?(s.regs>>>(j*4))&15:j===4?s.flags:s.ram[j-5];
+  }
+  function gcd(a,b){while(b){const c=a%b;a=b;b=c}return a}
+  function image(d,absolute){
+    const bytes=Array.from({length:256},(_,i)=>d.rom[i]||0);
+    let period=256;
+    if(!absolute&&!d.watches.some(w=>w.pc&&w.pc[0])){
+      for(let p=1;p<256;p*=2){
+        if(bytes.every((v,i)=>bytes[i%p]===v)){period=p;break}
+      }
+    }
+    return {bytes,period,watches:d.watches,publish:d.publish,out:[]};
+  }
+  function describe(devices,wires){
+    requireFit(devices.length<=cap.devices&&wires.length<=cap.wires,"network size");
+    const ops=["set","xor","add"];
+    const links=wires.map((w,k)=>({...w,k,order:ops.indexOf(w.mode)}));
+    const absolute=new Set(links.filter(w=>w.field==="pc").map(w=>w.source));
+    const units=devices.map((d,i)=>image(d,absolute.has(i)));
+    for(const w of links)units[w.source].out.push(w);
+    links.sort((a,b)=>a.order-b.order||a.k-b.k);
+    for(const u of units){
+      const relevant=u.out.reduce((m,w)=>m|w.trigger,u.publish);
+      u.tests=u.bytes.map(op=>u.watches.flatMap((w,j)=>{
+        const bit=1n<<BigInt(j);
+        if(!(bit&relevant)||(w.op&&((op^w.op[1])&w.op[0])))return [];
+        const fields=[];
+        if(w.regs)for(let r=0;r<4;r++){
+          const m=lo(w.regs[0]>>>(4*r));
+          if(m)fields.push([r,m,lo(w.regs[1]>>>(4*r))&m]);
+        }
+        if(w.flags)fields.push([4,w.flags[0],w.flags[1]&w.flags[0]]);
+        for(const [k,m,v] of w.ram||[])fields.push([5+k,m,v&m]);
+        return [{fields,pc:w.pc,visible:!!(u.publish&bit),links:u.out.filter(a=>a.trigger&bit)}];
+      }));
+    }
+    return {units,links};
+  }
+  function schedule(u,start){
+    const written=new Uint8Array(width);
+    let pcs=[start],visits=0;
+    for(let t=1;t<=cap.clocks;t++){
+      const next=new Set();
+      for(const pc of pcs){
+        const op=u.bytes[pc],k=op>>4,x=lo(op);
+        if(k>0&&k<9||k===10)written[x>>2]=1;
+        if(k===9||k===11)written[0]=1;
+        if(k>0&&k<9||k===11)written[4]=1;
+        if(k===12)written[5+x]=1;
+        if(k>=13)next.add((pc+((x^8)-8))&255);
+        if(k!==15)next.add((pc+1)&255);
+      }
+      visits+=pcs.length;
+      requireFit(next.size<=cap.paths,"path capacity");
+      pcs=Array.from(next);
+      if(pcs.length===1&&(pcs[0]-start)%u.period===0)
+        return {written,visits,t,stride:(pcs[0]-start)&255};
+    }
+    throw new Reject("no synchronous return");
+  }
+  function graph(){
+    const nodes=[],known=new Map(),masks=new Map();
+    let operations=0;
+    function node(op,args,key){
+      if(known.has(key))return known.get(key);
+      requireFit(nodes.length<cap.nodes,"expression capacity");
+      const id=base+nodes.length;
+      nodes.push({op,args});
+      known.set(key,id);
+      return id;
+    }
+    const input=i=>node("input",[],i);
+    function binary(op,a,b){
+      requireFit(++operations<=1000000,"expression work");
+      if(a<base&&b<base){
+        switch(op){
+          case "+":return a+b;
+          case "&":return a&b;
+          case "|":return a|b;
+          case "^":return a^b;
+          case "*":return a*b;
+          case ">>":return a>>b;
+          case "<<":return a<<b;
+          case "==":return Number(a===b);
+        }
+      }
+      if(op!==">>"&&op!=="<<"&&a<b)[a,b]=[b,a];
+      if(a===b){
+        if(op==="&"||op==="|")return a;
+        if(op==="^")return 0;
+        if(op==="==")return 1;
+      }
+      if(!b){
+        if(op==="&"||op==="*")return 0;
+        if(op!=="==")return a;
+      }
+      if(b===1&&op==="*")return a;
+      if(op==="&"&&a>=base){
+        const u=nodes[a-base];
+        if(u.op==="input"&&b===15)return a;
+        if(u.op==="&"&&b<base&&u.args[1]<base)return binary("&",u.args[0],b&u.args[1]);
+        if(u.op==="|"&&b<16){
+          const slot=a*16+b;
+          if(!masks.has(slot))masks.set(slot,binary("|",binary("&",u.args[0],b),binary("&",u.args[1],b)));
+          return masks.get(slot);
+        }
+      }
+      return node(op,[a,b],op+" "+a+" "+b);
+    }
+    function mux(a,b,c){
+      if(a<base)return a?b:c;
+      if(b===c)return b;
+      if(b===1&&c===0)return a;
+      return node("?",[a,b,c],"? "+a+" "+b+" "+c);
+    }
+    const and=(a,b)=>binary("&",a,b),or=(a,b)=>binary("|",a,b),xor=(a,b)=>binary("^",a,b);
+    const sum=(a,b)=>binary("+",a,b),eq=(a,b)=>binary("==",a,b);
+    const shr=(a,b)=>binary(">>",a,b),shl=(a,b)=>binary("<<",a,b);
+    const mul=(a,b)=>binary("*",a,b);
+    function step(old,op){
+      const x=old.slice(),k=op>>4,arg=lo(op),d=arg>>2,a=x[d],b=x[arg&3];
+      let f=x[4],r;
+      switch(k){
+        case 1:case 2:{
+          const y=k===1?b:xor(b,15);
+          r=sum(sum(a,y),k===2?1:0);
+          const ov=and(and(xor(xor(a,y),15),xor(a,r)),8);
+          f=or(ov,and(shr(r,3),2));break;
+        }
+        case 3:r=and(a,b);break;
+        case 4:r=or(a,b);break;
+        case 5:r=xor(a,b);break;
+        case 6:r=xor(a,15);break;
+        case 7:r=shl(a,1);f=or(and(f,8),and(shr(a,2),2));break;
+        case 8:r=shr(a,1);f=or(and(f,8),shl(and(a,1),1));break;
+        case 9:x[0]=arg;break;
+        case 10:x[d]=b;break;
+        case 11:r=x[5+arg];break;
+        case 12:x[5+arg]=x[0];break;
+      }
+      if(r!==undefined){
+        const v=and(r,15);
+        x[k===11?0:d]=v;
+        x[4]=or(or(and(f,10),shr(and(v,8),1)),eq(v,0));
+      }
+      return x;
+    }
+    return {nodes,input,step,mux,and,or,xor,sum,eq,mul};
+  }
+  function trace(layout,states){
+    const {units,links}=layout,n=units.length,m=links.length;
+    const starts=states.map((s,i)=>s.pc%units[i].period);
+    const plans=units.map((u,i)=>schedule(u,starts[i]));
+    const clocks=plans.reduce((a,p)=>a/gcd(a,p.t)*p.t,1);
+    requireFit(clocks<=cap.clocks,"combined period");
+    requireFit(plans.reduce((a,p)=>a+p.visits*(clocks/p.t),0)<=cap.visits,"schedule capacity");
+    const pcStrides=plans.map(p=>(p.stride*(clocks/p.t))&255);
+    for(const w of links)plans[w.target].written[5+w.digit]=1;
+    const g=graph(),{and,or,xor,eq,mux,sum,mul}=g;
+    const inputs=[],guards=[];
+    let frontier=states.map((s,i)=>{
+      const x=Array.from({length:width},(_,j)=>{
+        const id=i*width+j;
+        if(plans[i].written[j])return inputs[id]=g.input(id);
+        const value=read(s,j);
+        guards.push([i,j,value]);
+        return inputs[id]=value;
+      });
+      return new Map([[starts[i],{x,gate:1}]]);
+    });
+    const counts=Array(m).fill(0);
+    let seen=0;
+    function join(map,pc,gate,x){
+      if(!gate)return;
+      const other=map.get(pc);
+      if(!other){map.set(pc,{gate,x:x.slice()});return}
+      for(let j=0;j<width;j++)other.x[j]=mux(gate,x[j],other.x[j]);
+      other.gate=or(gate,other.gate);
+    }
+    for(let t=0;t<clocks;t++){
+      const fire=Array(m).fill(0),values=Array(m).fill(0);
+      frontier=frontier.map((pcs,i)=>{
+        const u=units[i],out=new Map();
+        for(const [pc,st] of pcs){
+          const op=u.bytes[pc],k=op>>4,x=g.step(st.x,op);
+          const jump=(pc+((lo(op)^8)-8))&255;
+          function edge(to,gate){
+            if(!gate)return;
+            for(const w of u.tests[pc]){
+              if(w.pc&&((to^w.pc[1])&w.pc[0]))continue;
+              let hit=gate;
+              for(const [j,mask,v] of w.fields)hit=and(hit,eq(and(x[j],mask),v));
+              if(!hit)continue;
+              if(w.visible)seen=or(seen,hit);
+              for(const a of w.links){
+                const raw=a.field==="ram"?x[5+a.index]:a.field==="reg"?x[a.index]:
+                  a.field==="flags"?x[4]:lo(to>>>(4*a.index));
+                const v=and(sum(mul(raw,lo(a.scale)),lo(a.bias)),15);
+                values[a.k]=fire[a.k]?mux(hit,v,values[a.k]):v;
+                fire[a.k]=or(fire[a.k],hit);
+              }
+            }
+            join(out,to,gate,x);
+          }
+          if(k===13||k===14){
+            const mask=k===13?1:2,c=eq(and(x[4],mask),mask);
+            edge(jump,and(st.gate,c));
+            edge((pc+1)&255,and(st.gate,xor(c,1)));
+          }else edge(k===15?jump:(pc+1)&255,st.gate);
+        }
+        return out;
+      });
+      for(const a of links){
+        const h=fire[a.k];
+        if(!h)continue;
+        counts[a.k]=sum(counts[a.k],h);
+        const j=5+a.digit,v=values[a.k];
+        if(a.order&&v===0)continue;
+        for(const {x} of frontier[a.target].values()){
+          const y=x[j];
+          const z=a.order===0?v:a.order===1?xor(y,v):and(sum(y,v),15);
+          x[j]=mux(h,z,y);
+        }
+      }
+    }
+    const outputs=[];
+    for(const [i,pcs] of frontier.entries()){
+      const end=(starts[i]+pcStrides[i])&255;
+      requireFit(pcs.size===1&&pcs.has(end),"unresolved join");
+      outputs.push(...pcs.get(end).x);
+    }
+    return {states:n,starts,periods:units.map(u=>u.period),guards,inputs,outputs,counts,
+      seen,clocks,pcStrides,nodes:g.nodes,links};
+  }
+  function deps(ir,roots){
+    const refs=new Set(),todo=roots.slice();
+    while(todo.length){
+      const v=todo.pop();
+      if(v<base||refs.has(v))continue;
+      refs.add(v);
+      for(const a of ir.nodes[v-base].args)todo.push(a);
+    }
+    return refs;
+  }
+  function reduce(ir){
+    const {inputs,outputs,counts,links,seen}=ir;
+    const source=new Map();
+    const writes=[];
+    for(let i=0;i<inputs.length;i++)if(outputs[i]!==inputs[i]){
+      writes.push(i);source.set(inputs[i],i);
+    }
+    const reads=roots=>{
+      const a=new Set();
+      for(const v of deps(ir,roots))if(source.has(v))a.add(source.get(v));
+      return a;
+    };
+    const uses=writes.map(i=>reads([outputs[i]]));
+    const observe=reads(counts.concat(seen));
+    let live=new Set(writes),history=0;
+    while(live.size){
+      const need=new Set(observe);
+      writes.forEach((i,k)=>{if(live.has(i))for(const j of uses[k])need.add(j)});
+      if(live.size===need.size)break;
+      live=need;
+      history++;
+    }
+    const owners=Array.from({length:ir.states},(_,i)=>i);
+    for(const w of links)if(counts[w.k]&&(w.mode==="set"||lo(w.scale)||lo(w.bias))){
+      const a=owners[w.source],b=owners[w.target];
+      if(a!==b)for(let i=0;i<ir.states;i++)if(owners[i]===b)owners[i]=a;
+    }
+    const ids=Array.from(new Set(owners));
+    const parts=ids.map(j=>owners.flatMap((k,i)=>k===j?[i]:[]));
+    const whole=[owners.map((_,i)=>i)];
+    return Object.assign(ir,{history,live,writes,parts,whole,liveBits:4*live.size,
+      constantBits:4*(inputs.length-writes.length)});
+  }
+  function accepts(ir,states){
+    for(let i=0;i<states.length;i++)if(states[i].pc%ir.periods[i]!==ir.starts[i])return false;
+    for(let k=0;k<ir.guards.length;k++){
+      const [i,j,v]=ir.guards[k];
+      if(read(states[i],j)!==v)return false;
+    }
+    return true;
+  }
+  function operand(i,c){
+    const s="s["+Math.floor(i/width)+"]",j=i%width;
+    if(j<4)return "(("+s+".regs>>"+4*j+")&15)";
+    if(j===4)return s+".flags";
+    return c?"id4_get_ram("+s+","+(j-5)+")":s+".ram["+(j-5)+"]";
+  }
+  function emit(ir,members,c){
+    const {nodes,inputs,outputs,live,seen,history,counts,links}=ir;
+    const same=new Set(members),writes=ir.writes.filter(i=>same.has(Math.floor(i/width)));
+    const key=writes.filter(i=>live.has(i));
+    const wires=links.filter(w=>same.has(w.source)&&counts[w.k]).map(w=>w.k);
+    const ids=new Map();
+    for(let i=0;i<inputs.length;i++)if(inputs[i]>=base)ids.set(inputs[i],i);
+    const refs=deps(ir,[...writes.map(i=>outputs[i]),...wires.map(k=>counts[k]),seen]);
+    const code=[],line=s=>code.push(s),word=c?"uint32_t ":"let ",num=c?"uint64_t ":"let ";
+    const ref=v=>v<base?String(v):ids.has(v)?"x"+ids.get(v):"v"+(v-base);
+    const tmp=c?"const uint32_t ":"const ";
+    const local=new Set(writes);
+    for(const v of refs)if(ids.has(v)){
+      const i=ids.get(v);
+      requireFit(same.has(Math.floor(i/width)),"cross-group input");
+      local.add(i);
+    }
+    for(const i of local)line(word+"x"+i+"="+operand(i,c)+";");
+    for(const i of key)line(word+"m"+i+"=x"+i+";");
+    for(const k of wires)line(num+"w"+k+"=0,b"+k+"=0;");
+    line(num+"t=0,origin=0,span=1,jump=0;");
+    if(c)line("(void)s;(void)z;");
+    function body(fields,visible){
+      const needed=deps(ir,[...fields.map(i=>outputs[i]),...wires.map(k=>counts[k]),visible]);
+      for(const v of Array.from(needed).sort((a,b)=>a-b)){
+        const {op,args}=nodes[v-base];
+        if(op==="input")continue;
+        const [a,b,d]=args.map(ref);
+        const value=op==="?"?a+"?"+b+":"+d:op==="=="?"("+a+"=="+b+"?1:0)":a+op+b;
+        line(tmp+ref(v)+"="+value+";");
+      }
+      if(visible)line("if("+ref(visible)+")break;");
+      for(const i of fields)if(ids.has(outputs[i]))line(tmp+"y"+i+"="+ref(outputs[i])+";");
+      for(const k of wires)line("w"+k+"+="+ref(counts[k])+";");
+      for(const i of fields)line("x"+i+"="+(ids.has(outputs[i])?"y"+i:ref(outputs[i]))+";");
+      line("++t;");
+    }
+    const stop=history?"n-"+history:"n";
+    line(num+"end="+(history?"n>"+history+"?"+stop+":0":"n")+";");
+    line("while(t<end){");
+    body(seen?writes:key,seen);
+    line("if(!jump){");
+    line("if("+(key.map(i=>"m"+i+"==x"+i).join("&&")||"1")+"){");
+    line(num+"p=t-origin,reps="+(c?"(end-t)/p":"Math.floor((end-t)/p)")+";");
+    for(const k of wires)line("w"+k+"+=(w"+k+"-b"+k+")*reps;");
+    line("jump=reps*p;t+=jump;");
+    line("}else if(t-origin==span){");
+    for(const i of key)line("m"+i+"=x"+i+";");
+    for(const k of wires)line("b"+k+"=w"+k+";");
+    line("origin=t;span*=2;");
+    line("}}}");
+    if(history){
+      line("if(t==end)while(t<n){");
+      body(writes,seen);
+      line("}");
+    }
+    for(const i of members){
+      const s="s["+i+"]",stride=ir.pcStrides[i];
+      if(stride)line(s+".pc=("+s+".pc+(t&255)*"+stride+")&255;");
+      const regs=writes.filter(k=>Math.floor(k/width)===i&&k%width<4);
+      if(regs.length){
+        const mask=regs.reduce((m,k)=>m^(15<<(4*(k%width))),65535);
+        line(s+".regs=("+s+".regs&"+mask+")|"+regs.map(k=>"(x"+k+"<<"+4*(k%width)+")").join("|")+";");
+      }
+    }
+    for(const i of writes)if(i%width>=4){
+      const j=i%width,s="s["+Math.floor(i/width)+"]";
+      if(j===4)line(s+".flags=x"+i+";");
+      else if(c)line(s+".ram=id4_set_ram("+s+".ram,"+(j-5)+",x"+i+");");
+      else line(operand(i,c)+"=x"+i+";");
+    }
+    for(const k of wires)line("z["+k+"]=w"+k+";");
+    const factor=members.length*ir.clocks;
+    line((c?"a->":"a.")+"folded+=jump*"+factor+";");
+    line((c?"a->":"a.")+"compiled+=(t-jump)*"+factor+";");
+    line("return t;");
+    return code.join("\n");
+  }
+  function lower(ir,which){
+    const parts=which==="parts"?ir.parts:ir.whole;
+    const source=parts.map(g=>emit(ir,g,false));
+    const length=source.reduce((s,x)=>s+x.length,0);
+    requireFit(length<=cap.words,"source size");
+    const kernels=source.map(s=>new Function("s","z","n","a",'"use strict";\n'+s));
+    return {kernels,length,which};
+  }
+  function duplicate(s){
+    return {pc:s.pc,regs:s.regs,flags:s.flags,ram:s.ram.slice()};
+  }
+  function valid(states,n){
+    if(!Array.isArray(states)||states.length!==n)return false;
+    for(const s of states){
+      if(!s||!Number.isInteger(s.pc)||s.pc<0||s.pc>255||
+         !Number.isInteger(s.regs)||s.regs<0||s.regs>65535||
+         !Number.isInteger(s.flags)||s.flags<0||s.flags>15||
+         !Array.isArray(s.ram)||s.ram.length!==16)return false;
+      for(const v of s.ram)if(!Number.isInteger(v)||v<0||v>15)return false;
+    }
+    return true;
+  }
+  function compile(devices,wires,policy="auto",options={}){
+    const uses=options.uses===undefined?0:options.uses;
+    if(!Number.isSafeInteger(uses)||uses<0)throw RangeError("uses");
+    if(!["auto","project","whole","parts","legacy","dense","sparse"].includes(policy))throw RangeError("policy");
+    const prior=["legacy","dense","sparse"].includes(policy),automatic=policy==="auto";
+    const fallback=legacy.compile(devices,wires,prior&&policy!=="legacy"?policy:
+      automatic||prior?"auto":"sparse");
+    const n=devices.length,m=wires.length;
+    const source=prior?null:structuredClone([devices,wires]);
+    const pool=[],failed=[];
+    const investment=8192*n+512*m;
+    let paid=0,forecast=0,preference="";
+    let layout,last=null,reason="",prices={},gap=Infinity,calls=0,builds=0,reuses=0;
+    function lookup(states){
+      if(!layout)layout=describe(...source);
+      const hit=pool.find(p=>accepts(p.ir,states));
+      if(hit){reuses++;return hit}
+      for(const f of failed)if(states.every((s,i)=>s.pc%layout.units[i].period===f.pc[i]))throw new Reject(f.reason);
+      try{
+        const ir=reduce(trace(layout,states));
+        const p={ir,variants:{},observed:{},runs:0};
+        if(pool.length===4)pool.shift();
+        pool.push(p);
+        return p;
+      }catch(e){
+        if(e instanceof Reject&&["no synchronous return","combined period","path capacity","schedule capacity"].includes(e.message)){
+          if(failed.length===16)failed.shift();
+          failed.push({pc:states.map((s,i)=>s.pc%layout.units[i].period),reason:e.message});
+        }
+        throw e;
+      }
+    }
+    function choose(plan,total){
+      const {ir,observed,runs}=plan;
+      if(ir.seen||ir.parts.length===1||policy==="whole")return "whole";
+      if(!automatic||total>65536)return "parts";
+      if(!observed.parts)return "parts";
+      if(runs<4)return "parts";
+      if(!observed.whole)return "whole";
+      const cheaper=observed.parts<=observed.whole?"parts":"whole";
+      return runs%32?cheaper:cheaper==="parts"?"whole":"parts";
+    }
+    function finish(q){
+      if(q.hits.some(Boolean))gap=Number.isFinite(gap)?(gap+3*q.elapsed)/4:q.elapsed;
+      else if(q.elapsed)gap=Math.max(gap,q.elapsed);
+      return q;
+    }
+    function basic(states,limit,why){
+      reason=why;
+      const q=fallback.run(states,limit);
+      const charge=q.work.steps+32*q.work.replays;
+      paid=Math.min(investment,paid+charge);
+      forecast=forecast?(forecast+3*charge)/4:charge;
+      q.work.compiled=0;
+      return finish(q);
+    }
+    function run(initial,limit){
+      calls++;
+      if(prior||!Number.isSafeInteger(limit)||limit<1||
+        limit>Math.min(2**48,Math.floor(Number.MAX_SAFE_INTEGER/(2*n)))||!valid(initial,n))
+        return basic(initial,limit,"direct request");
+      if(automatic){
+        const remaining=uses?Math.max(1,uses-calls+1):1;
+        const long=limit>=2**20;
+        if(limit<(pool.length?64:512)||gap<96&&calls%32&&limit<2**32)
+          return basic(initial,limit,"short expected interval");
+        if(!pool.length&&!(long&&(uses!==1||limit>=2**24))&&
+           paid+forecast*remaining<investment&&limit<2**24)
+          return basic(initial,limit,"charge prior work");
+      }
+      let plan,variant;
+      try{
+        plan=lookup(initial);
+        last=plan;
+        const total=Math.floor(limit/plan.ir.clocks);
+        if(!total)return basic(initial,limit,"partial interval");
+        const which=choose(plan,total);
+        if(!plan.variants[which]){
+          plan.variants[which]=lower(plan.ir,which);
+          builds++;
+        }
+        variant=plan.variants[which];
+      }catch(e){
+        if(!(e instanceof Reject)&&!(e instanceof EvalError)&&!(e instanceof RangeError))throw e;
+        last=null;
+        return basic(initial,limit,e.message);
+      }
+      const {ir}=plan,{which,kernels}=variant;
+      const states=initial.map(duplicate),counts=Array(m).fill(0);
+      const work={compiled:0,folded:0,steps:0,replays:0,groups:kernels.length,
+        switches:0,mode:"project",variant:which,probes:0};
+      const total=Math.floor(limit/ir.clocks);
+      let done=total;
+      if(preference&&preference!==which)work.switches++;
+      preference=which;
+      const begin=performance.now();
+      for(const kernel of kernels){
+        const r=kernel(states,counts,total,work);
+        if(r!==total){
+          if(kernels.length!==1)throw Error("invalid trial");
+          done=r;
+          work.probes++;
+        }
+      }
+      plan.runs++;
+      const sample=Math.max(0.0001,performance.now()-begin)/Math.max(1,done);
+      const p=plan.observed;
+      p[which]=p[which]?p[which]*0.75+sample*0.25:sample;
+      prices={...p};
+      const elapsed=done*ir.clocks;
+      reason="";
+      if(elapsed===limit)return finish({states,hits:Array(n).fill(0n),elapsed,counts,work});
+      const tail=fallback.run(states,Math.min(ir.clocks,limit-elapsed));
+      if(done!==total&&!tail.hits.some(Boolean))throw Error("inconsistent first event");
+      for(let i=0;i<m;i++)counts[i]+=tail.counts[i];
+      work.steps=tail.work.steps;
+      work.folded+=tail.work.folded;
+      work.replays=tail.work.replays;
+      work.switches+=tail.work.switches+1;
+      return finish({states:tail.states,hits:tail.hits,elapsed:elapsed+tail.elapsed,counts,work});
+    }
+    function info(){
+      const ir=last&&last.ir;
+      const projection=ir?{clocks:ir.clocks,pcStrides:ir.pcStrides.slice(),groups:ir.parts.length,
+        liveBits:ir.liveBits,constantBits:ir.constantBits,history:ir.history,
+        scratchBits:4*(ir.writes.length-ir.live.size),key:Array.from(ir.live).sort((a,b)=>a-b),
+        nodes:ir.nodes.length,signals:!!ir.seen,bytes:Object.values(last.variants).reduce((s,v)=>s+v.length,0)}:null;
+      return {...fallback.info(),projection,reason,builds,reuses,prices:{...prices},calls,gap,paid,forecast,uses,investment};
+    }
+    return {run,info};
+  }
+  function emitC(devices,wires,states,whole=false){
+    legacy.compile(devices,wires);
+    if(!valid(states,devices.length))throw RangeError("states");
+    const ir=reduce(trace(describe(devices,wires),states));
+    const parts=ir.seen||whole?ir.whole:ir.parts;
+    const code=['#include "projection.h"'];
+    const guards=ir.guards.map(([i,j,v])=>operand(i*width+j,true)+"!="+v);
+    ir.starts.forEach((v,i)=>{if(ir.periods[i]>1)guards.push("s["+i+"].pc%"+ir.periods[i]+"!="+v)});
+    const signature="(Id4State *s,uint64_t *z,uint64_t n,Id4Projection *a)";
+    let length=0;
+    for(const [i,members] of parts.entries()){
+      const body=emit(ir,members,true);
+      length+=body.length;
+      requireFit(length<=cap.words,"source size");
+      code.push("static uint64_t block"+i+signature+"{",body,"}");
+    }
+    code.push("static bool id4_prefix(Id4State *s,size_t devices,uint64_t *z,size_t wires,uint64_t budget,Id4Projection *a){");
+    const bound=Math.min(2**48,Math.floor(Number.MAX_SAFE_INTEGER/(2*ir.states)));
+    code.push("if(!a||!s||(wires&&!z)||devices!="+ir.states+"||wires!="+wires.length+"||budget>UINT64_C("+bound+"))return false;");
+    code.push("for(size_t i=0;i<devices;++i)if(s[i].flags>15)return false;");
+    for(const check of guards)code.push("if("+check+")return false;");
+    code.push("*a=(Id4Projection){.clocks="+ir.clocks+",.key_bits="+ir.liveBits+",.history="+ir.history+"};");
+    code.push("for(size_t i=0;i<wires;++i)z[i]=0;");
+    code.push("const uint64_t n=budget/"+ir.clocks+";");
+    code.push("uint64_t t=block0(s,z,n,a);");
+    for(let i=1;i<parts.length;i++)code.push("block"+i+"(s,z,n,a);");
+    code.push("a->elapsed=t*"+ir.clocks+";","return true;","}");
+    return code.join("\n")+"\n";
+  }
+  return {compile,emitC};
+})();
+if(typeof module!=="undefined")module.exports=Projection;
+
+</script>
+<script>
+const WeightedPrices={"max":131072,"dispatch":[[10.388779683,0.014716882,0.00521041,1.460354222,-0.59032927,0.832516212,-0.696227095,-0.79544313,0.584344816,-0.715768204,0.061450548,0.707721243,-0.048093114,-0.008298469,0.064016162,-0.238201518,0.031972828,0.116592669,0.388139234,-0.061450548],[8.378359344,0.453111843,-0.016790054,0.806302468,0.119596129,0.255442976,-2.05885301,-0.643708631,0.926545459,-0.797810642,1.396702272,1.049894743,-0.006772344,-0.053101506,-0.073885441,-0.397461621,0.070326337,0.285176685,1.563624856,-1.396702272]],"projection":[[11.016625782,-0.032488842,0.006333397,1.375987505,-0.586395563,0.836836954,-0.198079598,-1.094878496,0.378580029,-0.30687959,-0.225512605,0.639656897,-0.044638185,-0.011909809,0.046975175,-0.190427412,0.0222372,0.111901546,-0.010430745,0.225512605],[9.117516694,0.454352346,-0.014392473,0.664042979,0.251768902,0.063141747,-2.321607189,-0.863066132,1.163475911,-0.82851147,1.914777403,1.107506008,0.007599412,-0.048272034,-0.091374789,-0.37652135,0.04738487,0.333940211,1.917068425,-1.914777403]],"weighted":[[9.702550963,0.248118174,-0.018741952,0.766058122,-0.552908667,1.086804556,-0.7163403,-0.214738306,0.285585097,-0.742030593,-0.822594611,0.239454707,0.04135743,-0.059309875,0.139484291,-0.294103408,0.102586331,-0.015247294,-0.217444959,0.822594611],[8.529791691,-0.036466453,-0.01360536,0.13285293,0.371687041,-0.178070942,-0.887769237,0.713703348,0.145447935,-0.629675584,1.207388754,0.619562044,0.149814523,-0.038068883,0.129253319,-0.144127793,0.113419499,-0.062044397,0.932162697,-1.207388754]]};
+if(typeof module!=="undefined")module.exports=WeightedPrices;
+
+</script>
+<script>
+"use strict";
+const Weighted=(()=>{
+  const standalone=typeof module==="undefined";
+  const prior=standalone?Projection:require("../../projection/web/projection.js");
+  const original=standalone?ID4:require("../../dispatch/web/compiler.js");
+  const stride=21,upper=2**48,block=256,mask64=(1n<<64n)-1n;
+  const number=(x,lo,hi)=>{
+    if(!Number.isSafeInteger(x)||x<lo||x>hi)throw RangeError("integer out of range");
+    return x;
+  };
+  function list(a,lo,hi){
+    if(!Array.isArray(a)||a.length<lo||a.length>hi)throw TypeError("invalid array");
+    for(let i=0;i<a.length;i++)if(!(i in a))throw TypeError("missing field");
+    return a;
+  }
+  function mask(x){
+    if(typeof x!=="bigint"||x<0n||x>mask64)throw RangeError("invalid bit mask");
+    return x;
+  }
+  function predicate(w,bit){
+    const fields=[];
+    let reads=0;
+    function field(i,m,v){
+      if(!m)return;
+      reads|=1<<i;
+      fields.push(i,m,v&m);
+    }
+    for(const key of Object.keys(w))if(!["op","pc","regs","flags","ram"].includes(key))throw TypeError("unknown condition");
+    function pair(k,max){
+      const [m,v]=list(w[k]===undefined?[0,0]:w[k],2,2);
+      return [number(m,0,max),number(v,0,k==="flags"?255:max)&m];
+    }
+    const [om,ov]=pair("op",255),[pm,pv]=pair("pc",255);
+    const [rm,rv]=pair("regs",65535),[fm,fv]=pair("flags",15);
+    for(let j=0;j<4;j++)field(j,(rm>>>(4*j))&15,rv>>>(4*j));
+    field(4,fm,fv);
+    for(const part of list(w.ram===undefined?[]:w.ram,0,256)){
+      const [i,m,v]=list(part,3,3);
+      field(5+number(i,0,15),number(m,0,15),number(v,0,15));
+    }
+    return {bit:1n<<BigInt(bit),om,ov,pm,pv,reads,fields};
+  }
+  function payload(w,k,n){
+    const source=number(w.source,0,n-1),target=number(w.target,0,n-1);
+    const kind=["reg","ram","flags","pc"].indexOf(w.field);
+    const op=["set","xor","add"].indexOf(w.mode);
+    if(op<0||kind<0||mask(w.trigger)===0n)throw RangeError("invalid wire");
+    const index=number(w.index,0,[3,15,0,1][kind]);
+    const read=kind===3?-1:kind===2?4:kind===1?5+index:index;
+    const write=5+number(w.digit,0,15);
+    return {k,source,target,read,write,offset:stride*target+write,shift:index*4,
+      op,trigger:w.trigger,scale:number(w.scale,-128,127),bias:number(w.bias,-128,127)};
+  }
+  function instruction(op,tests){
+    const k=op>>4,x=op&15,a=x>>2,b=x&3;
+    let reads=0,writes=0;
+    if(k>=1&&k<=8){
+      reads=(1<<a)|(k<6?1<<b:0)|(k>=3?16:0);writes=(1<<a)|16;
+    }else if(k===9)writes=1;
+    else if(k===10){reads=1<<b;writes=1<<a}
+    else if(k===11){reads=(1<<(x+5))|16;writes=17}
+    else if(k===12){reads=1;writes=1<<(x+5)}
+    else if(k===13||k===14)reads=16;
+    const matches=tests.filter(t=>(op&t.om)===t.ov);
+    return {k,x,a,b,delta:(x^8)-8,reads,writes,matches,
+      post:matches.reduce((m,t)=>m|t.reads,0)};
+  }
+  function lower(devices,wires){
+    const n=list(devices,1,65536).length;
+    const edges=list(wires,0,1048576).map((w,i)=>payload(w,i,n));
+    edges.sort((a,b)=>a.op-b.op||a.k-b.k);
+    const select=devices.map(d=>mask(d.publish)),absolute=new Set();
+    for(const w of edges){
+      select[w.source]|=w.trigger;
+      if(w.read<0)absolute.add(w.source);
+    }
+    const units=devices.map((d,i)=>{
+      const tests=list(d.watches,0,64).map(predicate).filter(t=>t.bit&select[i]);
+      const bytes=new Uint8Array(256),lut=[],program=[];
+      const rom=list(d.rom,1,256);
+      for(let j=0;j<rom.length;j++)bytes[j]=number(rom[j],0,255);
+      let cycle=256;
+      if(!absolute.has(i)&&!tests.some(w=>w.pm)){
+        for(let l=1;l<256;l*=2){
+          if(bytes.every((x,j)=>x===bytes[j&(l-1)])){cycle=l;break}
+        }
+      }
+      for(let j=0;j<cycle;j++){
+        const op=bytes[j];
+        program.push(lut[op]??=instruction(op,tests));
+      }
+      return {program,tests:tests.length,phase:cycle-1,publish:d.publish};
+    });
+    return {units,n,edges,m:edges.length};
+  }
+  function load(board,states){
+    const {n,m}=board;
+    const v=new Uint8Array(n*stride),pc=new Uint8Array(n);
+    list(states,n,n);
+    for(let i=0;i<n;i++){
+      const o=i*stride,s=states[i];
+      pc[i]=number(s.pc,0,255);
+      const regs=number(s.regs,0,65535);
+      for(let j=0;j<4;j++)v[o+j]=(regs>>>(4*j))&15;
+      v[o+4]=number(s.flags,0,15);
+      list(s.ram,16,16);
+      for(let j=0;j<16;j++)v[o+5+j]=number(s.ram[j],0,15);
+    }
+    return {v,pc,counts:Array(m).fill(0),hits:Array(n).fill(0n),read:new Uint32Array(n),
+      write:new Uint32Array(n),data:new Int16Array(m)};
+  }
+  function unload(c){
+    return Array.from(c.pc,(pc,i)=>{
+      const o=i*stride,v=c.v;
+      return {pc,regs:v[o]|v[o+1]<<4|v[o+2]<<8|v[o+3]<<12,flags:v[o+4],
+        ram:Array.from(v.subarray(o+5,o+stride))};
+    });
+  }
+  function bind(board){
+    const {n,units,edges}=board;
+    return function execute(c,phase,cap){
+      const {pc,v,read,write,hits,data,counts}=c;
+      read.fill(0);write.fill(0);
+      for(let t=1;t<=cap;t++){
+        let any=false,stop=false;
+        for(let i=0;i<n;i++){
+          const u=units[i],here=pc[i],op=u.program[here&u.phase];
+          const o=i*stride,x=op.x,a=v[o+op.a],b=v[o+op.b];
+          read[i]|=op.reads&~write[i];
+          write[i]|=op.writes;
+          let f=v[o+4],r=-1,to=op.a;
+          pc[i]=here+1;
+          switch(op.k){
+            case 1:case 2:{
+              const y=op.k===2?15^b:b;
+              r=a+y+(op.k===2?1:0);
+              f=(~(a^y)&(a^r)&8)|((r>>>3)&2);break;
+            }
+            case 3:r=a&b;break;
+            case 4:r=a|b;break;
+            case 5:r=a^b;break;
+            case 6:r=a^15;break;
+            case 7:r=a<<1;f=(f&8)|((a>>2)&2);break;
+            case 8:r=a>>1;f=(f&8)|((a&1)<<1);break;
+            case 9:v[o]=x;break;
+            case 10:v[o+op.a]=b;break;
+            case 11:r=v[o+5+x];to=0;break;
+            case 12:v[o+5+x]=v[o];break;
+            case 13:if(f&1)pc[i]=here+op.delta;break;
+            case 14:if(f&2)pc[i]=here+op.delta;break;
+            case 15:pc[i]=here+op.delta;break;
+          }
+          if(r>=0){
+            r&=15;
+            v[o+to]=r;
+            v[o+4]=(f&10)|((r&8)>>1)|Number(r===0);
+          }
+          let h=0n;
+          if(op.matches.length){
+            read[i]|=op.post&~write[i];
+            scan:for(const w of op.matches){
+              if((pc[i]&w.pm)!==w.pv)continue;
+              const z=w.fields;
+              for(let j=0;j<z.length;j+=3)if((v[o+z[j]]&z[j+1])!==z[j+2])continue scan;
+              h|=w.bit;
+            }
+          }
+          hits[i]=h;
+          if(h){any=true;if(h&u.publish)stop=true}
+        }
+        if(any){
+          for(let j=0;j<edges.length;j++){
+            const w=edges[j],i=w.source;
+            if(!(hits[i]&w.trigger)){data[j]=-1;continue}
+            counts[w.k]++;
+            if(w.read>=0)read[i]|=(1<<w.read)&~write[i];
+            const base=w.read<0?(pc[i]>>>w.shift)&15:v[stride*i+w.read];
+            data[j]=(base*w.scale+w.bias)&15;
+          }
+          for(let j=0;j<edges.length;j++)if(data[j]>=0){
+            const w=edges[j],i=w.target,b=1<<w.write;
+            if(w.op)read[i]|=b&~write[i];
+            write[i]|=b;
+            const old=v[w.offset],y=data[j];
+            v[w.offset]=w.op===0?y:w.op===1?y^old:(y+old)&15;
+          }
+        }
+        if(stop){for(let i=0;i<n;i++)hits[i]&=units[i].publish;return -t}
+        if((pc[0]&units[0].phase)===phase)return t;
+      }
+      return cap;
+    };
+  }
+  function entry(c){
+    return {v:c.v.slice(),pc:c.pc.slice(),counts:c.counts.slice()};
+  }
+  function advancePhase(board,pc,old){
+    return Array.from(pc,(v,i)=>(v-old[i])&255);
+  }
+  function gather(bits,v){
+    const out=[];
+    for(let i=0;i<bits.length;i++){
+      let b=bits[i];
+      while(b){
+        const k=i*stride+31-Math.clz32(b&-b);
+        out.push(k*16+v[k]);b&=b-1;
+      }
+    }
+    return out;
+  }
+  function materialize(board,c,before,dt){
+    return {clocks:dt,rounds:1,level:0,pc:before.pc,delta:advancePhase(board,c.pc,before.pc),
+      need:gather(c.read,before.v),put:gather(c.write,c.v),
+      counts:c.counts.map((v,i)=>v-before.counts[i])};
+  }
+  function compose(a,b){
+    const need=[],put=[];
+    let l=0,p=0;
+    for(const v of b.need){
+      const k=v>>4;
+      while(p<a.put.length&&(a.put[p]>>4)<k)p++;
+      if(p<a.put.length&&(a.put[p]>>4)===k){
+        if(a.put[p]!==v)throw Error("inconsistent write");
+        continue;
+      }
+      while(l<a.need.length&&(a.need[l]>>4)<k)need.push(a.need[l++]);
+      if(l<a.need.length&&(a.need[l]>>4)===k){
+        if(a.need[l++]!==v)throw Error("inconsistent input");
+      }
+      need.push(v);
+    }
+    while(l<a.need.length)need.push(a.need[l++]);
+    p=0;
+    for(const v of b.put){
+      const k=v>>4;
+      while(p<a.put.length&&(a.put[p]>>4)<k)put.push(a.put[p++]);
+      if(p<a.put.length&&(a.put[p]>>4)===k)p++;
+      put.push(v);
+    }
+    while(p<a.put.length)put.push(a.put[p++]);
+    return {clocks:a.clocks+b.clocks,rounds:a.rounds+b.rounds,level:a.level+1,
+      pc:a.pc,delta:a.delta.map((v,i)=>(v+b.delta[i])&255),
+      need,put,counts:a.counts.map((v,i)=>v+b.counts[i])};
+  }
+  function apply(c,r){
+    for(let i=0;i<r.delta.length;i++)c.pc[i]+=r.delta[i];
+    for(const item of r.put)c.v[item>>4]=item&15;
+    for(let i=0;i<r.counts.length;i++)c.counts[i]+=r.counts[i];
+  }
+  function index(board){
+    const levels=[],phases=board.units.map(u=>u.phase);
+    const maxPerLevel=Math.max(2,Math.min(128,Math.floor(16384/(board.n*stride+board.m+4))));
+    let size=0,evictions=0;
+    function encode(pc,fields,need,values){
+      const compact=2*phases.length+fields.length<=13;
+      let key=compact?0:"";
+      for(let i=0;i<phases.length;i++){
+        const v=pc[i]&phases[i];
+        key=compact?key*256+v:key+String.fromCharCode(v);
+      }
+      for(let i=0;i<fields.length;i++){
+        const v=need?need[i]&15:values[fields[i]];
+        key=compact?key*16+v:key+String.fromCharCode(v);
+      }
+      return key;
+    }
+    function add(rule){
+      const slot=levels[rule.level]??={items:new Map(),fifo:[]};
+      const fields=rule.need.map(x=>x>>4);
+      const id=fields.join(",");
+      let group=slot.items.get(id);
+      if(!group){
+        group={fields,values:new Map()};
+        slot.items.set(id,group);
+      }
+      const k=encode(rule.pc,fields,rule.need,null);
+      if(group.values.has(k))return;
+      group.values.set(k,rule);slot.fifo.push({id,k});size++;
+      if(slot.fifo.length>maxPerLevel){
+        const prev=slot.fifo.shift(),expired=slot.items.get(prev.id);
+        expired.values.delete(prev.k);
+        if(!expired.values.size)slot.items.delete(prev.id);
+        evictions++;size--;
+      }
+    }
+    function find(c,top,clocks,rounds){
+      for(let k=Math.min(top,levels.length-1);k>=0;k--){
+        if(!levels[k]||2**k>rounds||2**k>clocks)continue;
+        for(const group of levels[k].items.values()){
+          const r=group.values.get(encode(c.pc,group.fields,null,c.v));
+          if(r&&r.clocks<=clocks)return r;
+        }
+      }
+      return null;
+    }
+    function report(){return {rules:size,evictions,levels:levels.length,maxPerLevel}}
+    return {add,find,report,maxPerLevel};
+  }
+  function equal(board,c,b){
+    for(let i=0;i<board.n;i++)if(((c.pc[i]^b.pc[i])&board.units[i].phase)!==0)return false;
+    for(let j=0;j<c.v.length;j++)if(c.v[j]!==b.v[j])return false;
+    return true;
+  }
+  function checkpoint(c,clock,rounds){
+    return {...entry(c),clock,rounds};
+  }
+  function align(n){
+    if(n===0)return 48;
+    const v=(n>>>0)||Math.floor(n/4294967296);
+    return (n>>>0?0:32)+31-Math.clz32(v&-v);
+  }
+  function engine(board,previous,record=null){
+    const {units,n,m}=board,execute=bind(board),caches=new Map();
+    function bank(phase){
+      if(!caches.has(phase)){
+        if(caches.size===4)caches.delete(caches.keys().next().value);
+        caches.set(phase,index(board));
+      }
+      return caches.get(phase);
+    }
+    function query(states,budget,byRound){
+      const c=load(board,states);
+      const phase=c.pc[0]&units[0].phase,cache=bank(phase),stack=[];
+      const work={mode:"weighted",steps:0,compiled:0,folded:0,replays:0,switches:0,groups:1,
+        rounds:0,partial:0,cuts:0,builds:0,reuses:0,compositions:0,top:0,skippedRounds:0,
+        minCost:0,maxCost:0,periodRounds:0,periodClocks:0};
+      let maxTime=byRound?budget*block:budget,maxRounds=byRound?budget:upper;
+      let time=0,rounds=0,aligned=0,stop=false;
+      let anchor=record?null:checkpoint(c,0,0),span=1,age=0;
+      while(time<maxTime&&rounds<maxRounds){
+        const left=maxTime-time,remaining=maxRounds-rounds;
+        let rule=cache.find(c,align(aligned),left,remaining);
+        if(rule){
+          apply(c,rule);
+          work.folded+=n*rule.clocks;
+          work.reuses++;
+          work.skippedRounds+=rule.rounds;
+          work.top=Math.max(work.top,rule.level);
+        }else{
+          const before=entry(c);
+          const taken=execute(c,phase,Math.min(block,left)),cost=Math.abs(taken);
+          work.compiled+=n*cost;
+          stop=taken<0;
+          if((c.pc[0]&units[0].phase)!==phase){
+            work.partial=cost;
+            work.cuts=Number(cost===block);
+            time+=cost;
+            break;
+          }
+          work.minCost=work.minCost?Math.min(work.minCost,cost):cost;
+          work.maxCost=Math.max(work.maxCost,cost);
+          if(stop){time+=cost;rounds++;break}
+          rule=materialize(board,c,before,cost);
+          work.builds++;
+          if(record)record.node(rule);
+          cache.add(rule);
+        }
+        if(record)record.take(rule);
+        time+=rule.clocks;rounds+=rule.rounds;aligned+=rule.rounds;
+        while(stack.length&&stack[stack.length-1].level===rule.level){
+          const a=stack.pop(),b=rule;
+          rule=compose(a,b);
+          if(record)record.node(rule,a,b);
+          cache.add(rule);
+          work.compositions++;
+        }
+        stack.push(rule);
+        if(time===maxTime||rounds===maxRounds)break;
+        if(!byRound&&work.builds>=2*cache.maxPerLevel&&work.folded<work.compiled){
+          work.saturated=true;
+          break;
+        }
+        if(anchor&&equal(board,c,anchor)){
+          const cost=time-anchor.clock,length=rounds-anchor.rounds;
+          const copies=Math.min(Math.floor((maxTime-time)/cost),Math.floor((maxRounds-rounds)/length));
+          work.periodRounds=length;work.periodClocks=cost;
+          if(copies){
+            for(let i=0;i<n;i++)c.pc[i]+=((c.pc[i]-anchor.pc[i])&255)*(copies%256);
+            for(let j=0;j<m;j++)c.counts[j]+=(c.counts[j]-anchor.counts[j])*copies;
+            work.skippedRounds+=copies*length;
+            work.folded+=n*copies*cost;
+            rounds+=copies*length;time+=copies*cost;aligned=0;stack.length=0;
+          }
+          anchor=null;
+        }else if(anchor&&++age===span){
+          anchor=checkpoint(c,time,rounds);age=0;span*=2;
+        }
+      }
+      work.rounds=rounds;
+      if(!stop)c.hits.fill(0n);
+      if(!stop&&!byRound&&time<budget){
+        const q=previous().run(unload(c),budget-time);
+        for(let i=0;i<m;i++)q.counts[i]+=c.counts[i];
+        work.steps+=q.work.steps;
+        work.folded+=q.work.folded;
+        work.replays+=q.work.replays;
+        work.switches=1;
+        work.partial+=q.elapsed;
+        q.elapsed+=time;
+        q.work=work;
+        return q;
+      }
+      return {states:unload(c),elapsed:time,hits:c.hits,counts:c.counts,work};
+    }
+    return {query,report:()=>Array.from(caches,([phase,b])=>({phase,...b.report()}))};
+  }
+  function analyze(board,pc){
+    const u=board.units[0],entry=pc&u.phase,seen=new Set(),returns=[];
+    let frontier=new Set([entry]),branches=0;
+    for(let t=1;t<=block&&frontier.size;t++){
+      const next=new Set();
+      for(const i of frontier){
+        const op=u.program[i];
+        if(!seen.has(i)){
+          seen.add(i);
+          if(op.k===13||op.k===14)branches++;
+        }
+        if(op.k>=13)next.add((i+op.delta)&u.phase);
+        if(op.k!==15)next.add((i+1)&u.phase);
+      }
+      if(next.delete(entry))returns.push(t);
+      frontier=next;
+    }
+    return {phase:entry,min:returns[0]||0,max:returns.at(-1)||0,sites:seen.size,
+      branches,open:frontier.size>0,variable:returns.length>1||frontier.size>0};
+  }
+  const prices=standalone?WeightedPrices:require("./costs.js");
+  function factors(board,shape,horizon){
+    const {n,m,units}=board;
+    const l=Math.log1p,h=l(horizon),d=Math.log(n),e=l(m/n);
+    const v=+shape.variable,p=+units.some(u=>u.publish!==0n),s=l(shape.sites),b=l(shape.branches);
+    const f=l(units.reduce((a,u)=>a+u.tests,0)/n);
+    return [1,h,h*h,d,e,f,s,b,l(shape.max-shape.min),v,+shape.open,p,
+      d*h,e*h,v*h,p*h,s*h,b*h,l(shape.min),+!!shape.min];
+  }
+  function policyModel(board,hint){
+    const stats=new Map();
+    let count=0,gap=Infinity;
+    function decide(shape,limit,forced){
+      const uses=hint?Math.max(1,hint-count):1;
+      const horizon=Math.min(gap,limit);
+      const x=factors(board,shape,Math.min(horizon,prices?.max??horizon));
+      const quotes={},first={},startup={},unit={},warm={};
+      for(const k of ["dispatch","projection","weighted"]){
+        const old=stats.get(k);
+        function estimate(w){
+          const log=w.reduce((a,b,i)=>a+x[i]*b,0);
+          return Math.exp(Math.max(0,Math.min(40,log)));
+        }
+        const [cold,hot]=prices?prices[k].map(estimate):[1,1];
+        warm[k]=hot;
+        unit[k]=hot*Math.exp(old?.residual||0);
+        startup[k]=old?0:Math.max(0,cold-hot);
+        first[k]=old?unit[k]:cold;
+        quotes[k]=first[k]+(uses-1)*unit[k];
+      }
+      let chosen="dispatch",reason="lowest predicted cost";
+      for(const k of ["projection","weighted"])if(quotes[k]<quotes[chosen])chosen=k;
+      if(prices&&limit>prices.max&&shape.min&&shape.variable){
+        chosen="weighted";reason="variable path beyond calibration";
+      }
+      if(forced){chosen=forced==="project"?"projection":forced;reason="explicit request"}
+      const a=first[chosen]-first.dispatch,b=unit.dispatch-unit[chosen];
+      return {chosen,uses,reason,horizon,estimate:quotes[chosen],setup:startup[chosen],
+        saving:quotes.dispatch-quotes[chosen],breakEven:b>0?Math.max(1,1+Math.ceil(a/b)):null,
+        predictedWarm:warm[chosen],fresh:!stats.has(chosen)};
+    }
+    function observe(plan,q,ns){
+      count++;
+      const k=plan.chosen,old=stats.get(k);
+      if(old){
+        const residual=Math.max(-4,Math.min(4,Math.log(Math.max(1,ns)/plan.predictedWarm)));
+        old.residual=(3*old.residual+residual)/4;
+      }else stats.set(k,{residual:0});
+      if(q.hits.some(Boolean))gap=Number.isFinite(gap)?(gap+3*q.elapsed)/4:q.elapsed;
+      else if(q.elapsed)gap=Math.max(gap,q.elapsed);
+    }
+    return {decide,observe};
+  }
+  function compile(devices,wires,policy="auto",options={}){
+    const hint=number(options.uses===undefined?0:options.uses,0,Number.MAX_SAFE_INTEGER);
+    if(!["auto","weighted","projection","project","dispatch","dense","sparse"].includes(policy))throw RangeError("policy");
+    const board=lower(devices,wires),{n,m}=board;
+    const model=policyModel(board,hint);
+    const cap=Math.min(upper,Math.floor(Number.MAX_SAFE_INTEGER/(2*n)));
+    const snapshot=structuredClone([devices,wires]);
+    let old,projected,weighted,last,shape;
+    const dispatch=()=>old??=original.compile(...snapshot,["dense","sparse"].includes(policy)?policy:"auto");
+    const projection=()=>projected??=prior.compile(...snapshot,policy==="project"?"project":"auto",{uses:hint});
+    function run(states,limit,byRound){
+      number(limit,0,byRound?Math.floor(cap/block):cap);
+      list(states,n,n);
+      const pc=number(states[0].pc,0,255);
+      if(!shape||shape.phase!==(pc&board.units[0].phase))shape=analyze(board,pc);
+      const forced=byRound?"weighted":policy==="auto"?null:policy==="sparse"||policy==="dense"?"dispatch":policy;
+      last=model.decide(shape,byRound?limit*block:limit,forced);
+      const start=performance.now();
+      let q;
+      if(last.chosen==="weighted"){
+        weighted??=engine(board,dispatch);
+        q=weighted.query(states,limit,byRound);
+      }else if(last.chosen==="projection"||last.chosen==="project")q=projection().run(states,limit);
+      else{
+        q=dispatch().run(states,limit);
+        q.work.compiled=0;
+      }
+      last.actual=Math.max(1,Math.round((performance.now()-start)*1e6));
+      model.observe(last,q,last.actual);
+      q.work.decision={...last};
+      return q;
+    }
+    function certificate(states,rounds){
+      if(n!==1||m!==0||board.units[0].tests)throw RangeError("certificate requires one unobserved device");
+      number(rounds,0,Math.floor(cap/block));
+      const nodes=[],used=[],ids=new WeakMap();
+      const record={
+        node(rule,a,b){
+          if(nodes.length>=65536)throw RangeError("certificate capacity");
+          ids.set(rule,nodes.length);
+          nodes.push({left:a?ids.get(a):-1,right:b?ids.get(b):-1,rule});
+        },
+        take(rule){
+          if(used.length>=65536)throw RangeError("trace capacity");
+          used.push(ids.get(rule));
+        }
+      };
+      const result=engine(board,dispatch,record).query(states,rounds,true);
+      if(result.work.rounds!==rounds)throw RangeError("incomplete certificate");
+      return {result,nodes,used,phase:board.units[0].phase};
+    }
+    return {certificate,run:(s,t)=>run(s,t,false),measure:(s,r)=>run(s,r,true),
+      info:()=>({decision:last?{...last}:null,shape:shape?{...shape}:null,banks:weighted?.report()||[]})};
+  }
+  return {compile,features:(d,w,pc,h)=>{
+    const board=lower(d,w);
+    return factors(board,analyze(board,pc),h);
+  }};
+})();
+if(typeof module!=="undefined")module.exports=Weighted;
+
+</script>
+<script>
+"use strict";
+const Cascade=(()=>{
+  const modules=typeof module!=="undefined";
+  const previous=modules?require("../../weighted/web/weighted.js"):Weighted;
+  const direct=modules?require("../../dispatch/web/compiler.js"):ID4;
+  const maxClock=2**48,maxRounds=2**40,block=256;
+  class Refusal extends Error{}
+  const reject=message=>{throw new Refusal(message)};
+  function range(x,max){
+    if(!Number.isSafeInteger(x)||x<0||x>max)throw RangeError("integer outside range");
+    return x;
+  }
+  function copy(list,max,transform=x=>x){
+    if(!Array.isArray(list)||list.length>max)throw TypeError("invalid list");
+    const result=[];
+    for(let i=0;i<list.length;i++){
+      if(!(i in list))throw TypeError("missing value");
+      result.push(transform(list[i]));
+    }
+    return result;
+  }
+  function records(devices,wires){
+    const watch=w=>{
+      const t={};
+      const fields=["op","pc","regs","flags","ram"];
+      for(const k of Object.keys(w))if(!fields.includes(k))throw TypeError("unknown watch field");
+      for(const k of fields){
+        const v=w[k];
+        if(v!==undefined)t[k]=k==="ram"?copy(v,256,x=>copy(x,3)):copy(v,2);
+      }
+      return t;
+    };
+    const dev=copy(devices,65536,d=>({rom:copy(d.rom,256),publish:d.publish,watches:copy(d.watches,64,watch)}));
+    const links=copy(wires,1048576,w=>({source:w.source,target:w.target,trigger:w.trigger,mode:w.mode,
+      field:w.field,index:w.index,digit:w.digit,scale:w.scale,bias:w.bias}));
+    return [dev,links];
+  }
+  function one(states){
+    if(!Array.isArray(states)||states.length!==1)throw TypeError("one state required");
+    const s=states[0],ram=copy(s.ram,16,v=>range(v,15));
+    if(ram.length!==16)throw TypeError("RAM");
+    return {pc:range(s.pc,255),regs:range(s.regs,65535),flags:range(s.flags,15),ram};
+  }
+  function prepare(devices,wires){
+    if(devices.length!==1)reject("multiple devices");
+    if(wires.length>512)reject("wire table budget");
+    const {rom,watches,publish}=devices[0],bytes=new Uint8Array(block);
+    bytes.set(rom);
+    const selected=wires.reduce((a,w)=>a|w.trigger,publish);
+    const tests=watches.map((w,i)=>({bit:1n<<BigInt(i),om:w.op?.[0]||0,ov:w.op?.[1]||0,
+      pm:w.pc?.[0]||0,pv:w.pc?.[1]||0,rm:w.regs?.[0]||0,rv:w.regs?.[1]||0,
+      fm:w.flags?.[0]||0,fv:w.flags?.[1]||0,ram:w.ram||[]})).filter(w=>w.bit&selected);
+    let period=block;
+    if(!tests.some(w=>w.pm)&&!wires.some(w=>w.field==="pc")){
+      for(let p=1;p<block;p*=2)if(bytes.every((b,i)=>b===bytes[i%p])){period=p;break}
+    }
+    const checks=Array.from(bytes,op=>tests.filter(t=>!((op^t.ov)&t.om)));
+    return {bytes,checks,wires,publish,mask:period-1};
+  }
+  function observe(board,pc,after,regs,regKnown,flags,known,digit,state,counts){
+    let fired=0n;
+    next:for(const w of board.checks[pc]){
+      if(((after^w.pv)&w.pm)||((regs^w.rv)&w.rm&regKnown)||((flags^w.fv)&w.fm&known))continue;
+      if((w.rm&~regKnown)||(w.fm&~known))reject("incoming scratch observation");
+      for(const [i,m,v] of w.ram){
+        if(!m)continue;
+        if(i!==digit)reject("nonlocal RAM observation");
+        if((state^v)&m)continue next;
+      }
+      fired|=w.bit;
+    }
+    if(!fired)return {state,hit:false};
+    let set=state,xor=0,add=0;
+    for(let j=0;j<board.wires.length;j++){
+      const w=board.wires[j];
+      if(!(fired&w.trigger))continue;
+      counts[j]++;
+      if(w.mode!=="set"&&!((w.scale|w.bias)&15))continue;
+      if(w.digit!==digit)reject("nonlocal delivery");
+      let value=0;
+      if(w.scale&15){
+        if(w.field==="reg"){
+          if(!w.index&&!(regKnown&15))reject("incoming register payload");
+          value=(regs>>>(4*w.index))&15;
+        }else if(w.field==="flags"){
+          if(known!==15)reject("incoming flag payload");
+          value=flags;
+        }else if(w.field==="ram"){
+          if(w.index!==digit)reject("nonlocal payload");
+          value=state;
+        }else value=(after>>>(4*w.index))&15;
+      }
+      const y=(value*w.scale+w.bias)&15;
+      if(w.mode==="set")set=y;
+      else if(w.mode==="xor")xor^=y;
+      else add+=y;
+    }
+    return {state:((set^xor)+add)&15,hit:!!(fired&board.publish)};
+  }
+  function firstDigit(board,pc){
+    for(let t=0;t<block;t++){
+      const op=board.bytes[pc],k=op>>4;
+      if(k===11)return op&15;
+      if(k>=12&&k<15)reject("ambiguous first access");
+      pc=(pc+(k===15?((op&15)^8)-8:1))&255;
+    }
+    reject("no local input");
+  }
+  function trace(board,entry,start,digit,constants,state){
+    let pc=start,r=constants,valid=65520,f=0,known=0,hit=false;
+    const counts=Array(board.wires.length).fill(0);
+    for(let t=1;t<=block;t++){
+      const before=pc,op=board.bytes[pc],k=op>>4,x=op&15;
+      const a=x>>2,b=x&3;
+      const read=i=>{
+        if(!(valid&(15<<(4*i))))reject("incoming register dependency");
+        return (r>>>(4*i))&15;
+      };
+      const write=(i,value)=>{
+        r=(r&~(15<<(4*i)))|((value&15)<<(4*i));
+        valid|=15<<(4*i);
+      };
+      const result=(i,v)=>{
+        v&=15;
+        write(i,v);
+        f=(f&10)|(v===0?1:0)|(v>=8?4:0);
+        known|=5;
+      };
+      pc=(pc+1)&255;
+      if(k===1||k===2){
+        const lhs=read(a),rhs=read(b),sign=k===1?1:-1;
+        const total=lhs+sign*rhs;
+        const signed=((lhs^8)-8)+sign*((rhs^8)-8);
+        f=2*Number(k===1?total>=16:total>=0)+8*Number(signed< -8||signed>7);
+        known=15;
+        result(a,total);
+      }else if(k===3)result(a,read(a)&read(b));
+      else if(k===4)result(a,read(a)|read(b));
+      else if(k===5)result(a,read(a)^read(b));
+      else if(k===6)result(a,15^read(a));
+      else if(k===7||k===8){
+        const v=read(a);
+        f=(f&8)|2*(k===7?v>>3:v&1);
+        known|=2;
+        result(a,k===7?v<<1:v>>1);
+      }else if(k===9)write(0,x);
+      else if(k===10)write(a,read(b));
+      else if(k===11){
+        if(x!==digit)reject("unexpected local read");
+        result(0,state);
+      }else if(k===12){
+        if(x!==digit)reject("nonlocal store");
+        state=read(0);
+      }else if(k>=13){
+        const bit=k===13?1:k===14?2:0;
+        if(bit&&!(known&bit))reject("incoming flag dependency");
+        if(!bit||(f&bit))pc=(before+(x^8)-8)&255;
+      }
+      if(board.checks[before].length){
+        const event=observe(board,before,pc,r,valid,f,known,digit,state,counts);
+        state=event.state;hit||=event.hit;
+      }
+      const next=board.bytes[pc],back=!((pc^entry)&board.mask);
+      if(back||((next>>4)===11&&(next&15)!==digit)){
+        if((r&65520)!==constants||valid!==65535)reject("stage does not restore parameters");
+        return {next:state,more:!back,cost:t,reg:r&15,flags:f,keep:15^known,counts,
+          hit,delta:(pc-start)&255,exit:pc};
+      }
+    }
+    reject("stage exceeds return bound");
+  }
+  function discover(board,entry,regs){
+    let pc=entry,seen=0,max=0,min=0;
+    const stages=[];
+    for(;;){
+      const digit=firstDigit(board,pc);
+      if(seen&(1<<digit))reject("revisited RAM stage");
+      seen|=1<<digit;
+      const rows=Array.from({length:16},(_,v)=>trace(board,entry,pc,digit,regs,v));
+      stages.push({pc,digit,rows});
+      const next=rows.find(r=>r.more);
+      if(!next)break;
+      if(rows.some(r=>r.more&&((r.exit^next.exit)&board.mask)))reject("split continuation");
+      pc=next.exit;
+    }
+    for(let j=stages.length-1;j>=0;j--){
+      const rows=stages[j].rows;
+      max=Math.max(...rows.map(r=>r.cost+(r.more?max:0)));
+      min=Math.min(...rows.map(r=>r.cost+(r.more?min:0)));
+    }
+    if(max>block)reject("round exceeds return bound");
+    return {entry,regs,stages,min,max,phase:board.mask};
+  }
+  const smaller=(a,b)=>a<b?a:b;
+  const greater=(a,b)=>a>b?a:b;
+  const gcd=(a,b)=>b?gcd(b,a%b):a;
+  function earliest(a,b){
+    return a===null?b:b===null?a:smaller(a,b);
+  }
+  function profile(stage,seed){
+    const seen=Array(16).fill(-1),rows=[],cost=[0],events=[0],delta=[0],pulse=[];
+    const active=new Map();
+    let state=seed,hit=null;
+    while(seen[state]===-1){
+      const i=rows.length,r=stage.rows[state];
+      seen[state]=i;rows.push(r);
+      cost.push(cost[i]+r.cost);
+      events.push(events[i]+Number(r.more));
+      delta.push(delta[i]+r.delta);
+      if(r.more)pulse.push(BigInt(i+1));
+      if(r.hit&&hit===null)hit=BigInt(i+1);
+      for(let j=0;j<r.counts.length;j++)if(r.counts[j]){
+        if(!active.has(j))active.set(j,Array(17).fill(0));
+        active.get(j)[i+1]=r.counts[j];
+      }
+      state=r.next;
+    }
+    const end=rows.length,mu=seen[state],length=end-mu,start=BigInt(mu),period=BigInt(length);
+    const weight=BigInt(cost[end]-cost[mu]),flow=BigInt(events[end]-events[mu]);
+    const links=[];
+    for(const [index,values] of active){
+      for(let j=1;j<=end;j++)values[j]+=values[j-1];
+      links.push({index,values,cycle:BigInt(values[end]-values[mu])});
+    }
+    function split(n){
+      if(n<BigInt(end))return [0n,Number(n)];
+      return [(n-start)/period,mu+Number((n-start)%period)];
+    }
+    function select(k){
+      if(k===null)return null;
+      if(k<=BigInt(pulse.length))return pulse[Number(k)-1];
+      if(!flow)return null;
+      const offset=k-BigInt(events[mu])-1n;
+      return offset/flow*period+pulse[events[mu]+Number(offset%flow)];
+    }
+    function last(n,bit){
+      const [q,index]=split(n);
+      for(let j=index-1;j>=mu;j--)if(!(rows[j].keep&bit))return {visit:q*period+BigInt(j+1),value:rows[j].flags&bit};
+      if(q)for(let j=end-1;j>=mu;j--)if(!(rows[j].keep&bit))
+        return {visit:(q-1n)*period+BigInt(j+1),value:rows[j].flags&bit};
+      for(let j=Math.min(index,mu)-1;j>=0;j--)if(!(rows[j].keep&bit))
+        return {visit:BigInt(j+1),value:rows[j].flags&bit};
+      return null;
+    }
+    return {digit:stage.digit,rows,cost,events,delta,links,start,period,mu,end,weight,flow,
+      hit,split,select,last,pcCycle:BigInt(delta[end]-delta[mu])};
+  }
+  function prepareQuery(image,s){
+    const chain=image.stages.map(st=>{
+      const v=s.ram[st.digit];
+      return st.profiles[v]??=profile(st,v);
+    });
+    let stop=null,degree=1n,rate=0n,low=0n,high=0n;
+    for(const u of chain)degree*=u.period;
+    for(let i=chain.length-1;i>=0;i--){
+      const u=chain[i];
+      stop=earliest(u.hit,u.select(stop));
+      const num=degree*u.weight+rate*u.flow;
+      if(num%u.period)throw Error("inexact slope");
+      const next=num/u.period;
+      let a=0n,b=0n;
+      for(let j=0;j<u.end;j++){
+        const r=BigInt(u.cost[j])*degree+BigInt(u.events[j])*rate-BigInt(j)*next;
+        a=smaller(a,r);b=greater(b,r);
+      }
+      low+=a;high+=b;rate=next;
+    }
+    function evaluate(n,full=false){
+      let count=n,clocks=0n,delta=0n;
+      const visits=full?[]:null,counts=full?Array(image.wires).fill(0n):null;
+      const state=full?{...s,ram:s.ram.slice()}:null;
+      let terminal=null;
+      for(const u of chain){
+        if(!count)break;
+        const [q,j]=u.split(count);
+        clocks+=q*u.weight+BigInt(u.cost[j]);
+        if(full){
+          visits.push(count);
+          delta+=q*u.pcCycle+BigInt(u.delta[j]);
+          for(const w of u.links)counts[w.index]+=q*w.cycle+BigInt(w.values[j]);
+          const row=u.rows[j===u.mu&&q?u.end-1:j-1];
+          state.ram[u.digit]=row.next;
+          if(!terminal&&!row.more)terminal=row;
+        }
+        count=q*u.flow+BigInt(u.events[j]);
+      }
+      if(!full)return clocks;
+      if(n){
+        state.pc=(s.pc+Number(delta&255n))&255;
+        state.regs=(s.regs&65520)|terminal.reg;
+        state.flags=terminal.flags;
+        for(let bit=1;bit<=8;bit*=2)if(terminal.keep&bit){
+          let best=null;
+          for(let i=visits.length-1;i>=0;i--){
+            const u=chain[i],candidate=u.last(visits[i],bit);
+            if(best)best.visit=u.select(best.visit);
+            if(candidate&&(!best||candidate.visit>best.visit))best=candidate;
+          }
+          state.flags|=best?best.value:s.flags&bit;
+        }
+      }
+      return {states:[state],elapsed:clocks,counts,hits:[0n],visits,delta};
+    }
+    function invert(t){
+      const scaled=t*degree;
+      let lo=greater(0n,(scaled-high)/rate),hi=(scaled-low)/rate;
+      if(stop!==null){
+        lo=smaller(lo,stop-1n);hi=smaller(hi,stop-1n);
+      }
+      const width=hi-lo;
+      let probes=0;
+      while(lo<hi){
+        const mid=(lo+hi+1n)/2n;
+        if(evaluate(mid)<=t)lo=mid;
+        else hi=mid-1n;
+        probes++;
+      }
+      return {rounds:lo,probes,width};
+    }
+    function orbit(){
+      if(stop!==null)return {firstPublicRound:stop};
+      let prefix=0n,period=1n,incoming=0n,frequency=1n;
+      for(const u of chain){
+        if(incoming<u.start&&frequency){
+          const extra=(u.start-incoming+frequency-1n)/frequency;
+          prefix+=extra*period;incoming+=extra*frequency;
+        }
+        const [q,j]=u.split(incoming);
+        incoming=q*u.flow+BigInt(u.events[j]);
+        const repeat=u.period/gcd(u.period,frequency);
+        period*=repeat;
+        frequency=frequency*repeat/u.period*u.flow;
+      }
+      const a=evaluate(prefix,true),b=evaluate(prefix+period,true);
+      const pcFactor=256n/gcd(256n,(b.delta-a.delta)&255n),ramPeriod=period;
+      period*=pcFactor;
+      let lo=0n,hi=prefix+ramPeriod;
+      function repeats(n){
+        const l=evaluate(n,true).states[0],r=evaluate(n+period,true).states[0];
+        return l.pc===r.pc&&l.regs===r.regs&&l.flags===r.flags&&l.ram.every((v,i)=>r.ram[i]===v);
+      }
+      if(!repeats(hi))throw Error("orbit closure");
+      while(lo<hi){
+        const mid=(lo+hi)/2n;
+        if(repeats(mid))hi=mid;else lo=mid+1n;
+      }
+      const left=evaluate(lo,true),right=evaluate(lo+period,true);
+      return {firstPublicRound:null,ramPeriod,pcFactor,period,prefix:lo,prefixClocks:left.elapsed,
+        clocks:right.elapsed-left.elapsed,counts:left.counts.map((x,i)=>right.counts[i]-x)};
+    }
+    return {chain,evaluate,invert,orbit,stop,degree,rate,low,high};
+  }
+  function compile(devices,wires,policy="auto",options={}){
+    const [d,w]=records(devices,wires);
+    if(policy!=="auto"&&policy!=="cascade")return previous.compile(d,w,policy,options);
+    const original=previous.compile(d,w,"weighted",options);
+    let board,reason="",last,dense,builds=0,reuses=0;
+    try{board=prepare(d,w)}catch(e){if(!(e instanceof Refusal))throw e;reason=e.message}
+    const banks=new Map();
+    function lookup(s){
+      if(!board)return null;
+      const key=s.pc*65536+(s.regs&65520);
+      if(banks.has(key)){
+        last=banks.get(key);reason=last.error||"";reuses++;
+        return reason?null:last;
+      }
+      builds++;
+      try{
+        const spec=discover(board,s.pc,s.regs&65520);
+        last={...spec,stages:spec.stages.map(u=>({...u,profiles:[]})),wires:w.length};
+        reason="";
+      }catch(e){
+        if(!(e instanceof Refusal))throw e;
+        reason=e.message;last={error:reason};
+      }
+      if(banks.size>=4)banks.delete(banks.keys().next().value);
+      banks.set(key,last);
+      return reason?null:last;
+    }
+    function certificate(states){
+      const s=one(states),image=lookup(s);
+      if(!image)throw new Refusal(reason);
+      const {entry,regs,min,max,phase,stages}=image;
+      return structuredClone({entry,regs,min,max,phase,stages:stages.map(({pc,digit,rows})=>({pc,digit,rows}))});
+    }
+    function model(states){
+      const s=one(states),image=lookup(s);
+      if(!image)throw new Refusal(reason);
+      return prepareQuery(image,s);
+    }
+    function fallback(states,n,round){
+      const q=round?original.measure(states,n):original.run(states,n);
+      q.work.refusal=reason;
+      return q;
+    }
+    function query(states,n,round,wide){
+      if(wide){
+        if(typeof n!=="bigint"||n<0n)throw RangeError("nonnegative BigInt required");
+      }else range(n,round?maxRounds:maxClock);
+      if(!board){
+        if(wide)throw new Refusal(reason);
+        return fallback(states,n,round);
+      }
+      const s=one(states),image=lookup(s);
+      if(!image){
+        if(wide)throw new Refusal(reason);
+        return fallback([s],n,round);
+      }
+      const m=prepareQuery(image,s),target=BigInt(n),stop=m.stop;
+      let {rounds,probes,width}=round?
+        {rounds:stop===null?target:smaller(target,stop-1n),probes:0,width:0n}:m.invert(target);
+      const q=m.evaluate(rounds,true);
+      const folded=q.elapsed;
+      let partial=0n,steps=0n;
+      const left=round?(target>rounds?BigInt(image.max):0n):target-q.elapsed;
+      if(left){
+        dense??=direct.compile(d,w,"dense");
+        const tail=dense.run(q.states,Number(smaller(BigInt(image.max),left)));
+        steps=BigInt(tail.elapsed);
+        q.elapsed+=steps;
+        for(let j=0;j<w.length;j++)q.counts[j]+=BigInt(tail.counts[j]);
+        q.hits=tail.hits;q.states=tail.states;
+        if(!((tail.states[0].pc^s.pc)&board.mask))rounds++;
+        else partial=steps;
+        if(!tail.hits[0]&&(round||steps!==left||!partial))throw Error("invalid suffix");
+      }
+      const unit=wide?x=>x:Number;
+      const stages=image.stages.length;
+      const work={mode:"cascade",stages,rows:16*stages,probes,bracket:unit(width),rounds:unit(rounds),
+        steps:unit(steps),folded:unit(folded),partial:unit(partial),compiled:unit(0n),
+        cuts:0,replays:0,groups:1,switches:0};
+      return {states:q.states,hits:q.hits,counts:q.counts.map(unit),elapsed:unit(q.elapsed),work};
+    }
+    function info(){
+      return {reason,builds,reuses,banks:banks.size,stages:last?.stages?.length||0,
+        min:last?.min,max:last?.max};
+    }
+    function bounds(states){
+      const {rate,degree,low,high,stop,chain}=model(states);
+      return {rate,degree,low,high,firstPublicRound:stop,width:(high-low+rate-1n)/rate,
+        local:chain.map(u=>({digit:u.digit,transient:u.mu,period:Number(u.period),events:Number(u.flow),clocks:Number(u.weight)}))};
+    }
+    return {run:(s,t)=>query(s,t,false,false),measure:(s,n)=>query(s,n,true,false),
+      runBig:(s,t)=>query(s,t,false,true),measureBig:(s,n)=>query(s,n,true,true),
+      orbit:s=>model(s).orbit(),bounds,certificate,info};
+  }
+  return {compile,Refusal};
+})();
+if(typeof module!=="undefined")module.exports=Cascade;
+
+</script>
+<script>
+"use strict";
+const Feedback=(()=>{
+  const modules=typeof module!=="undefined";
+  const previous=modules?require("../../cascade/web/cascade.js"):Cascade;
+  const direct=modules?require("../../dispatch/web/compiler.js"):ID4;
+  const maxClock=2**48,maxRounds=2**40,block=256;
+  class Refusal extends Error{}
+  const reject=message=>{throw new Refusal(message)};
+  function range(x,max){
+    if(!Number.isSafeInteger(x)||x<0||x>max)throw RangeError("integer outside range");
+    return x;
+  }
+  function copy(list,max,transform=x=>x){
+    if(!Array.isArray(list)||list.length>max)throw TypeError("invalid list");
+    const result=[];
+    for(let i=0;i<list.length;i++){
+      if(!(i in list))throw TypeError("missing value");
+      result.push(transform(list[i]));
+    }
+    return result;
+  }
+  function records(devices,wires){
+    const watch=w=>{
+      const t={};
+      const fields=["op","pc","regs","flags","ram"];
+      for(const k of Object.keys(w))if(!fields.includes(k))throw TypeError("unknown watch field");
+      for(const k of fields){
+        const v=w[k];
+        if(v!==undefined)t[k]=k==="ram"?copy(v,256,x=>copy(x,3)):copy(v,2);
+      }
+      return t;
+    };
+    const dev=copy(devices,65536,d=>({rom:copy(d.rom,256),publish:d.publish,watches:copy(d.watches,64,watch)}));
+    const links=copy(wires,1048576,w=>({source:w.source,target:w.target,trigger:w.trigger,mode:w.mode,
+      field:w.field,index:w.index,digit:w.digit,scale:w.scale,bias:w.bias}));
+    return [dev,links];
+  }
+  function one(states){
+    if(!Array.isArray(states)||states.length!==1)throw TypeError("one state required");
+    const s=states[0],ram=copy(s.ram,16,v=>range(v,15));
+    if(ram.length!==16)throw TypeError("RAM");
+    return {pc:range(s.pc,255),regs:range(s.regs,65535),flags:range(s.flags,15),ram};
+  }
+  function prepare(devices,wires){
+    if(devices.length!==1)reject("multiple devices");
+    if(wires.length>512)reject("wire table budget");
+    const {rom,watches,publish}=devices[0],bytes=new Uint8Array(block);
+    bytes.set(rom);
+    const selected=wires.reduce((a,w)=>a|w.trigger,publish);
+    const tests=watches.map((w,i)=>({bit:1n<<BigInt(i),om:w.op?.[0]||0,ov:w.op?.[1]||0,
+      pm:w.pc?.[0]||0,pv:w.pc?.[1]||0,rm:w.regs?.[0]||0,rv:w.regs?.[1]||0,
+      fm:w.flags?.[0]||0,fv:w.flags?.[1]||0,ram:w.ram||[]})).filter(w=>w.bit&selected);
+    let period=block;
+    if(!tests.some(w=>w.pm)&&!wires.some(w=>w.field==="pc")){
+      for(let p=1;p<block;p*=2)if(bytes.every((b,i)=>b===bytes[i%p])){period=p;break}
+    }
+    const checks=Array.from(bytes,op=>tests.filter(t=>!((op^t.ov)&t.om)));
+    return {bytes,checks,wires,publish,mask:period-1};
+  }
+
+  class Expand{
+    constructor(digit){this.digit=digit}
+  }
+  function requireDigit(ram,i){
+    if(ram[i]<0)throw new Expand(i);
+    return ram[i];
+  }
+  function observe(board,pc,after,regs,regKnown,flags,known,ram,counts){
+    let fired=0n;
+    next:for(const w of board.checks[pc]){
+      if(((after^w.pv)&w.pm)||((regs^w.rv)&w.rm&regKnown)||((flags^w.fv)&w.fm&known))continue;
+      if((w.rm&~regKnown)||(w.fm&~known))reject("incoming scratch observation");
+      for(const [i,m,v] of w.ram)if(m&&((requireDigit(ram,i)^v)&m))continue next;
+      fired|=w.bit;
+    }
+    if(!fired)return false;
+    const changes=new Map();
+    for(let j=0;j<board.wires.length;j++){
+      const w=board.wires[j];
+      if(!(fired&w.trigger))continue;
+      counts[j]++;
+      if(w.mode!=="set"&&!((w.scale|w.bias)&15))continue;
+      const x=w.digit;
+      if(!changes.has(x))changes.set(x,[requireDigit(ram,x),0,0]);
+      let value=0;
+      if(w.scale&15){
+        if(w.field==="reg"){
+          if(!w.index&&!(regKnown&15))reject("incoming register payload");
+          value=(regs>>>(4*w.index))&15;
+        }else if(w.field==="flags"){
+          if(known!==15)reject("incoming flag payload");
+          value=flags;
+        }else if(w.field==="ram")value=requireDigit(ram,w.index);
+        else value=(after>>>(4*w.index))&15;
+      }
+      const y=(value*w.scale+w.bias)&15,c=changes.get(x);
+      if(w.mode==="set")c[0]=y;
+      else if(w.mode==="xor")c[1]^=y;
+      else c[2]+=y;
+    }
+    for(const [x,c] of changes)ram[x]=((c[0]^c[1])+c[2])&15;
+    return !!(fired&board.publish);
+  }
+  function firstDigit(board,pc){
+    for(let t=0;t<block;t++){
+      const op=board.bytes[pc],k=op>>4;
+      if(k===11)return op&15;
+      if(k>=12&&k<15)reject("ambiguous first access");
+      pc=(pc+(k===15?((op&15)^8)-8:1))&255;
+    }
+    reject("no local input");
+  }
+  function trace(board,entry,start,domain,constants,ram){
+    let pc=start,r=constants,valid=65520,f=0,known=0,hit=false;
+    const counts=Array(board.wires.length).fill(0);
+    for(let t=1;t<=block;t++){
+      const before=pc,op=board.bytes[pc],k=op>>4,x=op&15;
+      const a=x>>2,b=x&3;
+      const read=i=>{
+        if(!(valid&(15<<(4*i))))reject("incoming register dependency");
+        return (r>>>(4*i))&15;
+      };
+      const write=(i,value)=>{
+        r=(r&~(15<<(4*i)))|((value&15)<<(4*i));
+        valid|=15<<(4*i);
+      };
+      const result=(i,v)=>{
+        v&=15;
+        write(i,v);
+        f=(f&10)|(v===0?1:0)|(v>=8?4:0);
+        known|=5;
+      };
+      pc=(pc+1)&255;
+      if(k===1||k===2){
+        const lhs=read(a),rhs=read(b),sign=k===1?1:-1;
+        const total=lhs+sign*rhs;
+        const signed=((lhs^8)-8)+sign*((rhs^8)-8);
+        f=2*Number(k===1?total>=16:total>=0)+8*Number(signed< -8||signed>7);
+        known=15;
+        result(a,total);
+      }else if(k===3)result(a,read(a)&read(b));
+      else if(k===4)result(a,read(a)|read(b));
+      else if(k===5)result(a,read(a)^read(b));
+      else if(k===6)result(a,15^read(a));
+      else if(k===7||k===8){
+        const v=read(a);
+        f=(f&8)|2*(k===7?v>>3:v&1);
+        known|=2;
+        result(a,k===7?v<<1:v>>1);
+      }else if(k===9)write(0,x);
+      else if(k===10)write(a,read(b));
+
+      else if(k===11)result(0,requireDigit(ram,x));
+      else if(k===12){
+        requireDigit(ram,x);
+        ram[x]=read(0);
+      }else if(k>=13){
+        const bit=k===13?1:k===14?2:0;
+        if(bit&&!(known&bit))reject("incoming flag dependency");
+        if(!bit||(f&bit))pc=(before+(x^8)-8)&255;
+      }
+
+      if(board.checks[before].length&&observe(board,before,pc,r,valid,f,known,ram,counts))hit=true;
+      const next=board.bytes[pc],back=!((pc^entry)&board.mask);
+      if(back||((next>>4)===11&&!(domain&(1<<(next&15))))){
+        if((r&65520)!==constants||valid!==65535){
+          if(!back)throw new Expand(next&15);
+          reject("unrestored parameters");
+        }
+        return {more:!back,cost:t,reg:r&15,flags:f,keep:15^known,counts,hit,
+          delta:(pc-start)&255,exit:pc};
+      }
+    }
+    reject("stage exceeds return bound");
+  }
+  function finish(board,entry,regs,stages,method){
+    let min=0,max=0,total=0;
+    for(let j=stages.length-1;j>=0;j--){
+      const rows=stages[j].rows;
+      max=Math.max(...rows.map(r=>r.cost+(r.more?max:0)));
+      min=Math.min(...rows.map(r=>r.cost+(r.more?min:0)));
+      total+=rows.length;
+    }
+    if(max>block)reject("round exceeds return bound");
+    return {entry,regs,stages,min,max,phase:board.mask,wires:board.wires.length,total,method};
+  }
+  function pack(ram,digits){
+    let v=0;
+    for(let j=0;j<digits.length;j++)v|=ram[digits[j]]<<(4*j);
+    return v;
+  }
+  function unpack(ram,digits,value){
+    for(let j=0;j<digits.length;j++)ram[digits[j]]=(value>>>(4*j))&15;
+  }
+  function groups(board,entry,regs){
+    let pc=entry,digits=[firstDigit(board,pc)],footprint=0;
+    const stages=[];
+    for(;;){
+      if(digits.length>3)reject("group exceeds three digits");
+      const domain=digits.reduce((m,i)=>m|(1<<i),0);
+      const size=16**digits.length;
+      if((footprint+size)*board.wires.length>1048576)reject("wire table budget");
+      try{
+        let next=null;
+        const rows=Array.from({length:size},(_,u)=>{
+          const ram=Array(16).fill(-1);
+          unpack(ram,digits,u);
+          const r=trace(board,entry,pc,domain,regs,ram);
+          if(r.more){
+            if(next!==null&&((r.exit^next)&board.mask))throw new Expand(board.bytes[r.exit]&15);
+            next=r.exit;
+          }
+          r.next=pack(ram,digits);
+          return r;
+        });
+        if(next!==null&&stages.some(t=>t.digits.includes(board.bytes[next]&15)))throw new Expand(board.bytes[next]&15);
+        stages.push({pc,digits,rows});
+        footprint+=size;
+        if(next===null)break;
+        pc=next;
+        digits=[board.bytes[pc]&15];
+      }catch(e){
+        if(!(e instanceof Expand))throw e;
+        const cut=stages.findIndex(t=>t.digits.includes(e.digit));
+        if(cut<0){
+          if(digits.includes(e.digit))reject("unresolved dependency");
+          digits.push(e.digit);
+        }else{
+          pc=stages[cut].pc;
+          const merged=stages.splice(cut);
+          digits=merged.flatMap(t=>t.digits).concat(digits);
+          for(const t of merged)footprint-=t.rows.length;
+        }
+      }
+    }
+    return finish(board,entry,regs,stages,"groups");
+  }
+  const smaller=(a,b)=>a<b?a:b;
+  const greater=(a,b)=>a>b?a:b;
+  const gcd=(a,b)=>b?gcd(b,a%b):a;
+  function earliest(a,b){
+    return a===null?b:b===null?a:smaller(a,b);
+  }
+  function profile(stage,seed){
+    const seen=Array(stage.rows.length).fill(-1),rows=[],cost=[0],events=[0],delta=[0],pulse=[];
+    const active=new Map();
+    let state=seed,hit=null;
+    while(seen[state]===-1){
+      const i=rows.length,r=stage.rows[state];
+      seen[state]=i;rows.push(r);
+      cost.push(cost[i]+r.cost);
+      events.push(events[i]+Number(r.more));
+      delta.push(delta[i]+r.delta);
+      if(r.more)pulse.push(BigInt(i+1));
+      if(r.hit&&hit===null)hit=BigInt(i+1);
+      for(let j=0;j<r.counts.length;j++)if(r.counts[j]){
+        if(!active.has(j))active.set(j,Array(stage.rows.length+1).fill(0));
+        active.get(j)[i+1]=r.counts[j];
+      }
+      state=r.next;
+    }
+    const end=rows.length,mu=seen[state],length=end-mu,start=BigInt(mu),period=BigInt(length);
+    const weight=BigInt(cost[end]-cost[mu]),flow=BigInt(events[end]-events[mu]);
+    const links=[];
+    for(const [index,values] of active){
+      for(let j=1;j<=end;j++)values[j]+=values[j-1];
+      links.push({index,values,cycle:BigInt(values[end]-values[mu])});
+    }
+    function split(n){
+      if(n<BigInt(end))return [0n,Number(n)];
+      return [(n-start)/period,mu+Number((n-start)%period)];
+    }
+    function select(k){
+      if(k===null)return null;
+      if(k<=BigInt(pulse.length))return pulse[Number(k)-1];
+      if(!flow)return null;
+      const offset=k-BigInt(events[mu])-1n;
+      return offset/flow*period+pulse[events[mu]+Number(offset%flow)];
+    }
+    function last(n,bit){
+      const [q,index]=split(n);
+      for(let j=index-1;j>=mu;j--)if(!(rows[j].keep&bit))return {visit:q*period+BigInt(j+1),value:rows[j].flags&bit};
+      if(q)for(let j=end-1;j>=mu;j--)if(!(rows[j].keep&bit))
+        return {visit:(q-1n)*period+BigInt(j+1),value:rows[j].flags&bit};
+      for(let j=Math.min(index,mu)-1;j>=0;j--)if(!(rows[j].keep&bit))
+        return {visit:BigInt(j+1),value:rows[j].flags&bit};
+      return null;
+    }
+    return {digits:stage.digits,rows,cost,events,delta,links,start,period,mu,end,weight,flow,
+      hit,split,select,last,pcCycle:BigInt(delta[end]-delta[mu])};
+  }
+  function prepareQuery(image,s){
+    const chain=image.stages.map(st=>{
+      const v=pack(s.ram,st.digits);
+      if(st.seed!==v){st.cache=profile(st,v);st.seed=v}
+      return st.cache;
+    });
+    let stop=null,degree=1n,rate=0n,low=0n,high=0n;
+    for(const u of chain)degree*=u.period;
+    for(let i=chain.length-1;i>=0;i--){
+      const u=chain[i];
+      stop=earliest(u.hit,u.select(stop));
+      const num=degree*u.weight+rate*u.flow;
+      if(num%u.period)throw Error("inexact slope");
+      const next=num/u.period;
+      let a=0n,b=0n;
+      for(let j=0;j<u.end;j++){
+        const r=BigInt(u.cost[j])*degree+BigInt(u.events[j])*rate-BigInt(j)*next;
+        a=smaller(a,r);b=greater(b,r);
+      }
+      low+=a;high+=b;rate=next;
+    }
+    function evaluate(n,full=false){
+      let count=n,clocks=0n,delta=0n;
+      const visits=full?[]:null,counts=full?Array(image.wires).fill(0n):null;
+      const state=full?{...s,ram:s.ram.slice()}:null;
+      let terminal=null;
+      for(const u of chain){
+        if(!count)break;
+        const [q,j]=u.split(count);
+        clocks+=q*u.weight+BigInt(u.cost[j]);
+        if(full){
+          visits.push(count);
+          delta+=q*u.pcCycle+BigInt(u.delta[j]);
+          for(const w of u.links)counts[w.index]+=q*w.cycle+BigInt(w.values[j]);
+          const row=u.rows[j===u.mu&&q?u.end-1:j-1];
+          unpack(state.ram,u.digits,row.next);
+          if(!terminal&&!row.more)terminal=row;
+        }
+        count=q*u.flow+BigInt(u.events[j]);
+      }
+      if(!full)return clocks;
+      if(n){
+        state.pc=(s.pc+Number(delta&255n))&255;
+        state.regs=(s.regs&65520)|terminal.reg;
+        state.flags=terminal.flags;
+        for(let bit=1;bit<=8;bit*=2)if(terminal.keep&bit){
+          let best=null;
+          for(let i=visits.length-1;i>=0;i--){
+            const u=chain[i],candidate=u.last(visits[i],bit);
+            if(best)best.visit=u.select(best.visit);
+            if(candidate&&(!best||candidate.visit>best.visit))best=candidate;
+          }
+          state.flags|=best?best.value:s.flags&bit;
+        }
+      }
+      return {states:[state],elapsed:clocks,counts,hits:[0n],visits,delta};
+    }
+    function invert(t){
+      const scaled=t*degree;
+      let lo=greater(0n,(scaled-high)/rate),hi=(scaled-low)/rate;
+      if(stop!==null){
+        lo=smaller(lo,stop-1n);hi=smaller(hi,stop-1n);
+      }
+      const width=hi-lo;
+      let probes=0;
+      while(lo<hi){
+        const mid=(lo+hi+1n)/2n;
+        if(evaluate(mid)<=t)lo=mid;
+        else hi=mid-1n;
+        probes++;
+      }
+      return {rounds:lo,probes,width};
+    }
+    function orbit(){
+      if(stop!==null)return {firstPublicRound:stop};
+      let prefix=0n,period=1n,incoming=0n,frequency=1n;
+      for(const u of chain){
+        if(incoming<u.start&&frequency){
+          const extra=(u.start-incoming+frequency-1n)/frequency;
+          prefix+=extra*period;incoming+=extra*frequency;
+        }
+        const [q,j]=u.split(incoming);
+        incoming=q*u.flow+BigInt(u.events[j]);
+        const repeat=u.period/gcd(u.period,frequency);
+        period*=repeat;
+        frequency=frequency*repeat/u.period*u.flow;
+      }
+      const a=evaluate(prefix,true),b=evaluate(prefix+period,true);
+      const pcFactor=256n/gcd(256n,(b.delta-a.delta)&255n),ramPeriod=period;
+      period*=pcFactor;
+      let lo=0n,hi=prefix+ramPeriod;
+      function repeats(n){
+        const l=evaluate(n,true).states[0],r=evaluate(n+period,true).states[0];
+        return l.pc===r.pc&&l.regs===r.regs&&l.flags===r.flags&&l.ram.every((v,i)=>r.ram[i]===v);
+      }
+      if(!repeats(hi))throw Error("orbit closure");
+      while(lo<hi){
+        const mid=(lo+hi)/2n;
+        if(repeats(mid))hi=mid;else lo=mid+1n;
+      }
+      const left=evaluate(lo,true),right=evaluate(lo+period,true);
+      return {firstPublicRound:null,ramPeriod,pcFactor,period,prefix:lo,prefixClocks:left.elapsed,
+        clocks:right.elapsed-left.elapsed,counts:left.counts.map((x,i)=>right.counts[i]-x)};
+    }
+    return {chain,evaluate,invert,orbit,stop,degree,rate,low,high};
+  }
+  function renewal(board,entry,regs){
+    const stages=[],ram=Array(16).fill(-1);
+    let pc=entry;
+    for(;;){
+      const digit=firstDigit(board,pc);
+      if(ram[digit]>=0)reject("repeated renewal owner");
+      let handoff=null;
+      const rows=Array.from({length:16},(_,u)=>{
+        const out=ram.slice();
+        out[digit]=u;
+        const r=trace(board,entry,pc,1<<digit,regs,out);
+        r.next=out[digit];r.out=out;
+        if(r.more){
+          if(handoff&&(((handoff.exit^r.exit)&board.mask)||out.some((v,j)=>v!==handoff.out[j])))
+            reject("ambiguous handoff");
+          handoff=r;
+        }
+        return r;
+      });
+      stages.push({pc,digits:[digit],rows});
+      if(!handoff)break;
+      for(let k=0;k<16;k++)ram[k]=handoff.out[k];
+      pc=handoff.exit;
+    }
+    const image=finish(board,entry,regs,stages,"renewal");
+    function atom(r){
+      return {clocks:BigInt(r.cost),rounds:r.more?0n:1n,trailing:r.more?BigInt(r.cost):0n,
+        delta:r.delta,reg:r.reg,keep:r.keep,flags:r.flags,out:r.out,first:r.hit?1n:null,
+        counts:r.counts.map(BigInt),parts:null};
+    }
+    function join(parts){
+      if(parts.length===1)return parts[0];
+      const a={clocks:0n,rounds:0n,trailing:0n,delta:0,reg:0,keep:15,flags:0,
+        out:Array(16).fill(-1),first:null,counts:Array(image.wires).fill(0n),parts};
+      for(const b of parts){
+        if(!b.clocks)continue;
+        if(a.first===null&&b.first!==null)a.first=a.rounds+b.first;
+        a.clocks+=b.clocks;a.rounds+=b.rounds;
+        a.trailing=b.rounds?b.trailing:a.trailing+b.clocks;
+        a.delta=(a.delta+b.delta)&255;
+        a.reg=b.reg;
+        a.flags=(a.flags&b.keep)|b.flags;
+        a.keep&=b.keep;
+        for(let j=0;j<16;j++)if(b.out[j]>=0)a.out[j]=b.out[j];
+        for(let j=0;j<a.counts.length;j++)a.counts[j]+=b.counts[j];
+      }
+      return a;
+    }
+    const waits=[];
+    function climb(v){
+      return waits.map((table,i)=>table[v[stages[i].digits[0]]]);
+    }
+    function concatenate(parts){
+      const k=parts.findIndex(w=>w.cycle);
+      if(k<0)return join(parts);
+      const {head,cycle,owner}=parts[k];
+      return {head:join([...parts.slice(0,k),head]),cycle,owner};
+    }
+    for(let i=0;i<stages.length;i++){
+      const st=stages[i],segments=st.rows.map(r=>{
+        const leaf=atom(r);
+        return r.more?leaf:concatenate([leaf,...climb(r.out)]);
+      });
+      waits.push(st.rows.map((_,u)=>{
+        const parts=[],seen=Array(16).fill(-1);
+        while(seen[u]<0){
+          seen[u]=parts.length;
+          const r=st.rows[u],w=segments[u];
+          parts.push(w);
+          if(r.more||w.cycle)return concatenate(parts);
+          u=r.next;
+        }
+        return {head:join(parts.slice(0,seen[u])),cycle:join(parts.slice(seen[u])),owner:i};
+      }));
+    }
+    return Object.assign(image,{path:v=>concatenate(climb(v))});
+  }
+  function words(image,s){
+    if(image.cached&&image.cached.ram.every((v,i)=>s.ram[i]===v))return image.cached;
+    const {head,cycle,owner}=image.path(s.ram);
+    const first=head.first??(cycle.first===null?null:head.rounds+cycle.first);
+    image.cached={ram:s.ram.slice(),head,cycle,owner,first};
+    return image.cached;
+  }
+  function readWord(image,s,target,round,unit,scalar){
+    const {head,cycle}=words(image,s),state={...s,ram:s.ram.slice()};
+    const counts=Array(image.wires).fill(0n);
+    let elapsed=0n,steps=0n,rounds=0n,partial=0n,hits=[0n],inspected=0,skips=0n;
+    const weight=round?"rounds":"clocks";
+    const left=()=>target-(round?rounds:elapsed);
+    function apply(a,n=1n){
+      if(!a.clocks||!n)return;
+      elapsed+=n*a.clocks;rounds+=n*a.rounds;
+      partial=a.rounds?a.trailing:partial+n*a.clocks;
+      state.pc=(state.pc+Number(n&255n)*a.delta)&255;
+      state.regs=(state.regs&65520)|a.reg;
+      state.flags=(state.flags&a.keep)|a.flags;
+      for(let j=0;j<16;j++)if(a.out[j]>=0)state.ram[j]=a.out[j];
+      for(let j=0;j<counts.length;j++)counts[j]+=a.counts[j]*n;
+    }
+    function visit(a){
+      inspected++;
+      const t=left();
+      if(a.first===null&&(a[weight]<t||(a[weight]===t&&(!round||!a.trailing)))){
+        apply(a);
+        return !left();
+      }
+      if(a.parts){
+        for(const b of a.parts)if(visit(b))return true;
+        return false;
+      }
+      const q=scalar(state,Number(round?a.clocks:smaller(t,a.clocks)));
+      steps=BigInt(q.elapsed);
+      elapsed+=steps;hits=q.hits;
+      Object.assign(state,q.states[0]);
+      for(let j=0;j<counts.length;j++)counts[j]+=BigInt(q.counts[j]);
+      if(!((state.pc^image.entry)&image.phase)){rounds++;partial=0n}
+      else partial+=steps;
+      if(!hits[0]&&left())throw Error("unresolved stop");
+      return true;
+    }
+    if(target&&!visit(head)){
+      if(cycle.first===null){
+        skips=(left()-1n)/cycle[weight];
+        apply(cycle,skips);
+      }
+      if(!visit(cycle))throw Error("incomplete word");
+    }
+    if(!hits[0]&&left())throw Error("missed target");
+    const work={mode:"feedback",method:image.method,stages:image.stages.length,rows:image.total,probes:0,
+      inspected,skips:unit(skips),rounds:unit(rounds),steps:unit(steps),folded:unit(elapsed-steps),partial:unit(partial),
+      compiled:unit(0n),cuts:0,replays:0,groups:1,switches:0};
+    return {states:[state],elapsed:unit(elapsed),counts:counts.map(unit),hits,work};
+  }
+  function describe(image,s,kind){
+    const {head,cycle,owner,first}=words(image,s),method=image.method;
+    if(kind==="bounds"){
+      const degree=cycle.rounds,rate=cycle.clocks,memo=new Map();
+      function scan(a){
+        if(memo.has(a))return memo.get(a);
+        let lo=null,hi=null;
+        if(!a.parts){
+          if(a.rounds)lo=hi=a.clocks*degree-rate;
+        }else{
+          let offset=0n;
+          for(const b of a.parts){
+            const p=scan(b);
+            if(p.lo!==null){
+              lo=lo===null?offset+p.lo:smaller(lo,offset+p.lo);
+              hi=hi===null?offset+p.hi:greater(hi,offset+p.hi);
+            }
+            offset+=b.clocks*degree-b.rounds*rate;
+          }
+        }
+        const r={lo,hi};
+        memo.set(a,r);
+        return r;
+      }
+      const a=scan(head),b=scan(cycle),shift=head.clocks*degree-head.rounds*rate;
+      const low=smaller(smaller(0n,a.lo??0n),shift+b.lo);
+      const high=greater(greater(0n,a.hi??0n),shift+b.hi);
+      return {method,rate,degree,low,high,width:(high-low+rate-1n)/rate,firstPublicRound:first,
+        headClocks:head.clocks,headRounds:head.rounds,owner,nodes:memo.size,
+        edges:[...memo.keys()].reduce((n,p)=>n+(p.parts?.length||0),0)};
+    }
+    if(first!==null)return {method,firstPublicRound:first};
+    const ramPeriod=cycle.rounds,pcFactor=256n/gcd(256n,BigInt(cycle.delta)),period=ramPeriod*pcFactor;
+    const at=n=>readWord(image,s,n,true,x=>x,()=>{throw Error("nonintegral boundary")});
+    function repeats(n){
+      const l=at(n).states[0],r=at(n+period).states[0];
+      return l.pc===r.pc&&l.regs===r.regs&&l.flags===r.flags&&l.ram.every((v,i)=>r.ram[i]===v);
+    }
+    let lo=0n,hi=head.rounds+ramPeriod+1n;
+    if(!repeats(hi))throw Error("open return cycle");
+    while(lo<hi){
+      const mid=(lo+hi)/2n;
+      if(repeats(mid))hi=mid;else lo=mid+1n;
+    }
+    return {method,firstPublicRound:null,ramPeriod,pcFactor,period,prefix:lo,prefixClocks:at(lo).elapsed,
+      clocks:cycle.clocks*pcFactor,counts:cycle.counts.map(n=>n*pcFactor)};
+  }
+  function discover(board,entry,regs){
+    let message;
+    try{
+      const wide=renewal(board,entry,regs);
+      if(wide.stages.length>3)return wide;
+    }catch(e){
+      if(e instanceof Refusal)message=e.message;
+      else if(e instanceof Expand)message="unknown digit at handoff";
+      else throw e;
+    }
+    try{return groups(board,entry,regs)}
+    catch(e){
+      if(!(e instanceof Refusal)||!message)throw e;
+      reject(message+" / "+e.message);
+    }
+  }
+  function compile(devices,wires,policy="auto",options={}){
+    const [d,w]=records(devices,wires);
+    if(policy!=="auto"&&policy!=="feedback")return previous.compile(d,w,policy,options);
+    const base=previous.compile(d,w,"auto",options),banks=new Map();
+    let board,reason="",last,builds=0,reuses=0,dense;
+    try{board=prepare(d,w)}catch(e){if(!(e instanceof Refusal))throw e;reason=e.message}
+    function lookup(s){
+      if(!board)return null;
+      const key=s.pc*65536+(s.regs&65520);
+      if(banks.has(key)){
+        last=banks.get(key);reason=last.error||"";reuses++;
+        return reason?null:last;
+      }
+      builds++;
+      try{
+        try{
+          base.bounds([s]);
+          last={method:"cascade"};
+        }catch(e){
+          if(!(e instanceof previous.Refusal))throw e;
+          last=discover(board,s.pc,s.regs&65520);
+        }
+        reason="";
+      }catch(e){
+        if(!(e instanceof Refusal))throw e;
+        reason=e.message;last={error:reason};
+      }
+      if(banks.size>=2)banks.delete(banks.keys().next().value);
+      banks.set(key,last);
+      return reason?null:last;
+    }
+    function proof(states,kind){
+      if(!board)throw new Refusal(reason);
+      const s=one(states),image=lookup(s);
+      if(!image)throw new Refusal(reason);
+      if(image.method==="cascade")return {...base[kind]([s]),method:"cascade"};
+      if(kind==="certificate"){
+        const {entry,regs,min,max,phase,stages,method,total}=image;
+        return structuredClone({entry,regs,min,max,phase,method,total,
+          stages:stages.map(({pc,digits,rows})=>({pc,digits,rows}))});
+      }
+      if(image.method==="renewal")return describe(image,s,kind);
+      const m=prepareQuery(image,s);
+      if(kind==="orbit")return {...m.orbit(),method:image.method};
+      const {rate,degree,low,high,stop,chain}=m;
+      return {method:image.method,rate,degree,low,high,firstPublicRound:stop,width:(high-low+rate-1n)/rate,
+        local:chain.map(u=>({digits:u.digits.slice(),transient:u.mu,period:Number(u.period),events:Number(u.flow),clocks:Number(u.weight)}))};
+    }
+    function query(states,n,round,wide){
+      if(wide){
+        if(typeof n!=="bigint"||n<0n)throw RangeError("nonnegative BigInt required");
+      }else range(n,round?maxRounds:maxClock);
+      const s=board?one(states):null,image=s?lookup(s):null;
+      if(!image||image.method==="cascade"){
+        if(!image&&wide)throw new Refusal(reason);
+        const q=base[(round?"measure":"run")+(wide?"Big":"")](s?[s]:states,n);
+        if(!image)q.work.feedbackRefusal=reason;
+        return q;
+      }
+      const target=BigInt(n),unit=wide?x=>x:Number;
+      const scalar=(state,steps)=>(dense??=direct.compile(d,w,"dense")).run([state],steps);
+      if(image.method==="renewal")return readWord(image,s,target,round,unit,scalar);
+      const m=prepareQuery(image,s),stop=m.stop;
+      let {rounds,probes,width}=round?
+        {rounds:stop===null?target:smaller(target,stop-1n),probes:0,width:0n}:m.invert(target);
+      const q=m.evaluate(rounds,true),folded=q.elapsed;
+      let partial=0n,steps=0n;
+      const left=round?(target>rounds?BigInt(image.max):0n):target-q.elapsed;
+      if(left){
+        const tail=scalar(q.states[0],Number(smaller(BigInt(image.max),left)));
+        steps=BigInt(tail.elapsed);
+        q.elapsed+=steps;
+        for(let j=0;j<w.length;j++)q.counts[j]+=BigInt(tail.counts[j]);
+        q.hits=tail.hits;q.states=tail.states;
+        if(!((tail.states[0].pc^s.pc)&board.mask))rounds++;
+        else partial=steps;
+        if(!tail.hits[0]&&(round||steps!==left||!partial))throw Error("invalid suffix");
+      }
+      const work={mode:"feedback",method:image.method,stages:image.stages.length,rows:image.total,probes,
+        bracket:unit(width),rounds:unit(rounds),steps:unit(steps),folded:unit(folded),partial:unit(partial),
+        compiled:unit(0n),cuts:0,replays:0,groups:1,switches:0};
+      return {states:q.states,hits:q.hits,counts:q.counts.map(unit),elapsed:unit(q.elapsed),work};
+    }
+    function info(){
+      return {reason,builds,reuses,banks:banks.size,method:last?.method,stages:last?.stages?.length||0,
+        min:last?.min,max:last?.max,rows:last?.total||0};
+    }
+    return {run:(s,t)=>query(s,t,false,false),measure:(s,n)=>query(s,n,true,false),
+      runBig:(s,t)=>query(s,t,false,true),measureBig:(s,n)=>query(s,n,true,true),
+      orbit:s=>proof(s,"orbit"),bounds:s=>proof(s,"bounds"),certificate:s=>proof(s,"certificate"),info};
+  }
+  return {compile,Refusal};
+})();
+if(typeof module!=="undefined")module.exports=Feedback;
+
+</script>
+<script>
+"use strict";
+const Circuit=(()=>{
+  const cpu=typeof module!=="undefined"?require("../../dispatch/web/compiler.js"):ID4;
+  const engine=typeof module!=="undefined"?require("../web/feedback.js"):Feedback;
+  function create(width,k,initial){
+    const entry=43,rom=Array(256).fill(0),watches=[],wires=[];
+    const order=Array.from({length:width},(_,j)=>(5*j+11)&15);
+    const s={pc:entry,regs:0xa90e|(k<<4),flags:12,ram:Array(16).fill(0)};
+    const inv=Array.from({length:16},(_,i)=>i).find(i=>i*k%16===1);
+    if(!inv||![4,8,16].includes(width))throw Error("Invalid circuit");
+    for(const [i,x] of order.entries()){
+      const end=i===width-1;
+      const code=[176+x,0,17,192+x,end?0:211,i?248:251,0,0];
+      code.forEach((op,j)=>rom[(entry+8*i+j)&255]=op);
+      s.ram[x]=end?initial:16-k;
+      watches.push({op:[255,192+x]});
+      wires.push({source:0,target:0,trigger:1n<<BigInt(i),field:"ram",index:x,
+        digit:end?order[0]:x,mode:"xor",scale:end?1:0,bias:0});
+    }
+    const devices=[{rom,watches,publish:0n}];
+    const firstHit=cpu.compile([{...devices[0],publish:1n<<BigInt(width-1)}],wires,"dense").run([s],256);
+    const first=BigInt(firstHit.elapsed);
+    const diff=firstHit.states[0].ram[order[0]];
+    const top=BigInt(initial*inv%16),base=16n**BigInt(width-1),start=base-1n+top*base;
+    function lane(live){
+      const links=structuredClone(wires);
+      if(!live)links.at(-1).scale=0;
+      const p=engine.compile(devices,links),d=cpu.compile(devices,links,"dense");
+      const orbit=p.orbit([s]);
+      const phases=Array.from({length:16},(_,j)=>live?(top+1n+BigInt(j))%16n:0n);
+      const gain=phases.reduce((a,c)=>a+c,0n),period=base*16n-gain;
+      if(orbit.ramPeriod!==period)throw Error("Period check failed");
+      function boundary(n){
+        let advance=n;
+        if(n>0n){
+          advance+=(n-1n)/period*gain;
+          let pending=(n-1n)%period;
+          for(const x of phases){
+            advance+=x;
+            if(pending<base-x)break;
+            pending-=base-x;
+          }
+        }
+        const ram=s.ram.slice(),counts=[];
+        let factor=1n;
+        for(const x of order){
+          counts.push(factor===1n?n:(start%factor+advance)/factor);
+          ram[x]=Number((start+advance)/factor%16n)*k%16;
+          factor*=16n;
+        }
+        return {clocks:7n*counts.reduce((a,v)=>a+v,0n)-n,ram,counts};
+      }
+      function check(r,round,n){
+        let a=n;
+        if(!round){
+          a=0n;
+          let b=n/6n+1n;
+          while(a+1n<b){
+            const m=(a+b)/2n;
+            if(boundary(m).clocks<=n)a=m;else b=m;
+          }
+        }
+        const time=round?boundary(n).clocks:n;
+        const prior=boundary(a?a-1n:0n),residual=time-prior.clocks;
+        if(residual<0n||residual>512n)throw Error("Invalid residual");
+        const tail=d.run([{...s,ram:prior.ram}],Number(residual));
+        const x=r.states[0],y=tail.states[0];
+        if(r.elapsed!==time||r.work.rounds!==a||r.work.partial!==time-boundary(a).clocks||
+          x.regs!==y.regs||x.flags!==y.flags||x.pc!==y.pc||x.ram.some((v,j)=>v!==y.ram[j])||
+          r.hits[0]||r.counts.some((v,j)=>v!==prior.counts[j]+BigInt(tail.counts[j])))throw Error("Endpoint check failed");
+      }
+      function ask(round,n){
+        const r=p[round?"measureBig":"runBig"]([s],n);
+        check(r,round,n);
+        return r;
+      }
+      return {ask,check,period,orbit,d};
+    }
+    return {width,order,k,first,diff,start:s,live:lane(true),silent:lane(false)};
+  }
+  return {create};
+})();
+if(typeof module!=="undefined")module.exports=Circuit;
+
+</script>
+<script>
+"use strict";
+(()=>{
+  const $=id=>document.getElementById(id);
+  const set=(id,text)=>$(id).textContent=text;
+  const dec=x=>x.toLocaleString("en-US"),hex=(x,len=1)=>x.toString(16).toUpperCase().padStart(len,"0");
+  const el=(tag,t,c="")=>{const e=document.createElement(tag);e.textContent=t;e.className=c;return e};
+  let b,a,z,k=0,round,n,again;
+  for(let j=0;j<16;j++){
+    if(j%2)$("step").add(new Option(j,j));
+    $("seed").add(new Option(hex(j),j));
+  }
+  function rebuild(){
+    b=Circuit.create(+$("width").value,+$("step").value,+$("seed").value);
+    k=0;
+    const inv=Array.from({length:16},(_,i)=>i).find(i=>i*b.k%16===1);
+    again=BigInt(17-(b.diff*inv%16));
+    $("focus").replaceChildren(...b.order.map((v,i)=>new Option("Stage "+(i+1)+" · RAM "+hex(v),i)));
+    pick("first");
+  }
+  function stage(){
+    $("focus").value=String(k);
+    for(const id of ["live","silent"])Array.from($(id).children).forEach((e,j)=>e.setAttribute("aria-pressed",String(j===k)));
+    const addr=b.order[k],t=$("details");
+    set("caption","Stage "+(k+1)+" uses RAM "+hex(addr)+". It started at "+hex(b.start.ram[addr])+".");
+    t.replaceChildren();
+    const values=[
+      ["","Feedback on","Wire muted"],
+      ["Selected digit",...([a,z].map(q=>hex(q.states[0].ram[addr])))],
+      ["Stage stores",dec(a.counts[k]),dec(z.counts[k])],
+      ["Guest clocks",dec(a.elapsed),dec(z.elapsed)],
+      ["Rounds",dec(a.work.rounds),dec(z.work.rounds)],
+      ["Partial clocks",dec(a.work.partial),dec(z.work.partial)],
+      ["PC · R3–R0 · flags",...[a,z].map(q=>{const v=q.states[0];return hex(v.pc,2)+" · "+hex(v.regs,4)+" · "+hex(v.flags)})],
+      ["RAM period",dec(b.live.period),dec(b.silent.period)],
+      ["Scalar steps",dec(a.work.steps),dec(z.work.steps)]
+    ];
+    for(const [i,line] of values.entries())for(const [j,v] of line.entries())
+      t.append(el(i&&j?"b":"span",v,i&&line[1]!==line[2]&&j===1?"accent":""));
+  }
+  function paint(){
+    const d=b.order.filter(i=>a.states[0].ram[i]!==z.states[0].ram[i]).length;
+    set("difference",d+" / "+b.width+" digits differ");
+    for(const [id,r] of [["live",a],["silent",z]]){
+      const cells=$(id);
+      cells.style.setProperty("--width",b.width);
+      cells.replaceChildren(...b.order.map((x,j)=>{
+        const digit=hex(r.states[0].ram[x]),change=a.states[0].ram[x]!==z.states[0].ram[x];
+        const key=el("button","",change?"diff":"");
+        key.append(el("small",String(j+1).padStart(2,"0")),el("b",digit));
+        key.setAttribute("aria-label","Stage "+(j+1)+", digit "+digit);
+        key.onclick=()=>{k=j;stage()};
+        return key;
+      }));
+    }
+    set("loopLabel","Stage "+b.width+" to stage 1 · XOR");
+    const action="At clock "+dec(b.first)+", stage "+b.width+" sends "+hex(b.diff)+" to stage 1. ";
+    set("meaning",action+(again===17n?"That first payload leaves the next carry at round 17.":
+      "The next carry reaches stage 2 in round "+dec(again)+" with feedback and round 17 with the wire muted."));
+    set("time",dec(a.elapsed));set("rounds",dec(a.work.rounds));set("fires",dec(a.counts.at(-1)));set("nodes",a.work.inspected);
+    $("metrics").classList.toggle("wide",a.elapsed>=10n**18n||a.work.rounds>=10n**18n);
+    $("prev").disabled=n===0n;
+    set("verified","✓  Both endpoints verified");
+    stage();
+  }
+  function run(){
+    try{
+      $("error").hidden=true;
+      const v=$("target").value.trim().replaceAll(",","");
+      if(!/^[0-9]{1,128}$/.test(v))throw Error("Use a nonnegative integer with up to 128 digits.");
+      round=$("unit").value==="rounds";n=BigInt(v);
+      a=b.live.ask(round,n);z=b.silent.ask(round,n);
+      $("result").hidden=false;
+      paint();
+    }catch(e){
+      $("result").hidden=true;$("error").hidden=false;set("error",e.message);set("verified","");a=z=null;
+    }
+  }
+  function pick(name){
+    $("unit").value=name==="period"||name==="reenter"?"rounds":"clocks";
+    $("target").value=String(({first:b.first,reenter:again,period:b.live.period,large:1n<<48n,wide:10n**100n})[name]);
+    k=name==="reenter"?1:0;run();
+  }
+  function shift(x){
+    const v=$("target").value.trim().replaceAll(",","");
+    if(/^[0-9]{1,128}$/.test(v)){
+      const value=BigInt(v)+x;
+      $("target").value=String(value<0n?0n:value);
+    }
+    run();
+  }
+  $("controls").onsubmit=e=>{e.preventDefault();run()};
+  for(const name of ["width","seed","step"])$(name).onchange=rebuild;
+  $("unit").onchange=run;
+  $("target").oninput=()=>{$("result").hidden=true;set("verified","");$("prev").disabled=false};
+  $("prev").onclick=()=>shift(-1n);
+  $("next").onclick=()=>shift(1n);
+  $("focus").onchange=()=>{k=+$("focus").value;stage()};
+  for(const e of document.querySelectorAll("[data-pick]"))e.onclick=()=>pick(e.dataset.pick);
+  function reset(){
+    $("width").value="16";$("step").value="1";$("seed").value="5";rebuild();
+  }
+  $("reset").onclick=reset;
+  reset();
+})();
+
+</script>
+</body>
+</html>

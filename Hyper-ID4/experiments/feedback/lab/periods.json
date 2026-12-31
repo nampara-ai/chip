@@ -1,0 +1,114 @@
+[
+  {
+    "clocks": 146929522599540382560,
+    "feedback": 1288855461399477040,
+    "image": 0,
+    "operand": 9,
+    "profile": 0
+  },
+  {
+    "clocks": 143178132431733304992,
+    "feedback": 1255948530102923728,
+    "image": 0,
+    "operand": 7,
+    "profile": 1
+  },
+  {
+    "clocks": 150882774103842612000,
+    "feedback": 1323533106174058000,
+    "image": 1,
+    "operand": 11,
+    "profile": 0
+  },
+  {
+    "clocks": 159463651751931325344,
+    "feedback": 1398803962736239696,
+    "image": 1,
+    "operand": 15,
+    "profile": 1
+  },
+  {
+    "clocks": 159463651751931325344,
+    "feedback": 1398803962736239696,
+    "image": 2,
+    "operand": 15,
+    "profile": 0
+  },
+  {
+    "clocks": 150882774103842612000,
+    "feedback": 1323533106174058000,
+    "image": 2,
+    "operand": 11,
+    "profile": 1
+  },
+  {
+    "clocks": 146929522599540382560,
+    "feedback": 1288855461399477040,
+    "image": 3,
+    "operand": 9,
+    "profile": 0
+  },
+  {
+    "clocks": 143178132431733304992,
+    "feedback": 1255948530102923728,
+    "image": 3,
+    "operand": 7,
+    "profile": 1
+  },
+  {
+    "clocks": 159463651751931325344,
+    "feedback": 1398803962736239696,
+    "image": 4,
+    "operand": 15,
+    "profile": 0
+  },
+  {
+    "clocks": 150882774103842612000,
+    "feedback": 1323533106174058000,
+    "image": 4,
+    "operand": 11,
+    "profile": 1
+  },
+  {
+    "clocks": 143178132431733304992,
+    "feedback": 1255948530102923728,
+    "image": 5,
+    "operand": 7,
+    "profile": 0
+  },
+  {
+    "clocks": 150882774103842612000,
+    "feedback": 1323533106174058000,
+    "image": 5,
+    "operand": 11,
+    "profile": 1
+  },
+  {
+    "clocks": 155054614877333322720,
+    "feedback": 1360128200678362480,
+    "image": 6,
+    "operand": 13,
+    "profile": 0
+  },
+  {
+    "clocks": 150882774103842612000,
+    "feedback": 1323533106174058000,
+    "image": 6,
+    "operand": 11,
+    "profile": 1
+  },
+  {
+    "clocks": 155054614877333322720,
+    "feedback": 1360128200678362480,
+    "image": 7,
+    "operand": 13,
+    "profile": 0
+  },
+  {
+    "clocks": 150882774103842612000,
+    "feedback": 1323533106174058000,
+    "image": 7,
+    "operand": 11,
+    "profile": 1
+  }
+]

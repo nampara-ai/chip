@@ -1,0 +1,32 @@
+{
+  "direct_sha256": "542da8a26cea91e13ef9eb03690e16fd5615997393d29898f0b30836ef0bc75f",
+  "lookups": {
+    "0": 160,
+    "1": 645,
+    "2": 463,
+    "3": 389,
+    "4": 348,
+    "5": 339,
+    "6": 353,
+    "7": 353,
+    "8": 348,
+    "9": 613,
+    "10": 428,
+    "11": 574,
+    "12": 583,
+    "13": 396,
+    "14": 510,
+    "15": 699,
+    "16": 559
+  },
+  "replies_sha256": "054dd59b18de2183ea3250d6fc0c8a9cc58be37d91a2a731d2cde0788f1cc4a4",
+  "scalar_steps": 305561,
+  "seed": "cb9d09a7bf42ebfab2dae2459f2c6aeb4fd9d3623f1a7b2afade2e40fa6fcdc5",
+  "summary": {
+    "bisection": 1152,
+    "checked": 7760,
+    "long": 2592,
+    "partial": 7342,
+    "public": 1221
+  }
+}

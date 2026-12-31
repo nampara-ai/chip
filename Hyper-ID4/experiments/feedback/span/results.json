@@ -1,0 +1,1515 @@
+{
+  "families": {
+    "bridge": {
+      "corruptions": 384,
+      "dense": 176,
+      "matched": 512,
+      "periods": 16,
+      "profiles": 16,
+      "stops": 0,
+      "wide": 288
+    },
+    "mesh": {
+      "corruptions": 384,
+      "dense": 176,
+      "matched": 512,
+      "periods": 16,
+      "profiles": 16,
+      "stops": 0,
+      "wide": 288
+    },
+    "public": {
+      "corruptions": 384,
+      "dense": 176,
+      "matched": 512,
+      "profiles": 16,
+      "published": 16,
+      "stops": 276,
+      "wide": 288
+    },
+    "store": {
+      "corruptions": 384,
+      "dense": 176,
+      "matched": 512,
+      "periods": 16,
+      "profiles": 16,
+      "stops": 0,
+      "wide": 288
+    }
+  },
+  "images_sha256": "dcc846dc46147be19f7ec149dce03f0f34ed26b004137fe47882a55b159647c3",
+  "input_sha256": "9aa739a199f5607454ca62cf0781834de229a0f654257cffb37ee332c12f5323",
+  "output_sha256": "570d0ee789d318a143e3de3718a9b92adbb010dc42f020c6b34015450d4d9d44",
+  "programs": 32,
+  "records": [
+    {
+      "bounds": 17,
+      "clocks": 118059162071741129616,
+      "family": "bridge",
+      "index": 0,
+      "pc": 235,
+      "peakInspections": 378,
+      "period": 18446744073709551496,
+      "prefix": 4,
+      "profile": 0,
+      "witness": {
+        "next": [
+          12,
+          16
+        ],
+        "root": [
+          4,
+          0
+        ],
+        "top": 0
+      }
+    },
+    {
+      "bounds": 17,
+      "clocks": 118059162071741129616,
+      "family": "bridge",
+      "index": 0,
+      "pc": 235,
+      "peakInspections": 369,
+      "period": 18446744073709551496,
+      "prefix": 1,
+      "profile": 1,
+      "witness": {
+        "next": [
+          8,
+          16
+        ],
+        "root": [
+          8,
+          0
+        ],
+        "top": 0
+      }
+    },
+    {
+      "bounds": 17,
+      "clocks": 118059162071741129616,
+      "family": "bridge",
+      "index": 1,
+      "pc": 229,
+      "peakInspections": 378,
+      "period": 18446744073709551496,
+      "prefix": 11,
+      "profile": 0,
+      "witness": {
+        "next": [
+          5,
+          16
+        ],
+        "root": [
+          7,
+          0
+        ],
+        "top": 0
+      }
+    },
+    {
+      "bounds": 17,
+      "clocks": 118059162071741129616,
+      "family": "bridge",
+      "index": 1,
+      "pc": 229,
+      "peakInspections": 366,
+      "period": 18446744073709551496,
+      "prefix": 1,
+      "profile": 1,
+      "witness": {
+        "next": [
+          5,
+          16
+        ],
+        "root": [
+          5,
+          0
+        ],
+        "top": 0
+      }
+    },
+    {
+      "bounds": 16,
+      "clocks": 118059162071741129616,
+      "family": "bridge",
+      "index": 2,
+      "pc": 234,
+      "peakInspections": 378,
+      "period": 18446744073709551496,
+      "prefix": 13,
+      "profile": 0,
+      "witness": {
+        "next": [
+          13,
+          16
+        ],
+        "root": [
+          9,
+          0
+        ],
+        "top": 0
+      }
+    },
+    {
+      "bounds": 16,
+      "clocks": 118059162071741129616,
+      "family": "bridge",
+      "index": 2,
+      "pc": 234,
+      "peakInspections": 366,
+      "period": 18446744073709551496,
+      "prefix": 1,
+      "profile": 1,
+      "witness": {
+        "next": [
+          1,
+          16
+        ],
+        "root": [
+          3,
+          0
+        ],
+        "top": 0
+      }
+    },
+    {
+      "bounds": 16,
+      "clocks": 118059162071741129616,
+      "family": "bridge",
+      "index": 3,
+      "pc": 230,
+      "peakInspections": 378,
+      "period": 18446744073709551496,
+      "prefix": 16,
+      "profile": 0,
+      "witness": {
+        "next": [
+          4,
+          16
+        ],
+        "root": [
+          12,
+          0
+        ],
+        "top": 0
+      }
+    },
+    {
+      "bounds": 16,
+      "clocks": 118059162071741129616,
+      "family": "bridge",
+      "index": 3,
+      "pc": 230,
+      "peakInspections": 366,
+      "period": 18446744073709551496,
+      "prefix": 1,
+      "profile": 1,
+      "witness": {
+        "next": [
+          4,
+          16
+        ],
+        "root": [
+          12,
+          0
+        ],
+        "top": 0
+      }
+    },
+    {
+      "bounds": 16,
+      "clocks": 118059162071741129616,
+      "family": "bridge",
+      "index": 4,
+      "pc": 253,
+      "peakInspections": 378,
+      "period": 18446744073709551496,
+      "prefix": 6,
+      "profile": 0,
+      "witness": {
+        "next": [
+          7,
+          16
+        ],
+        "root": [
+          7,
+          0
+        ],
+        "top": 1
+      }
+    },
+    {
+      "bounds": 16,
+      "clocks": 118059162071741129616,
+      "family": "bridge",
+      "index": 4,
+      "pc": 253,
+      "peakInspections": 373,
+      "period": 18446744073709551496,
+      "prefix": 1,
+      "profile": 1,
+      "witness": {
+        "next": [
+          2,
+          16
+        ],
+        "root": [
+          2,
+          0
+        ],
+        "top": 0
+      }
+    },
+    {
+      "bounds": 16,
+      "clocks": 118059162071741129616,
+      "family": "bridge",
+      "index": 5,
+      "pc": 227,
+      "peakInspections": 378,
+      "period": 18446744073709551496,
+      "prefix": 11,
+      "profile": 0,
+      "witness": {
+        "next": [
+          15,
+          16
+        ],
+        "root": [
+          3,
+          0
+        ],
+        "top": 0
+      }
+    },
+    {
+      "bounds": 16,
+      "clocks": 118059162071741129616,
+      "family": "bridge",
+      "index": 5,
+      "pc": 227,
+      "peakInspections": 365,
+      "period": 18446744073709551496,
+      "prefix": 1,
+      "profile": 1,
+      "witness": {
+        "next": [
+          7,
+          16
+        ],
+        "root": [
+          7,
+          0
+        ],
+        "top": 0
+      }
+    },
+    {
+      "bounds": 17,
+      "clocks": 118059162071741129616,
+      "family": "bridge",
+      "index": 6,
+      "pc": 253,
+      "peakInspections": 378,
+      "period": 18446744073709551496,
+      "prefix": 11,
+      "profile": 0,
+      "witness": {
+        "next": [
+          5,
+          16
+        ],
+        "root": [
+          1,
+          0
+        ],
+        "top": 0
+      }
+    },
+    {
+      "bounds": 17,
+      "clocks": 118059162071741129616,
+      "family": "bridge",
+      "index": 6,
+      "pc": 253,
+      "peakInspections": 371,
+      "period": 18446744073709551496,
+      "prefix": 1,
+      "profile": 1,
+      "witness": {
+        "next": [
+          13,
+          16
+        ],
+        "root": [
+          13,
+          0
+        ],
+        "top": 0
+      }
+    },
+    {
+      "bounds": 16,
+      "clocks": 118059162071741129616,
+      "family": "bridge",
+      "index": 7,
+      "pc": 252,
+      "peakInspections": 378,
+      "period": 18446744073709551496,
+      "prefix": 7,
+      "profile": 0,
+      "witness": {
+        "next": [
+          13,
+          16
+        ],
+        "root": [
+          9,
+          0
+        ],
+        "top": 0
+      }
+    },
+    {
+      "bounds": 16,
+      "clocks": 118059162071741129616,
+      "family": "bridge",
+      "index": 7,
+      "pc": 252,
+      "peakInspections": 379,
+      "period": 18446744073709551496,
+      "prefix": 1,
+      "profile": 1,
+      "witness": {
+        "next": [
+          11,
+          16
+        ],
+        "root": [
+          15,
+          0
+        ],
+        "top": 0
+      }
+    },
+    {
+      "bounds": 304,
+      "clocks": 783455967317147796,
+      "family": "store",
+      "index": 0,
+      "pc": 245,
+      "peakInspections": 296,
+      "period": 111013972958458052,
+      "prefix": 282415943593,
+      "profile": 0,
+      "witness": {
+        "next": [
+          15,
+          16
+        ],
+        "root": [
+          5,
+          0
+        ],
+        "top": 0
+      }
+    },
+    {
+      "bounds": 438,
+      "clocks": 761286403713562900,
+      "family": "store",
+      "index": 0,
+      "pc": 245,
+      "peakInspections": 295,
+      "period": 108140970697933364,
+      "prefix": 473960815814176,
+      "profile": 1,
+      "witness": {
+        "next": [
+          15,
+          16
+        ],
+        "root": [
+          5,
+          0
+        ],
+        "top": 0
+      }
+    },
+    {
+      "bounds": 194,
+      "clocks": 7768798535788059556,
+      "family": "store",
+      "index": 1,
+      "pc": 233,
+      "peakInspections": 357,
+      "period": 1118804971044230124,
+      "prefix": 2882182592,
+      "profile": 0,
+      "witness": {
+        "next": [
+          15,
+          12
+        ],
+        "root": [
+          3,
+          4
+        ],
+        "top": 0
+      }
+    },
+    {
+      "bounds": 367,
+      "clocks": 6808919055746609500,
+      "family": "store",
+      "index": 1,
+      "pc": 233,
+      "peakInspections": 336,
+      "period": 977615840767785080,
+      "prefix": 308,
+      "profile": 1,
+      "witness": {
+        "next": [
+          15,
+          12
+        ],
+        "root": [
+          11,
+          4
+        ],
+        "top": 0
+      }
+    },
+    {
+      "bounds": 157,
+      "clocks": 3371255052985489008,
+      "family": "store",
+      "index": 2,
+      "pc": 232,
+      "peakInspections": 329,
+      "period": 491451916890637084,
+      "prefix": 61804192779245,
+      "profile": 0,
+      "witness": {
+        "next": [
+          3,
+          16
+        ],
+        "root": [
+          9,
+          0
+        ],
+        "top": 0
+      }
+    },
+    {
+      "bounds": 157,
+      "clocks": 3371255052985489008,
+      "family": "store",
+      "index": 2,
+      "pc": 232,
+      "peakInspections": 327,
+      "period": 491451916890637084,
+      "prefix": 328039059962,
+      "profile": 1,
+      "witness": {
+        "next": [
+          3,
+          16
+        ],
+        "root": [
+          9,
+          0
+        ],
+        "top": 0
+      }
+    },
+    {
+      "bounds": 172,
+      "clocks": 2833270465839778360,
+      "family": "store",
+      "index": 3,
+      "pc": 255,
+      "peakInspections": 329,
+      "period": 408463310275986920,
+      "prefix": 7861898,
+      "profile": 0,
+      "witness": {
+        "next": [
+          11,
+          16
+        ],
+        "root": [
+          15,
+          0
+        ],
+        "top": 0
+      }
+    },
+    {
+      "bounds": 174,
+      "clocks": 2566080807468881912,
+      "family": "store",
+      "index": 3,
+      "pc": 255,
+      "peakInspections": 288,
+      "period": 369949721266213768,
+      "prefix": 7758696293795,
+      "profile": 1,
+      "witness": {
+        "next": [
+          5,
+          16
+        ],
+        "root": [
+          15,
+          0
+        ],
+        "top": 0
+      }
+    },
+    {
+      "bounds": 186,
+      "clocks": 4565522349375115280,
+      "family": "store",
+      "index": 4,
+      "pc": 225,
+      "peakInspections": 319,
+      "period": 658737335015745680,
+      "prefix": 13402309671740,
+      "profile": 0,
+      "witness": {
+        "next": [
+          15,
+          8
+        ],
+        "root": [
+          3,
+          8
+        ],
+        "top": 0
+      }
+    },
+    {
+      "bounds": 104,
+      "clocks": 4565431053232117888,
+      "family": "store",
+      "index": 4,
+      "pc": 225,
+      "peakInspections": 313,
+      "period": 658828282899892944,
+      "prefix": 1,
+      "profile": 1,
+      "witness": {
+        "next": [
+          15,
+          8
+        ],
+        "root": [
+          1,
+          8
+        ],
+        "top": 0
+      }
+    },
+    {
+      "bounds": 323,
+      "clocks": 7534338597817585668,
+      "family": "store",
+      "index": 5,
+      "pc": 251,
+      "peakInspections": 326,
+      "period": 1085846005534406016,
+      "prefix": 16619728798216,
+      "profile": 0,
+      "witness": {
+        "next": [
+          9,
+          12
+        ],
+        "root": [
+          11,
+          4
+        ],
+        "top": 0
+      }
+    },
+    {
+      "bounds": 1041,
+      "clocks": 6946320490287713032,
+      "family": "store",
+      "index": 5,
+      "pc": 251,
+      "peakInspections": 318,
+      "period": 1001184796815708280,
+      "prefix": 93996902077,
+      "profile": 1,
+      "witness": {
+        "next": [
+          5,
+          12
+        ],
+        "root": [
+          1,
+          4
+        ],
+        "top": 0
+      }
+    },
+    {
+      "bounds": 368,
+      "clocks": 4316856151655309552,
+      "family": "store",
+      "index": 6,
+      "pc": 254,
+      "peakInspections": 321,
+      "period": 622422493969295968,
+      "prefix": 2487021370096568,
+      "profile": 0,
+      "witness": {
+        "next": [
+          1,
+          16
+        ],
+        "root": [
+          13,
+          0
+        ],
+        "top": 0
+      }
+    },
+    {
+      "bounds": 178,
+      "clocks": 4315527018565838832,
+      "family": "store",
+      "index": 6,
+      "pc": 254,
+      "peakInspections": 308,
+      "period": 622230850841959680,
+      "prefix": 448153220429576,
+      "profile": 1,
+      "witness": {
+        "next": [
+          9,
+          16
+        ],
+        "root": [
+          1,
+          0
+        ],
+        "top": 0
+      }
+    },
+    {
+      "bounds": 496,
+      "clocks": 4192571618898231024,
+      "family": "store",
+      "index": 7,
+      "pc": 248,
+      "peakInspections": 320,
+      "period": 601939274849390246,
+      "prefix": 390141215852280,
+      "profile": 0,
+      "witness": {
+        "next": [
+          9,
+          1
+        ],
+        "root": [
+          1,
+          9
+        ],
+        "top": 0
+      }
+    },
+    {
+      "bounds": 804,
+      "clocks": 4159158469991224308,
+      "family": "store",
+      "index": 7,
+      "pc": 248,
+      "peakInspections": 299,
+      "period": 597136535442028694,
+      "prefix": 346641160,
+      "profile": 1,
+      "witness": {
+        "next": [
+          13,
+          3
+        ],
+        "root": [
+          11,
+          9
+        ],
+        "top": 0
+      }
+    },
+    {
+      "bounds": 96,
+      "clocks": 2372676318400763664,
+      "family": "mesh",
+      "index": 0,
+      "pc": 253,
+      "peakInspections": 323,
+      "period": 370002388167525416,
+      "prefix": 29732635861362745,
+      "profile": 0,
+      "witness": {
+        "next": [
+          11,
+          8
+        ],
+        "root": [
+          3,
+          8
+        ],
+        "top": 0
+      }
+    },
+    {
+      "bounds": 68,
+      "clocks": 1905592255130516592,
+      "family": "mesh",
+      "index": 0,
+      "pc": 253,
+      "peakInspections": 338,
+      "period": 297184862901755064,
+      "prefix": 16640209822056785,
+      "profile": 1,
+      "witness": {
+        "next": [
+          9,
+          8
+        ],
+        "root": [
+          13,
+          8
+        ],
+        "top": 0
+      }
+    },
+    {
+      "bounds": 49,
+      "clocks": 6381269817055025040,
+      "family": "mesh",
+      "index": 1,
+      "pc": 251,
+      "peakInspections": 344,
+      "period": 994800236285893952,
+      "prefix": 859272266602,
+      "profile": 0,
+      "witness": {
+        "next": [
+          1,
+          7
+        ],
+        "root": [
+          15,
+          13
+        ],
+        "top": 0
+      }
+    },
+    {
+      "bounds": 65,
+      "clocks": 6639613059147240720,
+      "family": "mesh",
+      "index": 1,
+      "pc": 251,
+      "peakInspections": 356,
+      "period": 1035339583335511744,
+      "prefix": 916320,
+      "profile": 1,
+      "witness": {
+        "next": [
+          1,
+          11
+        ],
+        "root": [
+          3,
+          13
+        ],
+        "top": 0
+      }
+    },
+    {
+      "bounds": 63,
+      "clocks": 5401161824615786640,
+      "family": "mesh",
+      "index": 2,
+      "pc": 239,
+      "peakInspections": 350,
+      "period": 841750335744094680,
+      "prefix": 2683867211272796,
+      "profile": 0,
+      "witness": {
+        "next": [
+          12,
+          11
+        ],
+        "root": [
+          12,
+          13
+        ],
+        "top": 1
+      }
+    },
+    {
+      "bounds": 67,
+      "clocks": 2562233279599219920,
+      "family": "mesh",
+      "index": 2,
+      "pc": 239,
+      "peakInspections": 335,
+      "period": 398540196259210264,
+      "prefix": 160983,
+      "profile": 1,
+      "witness": {
+        "next": [
+          5,
+          7
+        ],
+        "root": [
+          3,
+          13
+        ],
+        "top": 0
+      }
+    },
+    {
+      "bounds": 66,
+      "clocks": 6874547398795436448,
+      "family": "mesh",
+      "index": 3,
+      "pc": 251,
+      "peakInspections": 341,
+      "period": 1070801567655565072,
+      "prefix": 2783383141825,
+      "profile": 0,
+      "witness": {
+        "next": [
+          6,
+          14
+        ],
+        "root": [
+          10,
+          2
+        ],
+        "top": 0
+      }
+    },
+    {
+      "bounds": 67,
+      "clocks": 3708839165643459744,
+      "family": "mesh",
+      "index": 3,
+      "pc": 251,
+      "peakInspections": 320,
+      "period": 577801945915853584,
+      "prefix": 30752431510,
+      "profile": 1,
+      "witness": {
+        "next": [
+          4,
+          14
+        ],
+        "root": [
+          12,
+          2
+        ],
+        "top": 0
+      }
+    },
+    {
+      "bounds": 57,
+      "clocks": 30980957005577073600,
+      "family": "mesh",
+      "index": 4,
+      "pc": 229,
+      "peakInspections": 341,
+      "period": 4832694257888027624,
+      "prefix": 104119934428356,
+      "profile": 0,
+      "witness": {
+        "next": [
+          12,
+          5
+        ],
+        "root": [
+          4,
+          3
+        ],
+        "top": 0
+      }
+    },
+    {
+      "bounds": 62,
+      "clocks": 20527782628894864704,
+      "family": "mesh",
+      "index": 4,
+      "pc": 229,
+      "peakInspections": 352,
+      "period": 3202105008895325880,
+      "prefix": 1,
+      "profile": 1,
+      "witness": {
+        "next": [
+          2,
+          11
+        ],
+        "root": [
+          14,
+          3
+        ],
+        "top": 0
+      }
+    },
+    {
+      "bounds": 98,
+      "clocks": 1929787700145084840,
+      "family": "mesh",
+      "index": 5,
+      "pc": 242,
+      "peakInspections": 333,
+      "period": 300894966092872680,
+      "prefix": 548283680659,
+      "profile": 0,
+      "witness": {
+        "next": [
+          15,
+          10
+        ],
+        "root": [
+          11,
+          10
+        ],
+        "top": 0
+      }
+    },
+    {
+      "bounds": 85,
+      "clocks": 3097242783812998440,
+      "family": "mesh",
+      "index": 5,
+      "pc": 242,
+      "peakInspections": 333,
+      "period": 483223340900831464,
+      "prefix": 513195,
+      "profile": 1,
+      "witness": {
+        "next": [
+          11,
+          6
+        ],
+        "root": [
+          9,
+          10
+        ],
+        "top": 0
+      }
+    },
+    {
+      "bounds": 84,
+      "clocks": 3430354706209680504,
+      "family": "mesh",
+      "index": 6,
+      "pc": 242,
+      "peakInspections": 322,
+      "period": 532917279320252600,
+      "prefix": 139147982945,
+      "profile": 0,
+      "witness": {
+        "next": [
+          8,
+          5
+        ],
+        "root": [
+          8,
+          9
+        ],
+        "top": 0
+      }
+    },
+    {
+      "bounds": 56,
+      "clocks": 3960707157287836440,
+      "family": "mesh",
+      "index": 6,
+      "pc": 242,
+      "peakInspections": 319,
+      "period": 615703095839343960,
+      "prefix": 80561935,
+      "profile": 1,
+      "witness": {
+        "next": [
+          6,
+          11
+        ],
+        "root": [
+          10,
+          9
+        ],
+        "top": 0
+      }
+    },
+    {
+      "bounds": 43,
+      "clocks": 5617538702043525984,
+      "family": "mesh",
+      "index": 7,
+      "pc": 249,
+      "peakInspections": 337,
+      "period": 873461923340331996,
+      "prefix": 25070916530114,
+      "profile": 0,
+      "witness": {
+        "next": [
+          11,
+          14
+        ],
+        "root": [
+          11,
+          2
+        ],
+        "top": 0
+      }
+    },
+    {
+      "bounds": 47,
+      "clocks": 4603876835181667392,
+      "family": "mesh",
+      "index": 7,
+      "pc": 249,
+      "peakInspections": 331,
+      "period": 716223316633862180,
+      "prefix": 1,
+      "profile": 1,
+      "witness": {
+        "next": [
+          11,
+          14
+        ],
+        "root": [
+          11,
+          2
+        ],
+        "top": 0
+      }
+    },
+    {
+      "bounds": 151,
+      "family": "public",
+      "first": 487831762,
+      "hit": 3132674852,
+      "index": 0,
+      "pc": 228,
+      "peakInspections": 131,
+      "profile": 0,
+      "witness": {
+        "next": [
+          8,
+          16
+        ],
+        "root": [
+          8,
+          0
+        ],
+        "top": 0
+      }
+    },
+    {
+      "bounds": 129,
+      "family": "public",
+      "first": 592012994,
+      "hit": 3801534524,
+      "index": 0,
+      "pc": 228,
+      "peakInspections": 134,
+      "profile": 1,
+      "witness": {
+        "next": [
+          6,
+          16
+        ],
+        "root": [
+          10,
+          0
+        ],
+        "top": 0
+      }
+    },
+    {
+      "bounds": 75,
+      "family": "public",
+      "first": 2748228087,
+      "hit": 17681416753,
+      "index": 1,
+      "pc": 239,
+      "peakInspections": 162,
+      "profile": 0,
+      "witness": {
+        "next": [
+          15,
+          7
+        ],
+        "root": [
+          1,
+          9
+        ],
+        "top": 0
+      }
+    },
+    {
+      "bounds": 102,
+      "family": "public",
+      "first": 310909962,
+      "hit": 2001178651,
+      "index": 1,
+      "pc": 239,
+      "peakInspections": 127,
+      "profile": 1,
+      "witness": {
+        "next": [
+          9,
+          3
+        ],
+        "root": [
+          3,
+          9
+        ],
+        "top": 0
+      }
+    },
+    {
+      "bounds": 59,
+      "family": "public",
+      "first": 81243456324,
+      "hit": 523038446646,
+      "index": 2,
+      "pc": 248,
+      "peakInspections": 190,
+      "profile": 0,
+      "witness": {
+        "next": [
+          16,
+          5
+        ],
+        "root": [
+          0,
+          9
+        ],
+        "top": 0
+      }
+    },
+    {
+      "bounds": 65,
+      "family": "public",
+      "first": 81439005206,
+      "hit": 523233471516,
+      "index": 2,
+      "pc": 248,
+      "peakInspections": 171,
+      "profile": 1,
+      "witness": {
+        "next": [
+          4,
+          9
+        ],
+        "root": [
+          12,
+          9
+        ],
+        "top": 0
+      }
+    },
+    {
+      "bounds": 42,
+      "family": "public",
+      "first": 4043594658965,
+      "hit": 25930443120113,
+      "index": 3,
+      "pc": 229,
+      "peakInspections": 223,
+      "profile": 0,
+      "witness": {
+        "next": [
+          14,
+          5
+        ],
+        "root": [
+          2,
+          3
+        ],
+        "top": 0
+      }
+    },
+    {
+      "bounds": 47,
+      "family": "public",
+      "first": 447765944202,
+      "hit": 2871395691977,
+      "index": 3,
+      "pc": 229,
+      "peakInspections": 198,
+      "profile": 1,
+      "witness": {
+        "next": [
+          6,
+          13
+        ],
+        "root": [
+          10,
+          3
+        ],
+        "top": 0
+      }
+    },
+    {
+      "bounds": 69,
+      "family": "public",
+      "first": 17079634362814,
+      "hit": 109803371593678,
+      "index": 4,
+      "pc": 225,
+      "peakInspections": 232,
+      "profile": 0,
+      "witness": {
+        "next": [
+          7,
+          15
+        ],
+        "root": [
+          5,
+          13
+        ],
+        "top": 0
+      }
+    },
+    {
+      "bounds": 97,
+      "family": "public",
+      "first": 7174413783759,
+      "hit": 46122932972956,
+      "index": 4,
+      "pc": 225,
+      "peakInspections": 237,
+      "profile": 1,
+      "witness": {
+        "next": [
+          15,
+          1
+        ],
+        "root": [
+          3,
+          13
+        ],
+        "top": 0
+      }
+    },
+    {
+      "bounds": 79,
+      "family": "public",
+      "first": 96227793478524,
+      "hit": 618528511623735,
+      "index": 5,
+      "pc": 230,
+      "peakInspections": 245,
+      "profile": 0,
+      "witness": {
+        "next": [
+          7,
+          2
+        ],
+        "root": [
+          11,
+          14
+        ],
+        "top": 0
+      }
+    },
+    {
+      "bounds": 79,
+      "family": "public",
+      "first": 77092627421687,
+      "hit": 495874148491893,
+      "index": 5,
+      "pc": 230,
+      "peakInspections": 263,
+      "profile": 1,
+      "witness": {
+        "next": [
+          1,
+          2
+        ],
+        "root": [
+          9,
+          14
+        ],
+        "top": 0
+      }
+    },
+    {
+      "bounds": 101,
+      "family": "public",
+      "first": 1478770161778167,
+      "hit": 9497292282769598,
+      "index": 6,
+      "pc": 250,
+      "peakInspections": 285,
+      "profile": 0,
+      "witness": {
+        "next": [
+          11,
+          9
+        ],
+        "root": [
+          7,
+          5
+        ],
+        "top": 0
+      }
+    },
+    {
+      "bounds": 201,
+      "family": "public",
+      "first": 447032806263936,
+      "hit": 2891820049691546,
+      "index": 6,
+      "pc": 250,
+      "peakInspections": 293,
+      "profile": 1,
+      "witness": {
+        "next": [
+          11,
+          1
+        ],
+        "root": [
+          15,
+          5
+        ],
+        "top": 0
+      }
+    },
+    {
+      "bounds": 67,
+      "family": "public",
+      "first": 52448243188509941,
+      "hit": 336402339841765753,
+      "index": 7,
+      "pc": 253,
+      "peakInspections": 321,
+      "profile": 0,
+      "witness": {
+        "next": [
+          15,
+          9
+        ],
+        "root": [
+          1,
+          11
+        ],
+        "top": 0
+      }
+    },
+    {
+      "bounds": 86,
+      "family": "public",
+      "first": 78157883400057572,
+      "hit": 501332446594768987,
+      "index": 7,
+      "pc": 253,
+      "peakInspections": 313,
+      "profile": 1,
+      "witness": {
+        "next": [
+          10,
+          7
+        ],
+        "root": [
+          6,
+          11
+        ],
+        "top": 1
+      }
+    }
+  ],
+  "reference_sha256": "96f186dbb5d9c90e4aa0a54aa2f3adc2d1fe1dfe4bacfe07bac29f94c00a067a",
+  "references": {
+    "dense": {
+      "bit_63_with_tie": 0,
+      "branches": 8194,
+      "messages": 20566,
+      "mixed_writes": 9,
+      "multi_bit_transfer": 3949,
+      "on_deadline": 0,
+      "pc_wraps": 4939,
+      "public": 0,
+      "queries": 704,
+      "quiet_with_transfers": 512,
+      "ram_transfer": 26,
+      "reg_transfer": 20540,
+      "set_conflicts": 9,
+      "simultaneous_devices": 0,
+      "steps": 49683,
+      "zero": 128
+    },
+    "tail": {
+      "bit_63_with_tie": 276,
+      "branches": 4278,
+      "messages": 30362,
+      "mixed_writes": 3235,
+      "multi_bit_transfer": 4394,
+      "on_deadline": 16,
+      "pc_wraps": 485,
+      "public": 276,
+      "queries": 2240,
+      "quiet_with_transfers": 294,
+      "ram_transfer": 8382,
+      "reg_transfer": 21980,
+      "set_conflicts": 3235,
+      "simultaneous_devices": 0,
+      "steps": 24826,
+      "zero": 1227
+    },
+    "terminals": {
+      "instructions": 818544,
+      "mixed_writes": 50848,
+      "multi_bit_transfer": 123430,
+      "ram_transfer": 136428,
+      "reg_transfer": 574554,
+      "set_conflicts": 50848,
+      "terminal_rows": 15424
+    },
+    "witness": {
+      "bit_63_with_tie": 0,
+      "branches": 3301,
+      "messages": 15671,
+      "mixed_writes": 952,
+      "multi_bit_transfer": 2673,
+      "on_deadline": 0,
+      "pc_wraps": 1060,
+      "public": 0,
+      "queries": 1425,
+      "quiet_with_transfers": 1425,
+      "ram_transfer": 2644,
+      "reg_transfer": 13027,
+      "set_conflicts": 952,
+      "simultaneous_devices": 0,
+      "steps": 21090,
+      "zero": 0
+    }
+  },
+  "seed": "cb9d09a7bf42ebfab2dae2459f2c6aeb4fd9d3623f1a7b2afade2e40fa6fcdc5",
+  "summary": {
+    "corruptions": 1536,
+    "dense": 704,
+    "matched": 2048,
+    "periods": 48,
+    "profiles": 64,
+    "published": 16,
+    "stops": 276,
+    "wide": 1152
+  }
+}

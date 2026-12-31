@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Feedback lab · Hyper-ID4</title>
+<style>@@STYLE@@</style>
+</head>
+<body>
+<header><div class="wrap nav"><div class="brand"><svg width="31" height="31" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#c4f67c"/><path d="M9 16V10H24V22H9 M6 13L9 16L12 13" fill="none" stroke="#15201a" stroke-width="2.4"/><circle cx="9" cy="22" r="2.7" fill="#15201a"/></svg>Hyper-ID4</div><span class="label">Feedback lab</span><button id="reset">Reset</button></div></header>
+<main class="wrap">
+<div class="title"><div><div class="eyebrow">Experiment 01 &nbsp; / &nbsp; Causal intervention</div><h1>Close the loop</h1></div><span id="verified" role="status"></span></div>
+<p class="intro">Run the same program twice. In one copy, the last stage sends its result back to the first. In the other, the return wire carries zero.</p>
+<section class="panel">
+<form id="controls">
+<label>Stages<select id="width"><option>4</option><option>8</option><option selected>16</option></select></label>
+<label>Step<select id="step"></select></label>
+<label>Last digit<select id="seed"></select></label>
+<label>Unit<select id="unit"><option value="clocks">Guest clocks</option><option value="rounds">Rounds</option></select></label>
+<label>Target<input id="target" type="text" maxlength="171" autocomplete="off" inputmode="numeric"></label>
+<button id="go" type="submit">Evaluate</button>
+</form>
+<div id="presets"><button data-pick="first">First feedback</button><button data-pick="reenter">Next carry</button><button data-pick="large">2⁴⁸ clocks</button><button data-pick="period">One RAM period</button><button data-pick="wide">10¹⁰⁰ clocks</button><div class="adjust"><button id="prev" aria-label="Previous unit">−1</button><button id="next" aria-label="Next unit">+1</button></div></div>
+</section>
+<div id="error" role="alert" hidden></div>
+<div id="result">
+<section class="panel board">
+<div class="head"><h2>RAM by execution order</h2><span id="difference"></span></div>
+<div class="track active"><div class="key"><strong>Feedback on</strong><span>Renewal</span></div><div class="cells" id="live"></div></div>
+<div class="loop"><div></div><div class="rail"><span id="loopLabel"></span></div></div>
+<div class="track muted"><div class="key"><strong>Wire muted</strong><span>Cascade</span></div><div class="cells" id="silent"></div></div>
+<p id="meaning"></p>
+<div id="metrics">
+<div><span>Guest clocks</span><b id="time"></b></div>
+<div><span>Completed rounds</span><b id="rounds"></b></div>
+<div><span>Return wire firings</span><b id="fires"></b></div>
+<div><span>Nodes inspected</span><b id="nodes"></b></div>
+</div>
+</section>
+<section class="panel readout">
+<div class="head"><h2>Trace a stage</h2><select id="focus" aria-label="Selected stage"></select></div>
+<div id="caption"></div>
+<div class="table" id="details"></div>
+</section>
+</div>
+<details class="notes"><summary>How the cross-check works</summary>
+<p>Each stage adds the selected odd step modulo sixteen. Reaching zero activates its successor. The final store sends the updated digit back to stage one through XOR. Both copies count every wire firing, even a zero payload. The target includes the instruction that reaches it.</p>
+<p>All earlier stages start one step from zero. The two devices share an initial state and a ROM. Each evaluation starts from that state. Every active wire has a muted counterpart with the same watch. The compiler receives the image and interface. A separate test uses modular arithmetic for these particular rings and the dense CPU for the final instructions. It verifies every state bit, elapsed clocks, round position, wire counts and public mask. Any disagreement hides the result.</p>
+<p>The RAM period is measured at return boundaries. Registers and flags may have an initial transient. Node inspections measure operations on the compressed execution history. Host time also includes certification, arbitrary-precision arithmetic and the independent cross-check.</p>
+</details>
+<footer>Hyper-ID4 &nbsp; / &nbsp; Feedback &nbsp; · &nbsp; Offline digital simulation</footer>
+</main>
+@@CODE@@
+</body>
+</html>
