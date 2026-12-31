@@ -1,0 +1,2 @@
+boundaries=7936 guards=1280 public=3602 ties=1469 folded=2072 tails=7421
+layouts=16 methods=5 beats=100000 transfers=3266720

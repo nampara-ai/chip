@@ -1,0 +1,652 @@
+{
+  "rows": 2730,
+  "isolatedRows": 36,
+  "requests": 16596,
+  "rejected": 156,
+  "signatures": "6b4464304e9f9c3ce025e0b5961e4bd7b7b9e5d8a6f98608592659683c852383",
+  "probes": {
+    "auto": {
+      "coldCompiled": 0,
+      "warmBatchCompiled": 337,
+      "sparse": 1051,
+      "project.parts": 512,
+      "project.whole": 777
+    },
+    "reused": {
+      "coldCompiled": 0,
+      "warmBatchCompiled": 364,
+      "sparse": 615,
+      "project.whole": 1013,
+      "project.parts": 712
+    },
+    "project": {
+      "coldCompiled": 390,
+      "warmBatchCompiled": 390,
+      "project.parts": 1224,
+      "project.whole": 1116
+    },
+    "merged": {
+      "coldCompiled": 390,
+      "warmBatchCompiled": 390,
+      "project.whole": 2340
+    }
+  },
+  "units": {
+    "whole": [
+      624,
+      0,
+      79376,
+      3864,
+      0,
+      396136
+    ],
+    "dispatch": [
+      23760,
+      0,
+      2136240,
+      128952,
+      0,
+      10671048
+    ],
+    "auto": [
+      23760,
+      0,
+      2136240,
+      34344,
+      76032,
+      10703016
+    ],
+    "reused": [
+      23760,
+      0,
+      2136240,
+      0,
+      92016,
+      10704204
+    ],
+    "project": [
+      0,
+      14040,
+      2145960,
+      0,
+      96120,
+      10703880
+    ],
+    "merged": [
+      0,
+      16848,
+      2143152,
+      0,
+      104328,
+      10695672
+    ]
+  },
+  "process_first_default_ns": {
+    "dispatch": {
+      "build": 4735278,
+      "first": 9938028,
+      "cold": 15572264,
+      "warm": 2428585,
+      "trajectory": 24844646
+    },
+    "auto": {
+      "build": 5195584.5,
+      "first": 13041596,
+      "cold": 18023550,
+      "warm": 1999591.7,
+      "trajectory": 28491658.5
+    },
+    "whole": {
+      "build": 80274,
+      "first": 491319.5,
+      "cold": 566926.5,
+      "warm": 774006.2,
+      "trajectory": 4508756
+    },
+    "reused": {
+      "build": 5681921.5,
+      "first": 12104066,
+      "cold": 17579887,
+      "warm": 6566795.9,
+      "trajectory": 57837689
+    },
+    "merged": {
+      "build": 4819009,
+      "first": 23421352.5,
+      "cold": 28589860.5,
+      "warm": 242539.6,
+      "trajectory": 29802558.5
+    },
+    "project": {
+      "build": 5487494.5,
+      "first": 26362164,
+      "cold": 31483770,
+      "warm": 277437.3,
+      "trajectory": 33825408.5
+    }
+  },
+  "timing_ns": {
+    "build": {
+      "whole": {
+        "default": 1527.5,
+        "fresh_min": 1286.5,
+        "fresh_median": 1897.5,
+        "fresh_max": 3130
+      },
+      "dispatch": {
+        "default": 128778,
+        "fresh_min": 125560,
+        "fresh_median": 143012.75,
+        "fresh_max": 624341.5
+      },
+      "auto": {
+        "default": 229838,
+        "fresh_min": 172481,
+        "fresh_median": 216097.25,
+        "fresh_max": 340128.5
+      },
+      "reused": {
+        "default": 198806,
+        "fresh_min": 177358,
+        "fresh_median": 221816,
+        "fresh_max": 420837
+      },
+      "project": {
+        "default": 246523.5,
+        "fresh_min": 170978.5,
+        "fresh_median": 219124,
+        "fresh_max": 391752.5
+      },
+      "merged": {
+        "default": 214254,
+        "fresh_min": 167236.5,
+        "fresh_median": 211342.25,
+        "fresh_max": 332259.5
+      }
+    },
+    "first": {
+      "whole": {
+        "default": 18623,
+        "fresh_min": 9339,
+        "fresh_median": 20658,
+        "fresh_max": 255853
+      },
+      "dispatch": {
+        "default": 219116.5,
+        "fresh_min": 98011.5,
+        "fresh_median": 484038.25,
+        "fresh_max": 6392008
+      },
+      "auto": {
+        "default": 248256.5,
+        "fresh_min": 98327,
+        "fresh_median": 476295.75,
+        "fresh_max": 5494630
+      },
+      "reused": {
+        "default": 258982,
+        "fresh_min": 100546.5,
+        "fresh_median": 525846,
+        "fresh_max": 6799353.5
+      },
+      "project": {
+        "default": 1697195.5,
+        "fresh_min": 1288807,
+        "fresh_median": 1662983.75,
+        "fresh_max": 5353124.5
+      },
+      "merged": {
+        "default": 1504289,
+        "fresh_min": 1203038,
+        "fresh_median": 1671392.75,
+        "fresh_max": 5993668
+      }
+    },
+    "cold": {
+      "whole": {
+        "default": 19795,
+        "fresh_min": 10705.5,
+        "fresh_median": 22588.5,
+        "fresh_max": 258436.5
+      },
+      "dispatch": {
+        "default": 354511.5,
+        "fresh_min": 273403.5,
+        "fresh_median": 638585.5,
+        "fresh_max": 6707967.5
+      },
+      "auto": {
+        "default": 626383.5,
+        "fresh_min": 332491.5,
+        "fresh_median": 715639.25,
+        "fresh_max": 5742541
+      },
+      "reused": {
+        "default": 565035,
+        "fresh_min": 296597.5,
+        "fresh_median": 772206.25,
+        "fresh_max": 7085416.5
+      },
+      "project": {
+        "default": 1959322,
+        "fresh_min": 1482342,
+        "fresh_median": 1980227.75,
+        "fresh_max": 6067731.5
+      },
+      "merged": {
+        "default": 1872286,
+        "fresh_min": 1390727.5,
+        "fresh_median": 1992255,
+        "fresh_max": 6302716
+      }
+    },
+    "warm": {
+      "whole": {
+        "default": 8536.8,
+        "fresh_min": 5765.6,
+        "fresh_median": 16173.35,
+        "fresh_max": 204058.8
+      },
+      "dispatch": {
+        "default": 186171.4,
+        "fresh_min": 144265.5,
+        "fresh_median": 547852.5,
+        "fresh_max": 6783435.6
+      },
+      "auto": {
+        "default": 187596.3,
+        "fresh_min": 141147.5,
+        "fresh_median": 511341.75,
+        "fresh_max": 1432426.7
+      },
+      "reused": {
+        "default": 578078.8,
+        "fresh_min": 120906,
+        "fresh_median": 440610.94999999995,
+        "fresh_max": 1112260.1
+      },
+      "project": {
+        "default": 26363.9,
+        "fresh_min": 8897.4,
+        "fresh_median": 19699.199999999997,
+        "fresh_max": 172377
+      },
+      "merged": {
+        "default": 240144.30000000002,
+        "fresh_min": 9565.5,
+        "fresh_median": 25147.9,
+        "fresh_max": 132608.6
+      }
+    },
+    "trajectory": {
+      "whole": {
+        "default": 63029,
+        "fresh_min": 47190.5,
+        "fresh_median": 110153.25,
+        "fresh_max": 1128863.5
+      },
+      "dispatch": {
+        "default": 1332386,
+        "fresh_min": 1095978.5,
+        "fresh_median": 3668542.25,
+        "fresh_max": 39785697.5
+      },
+      "auto": {
+        "default": 1587287.5,
+        "fresh_min": 1145813.5,
+        "fresh_median": 3677587.75,
+        "fresh_max": 8972666.5
+      },
+      "reused": {
+        "default": 4525283,
+        "fresh_min": 1001390,
+        "fresh_median": 3357191,
+        "fresh_max": 9228564.5
+      },
+      "project": {
+        "default": 2094606,
+        "fresh_min": 1667887.5,
+        "fresh_median": 2144135,
+        "fresh_max": 6833210.5
+      },
+      "merged": {
+        "default": 3889626,
+        "fresh_min": 1461268,
+        "fresh_median": 2284031,
+        "fresh_max": 7248579
+      }
+    }
+  },
+  "paired": {
+    "cold": {
+      "auto": {
+        "whole": {
+          "medianRatioToTarget": 0.033902925825845004,
+          "targetWins": 0,
+          "ties": 0
+        },
+        "dispatch": {
+          "medianRatioToTarget": 0.925695000623487,
+          "targetWins": 18,
+          "ties": 0
+        },
+        "reused": {
+          "medianRatioToTarget": 1.0126450271167744,
+          "targetWins": 33,
+          "ties": 0
+        },
+        "project": {
+          "medianRatioToTarget": 2.5894081528917705,
+          "targetWins": 56,
+          "ties": 0
+        },
+        "merged": {
+          "medianRatioToTarget": 2.675307091643166,
+          "targetWins": 59,
+          "ties": 0
+        }
+      },
+      "project": {
+        "whole": {
+          "medianRatioToTarget": 0.011747341948878305,
+          "targetWins": 0,
+          "ties": 0
+        },
+        "dispatch": {
+          "medianRatioToTarget": 0.33078661023115763,
+          "targetWins": 9,
+          "ties": 0
+        },
+        "auto": {
+          "medianRatioToTarget": 0.38619697171139156,
+          "targetWins": 8,
+          "ties": 0
+        },
+        "reused": {
+          "medianRatioToTarget": 0.38854673257632555,
+          "targetWins": 9,
+          "ties": 0
+        },
+        "merged": {
+          "medianRatioToTarget": 1.0187939475708192,
+          "targetWins": 33,
+          "ties": 0
+        }
+      },
+      "reused": {
+        "whole": {
+          "medianRatioToTarget": 0.03322026942789194,
+          "targetWins": 0,
+          "ties": 0
+        },
+        "dispatch": {
+          "medianRatioToTarget": 0.8603336793074858,
+          "targetWins": 14,
+          "ties": 0
+        },
+        "auto": {
+          "medianRatioToTarget": 0.9875310905551367,
+          "targetWins": 31,
+          "ties": 0
+        },
+        "project": {
+          "medianRatioToTarget": 2.573721895493381,
+          "targetWins": 55,
+          "ties": 0
+        },
+        "merged": {
+          "medianRatioToTarget": 2.755909068820687,
+          "targetWins": 57,
+          "ties": 0
+        }
+      },
+      "merged": {
+        "whole": {
+          "medianRatioToTarget": 0.011500224985756154,
+          "targetWins": 0,
+          "ties": 0
+        },
+        "dispatch": {
+          "medianRatioToTarget": 0.3308549855827225,
+          "targetWins": 6,
+          "ties": 0
+        },
+        "auto": {
+          "medianRatioToTarget": 0.37416262744129525,
+          "targetWins": 5,
+          "ties": 0
+        },
+        "reused": {
+          "medianRatioToTarget": 0.3631042396517674,
+          "targetWins": 7,
+          "ties": 0
+        },
+        "project": {
+          "medianRatioToTarget": 0.9815619100803925,
+          "targetWins": 31,
+          "ties": 0
+        }
+      }
+    },
+    "warm": {
+      "auto": {
+        "whole": {
+          "medianRatioToTarget": 0.038635973065033566,
+          "targetWins": 0,
+          "ties": 0
+        },
+        "dispatch": {
+          "medianRatioToTarget": 1.03532108280166,
+          "targetWins": 38,
+          "ties": 0
+        },
+        "reused": {
+          "medianRatioToTarget": 0.9110928016943435,
+          "targetWins": 23,
+          "ties": 0
+        },
+        "project": {
+          "medianRatioToTarget": 0.041284236846019985,
+          "targetWins": 0,
+          "ties": 0
+        },
+        "merged": {
+          "medianRatioToTarget": 0.04952256926063001,
+          "targetWins": 0,
+          "ties": 0
+        }
+      },
+      "project": {
+        "whole": {
+          "medianRatioToTarget": 0.9845017873759279,
+          "targetWins": 29,
+          "ties": 0
+        },
+        "dispatch": {
+          "medianRatioToTarget": 33.28335642407076,
+          "targetWins": 64,
+          "ties": 0
+        },
+        "auto": {
+          "medianRatioToTarget": 24.25359387375633,
+          "targetWins": 64,
+          "ties": 0
+        },
+        "reused": {
+          "medianRatioToTarget": 23.118553047326657,
+          "targetWins": 64,
+          "ties": 0
+        },
+        "merged": {
+          "medianRatioToTarget": 1.0235735523361815,
+          "targetWins": 36,
+          "ties": 0
+        }
+      },
+      "reused": {
+        "whole": {
+          "medianRatioToTarget": 0.04265570210937893,
+          "targetWins": 0,
+          "ties": 0
+        },
+        "dispatch": {
+          "medianRatioToTarget": 1.203087994907074,
+          "targetWins": 38,
+          "ties": 0
+        },
+        "auto": {
+          "medianRatioToTarget": 1.097635796188484,
+          "targetWins": 41,
+          "ties": 0
+        },
+        "project": {
+          "medianRatioToTarget": 0.043260266078107165,
+          "targetWins": 0,
+          "ties": 0
+        },
+        "merged": {
+          "medianRatioToTarget": 0.05567396240339936,
+          "targetWins": 0,
+          "ties": 0
+        }
+      },
+      "merged": {
+        "whole": {
+          "medianRatioToTarget": 0.9713701000172076,
+          "targetWins": 25,
+          "ties": 0
+        },
+        "dispatch": {
+          "medianRatioToTarget": 30.975282540787504,
+          "targetWins": 64,
+          "ties": 0
+        },
+        "auto": {
+          "medianRatioToTarget": 20.196760623958337,
+          "targetWins": 64,
+          "ties": 0
+        },
+        "reused": {
+          "medianRatioToTarget": 17.962962628852914,
+          "targetWins": 64,
+          "ties": 0
+        },
+        "project": {
+          "medianRatioToTarget": 0.9769694315092387,
+          "targetWins": 28,
+          "ties": 0
+        }
+      }
+    },
+    "trajectory": {
+      "auto": {
+        "whole": {
+          "medianRatioToTarget": 0.03646473541951373,
+          "targetWins": 0,
+          "ties": 0
+        },
+        "dispatch": {
+          "medianRatioToTarget": 1.0659209975519142,
+          "targetWins": 38,
+          "ties": 0
+        },
+        "reused": {
+          "medianRatioToTarget": 0.968865902782652,
+          "targetWins": 28,
+          "ties": 0
+        },
+        "project": {
+          "medianRatioToTarget": 0.598754945986435,
+          "targetWins": 12,
+          "ties": 0
+        },
+        "merged": {
+          "medianRatioToTarget": 0.6224469597516853,
+          "targetWins": 12,
+          "ties": 0
+        }
+      },
+      "project": {
+        "whole": {
+          "medianRatioToTarget": 0.0519271986380306,
+          "targetWins": 0,
+          "ties": 0
+        },
+        "dispatch": {
+          "medianRatioToTarget": 1.851014920185299,
+          "targetWins": 50,
+          "ties": 0
+        },
+        "auto": {
+          "medianRatioToTarget": 1.6701441379957664,
+          "targetWins": 52,
+          "ties": 0
+        },
+        "reused": {
+          "medianRatioToTarget": 1.4123643749306878,
+          "targetWins": 52,
+          "ties": 0
+        },
+        "merged": {
+          "medianRatioToTarget": 1.0150241617703908,
+          "targetWins": 33,
+          "ties": 0
+        }
+      },
+      "reused": {
+        "whole": {
+          "medianRatioToTarget": 0.038320873214889056,
+          "targetWins": 0,
+          "ties": 0
+        },
+        "dispatch": {
+          "medianRatioToTarget": 1.1977777561372354,
+          "targetWins": 37,
+          "ties": 0
+        },
+        "auto": {
+          "medianRatioToTarget": 1.0321384189436125,
+          "targetWins": 36,
+          "ties": 0
+        },
+        "project": {
+          "medianRatioToTarget": 0.7080346364759353,
+          "targetWins": 12,
+          "ties": 0
+        },
+        "merged": {
+          "medianRatioToTarget": 0.6796332756224988,
+          "targetWins": 14,
+          "ties": 0
+        }
+      },
+      "merged": {
+        "whole": {
+          "medianRatioToTarget": 0.050231190089785,
+          "targetWins": 0,
+          "ties": 0
+        },
+        "dispatch": {
+          "medianRatioToTarget": 1.653915562345862,
+          "targetWins": 50,
+          "ties": 0
+        },
+        "auto": {
+          "medianRatioToTarget": 1.6065627186997573,
+          "targetWins": 52,
+          "ties": 0
+        },
+        "reused": {
+          "medianRatioToTarget": 1.471419452780439,
+          "targetWins": 50,
+          "ties": 0
+        },
+        "project": {
+          "medianRatioToTarget": 0.9852003158565315,
+          "targetWins": 31,
+          "ties": 0
+        }
+      }
+    }
+  }
+}

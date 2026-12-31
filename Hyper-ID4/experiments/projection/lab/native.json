@@ -1,0 +1,19 @@
+{
+  "calls": {
+    "backedge": 88,
+    "history": 240,
+    "joins": 88,
+    "public": 88
+  },
+  "networks": 44,
+  "transcript": "c39b2164e7dbaa281fc2383cc14e3c74eec27b292bdf54c556071200b07dd167",
+  "work": {
+    "compiled": 244912,
+    "folded": 22155133680187984,
+    "max_wire_count": 17592186044416,
+    "public": 44,
+    "states": 1042,
+    "tail_clocks": 2855,
+    "wide": 60
+  }
+}

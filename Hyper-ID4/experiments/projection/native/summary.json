@@ -1,0 +1,47 @@
+{
+  "batch": 16,
+  "measured": 10,
+  "controls": 18,
+  "median_ns": {
+    "direct": {
+      "setup": 30.0,
+      "work": 11326188.0,
+      "total": 11326208.0,
+      "per_request": 707886.75,
+      "low": 580457.5,
+      "high": 1022670.3125
+    },
+    "specialized": {
+      "setup": 20.0,
+      "work": 14227.0,
+      "total": 14297.0,
+      "per_request": 889.1875,
+      "low": 823.75,
+      "high": 1168.0625
+    },
+    "dispatch": {
+      "setup": 22379.0,
+      "work": 7224162952.5,
+      "total": 7224186819.0,
+      "per_request": 451510184.53125,
+      "low": 417907524.4375,
+      "high": 489744644.5625
+    },
+    "parts": {
+      "setup": 129676.5,
+      "work": 19505.0,
+      "total": 186627.0,
+      "per_request": 1219.0625,
+      "low": 999.625,
+      "high": 6009.6875
+    },
+    "whole": {
+      "setup": 24022.0,
+      "work": 34602.5,
+      "total": 68738.5,
+      "per_request": 2162.65625,
+      "low": 1484.75,
+      "high": 5833.3125
+    }
+  }
+}

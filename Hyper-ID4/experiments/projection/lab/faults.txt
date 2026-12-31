@@ -1,0 +1,12 @@
+original 90
+tail history 0 5 states
+replication history 0 6 counts
+carry history 1 6 states
+publication public 52 8 elapsed
+priority joins 20 8 states
+PC-dependence absolute 28 8 states
+branch joins 20 8 states
+watch-flags joins 20 8 states
+PC-phase history 0 5 states
+omit-flags isolated flags 0 counts
+multi-trigger joins 20 8 counts

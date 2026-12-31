@@ -1,0 +1,45 @@
+   <section class="projection" aria-label="Compiler">
+    <div class="row choices">
+     <div class="row">
+      <i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3M19 9h3m-3 6h3"/></svg></i>
+      <h3>Compiler</h3>
+     </div>
+     <div class="speeds" role="group" aria-label="Compiler policy">
+      <button data-plan="auto" aria-pressed="true">Auto</button>
+      <button data-plan="project" aria-pressed="false">Projection</button>
+      <button data-plan="legacy" aria-pressed="false">Dispatch</button>
+     </div>
+    </div>
+    <p id="explain"></p>
+    <div id="reduction" hidden>
+     <div>
+      <div class="row bitline"><span>Repeat key</span><span id="key"></span></div>
+      <div class="bits" aria-hidden="true"><div id="retained"></div><div id="fixed"></div><div id="scratch"></div></div>
+      <div class="segments">
+       <span id="retainedCount"></span>
+       <span id="fixedCount"></span>
+       <span id="scratchCount"></span>
+       <span id="pcCount"></span>
+      </div>
+     </div>
+     <div id="parameters"></div>
+    </div>
+    <details id="diagnostics">
+     <summary>Check an exact clock</summary>
+     <p>Compare a fresh run with lockstep execution from this beat. Both stop at the next public event or the clock limit. Enter zero for the current state. Your timeline stays here.</p>
+     <form class="row" id="probe">
+      <label for="offset">Clocks ahead</label>
+      <input id="offset" type="number" inputmode="numeric" value="1048576" min="0" max="1048576" step="1" required>
+      <button type="submit">Check</button>
+     </form>
+     <p id="comparison" role="status" hidden></p>
+     <div id="readout" hidden>
+      <table>
+       <caption>Processor states at the stop</caption>
+       <thead><tr><th scope="col">Station</th><th scope="col">PC</th><th scope="col">R3…0</th><th scope="col">Flags</th><th scope="col">RAM 0…F</th></tr></thead>
+       <tbody id="registers"></tbody>
+      </table>
+      <p>Hexadecimal digits. Registers run from R3 to R0. Each flags digit packs overflow, sign, carry and zero from high bit to low bit.</p>
+     </div>
+    </details>
+   </section>

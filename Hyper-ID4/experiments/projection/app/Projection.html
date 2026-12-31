@@ -1,0 +1,1975 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dispatch · Projection</title>
+<meta name="theme-color" content="#193e36">
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#173831;--bg:#f5f5ed;--paper:#fffef9;--line:#dfdfd3;--muted:#66756e;--teal:#147676;--gold:#ffc558;--blue:#1d5e58;--rust:#ac5021;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--bg)}
+body,h1,h2,h3,p{margin:0}
+body{font-size:14px}
+.wrap{width:min(1460px,94%);margin:auto}
+header{background:var(--ink);color:#fffef7}
+nav,.row,.brand,.heading,.counter,.legend,.legend span,#line,.speeds,.time,.map-tools,.metric{display:flex;align-items:center}
+.row,nav{gap:8px}
+.spacer{flex:1}
+nav{min-height:68px}
+.brand{font-size:26px;font-weight:760;letter-spacing:-1.4px;gap:11px}
+.brand svg{width:37px;fill:var(--gold)}
+.chip,.kicker,.legend,#policy,#live,.metric span{font-size:11px;letter-spacing:.07em;font-weight:720;text-transform:uppercase}
+.chip{margin-left:12px;border-left:1px solid #527269;padding-left:19px;color:#c6d6c9}
+#saved{font-size:12px;color:#c0d3c8;margin-right:10px}
+button,input,select{font:inherit;min-width:0;color:inherit}
+button,select{display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;font-size:14px;font-weight:630;border:1px solid var(--line);border-radius:10px;background:none;padding:8px 12px;min-height:38px}
+button:disabled,input:disabled{cursor:default;opacity:.46}
+button:active:enabled{transform:translateY(1px)}
+button:hover:enabled,select:hover{background-color:#193e3610}
+:focus-visible{outline:3px solid #eb8b22;outline-offset:2px}
+i{display:inline-flex;justify-content:center;align-items:center;pointer-events:none}
+i svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+button:has(>i:only-child){padding:7px;min-width:36px}
+nav button{color:inherit;border-color:#ffffff40}
+nav button:hover:enabled{background:#ffffff1c}
+#help{border:0}
+.heading{gap:16px;padding:23px 0 20px}
+h1,h2{font-size:clamp(26px,2.25vw,36px);line-height:1.15;font-weight:735;letter-spacing:-.045em}
+#live,#policy{display:inline-flex;align-items:center;gap:7px;border-radius:30px;padding:5px 9px;background:#e4e6da;color:#66736a}
+#live.running{background:#d9ecd6;color:#2b7045}
+#live::before,.kicker::before{content:"";width:7px;height:7px;background:currentColor;border-radius:50%}
+.counter{gap:6px;color:var(--muted)}
+.counter:last-child{padding-left:20px;border-left:1px solid #c9ccbf}
+.counter strong{margin-left:3px;font-size:16px;color:var(--ink)}
+.dashboard{display:grid;grid-template-columns:minmax(0,1fr) clamp(292px,24vw,360px);gap:20px;align-items:start}
+.mapcard,.panel,dialog{background:var(--paper);border:1px solid var(--line);border-radius:19px;box-shadow:0 3px 8px #24402f06}
+.mapcard{overflow:hidden}
+#viewport{position:relative;background:#d8e2b0}
+#map{display:block;width:100%;touch-action:pan-y;user-select:none}
+#map.zoomed{cursor:grab;touch-action:none}
+#map .stop{cursor:pointer;outline:none}
+#map .stop .halo{opacity:0}
+#map .stop:hover .halo,#map .stop:focus-visible .halo,#map .stop.active .halo{opacity:1}
+#map .stop:focus-visible .halo{stroke-dasharray:6 4}
+#map text{pointer-events:none}
+.map-tools,.legend{position:absolute;background:#fffef8ef;box-shadow:0 1px 5px #203b2a26;border-radius:10px}
+.map-tools{top:15px;right:15px;flex-direction:column}
+.map-tools button{border:0;min-height:35px}
+.legend{bottom:14px;left:14px;gap:15px;padding:9px 12px}
+.legend span{gap:6px}
+.legend span:before{content:"";width:16px;border-top:4px solid #cc692c;border-radius:5px}
+.legend .east:before{border-color:#21847e}
+.legend .off:before{border-top:3px dashed #a1aaa0}
+.transport{padding:18px 22px}
+.controls,.speeds,.time{gap:7px}
+#play{background:var(--ink);color:white;min-width:102px;min-height:42px}
+#play:hover:enabled{background:#285747}
+#step{min-height:42px;min-width:42px}
+.speeds{background:#eeefe5;border-radius:11px;padding:3px;gap:1px;margin-left:6px}
+.speeds button{border:0;color:#586b63;padding:6px 11px;min-height:34px;border-radius:8px}
+.speeds button[aria-pressed=true]{background:#fffef9;box-shadow:0 1px 4px #203b2a1f;color:var(--ink)}
+.time{color:var(--muted)}
+#beat{border:1px solid #dedfd5;background:white;border-radius:8px;padding:8px 5px;width:8.6ch;text-align:center;font-weight:675;color:var(--ink)}
+.seekline{margin:8px -8px 7px}
+.seekline button{border:none;min-height:30px}
+input[type=range]{appearance:none;background:linear-gradient(to right,var(--blue) var(--value,0%),#e2e5dc var(--value,0%)) center / 100% 5px no-repeat;display:block;width:100%;height:26px;cursor:pointer;margin:0;padding:0}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:16px;height:16px;background:var(--blue);border-radius:100%;border:2px solid white;box-shadow:0 0 0 1px var(--blue)}
+input[type=range]::-moz-range-thumb{background:var(--blue);border:2px solid white}
+.skipline,.ends,#status,#history{color:var(--muted);font-size:13px}
+.skipline button{font-size:13px;color:var(--blue);background:#eaf1e8;border:0;min-height:31px;padding:6px 10px}
+.skipline button:hover:enabled{background:#d5e7d9}
+aside{display:grid;gap:16px}
+.panel{padding:20px 22px}
+.kicker{gap:7px;color:var(--rust)}
+.kicker.east{color:var(--teal)}
+#previous,#next{min-height:30px;min-width:30px;padding:4px;border-radius:8px}
+h2{font-size:27px;margin:6px 0}
+#status{min-height:19px}
+.setting{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:15px 0;margin:17px 0}
+.setting .row:first-child{margin-bottom:16px}
+.setting b{font-size:17px;text-align:center;width:24px}
+.setting output{font-weight:650}
+.row.ends{font-size:11px;justify-content:space-between}
+.routes>.row{margin-bottom:9px}
+#targets{display:flex;gap:6px}
+#targets button{flex:1;font-size:13px;padding:9px 5px;border-radius:9px}
+#targets button[aria-pressed=true]{background:#edf3eb;border-color:#759986;color:#265f48}
+#targets button:disabled{opacity:1}
+#hold{width:100%;min-height:42px;margin-top:18px;background:var(--gold);color:#412b0d;border:0}
+#hold:hover{background:#f7b43a}
+#hold.held{background:var(--blue);color:white}
+.monitor{background:#193d36;color:#fcfcf2;border-color:#193d36}
+.monitor>.row:first-child i{color:#fbc868}
+h3{font-size:17px;letter-spacing:-.4px;margin:0}
+#policy{background:#2d554b;color:#c5edcf;font-size:10px}
+.monitor>.row:nth-child(2){margin:15px 0}
+.monitor select{font-size:13px;background:#274d44;border-color:#6d8579;min-height:33px;padding:5px 7px}
+#metrics,#extra{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.metric{align-items:start;flex-direction:column;gap:3px}
+.metric span{color:#b6cfc0;font-size:10px;letter-spacing:.045em}
+.metric strong{font-size:18px;font-weight:620;overflow-wrap:anywhere}
+details{margin-top:13px;padding-top:12px;border-top:1px solid #ffffff29}
+summary{cursor:pointer;font-size:13px;color:#d4e3d6}
+#extra{margin-top:10px}
+#history{text-align:center;line-height:1.5;padding:16px 0 24px}
+dialog{width:min(90%,480px);padding:24px;color:var(--ink)}
+dialog::backdrop{background:#102e26a8}
+dialog p{margin:14px 0;line-height:1.52}
+dialog .row{margin-top:20px}
+#confirm{background:var(--ink);color:var(--paper)}
+@media(max-width:1080px){.time{gap:4px}.dashboard{gap:14px}.transport,.panel{padding:16px}.speeds button{padding:6px 8px}.controls{flex-wrap:wrap}.controls .time{margin-left:auto}.skipline{flex-wrap:wrap}}
+@media(max-width:940px){.dashboard{grid-template-columns:1fr}aside{grid-template-columns:1fr 1fr}.wrap{width:min(94%,800px)}.heading{padding:18px 0}.chip{display:none}}
+@media(max-width:650px){.wrap{width:95%}nav{min-height:54px;gap:4px}nav button span,#saved{display:none}.brand{font-size:22px;gap:6px}.brand svg{width:28px}.heading{gap:9px;flex-wrap:wrap;padding:12px 3px}.counter{font-size:12px;gap:3px}.counter:last-child{border:0;padding:0}.counter i{display:none}.counter strong{font-size:13px;margin:0}h1{font-size:22px}#live{font-size:9px;padding:4px 6px}.panel,.mapcard{border-radius:14px}aside{grid-template-columns:1fr;gap:12px}.transport{padding:12px 14px}#viewport{display:flex;flex-wrap:wrap;background:var(--paper);align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}.map-tools,.legend{position:static;box-shadow:none;background:transparent}.map-tools{order:1;flex-direction:row;margin:1px 8px 1px 0}.map-tools button:has(i){min-width:33px;min-height:32px;padding:4px}.map-tools button svg{width:15px}.legend{padding:5px 11px;gap:10px;font-size:9px}.legend span:before{width:11px;border-top-width:3px}.controls .time{flex-basis:100%;justify-content:center;margin-top:5px}#beat{padding:4px}.speeds{margin-left:auto}.controls .spacer,.skipline .spacer,#clocks{display:none}#play{min-width:84px}.seekline{margin:2px -8px}.skipline{justify-content:space-between;gap:4px}.skipline button{padding:5px 7px;font-size:12px}#map .label{display:none}#map .stop .sign{transform:scale(1.31)}.dashboard{gap:11px}.monitor,.inspector{padding:15px}.setting{padding:12px 0;margin:12px 0}.setting .row:first-child{margin-bottom:10px}#hold{margin-top:14px}}
+@media(max-width:490px){.heading .spacer{flex-basis:100%;height:0;display:none}.heading{justify-content:flex-start;row-gap:5px}.counter:nth-last-child(2){margin-left:auto}.counter strong{font-size:12px}.counter{font-size:11px}#live{margin-left:auto}#map .stop .sign{transform:scale(1.62)}}
+.projection{border-top:1px solid var(--line);padding:14px 22px 16px;background:#fafbf6}
+.projection .choices,.projection .bitline{justify-content:space-between}
+.projection .speeds{margin:0}
+.projection .speeds button{font-size:13px;min-height:30px}
+.projection .choices i{color:var(--teal)}
+.projection p{font-size:13px;line-height:1.5;color:#53675d;margin:10px 0 0}
+.projection details{border-top:1px solid #dee5db}
+.projection summary{color:var(--blue);font-weight:650}
+.projection #reduction:not([hidden]){display:grid;grid-template-columns:minmax(320px,1fr) minmax(192px,.75fr);gap:25px;align-items:center;margin:13px 0 5px}
+.bitline{font-size:13px;color:var(--muted)}
+#key{font-weight:680;color:var(--ink)}
+.bits,.segments{display:flex;align-items:center;gap:0;background:#c4d1c2;border-radius:6px;overflow:hidden}
+.bits{margin:9px 0;height:9px}
+.bits div{height:100%}
+.segments{background:none;gap:7px 10px;font-size:12px;color:#52655c;flex-wrap:wrap}
+.segments span{display:inline-flex;align-items:center;gap:5px}
+.segments span:before{content:"";height:8px;width:8px;border-radius:50%;background:#aebdac}
+#retained,#retainedCount:before{background:#147676}
+#fixed,#fixedCount:before{background:#ecac3b}
+#scratch,#scratchCount:before{background:#748c9d}
+#parameters{display:grid;grid-template-columns:1fr 1fr;gap:12px;border-left:1px solid var(--line);padding-left:22px}
+#parameters span{color:var(--muted)}
+#parameters strong{font-size:16px}
+#probe{margin-top:10px;flex-wrap:wrap}
+#probe input{appearance:textfield;border:1px solid var(--line);border-radius:8px;padding:8px;width:11ch;background:white;font-weight:620}
+#probe input::-webkit-inner-spin-button{display:none}
+#probe button{background:var(--blue);color:white;padding:6px 15px}
+#probe label{font-size:13px}
+#comparison{background:#e5f2e4;color:#205539;padding:10px 12px;border-radius:9px}
+#comparison.failed{background:#ffecdd;color:#883506}
+@media(max-width:1080px){.projection{padding:14px 16px}.projection #reduction:not([hidden]){gap:15px}#parameters{padding-left:14px}}
+@media(max-width:650px){.projection{padding:13px 14px}.projection #reduction:not([hidden]){grid-template-columns:1fr}.projection .speeds button{padding:4px 8px}#parameters{border:0;padding:0;gap:5px}.segments{gap:6px 9px}}
+@media(max-width:460px){.projection .choices{flex-wrap:wrap}.projection .speeds{width:100%}.projection .speeds button{flex:1}.projection .choices h3{font-size:15px}#probe{gap:6px}#probe label{flex:auto}#probe button{padding:6px 10px}}
+@media(max-width:490px){.heading .spacer{display:block;flex:0 0 100%}.heading .counter:nth-last-child(2){margin-left:0}.heading .counter:last-child{padding-left:12px;border-left:1px solid #c9ccbf}}
+#readout{margin-top:16px}
+#readout table{border-collapse:collapse;width:100%;font-size:13px;color:#284f47;text-align:left}
+#readout caption{font-weight:640;text-align:left;margin-bottom:7px}
+#readout td,#readout th{padding:6px 4px 6px 0;border-bottom:1px solid #dde4d9}
+#readout td{font-family:ui-monospace,monospace}
+#readout tbody th{font-weight:520}
+#readout thead{font-size:12px;color:#516659}
+#readout tr>:last-child{text-align:right;padding-right:0}
+#readout p{font-size:12px}
+@media(max-width:460px){#readout table,#readout thead{font-size:11px}#readout caption{font-size:13px}}
+</style>
+</head>
+<body>
+<header>
+ <nav class="wrap" aria-label="Simulation files">
+  <div class="brand"><svg viewBox="0 0 42 40" aria-hidden="true"><path d="M0 5h23c10 0 17 6 17 15s-7 15-17 15H6l5-8h12c5 0 8-2 8-7s-3-7-8-7H5Z"/><path d="M0 17h24l-5 6H4Z"/></svg>Dispatch</div>
+  <span class="chip">Hyper-ID4 · Projection</span>
+  <span class="spacer"></span>
+  <span id="saved" role="status"></span>
+  <button id="export" aria-label="Export snapshot" title="Export snapshot"><i data-i="save"></i><span>Export</span></button>
+  <button id="import" aria-label="Load snapshot" title="Load snapshot"><i data-i="folder"></i><span>Load</span></button>
+  <input type="file" id="file" accept=".json,application/json" hidden>
+  <button id="reset" title="Reset network" aria-label="Reset network"><i data-i="reset"></i></button>
+  <button id="help" title="How to play" aria-label="How to play"><i data-i="help"></i></button>
+ </nav>
+</header>
+<main class="wrap">
+ <div class="heading">
+  <h1>Cedar Basin</h1>
+  <span id="live">Paused</span>
+  <span class="spacer"></span>
+  <div class="counter"><i data-i="train"></i><strong id="fleet"></strong> trains</div>
+  <div class="counter"><i data-i="swap"></i><strong id="transfers"></strong> transfers</div>
+ </div>
+ <div class="dashboard">
+  <section class="mapcard" aria-label="Railway and timeline">
+   <div id="viewport">
+    <svg id="map" viewBox="0 0 960 576" aria-label="Interactive railway map. Select a station to inspect and edit."></svg>
+    <div class="map-tools">
+      <button id="zoomIn" aria-label="Zoom in" title="Zoom in"><i data-i="plus"></i></button>
+      <button id="zoomOut" aria-label="Zoom out" title="Zoom out"><i data-i="minus"></i></button>
+      <button id="fit" aria-label="Show whole map" title="Show whole map"><i data-i="fit"></i></button>
+    </div>
+    <div class="legend"><span class="west">West</span><span class="east">East</span><span class="off">Inactive</span></div>
+   </div>
+   <div class="transport">
+    <div class="row controls">
+     <button id="play"><i data-i="play"></i><span>Play</span></button>
+     <button id="step" title="Advance one beat" aria-label="Advance one beat"><i data-i="step"></i></button>
+     <div class="speeds" role="group" aria-label="Playback speed">
+      <button data-speed="1" aria-pressed="true">1×</button><button data-speed="4" aria-pressed="false">4×</button><button data-speed="16" aria-pressed="false">16×</button>
+     </div>
+     <span class="spacer"></span>
+     <div class="time"><label for="beat">Beat</label><input id="beat" aria-label="Go to recorded beat" inputmode="numeric" value="0" maxlength="8"><span id="end"></span></div>
+    </div>
+    <div class="row seekline">
+     <button id="start" title="Go to start" aria-label="Go to start"><i data-i="back"></i></button>
+     <input type="range" id="seek" min="0" max="0" value="0" aria-label="Seek recorded timeline">
+     <button id="finish" title="Go to latest beat" aria-label="Go to latest beat"><i data-i="end"></i></button>
+    </div>
+    <div class="row skipline"><span>Advance</span><button data-jump="100">+100</button><button data-jump="10000">+10,000</button><button data-jump="100000">+100,000</button><span class="spacer"></span><span id="clocks"></span></div>
+   </div>
+   <section class="projection" aria-label="Compiler">
+    <div class="row choices">
+     <div class="row">
+      <i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3M19 9h3m-3 6h3"/></svg></i>
+      <h3>Compiler</h3>
+     </div>
+     <div class="speeds" role="group" aria-label="Compiler policy">
+      <button data-plan="auto" aria-pressed="true">Auto</button>
+      <button data-plan="project" aria-pressed="false">Projection</button>
+      <button data-plan="legacy" aria-pressed="false">Dispatch</button>
+     </div>
+    </div>
+    <p id="explain"></p>
+    <div id="reduction" hidden>
+     <div>
+      <div class="row bitline"><span>Repeat key</span><span id="key"></span></div>
+      <div class="bits" aria-hidden="true"><div id="retained"></div><div id="fixed"></div><div id="scratch"></div></div>
+      <div class="segments">
+       <span id="retainedCount"></span>
+       <span id="fixedCount"></span>
+       <span id="scratchCount"></span>
+       <span id="pcCount"></span>
+      </div>
+     </div>
+     <div id="parameters"></div>
+    </div>
+    <details id="diagnostics">
+     <summary>Check an exact clock</summary>
+     <p>Compare a fresh run with lockstep execution from this beat. Both stop at the next public event or the clock limit. Enter zero for the current state. Your timeline stays here.</p>
+     <form class="row" id="probe">
+      <label for="offset">Clocks ahead</label>
+      <input id="offset" type="number" inputmode="numeric" value="1048576" min="0" max="1048576" step="1" required>
+      <button type="submit">Check</button>
+     </form>
+     <p id="comparison" role="status" hidden></p>
+     <div id="readout" hidden>
+      <table>
+       <caption>Processor states at the stop</caption>
+       <thead><tr><th scope="col">Station</th><th scope="col">PC</th><th scope="col">R3…0</th><th scope="col">Flags</th><th scope="col">RAM 0…F</th></tr></thead>
+       <tbody id="registers"></tbody>
+      </table>
+      <p>Hexadecimal digits. Registers run from R3 to R0. Each flags digit packs overflow, sign, carry and zero from high bit to low bit.</p>
+     </div>
+    </details>
+   </section>
+  </section>
+  <aside>
+   <section class="panel inspector" aria-label="Station inspector">
+    <div class="row"><div id="line" class="kicker"></div><span class="spacer"></span><button id="previous" title="Previous station" aria-label="Previous station"><i data-i="prev"></i></button><button id="next" title="Next station" aria-label="Next station"><i data-i="next"></i></button></div>
+    <h2 id="station"></h2>
+    <div id="status"></div>
+    <div class="setting">
+     <div class="row"><span>Queued trains</span><span class="spacer"></span><button id="remove" title="Remove train" aria-label="Remove train"><i data-i="minus"></i></button><b id="queue"></b><button id="add" title="Add train" aria-label="Add train"><i data-i="plus"></i></button></div>
+     <div class="row"><label for="dwell">Dwell time</label><span class="spacer"></span><output id="duration"></output></div>
+     <input type="range" id="dwell" min="1" max="12" step="1">
+     <div class="row ends"><span>1 beat</span><span>12 beats</span></div>
+    </div>
+    <div class="routes">
+     <div class="row"><span>Route to</span><span class="spacer"></span><i data-i="route"></i></div>
+     <div id="targets"></div>
+    </div>
+    <button id="hold"><i data-i="pause"></i><span>Hold departures</span></button>
+   </section>
+   <section class="panel monitor" aria-label="Execution details">
+    <div class="row"><i data-i="pulse"></i><h3>Execution</h3><span class="spacer"></span><span id="policy"></span></div>
+    <div class="row"><label for="visibility">Host events</label><span class="spacer"></span><select id="visibility"><option value="quiet">Off</option><option value="switches">Junctions</option><option value="all">Every station</option></select></div>
+    <div id="metrics"></div>
+    <details><summary>Last operation</summary><div id="extra"></div></details>
+   </section>
+  </aside>
+ </div>
+ <p id="history">Select a station to manage it. Changing the past starts a new timeline from that beat.</p>
+</main>
+<dialog id="dialog" aria-labelledby="title" aria-describedby="description"><h2 id="title"></h2><div id="description"></div><div class="row"><span class="spacer"></span><button id="cancel">Cancel</button><button id="confirm">Continue</button></div></dialog>
+<script>
+"use strict";
+const ID4 = (() => {
+  const maxMask=(1n<<64n)-1n;
+  const range=(v,lo,hi)=>{
+    if(!Number.isSafeInteger(v)||v<lo||v>hi)throw RangeError("integer outside range");
+    return v;
+  };
+  const mask=v=>{
+    if(typeof v!=="bigint"||v<0n||v>maxMask)throw RangeError("watch mask");
+    return v;
+  };
+  function list(v,min,max){
+    if(!Array.isArray(v)||v.length<min||v.length>max)throw TypeError("invalid array");
+    for(let i=0;i<v.length;i++)if(!(i in v))throw TypeError("missing array element");
+    return v;
+  }
+  function clone(s){
+    return {pc:s.pc,regs:s.regs,flags:s.flags,ram:s.ram.slice()};
+  }
+  function input(s){
+    range(s.pc,0,255);
+    range(s.regs,0,65535);
+    range(s.flags,0,15);
+    for(const digit of list(s.ram,16,16))range(digit,0,15);
+    return clone(s);
+  }
+  function field(w,k,cap){
+    const [m,v]=list(w[k]===undefined?[0,0]:w[k],2,2);
+    range(m,0,cap);
+    return [m,range(v,0,k==="flags"?255:cap)&m];
+  }
+  function lowerWatch(w,i){
+    const [om,ov]=field(w,"op",255),[pm,pv]=field(w,"pc",255);
+    const [rm,rv]=field(w,"regs",65535),[fm,fv]=field(w,"flags",15);
+    const ram=[];
+    for(const item of list(w.ram===undefined?[]:w.ram,0,256)){
+      const [d,m,v]=list(item,3,3);
+      ram.push(range(d,0,15),range(m,0,15),range(v,0,15)&m);
+    }
+    if(Object.keys(w).some(k=>!["op","pc","regs","flags","ram"].includes(k)))throw TypeError("unknown watch field");
+    return {om,ov,pm,pv,rm,rv,fm,fv,ram,bit:1n<<BigInt(i)};
+  }
+  function lowerDevice(d){
+    const bytes=list(d.rom,1,256),words=list(d.watches,0,64).map(lowerWatch);
+    for(const op of bytes)range(op,0,255);
+    let live=0n,edges=0;
+    const program=Array.from({length:256},(_,pc)=>{
+      const op=bytes[pc]||0,kind=op>>4,x=op&15,to=(x>>2)*4;
+      const branch=(pc+((x^8)-8))&255, fall=kind===15?branch:(pc+1)&255;
+      const cond=kind===13?1:kind===14?2:0;
+      const checks=[];
+      for(const w of words){
+        if((op&w.om)!==w.ov)continue;
+        if((fall&w.pm)!==w.pv&&(!cond||(branch&w.pm)!==w.pv))continue;
+        if(kind===9&&(x&w.rm&15)!==(w.rv&15))continue;
+        if(kind===12){
+          let ok=true;
+          for(let i=0;i<w.ram.length;i+=3)
+            if(w.ram[i]===x&&((w.ram[i+2]^w.rv)&w.ram[i+1]&w.rm))ok=false;
+          if(!ok)continue;
+        }
+        checks.push(w);
+        live|=w.bit;
+        edges++;
+      }
+      return {kind,x,to,from:(x&3)*4,branch,fall,cond,checks};
+    });
+    return {program,live,publish:mask(d.publish)&live,edges};
+  }
+  function step(s,program){
+    const p=program[s.pc], a=(s.regs>>>p.to)&15, b=(s.regs>>>p.from)&15;
+    let value=-1, to=p.to, f=s.flags;
+    s.pc=(f&p.cond)?p.branch:p.fall;
+    switch(p.kind){
+      case 1:case 2:{
+        const y=p.kind===2?b^15:b;
+        value=a+y+Number(p.kind===2);
+        f=(~(a^y)&(a^value)&8)|((value>>>3)&2);
+        break;
+      }
+      case 3:value=a&b;break;
+      case 4:value=a|b;break;
+      case 5:value=a^b;break;
+      case 6:value=a^15;break;
+      case 7:value=a<<1;f=(f&8)|((a>>2)&2);break;
+      case 8:value=a>>1;f=(f&8)|((a&1)<<1);break;
+      case 9:s.regs=(s.regs&65520)|p.x;break;
+      case 10:s.regs=(s.regs&~(15<<to))|(b<<to);break;
+      case 11:value=s.ram[p.x];to=0;break;
+      case 12:s.ram[p.x]=s.regs&15;break;
+    }
+    if(value>=0){
+      value&=15;
+      s.regs=(s.regs&~(15<<to))|(value<<to);
+      s.flags=(f&10)|((value&8)>>1)|Number(value===0);
+    }
+    let bits=0n;
+    scan:for(let j=0;j<p.checks.length;j++){
+      const w=p.checks[j];
+      if((s.pc&w.pm)!==w.pv||(s.regs&w.rm)!==w.rv||(s.flags&w.fm)!==w.fv)continue;
+      for(let k=0;k<w.ram.length;k+=3)if((s.ram[w.ram[k]]&w.ram[k+1])!==w.ram[k+2])continue scan;
+      bits|=w.bit;
+    }
+    return bits;
+  }
+  function identical(s,t){
+    if(s.pc!==t.pc||s.regs!==t.regs||s.flags!==t.flags)return false;
+    for(let k=0;k<16;k++)if(s.ram[k]!==t.ram[k])return false;
+    return true;
+  }
+  function compile(devices,wires,policy="auto"){
+    if(!["auto","sparse","dense"].includes(policy))throw RangeError("policy");
+    const units=list(devices,1,65536).map(lowerDevice), n=units.length;
+    const parent=Array.from({length:n},(_,i)=>i);
+    function root(i){
+      while(parent[i]!==i){parent[i]=parent[parent[i]];i=parent[i]}
+      return i;
+    }
+    const all=[];
+    list(wires,0,1048576).forEach((w,id)=>{
+      const a=range(w.source,0,n-1), b=range(w.target,0,n-1);
+      const field=["ram","reg","flags","pc"].indexOf(w.field);
+      const phase=["set","xor","add"].indexOf(w.mode);
+      if(field<0||phase<0||!mask(w.trigger))throw RangeError("wire");
+      const index=range(w.index,0,[15,3,0,1][field]);
+      const digit=range(w.digit,0,15),scale=range(w.scale,-128,127),bias=range(w.bias,-128,127);
+      const trigger=w.trigger&units[a].live;
+      if(!trigger)return;
+      const noop=phase!==0&&!(scale&15)&&!(bias&15);
+      if(!noop&&(trigger&~units[a].publish))parent[root(a)]=root(b);
+      all.push({a,b,id,trigger,index,field,phase,digit,scale,bias,noop});
+    });
+    all.sort((a,b)=>a.phase-b.phase||a.id-b.id);
+    const ids=parent.map((_,i)=>root(i)), parts=new Map();
+    for(let i=0;i<n;i++){
+      if(!parts.has(ids[i]))parts.set(ids[i],{members:[],edges:[],visible:false});
+      const g=parts.get(ids[i]);
+      g.members.push(i);
+      g.visible||=!!units[i].publish;
+    }
+    for(const w of all)if(w.noop||ids[w.a]===ids[w.b])parts.get(ids[w.a]).edges.push(w);
+    const groups=[...parts.values()].sort((a,b)=>Number(b.visible)-Number(a.visible));
+    const competing=groups.filter(g=>g.visible).length>1;
+    const flat={members:units.map((_,i)=>i),edges:all};
+    const m=wires.length, data=new Int8Array(m);
+    function deliver(edges,states,hits,counts){
+      for(let k=0;k<edges.length;k++){
+        const w=edges[k];
+        if(!(w.trigger&hits[w.a])){data[k]=-1;continue}
+        counts[w.id]++;
+        if(w.noop){data[k]=-1;continue}
+        const s=states[w.a];
+        const x=w.field===0?s.ram[w.index]:w.field===1?(s.regs>>>(4*w.index))&15:
+          w.field===2?s.flags:(s.pc>>>(4*w.index))&15;
+        data[k]=(x*w.scale+w.bias)&15;
+      }
+      for(let k=0;k<edges.length;k++){
+        if(data[k]===-1)continue;
+        const w=edges[k],ram=states[w.b].ram,v=data[k],old=ram[w.digit];
+        ram[w.digit]=w.phase===0?v:w.phase===1?v^old:(v+old)&15;
+      }
+    }
+    function local(g,states,hits,counts,cap,fold){
+      const a=g.members;
+      let mark=fold?a.map(i=>clone(states[i])):null;
+      let origin=0,span=1,streak=0,skip=0;
+      let before=fold?g.edges.map(w=>counts[w.id]):null;
+      for(let t=1;;++t){
+        let raw=false,expose=false;
+        for(let k=0;k<a.length;k++){
+          const i=a[k],p=units[i],h=step(states[i],p.program);
+          hits[i]=h;
+          if(h){raw=true;if(h&p.publish)expose=true}
+        }
+        if(t===cap||expose)return {elapsed:t,steps:(t-skip)*a.length,folded:skip*a.length,expose};
+        if(raw)deliver(g.edges,states,hits,counts);
+        if(!mark)continue;
+        let same=true;
+        for(let k=0;k<a.length;k++)if(!identical(states[a[k]],mark[k])){same=false;break}
+        if(same){
+          const period=t-origin, reps=Math.floor((cap-t-1)/period);
+          skip=reps*period;
+          t+=skip;
+          for(let k=0;k<g.edges.length;k++){
+            const id=g.edges[k].id;
+            counts[id]+=(counts[id]-before[k])*reps;
+          }
+          mark=null;
+        }else if(++streak===span){
+          origin=t;span*=2;streak=0;
+          for(let k=0;k<a.length;k++)mark[k]=clone(states[a[k]]);
+          for(let k=0;k<g.edges.length;k++)before[k]=counts[g.edges[k].id];
+        }
+      }
+    }
+    let recent="",spacing=Infinity;
+    const cost={dense:0,sparse:0}, attempts={dense:0,sparse:0};
+    function choose(limit){
+      if(policy!=="auto")return policy;
+      const horizon=Math.min(spacing,limit);
+      if(horizon<128)return "dense";
+      if(horizon>=4096)return "sparse";
+      if(!attempts.sparse)return "sparse";
+      if(!attempts.dense)return "dense";
+      if((attempts.dense+attempts.sparse)%32===0)return recent==="dense"?"sparse":"dense";
+      const bias=recent==="sparse"?1.2:0.84;
+      return cost.sparse<bias*cost.dense?"sparse":"dense";
+    }
+    function run(inputStates,limit){
+      range(limit,0,Math.min(2**48,Math.floor(Number.MAX_SAFE_INTEGER/(2*n))));
+      const states=list(inputStates,n,n).map(input);
+      const hits=Array(n).fill(0n),counts=Array(m).fill(0);
+      const work={mode:choose(limit),steps:0,folded:0,replays:0,switches:0,groups:groups.length};
+      let elapsed=0,exposed=false;
+      while(elapsed<limit&&!exposed){
+        const left=limit-elapsed;
+        const mode=policy==="auto"&&elapsed>=4096&&left>=4096?"sparse":choose(left);
+        const start=performance.now();
+        if(recent&&recent!==mode)work.switches++;
+        recent=mode;work.mode=mode;
+        let dt=mode==="dense"&&policy==="auto"?Math.min(left,4096):left;
+        if(mode==="sparse"&&competing)dt=Math.min(dt,Math.max(1024,elapsed*2));
+        if(mode==="dense"){
+          const q=local(flat,states,hits,counts,dt,false);
+          work.steps+=q.steps;
+          dt=q.elapsed;
+          exposed=q.expose;
+        }else{
+          const entry=states.map(clone),base=counts.slice(),runs=[];
+          for(const g of groups){
+            const q=local(g,states,hits,counts,dt,true);
+            work.steps+=q.steps;
+            dt=q.elapsed;
+            runs.push(q);
+          }
+          let hot=-1;
+          for(let i=0;i<groups.length;i++){
+            const g=groups[i];
+            let q=runs[i];
+            if(q.elapsed>dt){
+              work.replays++;
+              for(const k of g.members)states[k]=entry[k];
+              for(const w of g.edges)counts[w.id]=base[w.id];
+              q=local(g,states,hits,counts,dt,true);
+              if(q.elapsed!==dt)throw Error("invalid replay");
+              work.steps+=q.steps;
+            }
+            if(q.expose&&hot<0)hot=i;
+            work.folded+=q.folded;
+          }
+          exposed=hot>=0;
+          if(hot>0)[groups[0],groups[hot]]=[groups[hot],groups[0]];
+        }
+        deliver(all,states,hits,counts);
+        elapsed+=dt;
+        const sample=Math.max(0.0001,performance.now()-start)/dt;
+        cost[mode]=cost[mode]?0.75*cost[mode]+0.25*sample:sample;
+        attempts[mode]++;
+      }
+      for(let i=0;i<n;i++)hits[i]&=units[i].publish;
+      if(exposed)spacing=Number.isFinite(spacing)?(spacing+3*elapsed)/4:elapsed;
+      else if(limit&&Number.isFinite(spacing))spacing=Math.max(spacing,elapsed);
+      return {states,hits,elapsed,counts,work};
+    }
+    const info=()=>({groups:groups.length,liveWires:all.length,candidates:units.reduce((a,d)=>a+d.edges,0),
+      live:units.map(d=>d.live),spacing,cost:{...cost},attempts:{...attempts}});
+    return {run,info};
+  }
+  return {compile};
+})();
+if(typeof module!=="undefined")module.exports=ID4;
+</script>
+<script>
+"use strict";
+const Projection=(()=>{
+  const legacy=typeof module==="undefined"?ID4:require("../../dispatch/web/compiler.js");
+  const width=21,base=65536;
+  const cap=Object.freeze({devices:64,wires:512,clocks:256,paths:32,nodes:12000,visits:32768,words:200000});
+  class Reject extends Error{}
+  function requireFit(ok,reason){if(!ok)throw new Reject(reason)}
+  const lo=x=>x&15;
+  function read(s,j){
+    return j<4?(s.regs>>>(j*4))&15:j===4?s.flags:s.ram[j-5];
+  }
+  function gcd(a,b){while(b){const c=a%b;a=b;b=c}return a}
+  function image(d,absolute){
+    const bytes=Array.from({length:256},(_,i)=>d.rom[i]||0);
+    let period=256;
+    if(!absolute&&!d.watches.some(w=>w.pc&&w.pc[0])){
+      for(let p=1;p<256;p*=2){
+        if(bytes.every((v,i)=>bytes[i%p]===v)){period=p;break}
+      }
+    }
+    return {bytes,period,watches:d.watches,publish:d.publish,out:[]};
+  }
+  function describe(devices,wires){
+    requireFit(devices.length<=cap.devices&&wires.length<=cap.wires,"network size");
+    const ops=["set","xor","add"];
+    const links=wires.map((w,k)=>({...w,k,order:ops.indexOf(w.mode)}));
+    const absolute=new Set(links.filter(w=>w.field==="pc").map(w=>w.source));
+    const units=devices.map((d,i)=>image(d,absolute.has(i)));
+    for(const w of links)units[w.source].out.push(w);
+    links.sort((a,b)=>a.order-b.order||a.k-b.k);
+    for(const u of units){
+      const relevant=u.out.reduce((m,w)=>m|w.trigger,u.publish);
+      u.tests=u.bytes.map(op=>u.watches.flatMap((w,j)=>{
+        const bit=1n<<BigInt(j);
+        if(!(bit&relevant)||(w.op&&((op^w.op[1])&w.op[0])))return [];
+        const fields=[];
+        if(w.regs)for(let r=0;r<4;r++){
+          const m=lo(w.regs[0]>>>(4*r));
+          if(m)fields.push([r,m,lo(w.regs[1]>>>(4*r))&m]);
+        }
+        if(w.flags)fields.push([4,w.flags[0],w.flags[1]&w.flags[0]]);
+        for(const [k,m,v] of w.ram||[])fields.push([5+k,m,v&m]);
+        return [{fields,pc:w.pc,visible:!!(u.publish&bit),links:u.out.filter(a=>a.trigger&bit)}];
+      }));
+    }
+    return {units,links};
+  }
+  function schedule(u,start){
+    const written=new Uint8Array(width);
+    let pcs=[start],visits=0;
+    for(let t=1;t<=cap.clocks;t++){
+      const next=new Set();
+      for(const pc of pcs){
+        const op=u.bytes[pc],k=op>>4,x=lo(op);
+        if(k>0&&k<9||k===10)written[x>>2]=1;
+        if(k===9||k===11)written[0]=1;
+        if(k>0&&k<9||k===11)written[4]=1;
+        if(k===12)written[5+x]=1;
+        if(k>=13)next.add((pc+((x^8)-8))&255);
+        if(k!==15)next.add((pc+1)&255);
+      }
+      visits+=pcs.length;
+      requireFit(next.size<=cap.paths,"path capacity");
+      pcs=Array.from(next);
+      if(pcs.length===1&&(pcs[0]-start)%u.period===0)
+        return {written,visits,t,stride:(pcs[0]-start)&255};
+    }
+    throw new Reject("no synchronous return");
+  }
+  function graph(){
+    const nodes=[],known=new Map(),masks=new Map();
+    let operations=0;
+    function node(op,args,key){
+      if(known.has(key))return known.get(key);
+      requireFit(nodes.length<cap.nodes,"expression capacity");
+      const id=base+nodes.length;
+      nodes.push({op,args});
+      known.set(key,id);
+      return id;
+    }
+    const input=i=>node("input",[],i);
+    function binary(op,a,b){
+      requireFit(++operations<=1000000,"expression work");
+      if(a<base&&b<base){
+        switch(op){
+          case "+":return a+b;
+          case "&":return a&b;
+          case "|":return a|b;
+          case "^":return a^b;
+          case "*":return a*b;
+          case ">>":return a>>b;
+          case "<<":return a<<b;
+          case "==":return Number(a===b);
+        }
+      }
+      if(op!==">>"&&op!=="<<"&&a<b)[a,b]=[b,a];
+      if(a===b){
+        if(op==="&"||op==="|")return a;
+        if(op==="^")return 0;
+        if(op==="==")return 1;
+      }
+      if(!b){
+        if(op==="&"||op==="*")return 0;
+        if(op!=="==")return a;
+      }
+      if(b===1&&op==="*")return a;
+      if(op==="&"&&a>=base){
+        const u=nodes[a-base];
+        if(u.op==="input"&&b===15)return a;
+        if(u.op==="&"&&b<base&&u.args[1]<base)return binary("&",u.args[0],b&u.args[1]);
+        if(u.op==="|"&&b<16){
+          const slot=a*16+b;
+          if(!masks.has(slot))masks.set(slot,binary("|",binary("&",u.args[0],b),binary("&",u.args[1],b)));
+          return masks.get(slot);
+        }
+      }
+      return node(op,[a,b],op+" "+a+" "+b);
+    }
+    function mux(a,b,c){
+      if(a<base)return a?b:c;
+      if(b===c)return b;
+      if(b===1&&c===0)return a;
+      return node("?",[a,b,c],"? "+a+" "+b+" "+c);
+    }
+    const and=(a,b)=>binary("&",a,b),or=(a,b)=>binary("|",a,b),xor=(a,b)=>binary("^",a,b);
+    const sum=(a,b)=>binary("+",a,b),eq=(a,b)=>binary("==",a,b);
+    const shr=(a,b)=>binary(">>",a,b),shl=(a,b)=>binary("<<",a,b);
+    const mul=(a,b)=>binary("*",a,b);
+    function step(old,op){
+      const x=old.slice(),k=op>>4,arg=lo(op),d=arg>>2,a=x[d],b=x[arg&3];
+      let f=x[4],r;
+      switch(k){
+        case 1:case 2:{
+          const y=k===1?b:xor(b,15);
+          r=sum(sum(a,y),k===2?1:0);
+          const ov=and(and(xor(xor(a,y),15),xor(a,r)),8);
+          f=or(ov,and(shr(r,3),2));break;
+        }
+        case 3:r=and(a,b);break;
+        case 4:r=or(a,b);break;
+        case 5:r=xor(a,b);break;
+        case 6:r=xor(a,15);break;
+        case 7:r=shl(a,1);f=or(and(f,8),and(shr(a,2),2));break;
+        case 8:r=shr(a,1);f=or(and(f,8),shl(and(a,1),1));break;
+        case 9:x[0]=arg;break;
+        case 10:x[d]=b;break;
+        case 11:r=x[5+arg];break;
+        case 12:x[5+arg]=x[0];break;
+      }
+      if(r!==undefined){
+        const v=and(r,15);
+        x[k===11?0:d]=v;
+        x[4]=or(or(and(f,10),shr(and(v,8),1)),eq(v,0));
+      }
+      return x;
+    }
+    return {nodes,input,step,mux,and,or,xor,sum,eq,mul};
+  }
+  function trace(layout,states){
+    const {units,links}=layout,n=units.length,m=links.length;
+    const starts=states.map((s,i)=>s.pc%units[i].period);
+    const plans=units.map((u,i)=>schedule(u,starts[i]));
+    const clocks=plans.reduce((a,p)=>a/gcd(a,p.t)*p.t,1);
+    requireFit(clocks<=cap.clocks,"combined period");
+    requireFit(plans.reduce((a,p)=>a+p.visits*(clocks/p.t),0)<=cap.visits,"schedule capacity");
+    const pcStrides=plans.map(p=>(p.stride*(clocks/p.t))&255);
+    for(const w of links)plans[w.target].written[5+w.digit]=1;
+    const g=graph(),{and,or,xor,eq,mux,sum,mul}=g;
+    const inputs=[],guards=[];
+    let frontier=states.map((s,i)=>{
+      const x=Array.from({length:width},(_,j)=>{
+        const id=i*width+j;
+        if(plans[i].written[j])return inputs[id]=g.input(id);
+        const value=read(s,j);
+        guards.push([i,j,value]);
+        return inputs[id]=value;
+      });
+      return new Map([[starts[i],{x,gate:1}]]);
+    });
+    const counts=Array(m).fill(0);
+    let seen=0;
+    function join(map,pc,gate,x){
+      if(!gate)return;
+      const other=map.get(pc);
+      if(!other){map.set(pc,{gate,x:x.slice()});return}
+      for(let j=0;j<width;j++)other.x[j]=mux(gate,x[j],other.x[j]);
+      other.gate=or(gate,other.gate);
+    }
+    for(let t=0;t<clocks;t++){
+      const fire=Array(m).fill(0),values=Array(m).fill(0);
+      frontier=frontier.map((pcs,i)=>{
+        const u=units[i],out=new Map();
+        for(const [pc,st] of pcs){
+          const op=u.bytes[pc],k=op>>4,x=g.step(st.x,op);
+          const jump=(pc+((lo(op)^8)-8))&255;
+          function edge(to,gate){
+            if(!gate)return;
+            for(const w of u.tests[pc]){
+              if(w.pc&&((to^w.pc[1])&w.pc[0]))continue;
+              let hit=gate;
+              for(const [j,mask,v] of w.fields)hit=and(hit,eq(and(x[j],mask),v));
+              if(!hit)continue;
+              if(w.visible)seen=or(seen,hit);
+              for(const a of w.links){
+                const raw=a.field==="ram"?x[5+a.index]:a.field==="reg"?x[a.index]:
+                  a.field==="flags"?x[4]:lo(to>>>(4*a.index));
+                const v=and(sum(mul(raw,lo(a.scale)),lo(a.bias)),15);
+                values[a.k]=fire[a.k]?mux(hit,v,values[a.k]):v;
+                fire[a.k]=or(fire[a.k],hit);
+              }
+            }
+            join(out,to,gate,x);
+          }
+          if(k===13||k===14){
+            const mask=k===13?1:2,c=eq(and(x[4],mask),mask);
+            edge(jump,and(st.gate,c));
+            edge((pc+1)&255,and(st.gate,xor(c,1)));
+          }else edge(k===15?jump:(pc+1)&255,st.gate);
+        }
+        return out;
+      });
+      for(const a of links){
+        const h=fire[a.k];
+        if(!h)continue;
+        counts[a.k]=sum(counts[a.k],h);
+        const j=5+a.digit,v=values[a.k];
+        if(a.order&&v===0)continue;
+        for(const {x} of frontier[a.target].values()){
+          const y=x[j];
+          const z=a.order===0?v:a.order===1?xor(y,v):and(sum(y,v),15);
+          x[j]=mux(h,z,y);
+        }
+      }
+    }
+    const outputs=[];
+    for(const [i,pcs] of frontier.entries()){
+      const end=(starts[i]+pcStrides[i])&255;
+      requireFit(pcs.size===1&&pcs.has(end),"unresolved join");
+      outputs.push(...pcs.get(end).x);
+    }
+    return {states:n,starts,periods:units.map(u=>u.period),guards,inputs,outputs,counts,
+      seen,clocks,pcStrides,nodes:g.nodes,links};
+  }
+  function deps(ir,roots){
+    const refs=new Set(),todo=roots.slice();
+    while(todo.length){
+      const v=todo.pop();
+      if(v<base||refs.has(v))continue;
+      refs.add(v);
+      for(const a of ir.nodes[v-base].args)todo.push(a);
+    }
+    return refs;
+  }
+  function reduce(ir){
+    const {inputs,outputs,counts,links,seen}=ir;
+    const source=new Map();
+    const writes=[];
+    for(let i=0;i<inputs.length;i++)if(outputs[i]!==inputs[i]){
+      writes.push(i);source.set(inputs[i],i);
+    }
+    const reads=roots=>{
+      const a=new Set();
+      for(const v of deps(ir,roots))if(source.has(v))a.add(source.get(v));
+      return a;
+    };
+    const uses=writes.map(i=>reads([outputs[i]]));
+    const observe=reads(counts.concat(seen));
+    let live=new Set(writes),history=0;
+    while(live.size){
+      const need=new Set(observe);
+      writes.forEach((i,k)=>{if(live.has(i))for(const j of uses[k])need.add(j)});
+      if(live.size===need.size)break;
+      live=need;
+      history++;
+    }
+    const owners=Array.from({length:ir.states},(_,i)=>i);
+    for(const w of links)if(counts[w.k]&&(w.mode==="set"||lo(w.scale)||lo(w.bias))){
+      const a=owners[w.source],b=owners[w.target];
+      if(a!==b)for(let i=0;i<ir.states;i++)if(owners[i]===b)owners[i]=a;
+    }
+    const ids=Array.from(new Set(owners));
+    const parts=ids.map(j=>owners.flatMap((k,i)=>k===j?[i]:[]));
+    const whole=[owners.map((_,i)=>i)];
+    return Object.assign(ir,{history,live,writes,parts,whole,liveBits:4*live.size,
+      constantBits:4*(inputs.length-writes.length)});
+  }
+  function accepts(ir,states){
+    for(let i=0;i<states.length;i++)if(states[i].pc%ir.periods[i]!==ir.starts[i])return false;
+    for(let k=0;k<ir.guards.length;k++){
+      const [i,j,v]=ir.guards[k];
+      if(read(states[i],j)!==v)return false;
+    }
+    return true;
+  }
+  function operand(i,c){
+    const s="s["+Math.floor(i/width)+"]",j=i%width;
+    if(j<4)return "(("+s+".regs>>"+4*j+")&15)";
+    if(j===4)return s+".flags";
+    return c?"id4_get_ram("+s+","+(j-5)+")":s+".ram["+(j-5)+"]";
+  }
+  function emit(ir,members,c){
+    const {nodes,inputs,outputs,live,seen,history,counts,links}=ir;
+    const same=new Set(members),writes=ir.writes.filter(i=>same.has(Math.floor(i/width)));
+    const key=writes.filter(i=>live.has(i));
+    const wires=links.filter(w=>same.has(w.source)&&counts[w.k]).map(w=>w.k);
+    const ids=new Map();
+    for(let i=0;i<inputs.length;i++)if(inputs[i]>=base)ids.set(inputs[i],i);
+    const refs=deps(ir,[...writes.map(i=>outputs[i]),...wires.map(k=>counts[k]),seen]);
+    const code=[],line=s=>code.push(s),word=c?"uint32_t ":"let ",num=c?"uint64_t ":"let ";
+    const ref=v=>v<base?String(v):ids.has(v)?"x"+ids.get(v):"v"+(v-base);
+    const tmp=c?"const uint32_t ":"const ";
+    const local=new Set(writes);
+    for(const v of refs)if(ids.has(v)){
+      const i=ids.get(v);
+      requireFit(same.has(Math.floor(i/width)),"cross-group input");
+      local.add(i);
+    }
+    for(const i of local)line(word+"x"+i+"="+operand(i,c)+";");
+    for(const i of key)line(word+"m"+i+"=x"+i+";");
+    for(const k of wires)line(num+"w"+k+"=0,b"+k+"=0;");
+    line(num+"t=0,origin=0,span=1,jump=0;");
+    if(c)line("(void)s;(void)z;");
+    function body(fields,visible){
+      const needed=deps(ir,[...fields.map(i=>outputs[i]),...wires.map(k=>counts[k]),visible]);
+      for(const v of Array.from(needed).sort((a,b)=>a-b)){
+        const {op,args}=nodes[v-base];
+        if(op==="input")continue;
+        const [a,b,d]=args.map(ref);
+        const value=op==="?"?a+"?"+b+":"+d:op==="=="?"("+a+"=="+b+"?1:0)":a+op+b;
+        line(tmp+ref(v)+"="+value+";");
+      }
+      if(visible)line("if("+ref(visible)+")break;");
+      for(const i of fields)if(ids.has(outputs[i]))line(tmp+"y"+i+"="+ref(outputs[i])+";");
+      for(const k of wires)line("w"+k+"+="+ref(counts[k])+";");
+      for(const i of fields)line("x"+i+"="+(ids.has(outputs[i])?"y"+i:ref(outputs[i]))+";");
+      line("++t;");
+    }
+    const stop=history?"n-"+history:"n";
+    line(num+"end="+(history?"n>"+history+"?"+stop+":0":"n")+";");
+    line("while(t<end){");
+    body(seen?writes:key,seen);
+    line("if(!jump){");
+    line("if("+(key.map(i=>"m"+i+"==x"+i).join("&&")||"1")+"){");
+    line(num+"p=t-origin,reps="+(c?"(end-t)/p":"Math.floor((end-t)/p)")+";");
+    for(const k of wires)line("w"+k+"+=(w"+k+"-b"+k+")*reps;");
+    line("jump=reps*p;t+=jump;");
+    line("}else if(t-origin==span){");
+    for(const i of key)line("m"+i+"=x"+i+";");
+    for(const k of wires)line("b"+k+"=w"+k+";");
+    line("origin=t;span*=2;");
+    line("}}}");
+    if(history){
+      line("if(t==end)while(t<n){");
+      body(writes,seen);
+      line("}");
+    }
+    for(const i of members){
+      const s="s["+i+"]",stride=ir.pcStrides[i];
+      if(stride)line(s+".pc=("+s+".pc+(t&255)*"+stride+")&255;");
+      const regs=writes.filter(k=>Math.floor(k/width)===i&&k%width<4);
+      if(regs.length){
+        const mask=regs.reduce((m,k)=>m^(15<<(4*(k%width))),65535);
+        line(s+".regs=("+s+".regs&"+mask+")|"+regs.map(k=>"(x"+k+"<<"+4*(k%width)+")").join("|")+";");
+      }
+    }
+    for(const i of writes)if(i%width>=4){
+      const j=i%width,s="s["+Math.floor(i/width)+"]";
+      if(j===4)line(s+".flags=x"+i+";");
+      else if(c)line(s+".ram=id4_set_ram("+s+".ram,"+(j-5)+",x"+i+");");
+      else line(operand(i,c)+"=x"+i+";");
+    }
+    for(const k of wires)line("z["+k+"]=w"+k+";");
+    const factor=members.length*ir.clocks;
+    line((c?"a->":"a.")+"folded+=jump*"+factor+";");
+    line((c?"a->":"a.")+"compiled+=(t-jump)*"+factor+";");
+    line("return t;");
+    return code.join("\n");
+  }
+  function lower(ir,which){
+    const parts=which==="parts"?ir.parts:ir.whole;
+    const source=parts.map(g=>emit(ir,g,false));
+    const length=source.reduce((s,x)=>s+x.length,0);
+    requireFit(length<=cap.words,"source size");
+    const kernels=source.map(s=>new Function("s","z","n","a",'"use strict";\n'+s));
+    return {kernels,length,which};
+  }
+  function duplicate(s){
+    return {pc:s.pc,regs:s.regs,flags:s.flags,ram:s.ram.slice()};
+  }
+  function valid(states,n){
+    if(!Array.isArray(states)||states.length!==n)return false;
+    for(const s of states){
+      if(!s||!Number.isInteger(s.pc)||s.pc<0||s.pc>255||
+         !Number.isInteger(s.regs)||s.regs<0||s.regs>65535||
+         !Number.isInteger(s.flags)||s.flags<0||s.flags>15||
+         !Array.isArray(s.ram)||s.ram.length!==16)return false;
+      for(const v of s.ram)if(!Number.isInteger(v)||v<0||v>15)return false;
+    }
+    return true;
+  }
+  function compile(devices,wires,policy="auto",options={}){
+    const uses=options.uses===undefined?0:options.uses;
+    if(!Number.isSafeInteger(uses)||uses<0)throw RangeError("uses");
+    if(!["auto","project","whole","parts","legacy","dense","sparse"].includes(policy))throw RangeError("policy");
+    const prior=["legacy","dense","sparse"].includes(policy),automatic=policy==="auto";
+    const fallback=legacy.compile(devices,wires,prior&&policy!=="legacy"?policy:
+      automatic||prior?"auto":"sparse");
+    const n=devices.length,m=wires.length;
+    const source=prior?null:structuredClone([devices,wires]);
+    const pool=[],failed=[];
+    const investment=8192*n+512*m;
+    let paid=0,forecast=0,preference="";
+    let layout,last=null,reason="",prices={},gap=Infinity,calls=0,builds=0,reuses=0;
+    function lookup(states){
+      if(!layout)layout=describe(...source);
+      const hit=pool.find(p=>accepts(p.ir,states));
+      if(hit){reuses++;return hit}
+      for(const f of failed)if(states.every((s,i)=>s.pc%layout.units[i].period===f.pc[i]))throw new Reject(f.reason);
+      try{
+        const ir=reduce(trace(layout,states));
+        const p={ir,variants:{},observed:{},runs:0};
+        if(pool.length===4)pool.shift();
+        pool.push(p);
+        return p;
+      }catch(e){
+        if(e instanceof Reject&&["no synchronous return","combined period","path capacity","schedule capacity"].includes(e.message)){
+          if(failed.length===16)failed.shift();
+          failed.push({pc:states.map((s,i)=>s.pc%layout.units[i].period),reason:e.message});
+        }
+        throw e;
+      }
+    }
+    function choose(plan,total){
+      const {ir,observed,runs}=plan;
+      if(ir.seen||ir.parts.length===1||policy==="whole")return "whole";
+      if(!automatic||total>65536)return "parts";
+      if(!observed.parts)return "parts";
+      if(runs<4)return "parts";
+      if(!observed.whole)return "whole";
+      const cheaper=observed.parts<=observed.whole?"parts":"whole";
+      return runs%32?cheaper:cheaper==="parts"?"whole":"parts";
+    }
+    function finish(q){
+      if(q.hits.some(Boolean))gap=Number.isFinite(gap)?(gap+3*q.elapsed)/4:q.elapsed;
+      else if(q.elapsed)gap=Math.max(gap,q.elapsed);
+      return q;
+    }
+    function basic(states,limit,why){
+      reason=why;
+      const q=fallback.run(states,limit);
+      const charge=q.work.steps+32*q.work.replays;
+      paid=Math.min(investment,paid+charge);
+      forecast=forecast?(forecast+3*charge)/4:charge;
+      q.work.compiled=0;
+      return finish(q);
+    }
+    function run(initial,limit){
+      calls++;
+      if(prior||!Number.isSafeInteger(limit)||limit<1||
+        limit>Math.min(2**48,Math.floor(Number.MAX_SAFE_INTEGER/(2*n)))||!valid(initial,n))
+        return basic(initial,limit,"direct request");
+      if(automatic){
+        const remaining=uses?Math.max(1,uses-calls+1):1;
+        const long=limit>=2**20;
+        if(limit<(pool.length?64:512)||gap<96&&calls%32&&limit<2**32)
+          return basic(initial,limit,"short expected interval");
+        if(!pool.length&&!(long&&(uses!==1||limit>=2**24))&&
+           paid+forecast*remaining<investment&&limit<2**24)
+          return basic(initial,limit,"charge prior work");
+      }
+      let plan,variant;
+      try{
+        plan=lookup(initial);
+        last=plan;
+        const total=Math.floor(limit/plan.ir.clocks);
+        if(!total)return basic(initial,limit,"partial interval");
+        const which=choose(plan,total);
+        if(!plan.variants[which]){
+          plan.variants[which]=lower(plan.ir,which);
+          builds++;
+        }
+        variant=plan.variants[which];
+      }catch(e){
+        if(!(e instanceof Reject)&&!(e instanceof EvalError)&&!(e instanceof RangeError))throw e;
+        last=null;
+        return basic(initial,limit,e.message);
+      }
+      const {ir}=plan,{which,kernels}=variant;
+      const states=initial.map(duplicate),counts=Array(m).fill(0);
+      const work={compiled:0,folded:0,steps:0,replays:0,groups:kernels.length,
+        switches:0,mode:"project",variant:which,probes:0};
+      const total=Math.floor(limit/ir.clocks);
+      let done=total;
+      if(preference&&preference!==which)work.switches++;
+      preference=which;
+      const begin=performance.now();
+      for(const kernel of kernels){
+        const r=kernel(states,counts,total,work);
+        if(r!==total){
+          if(kernels.length!==1)throw Error("invalid trial");
+          done=r;
+          work.probes++;
+        }
+      }
+      plan.runs++;
+      const sample=Math.max(0.0001,performance.now()-begin)/Math.max(1,done);
+      const p=plan.observed;
+      p[which]=p[which]?p[which]*0.75+sample*0.25:sample;
+      prices={...p};
+      const elapsed=done*ir.clocks;
+      reason="";
+      if(elapsed===limit)return finish({states,hits:Array(n).fill(0n),elapsed,counts,work});
+      const tail=fallback.run(states,Math.min(ir.clocks,limit-elapsed));
+      if(done!==total&&!tail.hits.some(Boolean))throw Error("inconsistent first event");
+      for(let i=0;i<m;i++)counts[i]+=tail.counts[i];
+      work.steps=tail.work.steps;
+      work.folded+=tail.work.folded;
+      work.replays=tail.work.replays;
+      work.switches+=tail.work.switches+1;
+      return finish({states:tail.states,hits:tail.hits,elapsed:elapsed+tail.elapsed,counts,work});
+    }
+    function info(){
+      const ir=last&&last.ir;
+      const projection=ir?{clocks:ir.clocks,pcStrides:ir.pcStrides.slice(),groups:ir.parts.length,
+        liveBits:ir.liveBits,constantBits:ir.constantBits,history:ir.history,
+        scratchBits:4*(ir.writes.length-ir.live.size),key:Array.from(ir.live).sort((a,b)=>a-b),
+        nodes:ir.nodes.length,signals:!!ir.seen,bytes:Object.values(last.variants).reduce((s,v)=>s+v.length,0)}:null;
+      return {...fallback.info(),projection,reason,builds,reuses,prices:{...prices},calls,gap,paid,forecast,uses,investment};
+    }
+    return {run,info};
+  }
+  function emitC(devices,wires,states,whole=false){
+    legacy.compile(devices,wires);
+    if(!valid(states,devices.length))throw RangeError("states");
+    const ir=reduce(trace(describe(devices,wires),states));
+    const parts=ir.seen||whole?ir.whole:ir.parts;
+    const code=['#include "projection.h"'];
+    const guards=ir.guards.map(([i,j,v])=>operand(i*width+j,true)+"!="+v);
+    ir.starts.forEach((v,i)=>{if(ir.periods[i]>1)guards.push("s["+i+"].pc%"+ir.periods[i]+"!="+v)});
+    const signature="(Id4State *s,uint64_t *z,uint64_t n,Id4Projection *a)";
+    let length=0;
+    for(const [i,members] of parts.entries()){
+      const body=emit(ir,members,true);
+      length+=body.length;
+      requireFit(length<=cap.words,"source size");
+      code.push("static uint64_t block"+i+signature+"{",body,"}");
+    }
+    code.push("static bool id4_prefix(Id4State *s,size_t devices,uint64_t *z,size_t wires,uint64_t budget,Id4Projection *a){");
+    const bound=Math.min(2**48,Math.floor(Number.MAX_SAFE_INTEGER/(2*ir.states)));
+    code.push("if(!a||!s||(wires&&!z)||devices!="+ir.states+"||wires!="+wires.length+"||budget>UINT64_C("+bound+"))return false;");
+    code.push("for(size_t i=0;i<devices;++i)if(s[i].flags>15)return false;");
+    for(const check of guards)code.push("if("+check+")return false;");
+    code.push("*a=(Id4Projection){.clocks="+ir.clocks+",.key_bits="+ir.liveBits+",.history="+ir.history+"};");
+    code.push("for(size_t i=0;i<wires;++i)z[i]=0;");
+    code.push("const uint64_t n=budget/"+ir.clocks+";");
+    code.push("uint64_t t=block0(s,z,n,a);");
+    for(let i=1;i<parts.length;i++)code.push("block"+i+"(s,z,n,a);");
+    code.push("a->elapsed=t*"+ir.clocks+";","return true;","}");
+    return code.join("\n")+"\n";
+  }
+  return {compile,emitC};
+})();
+if(typeof module!=="undefined")module.exports=Projection;
+</script>
+<script>
+"use strict";
+const Railway=(()=>{
+  const {compile}=Projection;
+  const clocks=27,maxBeat=10000000,limit=4096;
+  const queues=[2,1,0,1,1,1,2,0],dwells=[2,3,2,4,3,2,3,2];
+  const routes=[[1],[2,6],[3],[0],[5],[6,2],[7],[4]];
+  const tile=[0xb3,0xa8,0xb1,0x21,0xe3,0x90,0xf3,0xab,0,0xc1,0xb0,0xd2,0xf2,0xab,0x1b,0xd3,
+              0xb2,0xf3,0xb1,0,0xc1,0xb0,0x22,0xc0,0,0,0,0,0,0,0,0];
+  const rom=Array.from({length:256},(_,i)=>tile[i%tile.length]);
+  function check(ok,message="Invalid saved railway"){
+    if(!ok)throw Error(message);
+  }
+  function int(x,a,b){
+    check(Number.isSafeInteger(x)&&x>=a&&x<=b);
+    return x;
+  }
+  function checksum(payload){
+    const s=JSON.stringify(payload);
+    let h=2166136261;
+    for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);
+    return (h>>>0).toString(16).padStart(8,"0");
+  }
+  function board(next,open,visibility){
+    const devices=[],wires=[];
+    for(let i=0;i<8;i++){
+      const watch={op:[255,0xc0],regs:[0xf00,0x100]};
+      const view=visibility==="all"||(visibility==="switches"&&(i===1||i===5));
+      devices.push({rom,watches:open[i]?[watch]:[],publish:open[i]&&view?1n:0n});
+      if(open[i])wires.push({source:i,target:next[i],trigger:1n,field:"reg",index:2,digit:0,scale:1,bias:0,mode:"add"});
+    }
+    return {devices,wires};
+  }
+  function initial(){
+    return queues.map((q,i)=>({pc:0,regs:16,flags:0,ram:[q,0,dwells[i]-1,1,...Array(12).fill(0)]}));
+  }
+  function blank(){
+    return {mode:"dense",compiled:0,projection:null,probes:0,splits:0,steps:0,folded:0,replays:0,groups:0,events:0,clocks:0,switches:0,signals:0};
+  }
+  function copy(states){
+    return states.map(s=>({...s,ram:s.ram.slice()}));
+  }
+  class Railway{
+    constructor(policy="auto"){
+      this.policy=policy;
+      this.clocksPerBeat=clocks;
+      this.reset();
+    }
+    reset(){
+      this.end=0;this.ops=[];this.points=[];
+      this._origin();
+      this._compile();
+      return this.read();
+    }
+    _origin(){
+      this.beat=0;this.cursor=0;this.next=routes.map(x=>x[0]);
+      this.visibility="quiet";this.states=initial();this.sent=Array(8).fill(0);
+      this.work=blank();this.moves=[];this.plan=null;
+    }
+    _compile(){
+      if(!this.plan){
+        const {devices,wires}=board(this.next,this.states.map(s=>s.ram[3]),this.visibility);
+        this.links=wires;
+        this.plan=compile(devices,wires,this.policy);
+      }
+      this.work.groups=this.plan.info().groups;
+    }
+    _apply(i,k,v){
+      if(k==="observe"){
+        check(i===-1&&["quiet","all","switches"].includes(v));
+        this.visibility=v;
+        this.plan=null;
+        return;
+      }
+      const s=this.states[int(i,0,7)].ram;
+      switch(k){
+        case "open":check(typeof v==="boolean");s[3]=Number(v);this.plan=null;break;
+        case "dwell":s[2]=int(v,1,12)-1;s[1]=Math.min(s[1],s[2]);break;
+        case "next":check(routes[i].includes(v),"No track to that station");this.next[i]=v;this.plan=null;break;
+        case "delta":{
+          check(v===1||v===-1);
+          const total=this.states.reduce((n,x)=>n+x.ram[0],0);
+          check(s[0]+v>=0,"Station has no trains");
+          check(total+v<=15,"Network limit is 15 trains");
+          s[0]+=v;break;
+        }
+        default:throw Error("Unknown intervention");
+      }
+    }
+    _record(i,k,v){
+      check(this.cursor<limit,"Intervention limit reached. Export this run and reset.");
+      this._apply(i,k,v);
+      this.ops.length=this.cursor;
+      this.ops.push([this.beat,i,k,v]);this.cursor++;
+      this.points=this.points.filter(p=>p.beat<this.beat);
+      this.end=this.beat;
+      this.work=blank();this.moves=[];this._compile();
+      return this.read();
+    }
+    edit(i,action){
+      const entries=Object.entries(action);
+      check(entries.length===1&&entries[0][0]!=="observe");
+      return this._record(int(i,0,7),...entries[0]);
+    }
+    observe(value){return this._record(-1,"observe",value)}
+    _checkpoint(){
+      if(this.points.length>=512)this.points.shift();
+      this.points.push({beat:this.beat,cursor:this.cursor,states:copy(this.states),
+        next:this.next.slice(),sent:this.sent.slice(),visibility:this.visibility});
+    }
+    _span(beats,animate,seek){
+      const target=beats*clocks;
+      let remain=target;
+      this._compile();
+      let plan=this.plan;
+      if(seek&&this.visibility!=="quiet"){
+        const {devices,wires}=board(this.next,this.states.map(s=>s.ram[3]),"quiet");
+        plan=compile(devices,wires,this.policy);
+      }
+      while(remain){
+        const q=plan.run(this.states,remain);
+        check(q.elapsed>0&&q.elapsed<=remain,"Compiler made no progress");
+        this.states=q.states;
+        for(let i=0;i<q.counts.length;i++)if(q.counts[i]){
+          const {source,target}=this.links[i];
+          this.sent[source]+=q.counts[i];
+          if(animate)this.moves.push({from:source,to:target});
+        }
+        const w=this.work;
+        w.mode=q.work.mode;
+        w.compiled+=q.work.compiled;
+        w.probes+=q.work.probes||0;
+        if(q.work.compiled){
+          w.projection=plan.info().projection;
+          w.splits=q.work.groups;
+        }
+        w.steps+=q.work.steps;w.folded+=q.work.folded;
+        w.replays+=q.work.replays;w.switches+=q.work.switches;
+        w.clocks+=q.elapsed;
+        let signals=0;
+        for(const h of q.hits)if(h)signals++;
+        w.signals+=signals;
+        w.events+=Number(signals>0);
+        remain-=q.elapsed;
+      }
+      const info=plan.info();
+      this.work.builds=info.builds;
+      this.work.reuses=info.reuses;
+      this.work.reason=info.reason;
+      this.beat+=beats;
+    }
+    _go(target,seek){
+      const animate=!seek&&target===this.beat+1;
+      this.work=blank();this.moves=[];
+      for(;;){
+        while(this.cursor<this.ops.length&&this.ops[this.cursor][0]===this.beat){
+          const [,i,k,v]=this.ops[this.cursor++];
+          this._apply(i,k,v);
+        }
+        if(this.beat===target)break;
+        const cut=Math.min(this.ops[this.cursor]?.[0]??target,target);
+        this._span(cut-this.beat,animate,seek);
+      }
+      this._compile();
+      if(!seek&&(this.beat%1024===0||this.beat>this.end+1000))this._checkpoint();
+      this.end=Math.max(this.end,this.beat);
+      return this.read();
+    }
+    advance(beats){
+      int(beats,1,100000);
+      check(this.beat+beats<=maxBeat,"Timeline full. Export this run and reset.");
+      return this._go(this.beat+beats,false);
+    }
+    seek(t){
+      int(t,0,this.end);
+      if(t<this.beat)this._origin();
+      for(const p of this.points)if(p.beat>this.beat&&p.beat<=t){
+        this.next=p.next.slice();this.states=copy(p.states);this.sent=p.sent.slice();
+        this.visibility=p.visibility;this.plan=null;this.beat=p.beat;this.cursor=p.cursor;
+      }
+      return this._go(t,true);
+    }
+    read(){
+      return {beat:this.beat,end:this.end,visibility:this.visibility,work:{...this.work},
+        moves:this.moves.map(x=>({...x})),stations:this.states.map((s,i)=>({queue:s.ram[0],open:!!s.ram[3],
+          dwell:s.ram[2]+1,remaining:s.ram[1],next:this.next[i],sent:this.sent[i]}))};
+    }
+    dump(){
+      const data=["Cedar Basin",1,this.beat,this.end,this.ops];
+      return JSON.stringify({data,check:checksum(data)});
+    }
+    load(text){
+      check(typeof text==="string"&&text.length<=262144);
+      const doc=JSON.parse(text);
+      check(doc&&Array.isArray(doc.data)&&doc.data.length===5);
+      const [name,version,head,end,ops]=doc.data;
+      check(name==="Cedar Basin"&&version===1&&Array.isArray(ops)&&ops.length<=limit);
+      int(end,0,maxBeat);int(head,0,end);
+      let last=0;
+      for(const op of ops){
+        check(Array.isArray(op)&&op.length===4);
+        last=int(op[0],last,end);
+      }
+      check(doc.check===checksum(doc.data),"Save checksum mismatch");
+      const fresh=new Railway(this.policy);
+      fresh.end=end;fresh.ops=ops;
+      fresh.seek(end);
+      if(head!==end)fresh.seek(head);
+      Object.assign(this,fresh);
+      return this.read();
+    }
+  }
+  Railway.prototype.select=function(policy){
+    check(["auto","project","legacy"].includes(policy),"Unknown policy");
+    this.policy=policy;
+    this.plan=null;
+    this.work=blank();this.moves=[];
+    this._compile();
+    return this.read();
+  };
+  Railway.prototype.probe=function(deadline){
+    int(deadline,0,2**20);
+    const run=(compiler,policy)=>{
+      const {devices,wires}=board(this.next,this.states.map(s=>s.ram[3]),this.visibility);
+      return compiler.compile(devices,wires,policy).run(copy(this.states),deadline);
+    };
+    const a=run(Projection,this.policy),b=run(ID4,"dense");
+    const same=(xs,ys)=>xs.length===ys.length&&xs.every((v,i)=>v===ys[i]);
+    check(a.elapsed===b.elapsed&&a.elapsed<=deadline&&(a.elapsed>0||deadline===0),"Clock discrepancy");
+    check(same(a.hits,b.hits),"Public signal discrepancy");
+    check(same(a.counts,b.counts),"Transfer count discrepancy");
+    check(a.states.length===b.states.length,"Processor count discrepancy");
+    for(const [i,x] of a.states.entries()){
+      const y=b.states[i];
+      check(x.pc===y.pc&&x.regs===y.regs&&x.flags===y.flags&&same(x.ram,y.ram),"State discrepancy at station "+(i+1));
+    }
+    return {clocks:a.elapsed,states:a.states,transfers:a.counts.reduce((s,x)=>s+x,0),
+      signals:a.hits.filter(x=>x!==0n).length,mode:a.work.mode};
+  };
+  Railway.board=board;
+  Railway.initial=initial;
+  return Railway;
+})();
+if(typeof module!=="undefined")module.exports=Railway;
+</script>
+<script>
+"use strict";
+(()=>{
+const $=id=>document.getElementById(id);
+const icons={
+ save:"M12 3v12m-5-5 5 5 5-5M4 14v6h16v-6",
+ folder:"M3 18V5h7l2 3h8v3M3 19l3-8h16l-3 8Z",
+ reset:"M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6",
+ help:"M12 2.5a9.5 9.5 0 1 1-.1 0M9.5 9c0-4 6-4 6-.2 0 2.6-3.4 2.5-3.4 5M12 17h.01",
+ train:"M6 17h12q2 0 2-3V7q0-4-4-4H8Q4 3 4 7v7q0 3 2 3M4 10h16M8 14h.1M16 14h.1M8 17l-4 4m12-4 4 4M12 3v7",
+ swap:"M3 8h17l-4-4m5 12H4l4 4",
+ plus:"M4 12h16M12 4v16",minus:"M4 12h16",
+ fit:"M4 10V4h6M14 4h6v6M20 14v6h-6m-4 0H4v-6",
+ play:"M7 4v16l13-8Z",pause:"M7 4v16M17 4v16",
+ step:"M4 5v14l11-7Z M19 5v14",
+ back:"M5 6v12M18 6v12l-9-6Z",end:"M19 6v12M6 6v12l9-6Z",
+ prev:"M15 6l-6 6 6 6",next:"M9 6l6 6-6 6",route:"M4 12h5c4 0 4-6 8-6h3m-3-3 3 3-3 3M9 12c4 0 4 6 8 6h3m-3-3 3 3-3 3",
+ pulse:"M2 12h5l3-9 4 18 3-9h5"
+};
+function icon(k){return '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[k]+'"/></svg>'}
+document.querySelectorAll("[data-i]").forEach(el=>el.innerHTML=icon(el.dataset.i));
+const names=["Pine Ridge","West Fork","Stone Mill","Orchard","Hillcrest","East Fork","East Quay","Harbor"];
+const xy=[[120,175],[353,134],[362,420],[100,410],[843,152],[610,131],[593,427],[846,396]];
+const paths=[
+ [0,1,"M120 175C120 89 155 66 231 66H278Q353 66 353 134"],
+ [1,2,"M353 134V191C353 233 315 237 315 281S362 331 362 371V420"],
+ [2,3,"M362 420C362 477 337 509 278 509H210Q100 509 100 410"],
+ [3,0,"M100 410C100 342 52 351 52 294S120 247 120 175"],
+ [4,5,"M843 152Q843 66 754 66H680Q610 66 610 131"],
+ [5,6,"M610 131V175C610 232 658 237 658 288S593 340 593 384V427"],
+ [6,7,"M593 427Q593 507 674 507H764Q846 507 846 396"],
+ [7,4,"M846 396C846 348 911 345 911 285S843 233 843 189V152"],
+ [1,6,"M353 134V154C353 268 593 302 593 406V427"],
+ [5,2,"M610 131V146C610 257 362 319 362 400V420"]
+];
+const targets=xy.map((p,i)=>paths.filter(x=>x[0]===i).map(x=>x[1]));
+const ink="#203e38",colors=["#d26b2c","#10867f"];
+let map=$("map"),zoom=1,cx=480,cy=288;
+function landscape(){
+ let seed=6035;
+ const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ const pick=arr=>arr[Math.floor(rand()*arr.length)];
+ const point=(x,y)=>Math.round(x)+' '+Math.round(y);
+ let s=`<defs>
+ <pattern id="crop" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M0 0V10" stroke="#eef3c5" opacity=".6" stroke-width="4"/></pattern>
+ <pattern id="soil" width="13" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(-22)"><path d="M0 0V13" stroke="#ffe4a2" stroke-width="7"/></pattern>
+ <pattern id="waves" width="44" height="33" patternUnits="userSpaceOnUse"><path d="M2 5h12m8 18h7m6-6h5" stroke="#e5f9e9" opacity=".5" stroke-linecap="round" stroke-width="2"/></pattern>
+ <g id="spruce"><ellipse cy="1" cx="2" rx="9" ry="3.7" fill="#405e3b" opacity=".21"/><path d="M0 2v-9" stroke="#795838" stroke-width="3"/><path d="M-8-3-4-11H-6L0-23 6-11H4L8-3Z" fill="currentColor"/><path d="M-8-3-4-11H-6L0-23-1-3Z" fill="#d2e594" opacity=".38"/></g>
+ <g id="oak"><ellipse cy="1" cx="3" rx="10" ry="4" fill="#325f46" opacity=".19"/><path d="M0 2v-8" stroke="#866145" stroke-width="3"/><circle fill="currentColor" cy="-10" r="9"/><circle fill="#d9e98d" opacity=".55" cx="-2.5" cy="-12" r="6"/></g>
+ <g id="roof"><path d="M-6 2h20l-3-6h-17Z" opacity=".22" fill="#787950"/><path d="M-9 0v-8H9v8Z" fill="#fff6d8"/><path d="M4 0v-7h5v7" fill="#d6b992"/><path d="M-11-7l5-8H6l5 8Z" fill="currentColor"/><path d="M-11-7l5-8H6l-5 8Z" fill="#fffef7" opacity=".2"/><path d="M-6 0v-5h3v5M0-2v-3h2v3" fill="#466267"/></g>
+ <g id="peak"><path d="M-43 0 0-60 43 0Z" fill="#91ae8a"/><path d="M0-60 43 0H4Z" fill="#75988b"/><path d="M-17-36 0-60 16-37 8-41 3-36-4-41Z" fill="#f2edd2"/></g>
+ </defs>
+ <rect width="960" height="576" fill="#dce4b3"/>
+ <path d="M0 0V315Q170 271 218 148T470 0M0 502Q105 356 239 460T563 576H0M960 0H535Q596 218 803 218L960 348" fill="#c5d7a3"/>
+ <path d="M0 97Q140 150 174 0H0M870 0Q757 183 960 201V0M0 354Q94 417 48 576H0" fill="#adc99a"/>
+ <path d="M609 377 688 327 807 397 717 526 619 516ZM326 37 426 0H287Z" fill="#e0e7b8"/>
+ <path d="M150 117 234 78 305 120 273 215 177 227Z M8 275 175 246 147 321 0 364Z M654 241 795 125 887 188 806 323Z" fill="#d2de9a"/>
+ <path d="M139 272 236 247 263 329 163 358Z M690 311 798 327 761 409 675 371Z M12 143 88 143 73 208 0 207Z" fill="#edca7e"/>
+ <path d="M139 272 236 247 263 329 163 358Z M690 311 798 327 761 409 675 371Z M12 143 88 143 73 208 0 207Z" fill="url(#soil)"/>
+ <path d="M161 363 266 338 295 433 186 460Z M656 169 764 114 789 187 683 247Z M827 211 931 153 960 219 867 267Z" fill="#c2d78c"/>
+ <path d="M161 363 266 338 295 433 186 460Z M656 169 764 114 789 187 683 247Z M827 211 931 153 960 219 867 267Z" fill="url(#crop)"/>
+ <g fill="none" stroke="#f5edcd" stroke-width="6">
+ <path d="M0 260 227 212Q277 204 258 161L170 0M114 576 182 400 123 246M175 351 306 318 381 412M247 188 270 279 387 292"/>
+ <path d="M707 0 790 95 654 172 809 397Q842 442 787 471L685 576M953 136 758 266 657 261 548 353M854 4 742 61 737 161 880 364"/>
+ </g>`;
+ for(let i=0;i<700;i++){
+  const x=Math.round(rand()*960),y=Math.round(rand()*576);
+  s+='<path d="M'+x+' '+y+'l-1-3m3 3 1-4" stroke="#849b62" opacity=".24" stroke-width="1.4"/>';
+ }
+ for(const [x,y,size] of [[67,100,1.2],[37,96,.7],[116,121,.85],[10,107,.6],[700,68,.7],[748,64,1.1],[797,75,.7]])s+='<use href="#peak" transform="translate('+point(x,y)+') scale('+size+')"/>';
+ let objects=[];
+ for(const [x,y,w,h,count] of [[46,124,102,35,32],[58,28,149,35,39],[200,42,80,23,21],[171,155,42,41,14],[290,193,47,57,17],[248,497,70,30,18],[399,378,32,55,13],[31,438,28,70,19],[98,553,99,23,32],[373,550,60,44,21],[398,72,45,82,29],[326,6,54,30,13],[598,33,56,38,18],[895,54,73,44,32],[930,173,63,65,36],[760,84,90,30,24],[649,439,56,41,15],[840,351,43,44,14],[535,231,31,24,11],[86,310,37,38,12],[258,382,39,39,9],[704,286,22,40,6],[288,293,26,34,9],[326,139,31,61,12],[215,222,41,28,9]]){
+  for(let i=0;i<count;i++){
+   const angle=rand()*Math.PI*2,dist=Math.sqrt(rand()),a=x+Math.cos(angle)*dist*w,b=y+Math.sin(angle)*dist*h;
+   const oak=rand()<.24;
+   objects.push([b,'<use href="#'+(oak?'oak':'spruce')+'" color="'+pick(oak?["#81ac66","#81a461","#749a67"]:["#346f58","#4d8761","#5e9563","#45805f"])+'" transform="translate('+point(a,b)+') scale('+(rand()*.6+.52).toFixed(2)+')"/>']);
+  }
+ }
+ for(const [x,y,c,r] of [[127,126,3,2],[87,390,3,2],[203,248,2,1],[281,109,3,2],[292,421,3,2],[763,193,3,2],[694,420,3,2],[641,116,2,2],[842,456,3,2],[90,269,1,2],[712,259,3,1]]){
+  for(let i=0;i<c*r;i++){
+   const a=x+(i%c)*23+rand()*6-8,b=y+Math.floor(i/c)*19+rand()*5;
+   objects.push([b,'<use href="#roof" color="'+pick(["#b86c44","#af5e3f","#748282","#658186"])+'" transform="translate('+point(a,b)+') scale('+(rand()*.31+.82).toFixed(2)+')"/>']);
+  }
+ }
+ for(const o of objects.sort((a,b)=>a[0]-b[0]))s+=o[1];
+ const river="M431-22C415 54 521 98 470 157C416 225 379 163 388 247C397 303 487 296 454 363C407 429 491 445 448 501L402 596H567C639 545 732 588 807 558C878 529 1002 547 986 389C883 359 902 467 827 488C748 486 762 449 708 465C648 481 633 529 564 500C512 482 558 399 549 350C536 276 464 260 526 215C565 177 612 135 567 70L528-22Z";
+ s+='<path d="'+river+'" stroke="#f7e9b7" stroke-width="20" fill="#80c6bf"/><path d="'+river+'" fill="#83c7c6" stroke="#b7e3d1" stroke-width="8"/><path d="'+river+'" fill="url(#waves)"/>';
+ s+=`<path d="M731 442v45h51v-12m-35 12v11M880 431v33h45v-12m-18 12v13" stroke="#bb8159" stroke-width="9" fill="none"/>
+ <g fill="#faf3d8" stroke="#466e6d" stroke-width="2"><path d="M782 501h29l-6 8H788Z"/><path d="M515 117h24l-6 7h-14Z"/></g>
+ <g fill="#fffbde"><path d="M797 497v-19l-12 19Z M528 114V98l-11 16Z"/></g>
+ <g fill="#db7851"><path d="M800 497v-13l7 13Z M531 114V103l5 11Z"/></g>
+ <g class="label" font-family="Georgia,serif" font-style="italic" font-size="18" fill="#417a82" letter-spacing="2">
+ <text x="492" y="349" transform="rotate(76 492 349)">Slate River</text>
+ <text x="839" y="527" transform="rotate(-19 839 527)">East Bay</text></g>
+ <g class="label" transform="translate(36 42)" fill="#19473b"><text y="-15" font-size="13" text-anchor="middle" font-weight="700">N</text><path d="M0-10 8 14 0 8-8 14Z"/></g>`;
+ return s;
+}
+const stroke=(d,color,w,extra="")=>'<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="'+w+'" '+extra+'/>';
+function rails(){
+ return paths.map(([a,b,d])=>{
+  const bridge=a===1&&b===6||a===5&&b===2;
+  const active=stroke(d,"#fff7ce",19)+stroke(d,"#524f42",14,'stroke-dasharray="3 5"')+stroke(d,"#3d4540",10)+stroke(d,"#f4f1d1",7.2)+stroke(d,colors[a>>2],4.5,'id="road'+a+b+'"');
+  const idle=stroke(d,"#f5eed3",13)+stroke(d,"#8d9981",6,'stroke-dasharray="6 5"');
+  const deck=stroke(d,"#526a54",29)+stroke(d,"#be9b6a",24)+stroke(d,"#edcb90",22,'stroke-dasharray="3 4"');
+  return '<g id="link'+a+b+'">'+(bridge?deck:"")+'<g class="active">'+active+'</g><g class="inactive">'+idle+'</g><path id="arrow'+a+b+'" d="M-5-7 4 0-5 7" stroke="#fff9df" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>';
+ }).join("");
+}
+function stations(){
+ return names.map((name,i)=>{
+  const [x,y]=xy[i],w=30+name.length*9.4,above=i===1||i===5;
+  const shift=above?-46:46;
+  return `<g class="stop" role="button" tabindex="0" id="stop${i}" transform="translate(${x} ${y})">
+   <g class="sign">
+    <circle r="44" fill="transparent"/>
+    <circle class="halo" r="33" stroke="#193e36" fill="#fff6cd" stroke-width="2.5"/>
+    <circle cy="3" r="25" fill="#36402d" opacity=".22"/>
+    <circle r="25" fill="#fffcef" stroke="#374434" stroke-width="1.5"/>
+    <circle class="number" r="20" fill="${colors[i>>2]}"/>
+    <text y="8" fill="white" font-size="23" text-anchor="middle" font-weight="800" class="num"></text>
+    <g transform="translate(0 ${shift})">
+      <rect x="${-w/2}" y="-14" width="${w}" height="28" rx="8" fill="#fffbeb" stroke="#889169" stroke-width="1"/>
+      <text font-size="17" fill="#203d32" letter-spacing="-.4" y="6" font-weight="735" text-anchor="middle">${name}</text>
+    </g>
+    <g class="held" transform="translate(20 -18)">
+     <circle fill="#9b332c" stroke="white" stroke-width="2" r="12"/>
+     <path d="M-3-5v10M3-5v10" stroke="white" stroke-width="3"/>
+    </g>
+   </g>
+  </g>`;
+ }).join("");
+}
+function pose(path,t,len=path.getTotalLength()){
+ const dist=len*t;
+ const p=path.getPointAtLength(dist),q=path.getPointAtLength(dist+1);
+ return "translate("+p.x.toFixed(2)+" "+p.y.toFixed(2)+") rotate("+(Math.atan2(q.y-p.y,q.x-p.x)*180/Math.PI).toFixed(2)+")";
+}
+map.innerHTML=landscape()+'<g id="rails">'+rails()+'</g><g id="rolling" pointer-events="none"></g><g>'+stations()+'</g>';
+for(const [a,b] of paths)$("arrow"+a+b).setAttribute("transform",pose($("road"+a+b),.28));
+const cars=[];
+function animate(moves){
+ cars.length=0;
+ $("rolling").replaceChildren();
+ for(const {from,to} of moves){
+  const path=$("road"+from+to);
+  for(let c=0;c<3;c++){
+   const group=document.createElementNS("http://www.w3.org/2000/svg","g");
+   const carriage=c===0?'<rect x="-16" y="-10" width="32" height="20" rx="6" fill="'+ink+'" stroke="#fff5dc" stroke-width="2"/><path d="M6-6h5v12H6Z" fill="#bbe7cf"/><path d="M-11-6H2V6H-11Z" fill="'+(from<4?"#ffab46":"#71d6bd")+'"/><path d="M15-5v3m0 4v3" stroke="#ffe384" stroke-width="3"/>':'<rect x="-13" y="-9" width="26" height="18" rx="3" fill="'+(c===2?"#fff1d7":colors[from>>2])+'" stroke="'+ink+'" stroke-width="2.3"/><path d="M-7-6V6 M0-6V6 M7-6V6" stroke="#193e36" opacity=".35" stroke-width="3"/>';
+   group.innerHTML=carriage;
+   $("rolling").prepend(group);
+   cars.push({path,len:path.getTotalLength(),group,offset:c===0?30:c===1?-1:-29});
+  }
+ }
+}
+function place(frac){
+ const t=frac*frac*(3-2*frac);
+ for(const car of cars){
+  const r=(t*(car.len+60)+car.offset-30)/car.len;
+  car.group.style.display=r<0||r>.995?"none":"";
+  if(r>=0&&r<=.995)car.group.setAttribute("transform",pose(car.path,r,car.len));
+ }
+}
+function fit(x,y,z){
+ zoom=Math.min(2.75,Math.max(1,z));
+ const w=480/zoom,h=288/zoom;
+ cx=Math.max(w,Math.min(960-w,x));cy=Math.max(h,Math.min(576-h,y));
+ map.setAttribute("viewBox",[cx-w,cy-h,2*w,2*h].join(" "));
+ map.classList.toggle("zoomed",zoom>1);
+ $("fit").disabled=$("zoomOut").disabled=zoom===1;
+ $("zoomIn").disabled=zoom>=2.75;
+}
+let selected=1;
+$("zoomIn").onclick=()=>fit(zoom===1?xy[selected][0]:cx,zoom===1?xy[selected][1]:cy,zoom*1.5);
+$("zoomOut").onclick=()=>fit(cx,cy,zoom/1.5<1.05?1:zoom/1.5);
+$("fit").onclick=()=>fit(480,288,1);
+let dragging=null,moved=false;
+map.addEventListener("pointerdown",e=>{
+ moved=false;
+ if(zoom>1)dragging={id:e.pointerId,x:e.clientX,y:e.clientY,cx,cy};
+});
+map.addEventListener("pointermove",e=>{
+ if(!dragging||dragging.id!==e.pointerId)return;
+ const dx=e.clientX-dragging.x,dy=e.clientY-dragging.y;
+ if(!moved&&Math.hypot(dx,dy)<5)return;
+ map.setPointerCapture(e.pointerId);
+ moved=true;
+ const scale=960/(map.clientWidth*zoom);
+ fit(dragging.cx-dx*scale,dragging.cy-dy*scale,zoom);
+});
+map.onpointerup=map.onpointercancel=map.onlostpointercapture=()=>{dragging=null};
+fit(480,288,1);
+const sim=new Railway();
+const saveKey="cedar-basin-projection-v1";
+let speed=1,playing=false,frame=0,period=1100,origin=0,lastSave=0,dirty=false;
+let state=sim.read();
+const number=x=>x.toLocaleString("en-US");
+const total=()=>state.stations.reduce((a,s)=>a+s.queue,0);
+const modeNames={project:"Projection",dense:"Dense",sparse:"Sparse"};
+const limit=10000000;
+function renderMap(){
+ for(const [i,q] of state.stations.entries()){
+  const node=$("stop"+i),sel=i===selected;
+  node.classList.toggle("active",sel);
+  node.querySelector(".num").textContent=q.queue;
+  node.querySelector(".held").style.display=q.open?"none":"";
+  node.querySelector(".number").setAttribute("fill",q.open?colors[i>>2]:"#874438");
+  node.setAttribute("aria-pressed",sel);
+  node.setAttribute("aria-label",names[i]+", "+q.queue+" queued"+(q.open?"":", on hold"));
+  const label=node.querySelector("rect");
+  label.setAttribute("fill",sel?ink:"#fffced");
+  label.parentNode.querySelector("text").setAttribute("fill",sel?"#fffceb":ink);
+ }
+ for(const [a,b] of paths){
+  const active=state.stations[a].next===b;
+  const node=$("link"+a+b);
+  node.querySelector(".inactive").style.display=active?"none":"";
+  node.querySelector(".active").style.display=active?"":"none";
+  $("arrow"+a+b).style.display=active?"":"none";
+ }
+}
+function range(el,value,max){
+ el.max=max;el.value=value;
+ el.style.setProperty("--value",(max>+el.min?100*(value-el.min)/(max-el.min):0)+"%");
+}
+function action(id,image,label){
+ const el=$(id);
+ el.querySelector("i").innerHTML=icon(image);
+ el.querySelector("span").textContent=label;
+}
+function playback(){
+ $("live").textContent=playing?"Running":"Paused";
+ $("live").classList.toggle("running",playing);
+ action("play",playing?"pause":"play",playing?"Pause":"Play");
+ $("play").disabled=state.beat>=limit;
+}
+function metric(box,label,value){
+ const node=document.createElement("div");
+ node.className="metric";
+ const title=document.createElement("span");
+ title.textContent=label;
+ const v=document.createElement("strong");
+ v.textContent=number(value);
+ node.append(title,v);
+ $(box).append(node);
+}
+let lastOption=-1;
+function inspector(){
+ if(state.work.projection)explainKey(state.work.projection);
+ const station=state.stations[selected],west=selected<4;
+ $("line").textContent=(west?"West":"East")+" line · "+(targets[selected].length===1?"Station":"Junction");
+ $("line").classList.toggle("east",!west);
+ $("station").textContent=names[selected];
+ const readiness=station.remaining?station.remaining+(station.remaining===1?" beat":" beats")+" left":station.queue?"Ready":"Empty";
+ $("status").textContent=(station.open?readiness:"On hold")+" · "+number(station.sent)+" sent";
+ $("queue").textContent=station.queue;
+ $("add").disabled=total()>=15;
+ $("remove").disabled=!station.queue;
+ if(document.activeElement!==$("dwell")||selected!==lastOption){
+  range($("dwell"),station.dwell,12);
+  $("duration").textContent=station.dwell+(station.dwell===1?" beat":" beats");
+ }
+ if(lastOption!==selected){
+  $("targets").replaceChildren();
+  for(const id of targets[selected]){
+   const b=document.createElement("button");
+   b.textContent=names[id];
+   b.dataset.id=id;
+   b.disabled=targets[selected].length===1;
+   b.onclick=()=>{if(state.stations[selected].next!==id)edit({next:id})};
+   $("targets").append(b);
+  }
+  lastOption=selected;
+ }
+ for(const b of $("targets").children){
+  const on=+b.dataset.id===station.next;
+  b.setAttribute("aria-pressed",on);
+ }
+ $("hold").classList.toggle("held",!station.open);
+ action("hold",station.open?"pause":"play",station.open?"Hold departures":"Open departures");
+}
+const engines=document.querySelectorAll("[data-plan]");
+for(const b of engines)b.onclick=()=>{
+ if(b.dataset.plan===sim.policy)return;
+ pause();
+ state=sim.select(b.dataset.plan);
+ render();
+ animate([]);
+};
+function resetComparison(){
+ $("comparison").textContent="";
+ $("comparison").hidden=true;
+ $("readout").hidden=true;
+}
+function fieldNames(p,i){
+ const labels=[];
+ for(const id of p.key)if(Math.floor(id/21)===i){
+  const n=id%21;
+  labels.push(n<4?"R"+n:n===4?"Flags":"RAM["+(n-5)+"]");
+ }
+ return labels.length===2?labels.join(" and "):labels.join(", ")||"no live digits";
+}
+function explainKey(p){
+ const fields=state.stations.map((_,i)=>fieldNames(p,i));
+ const same=fields.every(k=>k===fields[0]);
+ const key=same?"All stations use "+fields[0]:names[selected]+" uses "+fields[selected];
+ const bytes=p.pcStrides[selected];
+ const stride=p.pcStrides.every(n=>n===bytes)?"Each PC":names[selected]+"’s PC";
+ $("explain").textContent=key+" for repeat checks. "+stride+" advances "+bytes+(bytes===1?" byte":" bytes")+" per step.";
+}
+function renderPlan(work){
+ resetComparison();
+ for(const b of engines)b.setAttribute("aria-pressed",String(b.dataset.plan===sim.policy));
+ const p=work.projection,all=state.stations.length*92;
+ $("reduction").hidden=!p;
+ if(p){
+  const count=number(p.liveBits),fixed=number(p.constantBits);
+  $("key").textContent=count+" of "+number(all)+" bits";
+  $("retained").style.width=100*p.liveBits/all+"%";
+  $("fixed").style.width=100*p.constantBits/all+"%";
+  $("scratch").style.width=100*p.scratchBits/all+"%";
+  $("retainedCount").textContent=count+" live";
+  $("fixedCount").textContent=fixed+" fixed";
+  $("scratchCount").textContent=number(p.scratchBits)+" scratch";
+  $("pcCount").textContent=number(8*p.pcStrides.length)+" PC";
+  $("parameters").replaceChildren();
+  metric("parameters","Step length",number(p.clocks)+(p.clocks===1?" clock":" clocks"));
+  metric("parameters","History",number(p.history)+(p.history===1?" step":" steps"));
+ }else{
+  $("explain").textContent=sim.policy==="legacy"?"Original Dispatch selects dense or sparse execution. Choose Auto to enable state projection.":
+    state.visibility!=="quiet"?"Host events request exact stops. Turn them off to explore long quiet intervals.":
+    work.reason==="charge prior work"?"Auto is sampling shorter runs before compiling. Try +100,000 beats for a longer interval.":
+    "Try +100,000 beats to see how the compiler checks for repeated states.";
+ }
+}
+$("offset").oninput=resetComparison;
+$("diagnostics").ontoggle=()=>{if($("diagnostics").open)pause()};
+$("probe").onsubmit=e=>{
+ e.preventDefault();pause();
+ const el=$("comparison");
+ el.hidden=false;
+ $("readout").hidden=true;
+ try{
+  const q=sim.probe($("offset").valueAsNumber);
+  const stop=q.signals?"public stop":q.clocks?"deadline":"current beat";
+  const hex=(n,k)=>n.toString(16).padStart(k,"0").toUpperCase();
+  const table=$("registers");
+  table.replaceChildren();
+  for(const [i,s] of q.states.entries()){
+   const row=table.insertRow();
+   const station=document.createElement("th");
+   station.scope="row";station.textContent=names[i];row.append(station);
+   for(const value of [hex(s.pc,2),hex(s.regs,4),hex(s.flags,1),s.ram.map(x=>hex(x,1)).join("")])
+    row.insertCell().textContent=value;
+  }
+  $("readout").hidden=false;
+  el.classList.remove("failed");
+  const plural=(n,label)=>number(n)+" "+label+(n===1?"":"s");
+  el.textContent="Match at +"+plural(q.clocks,"clock")+" ("+stop+"). "+
+     modeNames[q.mode]+" and lockstep agree on all "+q.states.length+" processors, "+
+     plural(q.transfers,"transfer")+" and "+plural(q.signals,"host signal")+".";
+ }catch(error){
+  el.classList.add("failed");
+  el.textContent="Check failed. "+error.message;
+ }
+};
+function render(){
+ const {beat,end,stations,work}=state;
+ if(beat>=limit)playing=false;
+ $("fleet").textContent=total();
+ $("transfers").textContent=number(stations.reduce((n,s)=>s.sent+n,0));
+ $("step").disabled=beat>=limit;
+ $("start").disabled=beat===0;
+ $("finish").disabled=end===beat;
+ for(const button of document.querySelectorAll("[data-jump]"))button.disabled=beat>=limit;
+ if(document.activeElement!==$("beat"))$("beat").value=beat;
+ $("end").textContent="/ "+number(end);
+ range($("seek"),beat,end);
+ $("seek").disabled=!end;
+ $("clocks").textContent=number(beat*sim.clocksPerBeat)+" clocks";
+ $("visibility").value=state.visibility;
+ $("policy").textContent=work.clocks?modeNames[work.mode]:"Ready";
+ $("metrics").replaceChildren();
+ $("extra").replaceChildren();
+ metric("metrics","Private groups",work.groups);
+ metric("metrics","Host stops",work.events);
+ metric("extra","Clocks per CPU",work.clocks);
+ metric("extra","Host signals",work.signals);
+ renderPlan(work);
+ metric("extra","Explicit steps",work.steps);
+ metric("extra","Compiled steps",work.compiled);
+ metric("extra","Guest steps",work.clocks*state.stations.length);
+ metric("extra","Folded steps",work.folded);
+ metric("extra","Replays",work.replays);
+ metric("extra","Mode changes",work.switches);
+ metric("extra","Projection groups",work.splits);
+ metric("extra","Event probes",work.probes);
+ metric("extra","Plan builds",work.builds||0);
+ metric("extra","Plan reuses",work.reuses||0);
+ $("history").textContent=beat<end?"Viewing history. Editing here replaces the later timeline.":"Select a station to manage it. Changes are saved in this browser when available.";
+ renderMap();
+ playback();
+ inspector();
+}
+function pause(){
+ cancelAnimationFrame(frame);
+ playing=false;
+ playback();
+ save();
+}
+function save(){
+ if(!dirty)return;
+ try{
+  localStorage.setItem(saveKey,sim.dump());
+  $("saved").textContent="Saved locally";
+ }catch{$("saved").textContent="Export to save"}
+ dirty=false;
+ lastSave=performance.now();
+}
+function dialog(title,paras,ok,action){
+ pause();
+ $("title").textContent=title;
+ const box=$("description");
+ box.replaceChildren();
+ for(const text of paras){
+  const p=document.createElement("p");
+  p.textContent=text;
+  box.append(p);
+ }
+ $("cancel").style.display=action?"":"none";
+ $("confirm").textContent=ok;
+ $("confirm").onclick=()=>{$("dialog").close();if(action)action()};
+ $("cancel").onclick=()=>$("dialog").close();
+ if(!$("dialog").open)$("dialog").showModal();
+}
+function apply(task,motion=false){
+ try{
+  state=task();
+  dirty=true;
+  render();
+  animate(motion?state.moves:[]);
+  place(0);
+  if(!playing||performance.now()-lastSave>=3000)save();
+ }catch(e){
+  dialog("Operation stopped",[e.message],"Close");
+ }
+}
+function branch(task){
+ pause();
+ if(state.beat<state.end){
+  dialog("Change the timeline?",["Editing beat "+number(state.beat)+" replaces later history through beat "+number(state.end)+". Cancel and export first to keep a copy."],"Replace future",()=>apply(task));
+ }else apply(task);
+}
+function edit(data){
+ const i=selected;
+ branch(()=>sim.edit(i,data));
+}
+function choose(i,focus=false){
+ selected=i;
+ if(focus&&zoom>1)fit(xy[i][0],xy[i][1],zoom);
+ inspector();
+ renderMap();
+}
+for(let k=0;k<8;k++){
+ const el=$("stop"+k);
+ el.onclick=e=>{if(!moved||!e.detail)choose(k)};
+ el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();choose(k,true)}};
+}
+$("previous").onclick=()=>choose((selected+7)%8,true);
+$("next").onclick=()=>choose((selected+1)%8,true);
+$("add").onclick=()=>edit({delta:1});
+$("remove").onclick=()=>edit({delta:-1});
+$("hold").onclick=()=>edit({open:!state.stations[selected].open});
+$("dwell").oninput=e=>{
+ pause();
+ const n=+e.target.value;
+ range(e.target,n,12);
+ $("duration").textContent=n+(n===1?" beat":" beats");
+};
+$("dwell").onchange=e=>{
+ const n=+e.target.value;
+ if(state.stations[selected].dwell===n)return;
+ e.target.blur();
+ lastOption=-1;
+ inspector();
+ edit({dwell:n});
+};
+$("visibility").onchange=e=>{
+ const option=e.target.value;
+ e.target.value=state.visibility;
+ if(option!==state.visibility)branch(()=>sim.observe(option));
+};
+function go(t){
+ pause();
+ if(Number.isInteger(t)&&t>=0&&t<=state.end)apply(()=>sim.seek(t));
+ $("beat").value=state.beat;
+}
+$("start").onclick=()=>go(0);
+$("finish").onclick=()=>go(state.end);
+$("seek").oninput=e=>go(+e.target.value);
+$("beat").onfocus=e=>{pause();e.target.select()};
+$("beat").onkeydown=e=>{
+ if(e.key==="Enter")e.target.blur();
+ else if(e.key==="Escape"){e.target.value=state.beat;e.target.blur()}
+};
+$("beat").onchange=e=>go(/^\d+$/.test(e.target.value)?Number(e.target.value):-1);
+function play(){
+ if(state.beat===limit)return;
+ playing=true;
+ origin=performance.now();
+ apply(()=>sim.advance(1),true);
+ if(playing)frame=requestAnimationFrame(tick);
+}
+$("play").onclick=()=>{if(playing)pause();else play()};
+$("step").onclick=()=>{pause();apply(()=>sim.advance(1))};
+for(const button of document.querySelectorAll("[data-speed]")){
+ button.onclick=()=>{
+  const now=performance.now(),progress=(now-origin)/(period/speed);
+  speed=+button.dataset.speed;
+  origin=now-progress*(period/speed);
+  for(const b of document.querySelectorAll("[data-speed]"))b.setAttribute("aria-pressed",b===button);
+ };
+}
+for(const button of document.querySelectorAll("[data-jump]")){
+ button.onclick=()=>{
+  pause();
+  const n=Math.min(+button.dataset.jump,limit-state.beat);
+  if(n>0)apply(()=>sim.advance(n));
+ };
+}
+function tick(now){
+ if(playing){
+  const ms=period/speed;
+  if(now-origin>=ms){
+   origin+=(now-origin>ms*2)?now-origin:ms;
+   apply(()=>sim.advance(1),true);
+  }
+  if(playing)place(Math.min(1,Math.max(0,(now-origin)/ms)));
+ }
+ if(playing)frame=requestAnimationFrame(tick);
+}
+$("export").onclick=()=>{
+ pause();
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([sim.dump()],{type:"application/json"}));
+ a.download="cedar-basin-"+state.beat+".json";
+ a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+};
+$("import").onclick=()=>{pause();$("file").click()};
+$("file").onchange=async e=>{
+ const file=e.target.files[0];e.target.value="";
+ if(!file)return;
+ if(file.size>262144)return dialog("File too large",["Choose a Dispatch snapshot up to 256 KiB."],"Close");
+ try{
+  const text=await file.text();
+  dialog("Load this snapshot?",["This will replace the current railway and its timeline. Cancel and export first to keep a copy."],"Load snapshot",()=>{
+   try{
+    const result=sim.load(text);
+    apply(()=>result);
+    fit(480,288,1);
+    choose(1);
+   }catch{dialog("Invalid snapshot",["The file could not be verified. The current railway is unchanged."],"Close")}
+  });
+ }catch{dialog("File unavailable",["Choose a readable Dispatch snapshot."],"Close")}
+};
+$("reset").onclick=()=>dialog("Reset Cedar Basin?",["The stations, trains and timeline will return to their initial state."],"Reset network",()=>{
+ apply(()=>sim.reset());fit(480,288,1);choose(1);
+});
+$("help").onclick=()=>dialog("Running Cedar Basin",[
+ "Keep freight moving around two loops. Select a numbered station on the map. The number is the queue after the last beat. The moving cars illustrate departures already counted at their destination.",
+ "Hold outgoing trains, change the interval between departures or add trains up to a network total of fifteen. West Fork and East Fork can divert traffic across the river. Switch both to join the loops.",
+ "Try gathering all eight trains at Harbor. Divert both junctions, hold departures at Harbor and advance a hundred beats. Open the station again to clear the queue.",
+ "Each beat runs "+sim.clocksPerBeat+" guest clocks on each station CPU. Pause or step to inspect a beat. Jump forward to test long runs. Drag the timeline back to replay or edit history.",
+ "Host events return control at selected departures. Several signals can share one stop. Seeking reconstructs states without reissuing events. Zoom in to pan the map.",
+ "Dense execution advances all stations together. Sparse execution works on groups and can fold repeated states. Explicit steps include replays. Compiled and folded steps count the guest instructions they cover across all CPUs.",
+ "Auto chooses a plan. Projection asks for larger steps when possible. Dispatch uses the earlier execution engine. You can switch engines at the current beat.",
+ "At each projected step the live bits form the key for repeat detection. Fixed bits stay constant at step boundaries. The final steps recover scratch values. Program counters (PCs) advance by a regular stride.",
+ "Private groups come from the current network. Projection groups count the last compiled split. Event probes flag a possible public stop and return control to the earlier engine.",
+ "Check an exact clock compares the selected engine with direct execution. The check starts here and assumes the current settings stay fixed.",
+ "Up to ten million beats and 4,096 edits per timeline. Export saves a replayable JSON file. Loading and reset replace local history."
+],"Got it");
+window.addEventListener("pagehide",save);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)pause()});
+let first=true,corrupt=false;
+try{
+ const old=localStorage.getItem(saveKey);
+ if(old){
+  first=false;
+  try{state=sim.load(old);$("saved").textContent="Saved locally"}
+  catch{corrupt=true}
+ }
+}catch{$("saved").textContent="Export to save"}
+render();
+if(corrupt)dialog("Saved session unavailable",["The last session could not be verified. Load an exported snapshot or start a fresh session."],"Close");
+if(first&&!matchMedia("(prefers-reduced-motion: reduce)").matches)play();
+})();
+</script>
+</body>
+</html>

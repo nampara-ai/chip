@@ -1,0 +1,203 @@
+{
+  "rows": 42,
+  "isolatedRows": 0,
+  "requests": 2688,
+  "rejected": 504,
+  "signatures": "16db2829339b5d3dcda6a2d980acd8462b082816c1b4f5223aa0f63a9603a553",
+  "probes": {
+    "auto": {
+      "coldCompiled": 6,
+      "warmBatchCompiled": 6,
+      "project.parts": 384
+    },
+    "reused": {
+      "coldCompiled": 6,
+      "warmBatchCompiled": 6,
+      "project.parts": 384
+    },
+    "project": {
+      "coldCompiled": 6,
+      "warmBatchCompiled": 6,
+      "project.parts": 384
+    },
+    "merged": {
+      "coldCompiled": 6,
+      "warmBatchCompiled": 6,
+      "project.whole": 384
+    }
+  },
+  "units": {
+    "whole": [
+      416,
+      0,
+      799584,
+      21200,
+      0,
+      50378800
+    ],
+    "dispatch": [
+      12096,
+      0,
+      21587904,
+      654912,
+      0,
+      1360145088
+    ],
+    "auto": [
+      0,
+      5292,
+      21594708,
+      0,
+      313092,
+      1360486908
+    ],
+    "reused": [
+      0,
+      5292,
+      21594708,
+      0,
+      313092,
+      1360486908
+    ],
+    "project": [
+      0,
+      5292,
+      21594708,
+      0,
+      313092,
+      1360486908
+    ],
+    "merged": [
+      0,
+      11232,
+      21588768,
+      0,
+      572400,
+      1360227600
+    ]
+  },
+  "process_first_default_ns": {},
+  "timing_ns": {
+    "build": {
+      "whole": {
+        "default": 6610
+      },
+      "dispatch": {
+        "default": 258041
+      },
+      "auto": {
+        "default": 319584
+      },
+      "reused": {
+        "default": 469816
+      },
+      "project": {
+        "default": 287479.5
+      },
+      "merged": {
+        "default": 328722
+      }
+    },
+    "first": {
+      "whole": {
+        "default": 38618.5
+      },
+      "dispatch": {
+        "default": 274750.5
+      },
+      "auto": {
+        "default": 4274463
+      },
+      "reused": {
+        "default": 2325553.5
+      },
+      "project": {
+        "default": 2067543.5
+      },
+      "merged": {
+        "default": 1940636.5
+      }
+    },
+    "cold": {
+      "whole": {
+        "default": 52013.5
+      },
+      "dispatch": {
+        "default": 532791.5
+      },
+      "auto": {
+        "default": 4487941
+      },
+      "reused": {
+        "default": 4643621.5
+      },
+      "project": {
+        "default": 2377026.5
+      },
+      "merged": {
+        "default": 2658768
+      }
+    },
+    "warm": {
+      "whole": {
+        "default": 59664.56349206349
+      },
+      "dispatch": {
+        "default": 394855.32539682544
+      },
+      "auto": {
+        "default": 9103.13492063492
+      },
+      "reused": {
+        "default": 44045.769841269845
+      },
+      "project": {
+        "default": 7244.29365079365
+      },
+      "merged": {
+        "default": 39634.333333333336
+      }
+    },
+    "trajectory": {
+      "whole": {
+        "default": 3808447.5
+      },
+      "dispatch": {
+        "default": 25329211.5
+      },
+      "auto": {
+        "default": 5474228.5
+      },
+      "reused": {
+        "default": 7659379.5
+      },
+      "project": {
+        "default": 4395285.5
+      },
+      "merged": {
+        "default": 6594979
+      }
+    },
+    "last32": {
+      "whole": {
+        "default": 65605.375
+      },
+      "dispatch": {
+        "default": 396005.625
+      },
+      "auto": {
+        "default": 5404.4375
+      },
+      "reused": {
+        "default": 76931.09375
+      },
+      "project": {
+        "default": 6915.46875
+      },
+      "merged": {
+        "default": 47880.734375
+      }
+    }
+  },
+  "paired": {}
+}

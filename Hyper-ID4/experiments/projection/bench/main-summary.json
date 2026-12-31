@@ -1,0 +1,477 @@
+{
+  "rows": 2730,
+  "isolatedRows": 36,
+  "requests": 16596,
+  "rejected": 156,
+  "signatures": "07876c3aa83df34f1923ec9c89daa8ff59237f4fdccfdc4aa4059b0e5089cd73",
+  "probes": {
+    "auto": {
+      "coldCompiled": 390,
+      "warmBatchCompiled": 390,
+      "project.parts": 1224,
+      "project.whole": 1116
+    },
+    "project": {
+      "coldCompiled": 390,
+      "warmBatchCompiled": 390,
+      "project.parts": 1224,
+      "project.whole": 1116
+    }
+  },
+  "units": {
+    "direct": [
+      800000,
+      0,
+      0,
+      4000000,
+      0,
+      0
+    ],
+    "whole": [
+      624,
+      0,
+      799376,
+      3840,
+      0,
+      3996160
+    ],
+    "parts": [
+      520,
+      0,
+      799480,
+      3560,
+      0,
+      3996440
+    ],
+    "dispatch": [
+      23760,
+      0,
+      21576240,
+      128952,
+      0,
+      107871048
+    ],
+    "auto": [
+      0,
+      14040,
+      21585960,
+      0,
+      96120,
+      107903880
+    ],
+    "project": [
+      0,
+      14040,
+      21585960,
+      0,
+      96120,
+      107903880
+    ]
+  },
+  "process_first_default_ns": {
+    "whole": {
+      "build": 74808,
+      "first": 481959,
+      "cold": 555961,
+      "warm": 821677.5,
+      "trajectory": 4843660
+    },
+    "parts": {
+      "build": 186827.5,
+      "first": 463160.5,
+      "cold": 640178,
+      "warm": 91109.8,
+      "trajectory": 1207427
+    },
+    "direct": {
+      "build": 67963,
+      "first": 17708133,
+      "cold": 17778860,
+      "warm": 11549752.600000001,
+      "trajectory": 75511964.5
+    },
+    "dispatch": {
+      "build": 5236499.5,
+      "first": 13484817,
+      "cold": 19355186,
+      "warm": 2033056.7000000002,
+      "trajectory": 27105404.5
+    },
+    "project": {
+      "build": 5397738.5,
+      "first": 21826400,
+      "cold": 26899031.5,
+      "warm": 314963.7,
+      "trajectory": 28473850
+    },
+    "auto": {
+      "build": 4945930,
+      "first": 21015853,
+      "cold": 26545827,
+      "warm": 251927.2,
+      "trajectory": 27847176.5
+    }
+  },
+  "timing_ns": {
+    "build": {
+      "direct": {
+        "default": 706,
+        "fresh_min": 275,
+        "fresh_median": 628.75,
+        "fresh_max": 1437.5
+      },
+      "whole": {
+        "default": 2443.5,
+        "fresh_min": 1457,
+        "fresh_median": 2461.25,
+        "fresh_max": 4226.5
+      },
+      "parts": {
+        "default": 14897.5,
+        "fresh_min": 13244.5,
+        "fresh_median": 21334.75,
+        "fresh_max": 29640
+      },
+      "dispatch": {
+        "default": 259727.5,
+        "fresh_min": 174429,
+        "fresh_median": 236210,
+        "fresh_max": 282302.5
+      },
+      "auto": {
+        "default": 291876.5,
+        "fresh_min": 266969.5,
+        "fresh_median": 333452.25,
+        "fresh_max": 673474
+      },
+      "project": {
+        "default": 320264.5,
+        "fresh_min": 223157.5,
+        "fresh_median": 344816.5,
+        "fresh_max": 458053
+      }
+    },
+    "first": {
+      "direct": {
+        "default": 20051634.5,
+        "fresh_min": 11339468.5,
+        "fresh_median": 16292514.75,
+        "fresh_max": 19914084.5
+      },
+      "whole": {
+        "default": 22915,
+        "fresh_min": 7080.5,
+        "fresh_median": 30103.25,
+        "fresh_max": 418723.5
+      },
+      "parts": {
+        "default": 18052,
+        "fresh_min": 10821.5,
+        "fresh_median": 26728,
+        "fresh_max": 448023
+      },
+      "dispatch": {
+        "default": 409790,
+        "fresh_min": 167999,
+        "fresh_median": 680685.5,
+        "fresh_max": 8263363.5
+      },
+      "auto": {
+        "default": 2163834,
+        "fresh_min": 1681239,
+        "fresh_median": 2231987.25,
+        "fresh_max": 5568941.5
+      },
+      "project": {
+        "default": 3106595.5,
+        "fresh_min": 1760729,
+        "fresh_median": 2296974.5,
+        "fresh_max": 6880520.5
+      }
+    },
+    "cold": {
+      "direct": {
+        "default": 20052741,
+        "fresh_min": 11339724,
+        "fresh_median": 16293348.5,
+        "fresh_max": 19914375
+      },
+      "whole": {
+        "default": 25428.5,
+        "fresh_min": 11021.5,
+        "fresh_median": 33300.5,
+        "fresh_max": 421488
+      },
+      "parts": {
+        "default": 32949.5,
+        "fresh_min": 25603.5,
+        "fresh_median": 47677,
+        "fresh_max": 477948
+      },
+      "dispatch": {
+        "default": 652607.5,
+        "fresh_min": 359469,
+        "fresh_median": 951875.5,
+        "fresh_max": 8539556
+      },
+      "auto": {
+        "default": 2466336.5,
+        "fresh_min": 1948208.5,
+        "fresh_median": 2602963.5,
+        "fresh_max": 5919652.5
+      },
+      "project": {
+        "default": 3404521.5,
+        "fresh_min": 2034038,
+        "fresh_median": 2619745.5,
+        "fresh_max": 7223765
+      }
+    },
+    "warm": {
+      "direct": {
+        "default": 16832954.9,
+        "fresh_min": 12242437.100000001,
+        "fresh_median": 15940769.149999999,
+        "fresh_max": 17934792.7
+      },
+      "whole": {
+        "default": 13233,
+        "fresh_min": 9261,
+        "fresh_median": 23898.7,
+        "fresh_max": 342290.9
+      },
+      "parts": {
+        "default": 9540.5,
+        "fresh_min": 8510.900000000001,
+        "fresh_median": 22135.05,
+        "fresh_max": 347525.9
+      },
+      "dispatch": {
+        "default": 289757.4,
+        "fresh_min": 211801.5,
+        "fresh_median": 730282.55,
+        "fresh_max": 8572896.3
+      },
+      "auto": {
+        "default": 40437.3,
+        "fresh_min": 19648.7,
+        "fresh_median": 55380.850000000006,
+        "fresh_max": 439279.8
+      },
+      "project": {
+        "default": 43393.6,
+        "fresh_min": 18447,
+        "fresh_median": 48185.95,
+        "fresh_max": 296622.89999999997
+      }
+    },
+    "trajectory": {
+      "direct": {
+        "default": 102805595.5,
+        "fresh_min": 72739146.5,
+        "fresh_median": 96812539.75,
+        "fresh_max": 109662463
+      },
+      "whole": {
+        "default": 92054.5,
+        "fresh_min": 66115,
+        "fresh_median": 167140.25,
+        "fresh_max": 1826323.5
+      },
+      "parts": {
+        "default": 86751.5,
+        "fresh_min": 76812,
+        "fresh_median": 172726.25,
+        "fresh_max": 1879213.5
+      },
+      "dispatch": {
+        "default": 2549802.5,
+        "fresh_min": 1458262,
+        "fresh_median": 4504528.75,
+        "fresh_max": 47461583
+      },
+      "auto": {
+        "default": 2748643.5,
+        "fresh_min": 2246755,
+        "fresh_median": 3024038.5,
+        "fresh_max": 11798212
+      },
+      "project": {
+        "default": 3614799.5,
+        "fresh_min": 2289950,
+        "fresh_median": 3092987.25,
+        "fresh_max": 10139939
+      }
+    }
+  },
+  "paired": {
+    "cold": {
+      "auto": {
+        "direct": {
+          "medianRatioToTarget": 6.071626877314642,
+          "targetWins": 64,
+          "ties": 0
+        },
+        "whole": {
+          "medianRatioToTarget": 0.012128865395522014,
+          "targetWins": 0,
+          "ties": 0
+        },
+        "parts": {
+          "medianRatioToTarget": 0.01774019309630585,
+          "targetWins": 0,
+          "ties": 0
+        },
+        "dispatch": {
+          "medianRatioToTarget": 0.35836468408736544,
+          "targetWins": 7,
+          "ties": 0
+        },
+        "project": {
+          "medianRatioToTarget": 1.037954952494188,
+          "targetWins": 40,
+          "ties": 0
+        }
+      },
+      "project": {
+        "direct": {
+          "medianRatioToTarget": 6.359186057409747,
+          "targetWins": 64,
+          "ties": 0
+        },
+        "whole": {
+          "medianRatioToTarget": 0.012760576253052085,
+          "targetWins": 0,
+          "ties": 0
+        },
+        "parts": {
+          "medianRatioToTarget": 0.018122503323249307,
+          "targetWins": 0,
+          "ties": 0
+        },
+        "dispatch": {
+          "medianRatioToTarget": 0.3549685468050199,
+          "targetWins": 6,
+          "ties": 0
+        },
+        "auto": {
+          "medianRatioToTarget": 0.9634342827158537,
+          "targetWins": 24,
+          "ties": 0
+        }
+      }
+    },
+    "warm": {
+      "auto": {
+        "direct": {
+          "medianRatioToTarget": 278.79938716753327,
+          "targetWins": 64,
+          "ties": 0
+        },
+        "whole": {
+          "medianRatioToTarget": 0.5366447609001306,
+          "targetWins": 12,
+          "ties": 0
+        },
+        "parts": {
+          "medianRatioToTarget": 0.4165726368478462,
+          "targetWins": 10,
+          "ties": 0
+        },
+        "dispatch": {
+          "medianRatioToTarget": 16.121683162768882,
+          "targetWins": 64,
+          "ties": 0
+        },
+        "project": {
+          "medianRatioToTarget": 0.9361661434015861,
+          "targetWins": 24,
+          "ties": 0
+        }
+      },
+      "project": {
+        "direct": {
+          "medianRatioToTarget": 311.8274329257986,
+          "targetWins": 64,
+          "ties": 0
+        },
+        "whole": {
+          "medianRatioToTarget": 0.4924766745511142,
+          "targetWins": 15,
+          "ties": 0
+        },
+        "parts": {
+          "medianRatioToTarget": 0.41603347554958714,
+          "targetWins": 11,
+          "ties": 0
+        },
+        "dispatch": {
+          "medianRatioToTarget": 16.40682334181213,
+          "targetWins": 64,
+          "ties": 0
+        },
+        "auto": {
+          "medianRatioToTarget": 1.0682435132843817,
+          "targetWins": 40,
+          "ties": 0
+        }
+      }
+    },
+    "trajectory": {
+      "auto": {
+        "direct": {
+          "medianRatioToTarget": 30.90093136951336,
+          "targetWins": 64,
+          "ties": 0
+        },
+        "whole": {
+          "medianRatioToTarget": 0.048469604668912855,
+          "targetWins": 0,
+          "ties": 0
+        },
+        "parts": {
+          "medianRatioToTarget": 0.04920783275721974,
+          "targetWins": 0,
+          "ties": 0
+        },
+        "dispatch": {
+          "medianRatioToTarget": 1.4238984555425018,
+          "targetWins": 46,
+          "ties": 0
+        },
+        "project": {
+          "medianRatioToTarget": 1.0468658167597196,
+          "targetWins": 38,
+          "ties": 0
+        }
+      },
+      "project": {
+        "direct": {
+          "medianRatioToTarget": 29.647247641470283,
+          "targetWins": 64,
+          "ties": 0
+        },
+        "whole": {
+          "medianRatioToTarget": 0.050733052545851726,
+          "targetWins": 0,
+          "ties": 0
+        },
+        "parts": {
+          "medianRatioToTarget": 0.053069872842461896,
+          "targetWins": 0,
+          "ties": 0
+        },
+        "dispatch": {
+          "medianRatioToTarget": 1.4743508224236164,
+          "targetWins": 49,
+          "ties": 0
+        },
+        "auto": {
+          "medianRatioToTarget": 0.9552363139124123,
+          "targetWins": 26,
+          "ties": 0
+        }
+      }
+    }
+  }
+}
