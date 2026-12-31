@@ -1,0 +1,1 @@
+seed=2073306dbf4c832a networks=128 groups=847 episodes=1536 edits=1408 steps=366385 routes=73452 ties=371 quiet_routes=273 calls=3072 folded_calls=128 replay_calls=1720

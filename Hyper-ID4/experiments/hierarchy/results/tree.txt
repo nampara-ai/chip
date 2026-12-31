@@ -1,0 +1,12 @@
+fold_checks=3600 clock=93824992236874 routes=37529996894749 folded=187649984473520 queries=91 kept=47 scalar=493 certified=93824992236825
+policy=1 comparisons=1000 ties=40 quiet=310 hidden=300 rolled_back=736 reference_steps=110192 leaf_queries=365771
+policy=0 comparisons=1000 ties=40 quiet=310 hidden=300 rolled_back=736 reference_steps=110192 leaf_queries=365771
+policy=2 comparisons=1000 ties=40 quiet=310 hidden=300 rolled_back=736 reference_steps=110192 leaf_queries=365771
+leaves=2 hot=2 clocks=2048 routes=818 signals=0 flat_queries=820 tree_queries=844 tree_replays=0 flat_scalar=4096 tree_scalar=4096
+leaves=8 hot=2 clocks=1367 routes=546 signals=6 flat_queries=2194 tree_queries=682 tree_replays=1 flat_scalar=10946 tree_scalar=11192
+leaves=8 hot=8 clocks=2048 routes=3272 signals=0 flat_queries=3280 tree_queries=3376 tree_replays=0 flat_scalar=16384 tree_scalar=16384
+leaves=32 hot=2 clocks=1367 routes=546 signals=30 flat_queries=8770 tree_queries=946 tree_replays=1 flat_scalar=43754 tree_scalar=44000
+leaves=32 hot=32 clocks=2048 routes=13088 signals=0 flat_queries=13120 tree_queries=13504 tree_replays=0 flat_scalar=65536 tree_scalar=65536
+leaves=128 hot=2 clocks=1367 routes=546 signals=126 flat_queries=35074 tree_queries=2002 tree_replays=1 flat_scalar=174986 tree_scalar=175232
+leaves=128 hot=128 clocks=2048 routes=52352 signals=0 flat_queries=52480 tree_queries=54016 tree_replays=0 flat_scalar=262144 tree_scalar=262144
+full_horizon_saturation=pass

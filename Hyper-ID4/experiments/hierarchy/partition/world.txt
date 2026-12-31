@@ -1,0 +1,1 @@
+leaves=30 components=15 period=8215695369481600 horizon=1000000000000123 routes=1470361187598240 folds=15 scalar=16554 folded=29999999999987136 queries=604 delay=23 ties=2 builds=0

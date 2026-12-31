@@ -1,0 +1,4 @@
+trim_before=10546288 trim_after=61776 normalization=pass
+churn=11200 capacity_failures=138
+forecast_levels=20 extended_levels=64
+checks=11310 certified=7209352 allocation_faults=25 mutations=3
