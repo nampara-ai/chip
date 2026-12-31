@@ -1,0 +1,612 @@
+[
+  {
+    "family": "variants",
+    "rom": "alt_00",
+    "accepted": true,
+    "parameters": {
+      "width": 16,
+      "setup": 17,
+      "span": 257,
+      "block_count": 2040,
+      "rank": 8,
+      "observations": 3,
+      "characters": 3,
+      "lap": 4227009,
+      "model_bytes": 107232,
+      "seed": 58175
+    },
+    "scalar": 450,
+    "scalar_sha": "2d3854ab2e5c26e7bb1055cfab4034c58070fbcbacec10ba11e7b5ee57988fdb",
+    "supplemental": 0
+  },
+  {
+    "family": "variants",
+    "rom": "alt_01",
+    "accepted": false
+  },
+  {
+    "family": "variants",
+    "rom": "alt_02",
+    "accepted": true,
+    "parameters": {
+      "width": 20,
+      "setup": 20,
+      "span": 1025,
+      "block_count": 8184,
+      "rank": 10,
+      "observations": 4,
+      "characters": 4,
+      "lap": 88080302,
+      "model_bytes": 107232,
+      "seed": 833595
+    },
+    "scalar": 450,
+    "scalar_sha": "591f22edd9df57a19ef436cdc6b21fd625f90c7151ed5f0b34b0cf697b4d3dae",
+    "supplemental": 0
+  },
+  {
+    "family": "variants",
+    "rom": "alt_03",
+    "accepted": false
+  },
+  {
+    "family": "variants",
+    "rom": "alt_04",
+    "accepted": true,
+    "parameters": {
+      "width": 24,
+      "setup": 23,
+      "span": 4097,
+      "block_count": 32760,
+      "rank": 12,
+      "observations": 5,
+      "characters": 5,
+      "lap": 1686110110,
+      "model_bytes": 107232,
+      "seed": 9809172
+    },
+    "scalar": 450,
+    "scalar_sha": "d9a3c164c66a67b53b73487f3fc6dab1b5969929d48061ebb5985e28a5c26cdc",
+    "supplemental": 0
+  },
+  {
+    "family": "variants",
+    "rom": "alt_05",
+    "accepted": true,
+    "parameters": {
+      "width": 24,
+      "setup": 20,
+      "span": 4097,
+      "block_count": 32760,
+      "rank": 12,
+      "observations": 5,
+      "characters": 5,
+      "lap": 1803550615,
+      "model_bytes": 107232,
+      "seed": 7730283
+    },
+    "scalar": 450,
+    "scalar_sha": "500ecc11d3090f4f847e2a3b017f0edab8cd0a48537b72ab0c1e85c95ef88b23",
+    "supplemental": 0
+  },
+  {
+    "family": "variants",
+    "rom": "alt_06",
+    "accepted": true,
+    "parameters": {
+      "width": 28,
+      "setup": 22,
+      "span": 16385,
+      "block_count": 131064,
+      "rank": 14,
+      "observations": 6,
+      "characters": 6,
+      "lap": 28454158233,
+      "model_bytes": 107232,
+      "seed": 77491991
+    },
+    "scalar": 450,
+    "scalar_sha": "35a09ff002873b0f240ae9f87e040eec87fe2508aab6e5c7552f6a3fd21b458f",
+    "supplemental": 0
+  },
+  {
+    "family": "variants",
+    "rom": "alt_07",
+    "accepted": true,
+    "parameters": {
+      "width": 28,
+      "setup": 23,
+      "span": 16385,
+      "block_count": 131064,
+      "rank": 14,
+      "observations": 6,
+      "characters": 6,
+      "lap": 28454158233,
+      "model_bytes": 107232,
+      "seed": 258974049
+    },
+    "scalar": 450,
+    "scalar_sha": "47339e66558c9db7c47bb0ee074c161e742544f116c1aa084d2afefe29520111",
+    "supplemental": 0
+  },
+  {
+    "family": "variants",
+    "rom": "alt_08",
+    "accepted": true,
+    "parameters": {
+      "width": 32,
+      "setup": 26,
+      "span": 65537,
+      "block_count": 524280,
+      "rank": 16,
+      "observations": 7,
+      "characters": 7,
+      "lap": 612032839541,
+      "model_bytes": 107232,
+      "seed": 1494881089
+    },
+    "scalar": 450,
+    "scalar_sha": "d8569da05b37c936652a757e4f3703b4950f5a22bdca958f763372692488ad27",
+    "supplemental": 0
+  },
+  {
+    "family": "variants",
+    "rom": "alt_09",
+    "accepted": true,
+    "parameters": {
+      "width": 32,
+      "setup": 24,
+      "span": 65537,
+      "block_count": 524280,
+      "rank": 16,
+      "observations": 7,
+      "characters": 7,
+      "lap": 586263035771,
+      "model_bytes": 107232,
+      "seed": 650976737
+    },
+    "scalar": 450,
+    "scalar_sha": "6ad1f54a4d5784fe7c66b937e235c74afc8e4a35344824e5ba3da84af295ede3",
+    "supplemental": 0
+  },
+  {
+    "family": "variants",
+    "rom": "alt_10",
+    "accepted": false
+  },
+  {
+    "family": "variants",
+    "rom": "alt_11",
+    "accepted": false
+  },
+  {
+    "family": "variants",
+    "rom": "alt_12",
+    "accepted": false
+  },
+  {
+    "family": "variants",
+    "rom": "alt_13",
+    "accepted": false
+  },
+  {
+    "family": "variants",
+    "rom": "alt_14",
+    "accepted": false
+  },
+  {
+    "family": "variants",
+    "rom": "alt_15",
+    "accepted": false
+  },
+  {
+    "family": "variants",
+    "rom": "alt_16",
+    "accepted": false
+  },
+  {
+    "family": "variants",
+    "rom": "alt_17",
+    "accepted": false
+  },
+  {
+    "family": "variants",
+    "rom": "alt_18",
+    "accepted": false
+  },
+  {
+    "family": "variants",
+    "rom": "alt_19",
+    "accepted": false
+  },
+  {
+    "family": "variants",
+    "rom": "alt_20",
+    "accepted": false
+  },
+  {
+    "family": "variants",
+    "rom": "alt_21",
+    "accepted": false
+  },
+  {
+    "family": "domain",
+    "rom": "dom_01",
+    "accepted": true,
+    "parameters": {
+      "width": 16,
+      "setup": 4,
+      "span": 257,
+      "block_count": 2040,
+      "rank": 8,
+      "observations": 1,
+      "characters": 1,
+      "lap": 6422438,
+      "model_bytes": 107232,
+      "seed": 3072
+    },
+    "scalar": 450,
+    "scalar_sha": "48a673da9d995832f601b8a4012fca4f561cb4b0b8df20287a0e2501969dbacc",
+    "supplemental": 0
+  },
+  {
+    "family": "domain",
+    "rom": "dom_02",
+    "accepted": true,
+    "parameters": {
+      "width": 20,
+      "setup": 6,
+      "span": 1025,
+      "block_count": 8184,
+      "rank": 10,
+      "observations": 4,
+      "characters": 4,
+      "lap": 132644738,
+      "model_bytes": 107232,
+      "seed": 720908
+    },
+    "scalar": 450,
+    "scalar_sha": "2e026d57fd07494da0fba36eec2368975b137f769bd70b77465c877bed548ff5",
+    "supplemental": 0
+  },
+  {
+    "family": "domain",
+    "rom": "dom_03",
+    "accepted": true,
+    "parameters": {
+      "width": 24,
+      "setup": 4,
+      "span": 4097,
+      "block_count": 32760,
+      "rank": 12,
+      "observations": 8,
+      "characters": 10,
+      "lap": 3263168334,
+      "model_bytes": 107232,
+      "seed": 9437184
+    },
+    "scalar": 450,
+    "scalar_sha": "b582dd0d4cf21239d74ab635c72741a76f61313b7a508c2a6ef5af89485d33b2",
+    "supplemental": 4
+  },
+  {
+    "family": "domain",
+    "rom": "dom_04",
+    "accepted": true,
+    "parameters": {
+      "width": 16,
+      "setup": 4,
+      "span": 257,
+      "block_count": 2040,
+      "rank": 8,
+      "observations": 6,
+      "characters": 11,
+      "lap": 8486784,
+      "model_bytes": 107232,
+      "seed": 36864
+    },
+    "scalar": 450,
+    "scalar_sha": "e9766536189f560c8edbb2a3873e62311ba0a544c337f8a3543f4ba21f7c4d7f",
+    "supplemental": 4
+  },
+  {
+    "family": "domain",
+    "rom": "dom_05",
+    "accepted": true,
+    "parameters": {
+      "width": 20,
+      "setup": 6,
+      "span": 1025,
+      "block_count": 8184,
+      "rank": 10,
+      "observations": 5,
+      "characters": 6,
+      "lap": 128188306,
+      "model_bytes": 107232,
+      "seed": 548864
+    },
+    "scalar": 450,
+    "scalar_sha": "69f94a6af5582f3094a1e0a0ffe3ddaf0175aa35823beca5c85d1df33f92e439",
+    "supplemental": 0
+  },
+  {
+    "family": "domain",
+    "rom": "dom_06",
+    "accepted": true,
+    "parameters": {
+      "width": 24,
+      "setup": 6,
+      "span": 4097,
+      "block_count": 32760,
+      "rank": 12,
+      "observations": 3,
+      "characters": 3,
+      "lap": 2264924025,
+      "model_bytes": 107232,
+      "seed": 1551
+    },
+    "scalar": 450,
+    "scalar_sha": "6467b6b4743d2407238abb4bcf5ddf81229feb42f4d283f63b781515b0b00eb3",
+    "supplemental": 0
+  },
+  {
+    "family": "domain",
+    "rom": "dom_07",
+    "accepted": true,
+    "parameters": {
+      "width": 16,
+      "setup": 4,
+      "span": 257,
+      "block_count": 2040,
+      "rank": 8,
+      "observations": 7,
+      "characters": 9,
+      "lap": 8699778,
+      "model_bytes": 107232,
+      "seed": 768
+    },
+    "scalar": 450,
+    "scalar_sha": "8b82dc2a62ba668f3cddd1fa81773b06ad968b513fe36c4fce7ed0a5c0133b6c",
+    "supplemental": 4
+  },
+  {
+    "family": "domain",
+    "rom": "dom_08",
+    "accepted": true,
+    "parameters": {
+      "width": 20,
+      "setup": 6,
+      "span": 1025,
+      "block_count": 8184,
+      "rank": 10,
+      "observations": 2,
+      "characters": 2,
+      "lap": 147324788,
+      "model_bytes": 107232,
+      "seed": 101
+    },
+    "scalar": 450,
+    "scalar_sha": "ff14e6d87a623c786562c473c09738530a0f586caaf3ba2c188c12f16c781ec8",
+    "supplemental": 4
+  },
+  {
+    "family": "domain",
+    "rom": "dom_09",
+    "accepted": true,
+    "parameters": {
+      "width": 24,
+      "setup": 4,
+      "span": 4097,
+      "block_count": 32760,
+      "rank": 12,
+      "observations": 4,
+      "characters": 5,
+      "lap": 2155872139,
+      "model_bytes": 107232,
+      "seed": 256
+    },
+    "scalar": 450,
+    "scalar_sha": "6dbf55c55adb2a1f0baff7aa760881f1efb98eeacbaf8cdc8f5fbff59cdc0c46",
+    "supplemental": 0
+  },
+  {
+    "family": "domain",
+    "rom": "dom_10",
+    "accepted": true,
+    "parameters": {
+      "width": 16,
+      "setup": 4,
+      "span": 257,
+      "block_count": 2040,
+      "rank": 8,
+      "observations": 8,
+      "characters": 14,
+      "lap": 7954315,
+      "model_bytes": 107232,
+      "seed": 32
+    },
+    "scalar": 450,
+    "scalar_sha": "258ab114d86d347a99d83d750cfb78ea8fef48308126e690d80650c1c6351a82",
+    "supplemental": 0
+  },
+  {
+    "family": "domain",
+    "rom": "dom_11",
+    "accepted": true,
+    "parameters": {
+      "width": 20,
+      "setup": 6,
+      "span": 1025,
+      "block_count": 8184,
+      "rank": 10,
+      "observations": 6,
+      "characters": 7,
+      "lap": 158334832,
+      "model_bytes": 107232,
+      "seed": 655366
+    },
+    "scalar": 450,
+    "scalar_sha": "43146d1edf80136fbdb5f7cacdf6302ebd4a3f8edb7a0e0003df318be9ef4130",
+    "supplemental": 4
+  },
+  {
+    "family": "domain",
+    "rom": "dom_12",
+    "accepted": true,
+    "parameters": {
+      "width": 24,
+      "setup": 6,
+      "span": 4097,
+      "block_count": 32760,
+      "rank": 12,
+      "observations": 5,
+      "characters": 6,
+      "lap": 3070230349,
+      "model_bytes": 107232,
+      "seed": 657152
+    },
+    "scalar": 450,
+    "scalar_sha": "325fe792b9aa8ad08b7f852574994e3083841186b091407e1de3355514c8e2d3",
+    "supplemental": 4
+  },
+  {
+    "family": "unseen",
+    "rom": "unt_00serial16",
+    "accepted": false
+  },
+  {
+    "family": "unseen",
+    "rom": "unt_01serial19",
+    "accepted": false
+  },
+  {
+    "family": "unseen",
+    "rom": "unt_02serial23",
+    "accepted": false
+  },
+  {
+    "family": "unseen",
+    "rom": "unt_03serial26",
+    "accepted": false
+  },
+  {
+    "family": "unseen",
+    "rom": "unt_04serial30",
+    "accepted": false
+  },
+  {
+    "family": "unseen",
+    "rom": "unt_05serial32",
+    "accepted": false
+  },
+  {
+    "family": "unseen",
+    "rom": "unt_06serial17",
+    "accepted": false
+  },
+  {
+    "family": "unseen",
+    "rom": "unt_07serial20",
+    "accepted": false
+  },
+  {
+    "family": "unseen",
+    "rom": "unt_08serial22",
+    "accepted": false
+  },
+  {
+    "family": "unseen",
+    "rom": "unt_09serial25",
+    "accepted": false
+  },
+  {
+    "family": "unseen",
+    "rom": "unt_10serial28",
+    "accepted": false
+  },
+  {
+    "family": "unseen",
+    "rom": "unt_11serial31",
+    "accepted": false
+  },
+  {
+    "family": "unseen",
+    "rom": "unt_12serial18",
+    "accepted": false
+  },
+  {
+    "family": "unseen",
+    "rom": "unt_13serial21",
+    "accepted": false
+  },
+  {
+    "family": "unseen",
+    "rom": "unt_14serial24",
+    "accepted": false
+  },
+  {
+    "family": "unseen",
+    "rom": "unt_15serial27",
+    "accepted": false
+  },
+  {
+    "family": "unseen",
+    "rom": "unt_16serial29",
+    "accepted": false
+  },
+  {
+    "family": "unseen",
+    "rom": "unt_17serial32",
+    "accepted": false
+  },
+  {
+    "family": "unseen",
+    "rom": "unt_18serial20",
+    "accepted": false
+  },
+  {
+    "family": "unseen",
+    "rom": "unt_19serial25",
+    "accepted": false
+  },
+  {
+    "family": "unseen",
+    "rom": "unt_20serial32",
+    "accepted": false
+  },
+  {
+    "family": "unseen",
+    "rom": "unt_21serial19",
+    "accepted": false
+  },
+  {
+    "family": "unseen",
+    "rom": "unt_22serial30",
+    "accepted": false
+  },
+  {
+    "family": "unseen",
+    "rom": "unt_23paired16",
+    "accepted": false
+  },
+  {
+    "family": "unseen",
+    "rom": "unt_24paired24",
+    "accepted": false
+  },
+  {
+    "family": "unseen",
+    "rom": "unt_25paired32",
+    "accepted": false
+  },
+  {
+    "family": "unseen",
+    "rom": "unt_26coupled21",
+    "accepted": false
+  },
+  {
+    "family": "unseen",
+    "rom": "unt_27coupled31",
+    "accepted": false
+  }
+]

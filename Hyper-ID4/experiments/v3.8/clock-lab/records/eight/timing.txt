@@ -1,0 +1,18 @@
+ripple32
+v37_build median / min / max 738.66411 704.93730 794.17110
+lab_build median / min / max 11.70736 10.43333 12.31972
+v37_batch median / min / max 1.25362 1.15817 1.84461
+lab_batch median / min / max 4.74037 4.34838 5.25838
+ratio of median build times 63.094 warm ratio 3.781 model crossover 208491
+classify32
+v37_build median / min / max 231.16154 214.18457 270.23426
+lab_build median / min / max 10.89011 9.79860 11.93352
+v37_batch median / min / max 0.72713 0.56080 0.82755
+lab_batch median / min / max 3.03755 2.72478 3.48991
+ratio of median build times 21.227 warm ratio 4.177 model crossover 95338
+scan32
+v37_build median / min / max 832.66101 792.05201 888.54789
+lab_build median / min / max 12.58608 11.75401 14.52798
+v37_batch median / min / max 1.31165 1.12379 1.43682
+lab_batch median / min / max 4.47113 4.19129 5.75726
+ratio of median build times 66.157 warm ratio 3.409 model crossover 259560

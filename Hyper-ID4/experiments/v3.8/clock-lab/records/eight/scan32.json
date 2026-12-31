@@ -1,0 +1,21 @@
+{
+  "program": "scan32",
+  "parameters": {
+    "width": 32,
+    "setup": 9,
+    "span": 65537,
+    "block_count": 524280,
+    "rank": 16,
+    "observations": 4,
+    "characters": 15,
+    "lap": 357556027321,
+    "model_bytes": 107232,
+    "seed": 2
+  },
+  "blocks": 524280,
+  "grid_sha": "a8e560af0e325d9c147d0c69011d4674b176db0e2bb93277b9c97dcb2fbacd83",
+  "calls": 7929,
+  "inputs": "8f5ba3813e206370a267193db5843dfb205043aabbd93d0a3d6289635c101ea6",
+  "answers": "0a7b0ff5a7c13250a0b6538c1bf5cbb771ad14a041f4f75faac21d91b4a4cde8",
+  "packed_checks": 4096
+}

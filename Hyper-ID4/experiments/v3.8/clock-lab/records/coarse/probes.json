@@ -1,0 +1,47 @@
+{
+  "ripple32": {
+    "seeds": 32,
+    "each": 64,
+    "starts_digest": "8b716854fdc06a04766e859ab0f8e9bfb4c7bfa2393afdb19faf792f8529aefa",
+    "edited_hold_bad": 126,
+    "edited_hold_total": 128,
+    "bad_answers": [
+      4,
+      5,
+      28,
+      41,
+      36
+    ],
+    "total_per_mutation": 43
+  },
+  "classify32": {
+    "seeds": 32,
+    "each": 64,
+    "starts_digest": "7f29a8343e253e77db079887ea66c01285c8d891b44a1e35d898d13c295c6803",
+    "edited_hold_bad": 99,
+    "edited_hold_total": 128,
+    "bad_answers": [
+      4,
+      5,
+      32,
+      39,
+      36
+    ],
+    "total_per_mutation": 43
+  },
+  "scan32": {
+    "seeds": 32,
+    "each": 64,
+    "starts_digest": "b830a167ce66fea9a3801136f333ef6e00e86c29433664738d9a3f87918ef4aa",
+    "edited_hold_bad": 74,
+    "edited_hold_total": 128,
+    "bad_answers": [
+      4,
+      5,
+      34,
+      0,
+      36
+    ],
+    "total_per_mutation": 43
+  }
+}

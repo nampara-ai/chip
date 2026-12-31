@@ -1,0 +1,21 @@
+{
+  "program": "classify32",
+  "parameters": {
+    "width": 32,
+    "setup": 9,
+    "span": 65537,
+    "block_count": 524280,
+    "rank": 16,
+    "observations": 2,
+    "characters": 3,
+    "lap": 286689066942,
+    "model_bytes": 107232,
+    "seed": 2
+  },
+  "blocks": 524280,
+  "grid_sha": "31d02eb32fba6f74e00579842740a0d5685e9c13b87cacf6fffef3d85d2bc100",
+  "calls": 7929,
+  "inputs": "e805916d831061e5175ea4578474a2197bd5c977f507c80ec74a534f7f275e42",
+  "answers": "87b6a88d8943ce9dff98148b1035354d22579e6156ff8b22d24d3ff9b0001096",
+  "packed_checks": 4096
+}

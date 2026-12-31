@@ -1,0 +1,21 @@
+{
+  "program": "ripple32",
+  "parameters": {
+    "width": 32,
+    "setup": 9,
+    "span": 65537,
+    "block_count": 524280,
+    "rank": 16,
+    "observations": 7,
+    "characters": 7,
+    "lap": 328564998071,
+    "model_bytes": 107232,
+    "seed": 2
+  },
+  "blocks": 524280,
+  "grid_sha": "18231afe9f6cfc72cdfa9c516c1ecfef8fd68bc34c08afad164ea06fba8b6608",
+  "calls": 7929,
+  "inputs": "a6fbd96a0aa57d6a2e6d14cf4bd7cf5de2673ae24b4e5f438ae67c4e4658da39",
+  "answers": "ee2f18d1f769baa58b7cf6649d262f38430f6ec6162de505b3e4e0442e550571",
+  "packed_checks": 4096
+}

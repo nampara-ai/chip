@@ -1,0 +1,4 @@
+panel count 1
+2048 state, return and clock checks per program passed
+panel count 8
+2048 state, return and clock checks per program passed

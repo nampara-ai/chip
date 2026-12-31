@@ -1,0 +1,725 @@
+{
+  "panels": 8,
+  "host": "AMD EPYC 9V74 80-Core Processor",
+  "gcc": "gcc (Debian 14.2.0-19) 14.2.0",
+  "freeze": "40bc7cc2ee42a656d1884f6aa08fc7cf0f9b83fb",
+  "cpu": 3,
+  "batch": 1024,
+  "budgets": "dc3028b5bc79594879b6b94bcf81868eb5f9f6335a8d33addb47a2565cc68a2f",
+  "entries": [
+    {
+      "name": "ripple32",
+      "trial": 0,
+      "answers": "005756a8faaee6c18eb214b323c55e09b3263a2ecb12060b861ae3290baa7bd3",
+      "old_first": true,
+      "v37_first": [
+        704956710,
+        704976790
+      ],
+      "v37_build": 704937300,
+      "v37_index": 8388608,
+      "lab_build": 11983527,
+      "lab_outer": 12002045,
+      "lab_after_build": [
+        14302,
+        21793
+      ],
+      "v37_warmup": [
+        1291004,
+        1293417
+      ],
+      "lab_warmup": [
+        4535124,
+        4541124
+      ],
+      "lab_batch": [
+        4452740,
+        4457897
+      ],
+      "v37_batch": [
+        1240969,
+        1243592
+      ]
+    },
+    {
+      "name": "classify32",
+      "trial": 0,
+      "answers": "5d6068f38a0e5db019b357d60ea21fae0bb3c883b2483194a162683af24ff44f",
+      "old_first": false,
+      "lab_build": 10904273,
+      "lab_outer": 10924814,
+      "lab_after_build": [
+        16164,
+        22153
+      ],
+      "v37_first": [
+        219198824,
+        219216240
+      ],
+      "v37_build": 219173495,
+      "v37_index": 8388608,
+      "lab_warmup": [
+        3406515,
+        3414538
+      ],
+      "v37_warmup": [
+        756054,
+        759990
+      ],
+      "v37_batch": [
+        635151,
+        637475
+      ],
+      "lab_batch": [
+        3308918,
+        3315588
+      ]
+    },
+    {
+      "name": "scan32",
+      "trial": 0,
+      "answers": "73af95bafa45a0aa3b1c8814baa8bfa8be94cb0f9bb136a4ef87e6cc4630585c",
+      "old_first": true,
+      "v37_first": [
+        875363855,
+        875382443
+      ],
+      "v37_build": 875330885,
+      "v37_index": 8388608,
+      "lab_build": 12805456,
+      "lab_outer": 12825806,
+      "lab_after_build": [
+        30807,
+        36695
+      ],
+      "v37_warmup": [
+        1449012,
+        1452277
+      ],
+      "lab_warmup": [
+        4345755,
+        4352546
+      ],
+      "lab_batch": [
+        4422001,
+        4503875
+      ],
+      "v37_batch": [
+        1471306,
+        1475863
+      ]
+    },
+    {
+      "name": "classify32",
+      "trial": 1,
+      "answers": "5d6068f38a0e5db019b357d60ea21fae0bb3c883b2483194a162683af24ff44f",
+      "old_first": false,
+      "lab_build": 10364963,
+      "lab_outer": 10383981,
+      "lab_after_build": [
+        16265,
+        22134
+      ],
+      "v37_first": [
+        231189431,
+        231206597
+      ],
+      "v37_build": 231161539,
+      "v37_index": 8388608,
+      "lab_warmup": [
+        4008485,
+        4021064
+      ],
+      "v37_warmup": [
+        1517506,
+        1526419
+      ],
+      "v37_batch": [
+        744577,
+        751077
+      ],
+      "lab_batch": [
+        3573667,
+        3580668
+      ]
+    },
+    {
+      "name": "scan32",
+      "trial": 1,
+      "answers": "73af95bafa45a0aa3b1c8814baa8bfa8be94cb0f9bb136a4ef87e6cc4630585c",
+      "old_first": true,
+      "v37_first": [
+        858011946,
+        858202484
+      ],
+      "v37_build": 857860326,
+      "v37_index": 8388608,
+      "lab_build": 13045019,
+      "lab_outer": 13065299,
+      "lab_after_build": [
+        30657,
+        37256
+      ],
+      "v37_warmup": [
+        1375942,
+        1378115
+      ],
+      "lab_warmup": [
+        4303773,
+        4309240
+      ],
+      "lab_batch": [
+        4291884,
+        4299416
+      ],
+      "v37_batch": [
+        1334889,
+        1338025
+      ]
+    },
+    {
+      "name": "ripple32",
+      "trial": 1,
+      "answers": "005756a8faaee6c18eb214b323c55e09b3263a2ecb12060b861ae3290baa7bd3",
+      "old_first": false,
+      "lab_build": 10448900,
+      "lab_outer": 10463923,
+      "lab_after_build": [
+        14462,
+        20911
+      ],
+      "v37_first": [
+        711296881,
+        711314809
+      ],
+      "v37_build": 711274298,
+      "v37_index": 8388608,
+      "lab_warmup": [
+        5199627,
+        5212917
+      ],
+      "v37_warmup": [
+        1405787,
+        1414371
+      ],
+      "v37_batch": [
+        1283702,
+        1293918
+      ],
+      "lab_batch": [
+        5128530,
+        5137774
+      ]
+    },
+    {
+      "name": "scan32",
+      "trial": 2,
+      "answers": "73af95bafa45a0aa3b1c8814baa8bfa8be94cb0f9bb136a4ef87e6cc4630585c",
+      "old_first": true,
+      "v37_first": [
+        806142942,
+        806162091
+      ],
+      "v37_build": 806109462,
+      "v37_index": 8388608,
+      "lab_build": 11754006,
+      "lab_outer": 11769789,
+      "lab_after_build": [
+        29475,
+        35644
+      ],
+      "v37_warmup": [
+        1327979,
+        1330323
+      ],
+      "lab_warmup": [
+        4402822,
+        4408851
+      ],
+      "lab_batch": [
+        4722907,
+        4731439
+      ],
+      "v37_batch": [
+        1343133,
+        1348640
+      ]
+    },
+    {
+      "name": "ripple32",
+      "trial": 2,
+      "answers": "005756a8faaee6c18eb214b323c55e09b3263a2ecb12060b861ae3290baa7bd3",
+      "old_first": false,
+      "lab_build": 11101929,
+      "lab_outer": 11122169,
+      "lab_after_build": [
+        14903,
+        22684
+      ],
+      "v37_first": [
+        738687777,
+        738728038
+      ],
+      "v37_build": 738664111,
+      "v37_index": 8388608,
+      "lab_warmup": [
+        5656938,
+        5675297
+      ],
+      "v37_warmup": [
+        1343943,
+        1350824
+      ],
+      "v37_batch": [
+        1316492,
+        1320688
+      ],
+      "lab_batch": [
+        5384577,
+        5397016
+      ]
+    },
+    {
+      "name": "classify32",
+      "trial": 2,
+      "answers": "5d6068f38a0e5db019b357d60ea21fae0bb3c883b2483194a162683af24ff44f",
+      "old_first": true,
+      "v37_first": [
+        244417437,
+        244437057
+      ],
+      "v37_build": 244393440,
+      "v37_index": 8388608,
+      "lab_build": 11933516,
+      "lab_outer": 11951253,
+      "lab_after_build": [
+        16325,
+        22023
+      ],
+      "v37_warmup": [
+        833551,
+        835334
+      ],
+      "lab_warmup": [
+        3002834,
+        3009694
+      ],
+      "lab_batch": [
+        3110456,
+        3115034
+      ],
+      "v37_batch": [
+        780230,
+        783155
+      ]
+    },
+    {
+      "name": "ripple32",
+      "trial": 3,
+      "answers": "005756a8faaee6c18eb214b323c55e09b3263a2ecb12060b861ae3290baa7bd3",
+      "old_first": false,
+      "lab_build": 11777821,
+      "lab_outer": 11797681,
+      "lab_after_build": [
+        14131,
+        20080
+      ],
+      "v37_first": [
+        794223141,
+        794241559
+      ],
+      "v37_build": 794171102,
+      "v37_index": 8388608,
+      "lab_warmup": [
+        7647962,
+        7665219
+      ],
+      "v37_warmup": [
+        2157124,
+        2171806
+      ],
+      "v37_batch": [
+        1185965,
+        1190822
+      ],
+      "lab_batch": [
+        4854135,
+        4860835
+      ]
+    },
+    {
+      "name": "classify32",
+      "trial": 3,
+      "answers": "5d6068f38a0e5db019b357d60ea21fae0bb3c883b2483194a162683af24ff44f",
+      "old_first": true,
+      "v37_first": [
+        225136461,
+        225156071
+      ],
+      "v37_build": 225111874,
+      "v37_index": 8388608,
+      "lab_build": 10890112,
+      "lab_outer": 10909261,
+      "lab_after_build": [
+        14892,
+        21202
+      ],
+      "v37_warmup": [
+        847413,
+        850527
+      ],
+      "lab_warmup": [
+        2862031,
+        2868041
+      ],
+      "lab_batch": [
+        2790173,
+        2794750
+      ],
+      "v37_batch": [
+        795595,
+        798639
+      ]
+    },
+    {
+      "name": "scan32",
+      "trial": 3,
+      "answers": "73af95bafa45a0aa3b1c8814baa8bfa8be94cb0f9bb136a4ef87e6cc4630585c",
+      "old_first": false,
+      "lab_build": 12443964,
+      "lab_outer": 12463354,
+      "lab_after_build": [
+        30856,
+        37406
+      ],
+      "v37_first": [
+        825445461,
+        825463458
+      ],
+      "v37_build": 825406422,
+      "v37_index": 8388608,
+      "lab_warmup": [
+        5299992,
+        5311409
+      ],
+      "v37_warmup": [
+        1326998,
+        1331024
+      ],
+      "v37_batch": [
+        1150762,
+        1152955
+      ],
+      "lab_batch": [
+        4409534,
+        4414912
+      ]
+    },
+    {
+      "name": "classify32",
+      "trial": 4,
+      "answers": "5d6068f38a0e5db019b357d60ea21fae0bb3c883b2483194a162683af24ff44f",
+      "old_first": true,
+      "v37_first": [
+        214208091,
+        214228792
+      ],
+      "v37_build": 214184575,
+      "v37_index": 8388608,
+      "lab_build": 9798600,
+      "lab_outer": 9812321,
+      "lab_after_build": [
+        17316,
+        22064
+      ],
+      "v37_warmup": [
+        813161,
+        814853
+      ],
+      "lab_warmup": [
+        2906860,
+        2911898
+      ],
+      "lab_batch": [
+        2815521,
+        2818676
+      ],
+      "v37_batch": [
+        847413,
+        851689
+      ]
+    },
+    {
+      "name": "scan32",
+      "trial": 4,
+      "answers": "73af95bafa45a0aa3b1c8814baa8bfa8be94cb0f9bb136a4ef87e6cc4630585c",
+      "old_first": false,
+      "lab_build": 12120746,
+      "lab_outer": 12140015,
+      "lab_after_build": [
+        30807,
+        37316
+      ],
+      "v37_first": [
+        792111154,
+        792128400
+      ],
+      "v37_build": 792052005,
+      "v37_index": 8388608,
+      "lab_warmup": [
+        4819635,
+        4828869
+      ],
+      "v37_warmup": [
+        1371255,
+        1377135
+      ],
+      "v37_batch": [
+        1181158,
+        1183662
+      ],
+      "lab_batch": [
+        4793646,
+        4801707
+      ]
+    },
+    {
+      "name": "ripple32",
+      "trial": 4,
+      "answers": "005756a8faaee6c18eb214b323c55e09b3263a2ecb12060b861ae3290baa7bd3",
+      "old_first": true,
+      "v37_first": [
+        793413895,
+        793433295
+      ],
+      "v37_build": 793393845,
+      "v37_index": 8388608,
+      "lab_build": 12319717,
+      "lab_outer": 12341439,
+      "lab_after_build": [
+        14892,
+        22123
+      ],
+      "v37_warmup": [
+        1722507,
+        1729508
+      ],
+      "lab_warmup": [
+        5123625,
+        5133650
+      ],
+      "lab_batch": [
+        4871984,
+        4881659
+      ],
+      "v37_batch": [
+        1646552,
+        1658019
+      ]
+    },
+    {
+      "name": "scan32",
+      "trial": 5,
+      "answers": "73af95bafa45a0aa3b1c8814baa8bfa8be94cb0f9bb136a4ef87e6cc4630585c",
+      "old_first": false,
+      "lab_build": 12586079,
+      "lab_outer": 12605929,
+      "lab_after_build": [
+        30746,
+        37447
+      ],
+      "v37_first": [
+        888677400,
+        888893426
+      ],
+      "v37_build": 888547894,
+      "v37_index": 8388608,
+      "lab_warmup": [
+        6429932,
+        6448290
+      ],
+      "v37_warmup": [
+        2222584,
+        2234462
+      ],
+      "v37_batch": [
+        1469835,
+        1475774
+      ],
+      "lab_batch": [
+        5895433,
+        5908502
+      ]
+    },
+    {
+      "name": "ripple32",
+      "trial": 5,
+      "answers": "005756a8faaee6c18eb214b323c55e09b3263a2ecb12060b861ae3290baa7bd3",
+      "old_first": true,
+      "v37_first": [
+        789890477,
+        789909235
+      ],
+      "v37_build": 789869336,
+      "v37_index": 8388608,
+      "lab_build": 10433327,
+      "lab_outer": 10447158,
+      "lab_after_build": [
+        14321,
+        19159
+      ],
+      "v37_warmup": [
+        1270724,
+        1272547
+      ],
+      "lab_warmup": [
+        4600867,
+        4607016
+      ],
+      "lab_batch": [
+        4693246,
+        4701639
+      ],
+      "v37_batch": [
+        1232917,
+        1235912
+      ]
+    },
+    {
+      "name": "classify32",
+      "trial": 5,
+      "answers": "5d6068f38a0e5db019b357d60ea21fae0bb3c883b2483194a162683af24ff44f",
+      "old_first": false,
+      "lab_build": 11714997,
+      "lab_outer": 11733787,
+      "lab_after_build": [
+        16325,
+        22695
+      ],
+      "v37_first": [
+        244039365,
+        244057393
+      ],
+      "v37_build": 244012174,
+      "v37_index": 8388608,
+      "lab_warmup": [
+        3227677,
+        3233156
+      ],
+      "v37_warmup": [
+        724897,
+        726980
+      ],
+      "v37_batch": [
+        574260,
+        575672
+      ],
+      "lab_batch": [
+        3039301,
+        3056117
+      ]
+    },
+    {
+      "name": "ripple32",
+      "trial": 6,
+      "answers": "005756a8faaee6c18eb214b323c55e09b3263a2ecb12060b861ae3290baa7bd3",
+      "old_first": true,
+      "v37_first": [
+        738675052,
+        738694322
+      ],
+      "v37_build": 738635814,
+      "v37_index": 8388608,
+      "lab_build": 11707365,
+      "lab_outer": 11727917,
+      "lab_after_build": [
+        14733,
+        21873
+      ],
+      "v37_warmup": [
+        1325216,
+        1327290
+      ],
+      "lab_warmup": [
+        5256429,
+        5265814
+      ],
+      "lab_batch": [
+        4598643,
+        4606204
+      ],
+      "v37_batch": [
+        1888880,
+        1893607
+      ]
+    },
+    {
+      "name": "classify32",
+      "trial": 6,
+      "answers": "5d6068f38a0e5db019b357d60ea21fae0bb3c883b2483194a162683af24ff44f",
+      "old_first": false,
+      "lab_build": 10405694,
+      "lab_outer": 10424063,
+      "lab_after_build": [
+        15865,
+        22043
+      ],
+      "v37_first": [
+        270261498,
+        270279385
+      ],
+      "v37_build": 270234256,
+      "v37_index": 8388608,
+      "lab_warmup": [
+        5578336,
+        5594120
+      ],
+      "v37_warmup": [
+        825700,
+        832541
+      ],
+      "v37_batch": [
+        615121,
+        616945
+      ],
+      "lab_batch": [
+        3249711,
+        3255028
+      ]
+    },
+    {
+      "name": "scan32",
+      "trial": 6,
+      "answers": "73af95bafa45a0aa3b1c8814baa8bfa8be94cb0f9bb136a4ef87e6cc4630585c",
+      "old_first": true,
+      "v37_first": [
+        832806759,
+        832841952
+      ],
+      "v37_build": 832661007,
+      "v37_index": 8388608,
+      "lab_build": 14527977,
+      "lab_outer": 14554808,
+      "lab_after_build": [
+        35524,
+        43827
+      ],
+      "v37_warmup": [
+        1835099,
+        1851043
+      ],
+      "lab_warmup": [
+        4847089,
+        4861231
+      ],
+      "lab_batch": [
+        4578441,
+        4589699
+      ],
+      "v37_batch": [
+        1431667,
+        1440471
+      ]
+    }
+  ]
+}
