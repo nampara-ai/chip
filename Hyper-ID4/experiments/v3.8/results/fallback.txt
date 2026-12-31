@@ -1,0 +1,14 @@
+ripple32 normal 3
+scan32 normal 3
+classify32 normal 3
+unt_00serial16 normal 3
+unt_01serial19 normal 3
+unt_12serial18 normal 3
+unt_19serial25 normal 3
+ripple32 allocation denied 3
+scan32 allocation denied 3
+classify32 allocation denied 3
+unt_00serial16 allocation denied 3
+unt_01serial19 allocation denied 3
+unt_12serial18 allocation denied 3
+unt_19serial25 allocation denied 3

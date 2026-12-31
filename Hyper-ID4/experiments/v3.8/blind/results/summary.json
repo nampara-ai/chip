@@ -1,0 +1,330 @@
+{
+  "audit": {
+    "all": {
+      "at_billion": 46,
+      "at_million": 24,
+      "attempted": 48,
+      "passed": 48,
+      "used": {
+        "component": 27,
+        "subspace": 16
+      }
+    },
+    "broad": {
+      "at_billion": 14,
+      "at_million": 8,
+      "attempted": 16,
+      "passed": 16,
+      "used": {
+        "component": 11
+      }
+    },
+    "by_family": {
+      "fixed": {
+        "at_billion": 2,
+        "at_million": 2,
+        "attempted": 2,
+        "passed": 2,
+        "used": {}
+      },
+      "nonlinear": {
+        "at_billion": 1,
+        "at_million": 1,
+        "attempted": 2,
+        "passed": 2,
+        "used": {}
+      },
+      "odd": {
+        "at_billion": 1,
+        "at_million": 0,
+        "attempted": 2,
+        "passed": 2,
+        "used": {
+          "component": 1
+        }
+      },
+      "random": {
+        "at_billion": 4,
+        "at_million": 0,
+        "attempted": 4,
+        "passed": 4,
+        "used": {
+          "component": 4
+        }
+      },
+      "rotate": {
+        "at_billion": 2,
+        "at_million": 2,
+        "attempted": 2,
+        "passed": 2,
+        "used": {
+          "component": 2
+        }
+      },
+      "single": {
+        "at_billion": 16,
+        "at_million": 16,
+        "attempted": 16,
+        "passed": 16,
+        "used": {
+          "subspace": 16
+        }
+      },
+      "singular": {
+        "at_billion": 2,
+        "at_million": 1,
+        "attempted": 2,
+        "passed": 2,
+        "used": {
+          "component": 2
+        }
+      },
+      "split": {
+        "at_billion": 16,
+        "at_million": 0,
+        "attempted": 16,
+        "passed": 16,
+        "used": {
+          "component": 16
+        }
+      },
+      "twins": {
+        "at_billion": 2,
+        "at_million": 2,
+        "attempted": 2,
+        "passed": 2,
+        "used": {
+          "component": 2
+        }
+      }
+    },
+    "endpoints": [
+      406464,
+      406596
+    ],
+    "large_completed": 132,
+    "large_offered": 144,
+    "matched": {
+      "at_billion": 32,
+      "at_million": 16,
+      "attempted": 32,
+      "passed": 32,
+      "used": {
+        "component": 16,
+        "subspace": 16
+      }
+    },
+    "matched_layouts": {
+      "forward": {
+        "at_billion": 8,
+        "at_million": 4,
+        "attempted": 8,
+        "passed": 8,
+        "used": {
+          "component": 4,
+          "subspace": 4
+        }
+      },
+      "relay": {
+        "at_billion": 8,
+        "at_million": 4,
+        "attempted": 8,
+        "passed": 8,
+        "used": {
+          "component": 4,
+          "subspace": 4
+        }
+      },
+      "rotated": {
+        "at_billion": 8,
+        "at_million": 4,
+        "attempted": 8,
+        "passed": 8,
+        "used": {
+          "component": 4,
+          "subspace": 4
+        }
+      },
+      "wrap": {
+        "at_billion": 8,
+        "at_million": 4,
+        "attempted": 8,
+        "passed": 8,
+        "used": {
+          "component": 4,
+          "subspace": 4
+        }
+      }
+    },
+    "splits": [
+      224832,
+      224832
+    ],
+    "steps": 1369083217
+  },
+  "calibration": 1048576,
+  "configuration_differences": [],
+  "release": {
+    "all": {
+      "at_billion": 46,
+      "at_million": 24,
+      "attempted": 48,
+      "passed": 48,
+      "used": {
+        "component": 27,
+        "subspace": 16
+      }
+    },
+    "broad": {
+      "at_billion": 14,
+      "at_million": 8,
+      "attempted": 16,
+      "passed": 16,
+      "used": {
+        "component": 11
+      }
+    },
+    "by_family": {
+      "fixed": {
+        "at_billion": 2,
+        "at_million": 2,
+        "attempted": 2,
+        "passed": 2,
+        "used": {}
+      },
+      "nonlinear": {
+        "at_billion": 1,
+        "at_million": 1,
+        "attempted": 2,
+        "passed": 2,
+        "used": {}
+      },
+      "odd": {
+        "at_billion": 1,
+        "at_million": 0,
+        "attempted": 2,
+        "passed": 2,
+        "used": {
+          "component": 1
+        }
+      },
+      "random": {
+        "at_billion": 4,
+        "at_million": 0,
+        "attempted": 4,
+        "passed": 4,
+        "used": {
+          "component": 4
+        }
+      },
+      "rotate": {
+        "at_billion": 2,
+        "at_million": 2,
+        "attempted": 2,
+        "passed": 2,
+        "used": {
+          "component": 2
+        }
+      },
+      "single": {
+        "at_billion": 16,
+        "at_million": 16,
+        "attempted": 16,
+        "passed": 16,
+        "used": {
+          "subspace": 16
+        }
+      },
+      "singular": {
+        "at_billion": 2,
+        "at_million": 1,
+        "attempted": 2,
+        "passed": 2,
+        "used": {
+          "component": 2
+        }
+      },
+      "split": {
+        "at_billion": 16,
+        "at_million": 0,
+        "attempted": 16,
+        "passed": 16,
+        "used": {
+          "component": 16
+        }
+      },
+      "twins": {
+        "at_billion": 2,
+        "at_million": 2,
+        "attempted": 2,
+        "passed": 2,
+        "used": {
+          "component": 2
+        }
+      }
+    },
+    "endpoints": [
+      406464,
+      406596
+    ],
+    "large_completed": 132,
+    "large_offered": 144,
+    "matched": {
+      "at_billion": 32,
+      "at_million": 16,
+      "attempted": 32,
+      "passed": 32,
+      "used": {
+        "component": 16,
+        "subspace": 16
+      }
+    },
+    "matched_layouts": {
+      "forward": {
+        "at_billion": 8,
+        "at_million": 4,
+        "attempted": 8,
+        "passed": 8,
+        "used": {
+          "component": 4,
+          "subspace": 4
+        }
+      },
+      "relay": {
+        "at_billion": 8,
+        "at_million": 4,
+        "attempted": 8,
+        "passed": 8,
+        "used": {
+          "component": 4,
+          "subspace": 4
+        }
+      },
+      "rotated": {
+        "at_billion": 8,
+        "at_million": 4,
+        "attempted": 8,
+        "passed": 8,
+        "used": {
+          "component": 4,
+          "subspace": 4
+        }
+      },
+      "wrap": {
+        "at_billion": 8,
+        "at_million": 4,
+        "attempted": 8,
+        "passed": 8,
+        "used": {
+          "component": 4,
+          "subspace": 4
+        }
+      }
+    },
+    "splits": [
+      224832,
+      224832
+    ],
+    "steps": 1369083217
+  }
+}
