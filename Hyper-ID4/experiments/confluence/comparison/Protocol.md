@@ -1,0 +1,5 @@
+# Supplemental Context comparison
+
+Does the previous RAM edit regression persist against Context on its shared panel? This question follows inspection of the primary [Confluence measurements](../bench/README.md). Keep the original study and compiler unchanged. Freeze this supplemental timing harness before collecting its data. The [binding](bind.js) applies the [original paired driver](../../quotient/bench/race.js) to forced Confluence and Context on the same prior sixteen eligible boards. Four three-gate controls in the input pool lack Context support and are excluded.
+
+Use the [original nine-call protocol](../../quotient/bench/Protocol.md), including the independent Python oracle, deadlines, board schedule, alternating engine order, one warmup and six measured repetitions on a pinned CPU. Keep all data, work digests, outcomes and timing reversals. The primary statistic for this comparison is the ratio of sums of per-board median RAM edit latencies, Context divided by Confluence. Also report paired board ratios, complete plans, setup and restoration. Measure once. This supplemental comparison has no speed threshold and uses known programs.
