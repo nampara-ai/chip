@@ -1,0 +1,1538 @@
+{
+  "host": "x86_64",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "gcc": "gcc (Debian 14.2.0-19) 14.2.0",
+  "cpu_id": 3,
+  "flags": [
+    "-std=c17",
+    "-O3",
+    "-march=native",
+    "-Wall",
+    "-Wextra",
+    "-Wpedantic",
+    "-Werror",
+    "-fopenmp"
+  ],
+  "harness_build_ns": 28897584343,
+  "results": [
+    {
+      "name": "lfsr32",
+      "mode": 0,
+      "elapsed": 1000003,
+      "hits": 1,
+      "certified": 999991,
+      "scalar": 12,
+      "blocks": 1061,
+      "ram": 2178579962,
+      "regs": 18202,
+      "pc": 12,
+      "flags": 6,
+      "levels": 5,
+      "nodes": 661,
+      "bytes": 51260,
+      "exact_endpoint_clocks": 999932,
+      "walk": {
+        "prepare_ns": 0,
+        "first_ns": 7541148,
+        "batch": 1,
+        "samples_ns": [
+          8591508,
+          7638118,
+          8223221,
+          7842246,
+          8000665
+        ],
+        "median_ns": 8000665.0
+      },
+      "monitored": {
+        "prepare_ns": 0,
+        "first_ns": 14194322,
+        "batch": 1,
+        "samples_ns": [
+          11329213,
+          10028509,
+          14380302,
+          14876331,
+          14637210
+        ],
+        "median_ns": 14380302.0
+      },
+      "events": {
+        "prepare_ns": 242259916,
+        "first_ns": 4782444,
+        "batch": 1,
+        "samples_ns": [
+          4739239,
+          595429,
+          730083,
+          653187,
+          668600
+        ],
+        "median_ns": 668600.0
+      },
+      "native_endpoint": {
+        "prepare_ns": 1890008924,
+        "first_ns": 15574,
+        "batch": 128,
+        "samples_ns": [
+          2112081,
+          5902636,
+          6021305,
+          1886950,
+          1925989
+        ],
+        "median_ns": 16500.6328125
+      },
+      "exact_endpoint": {
+        "prepare_ns": 1549167985,
+        "first_ns": 3966,
+        "batch": 504,
+        "samples_ns": [
+          45760,
+          93782,
+          39249,
+          33360,
+          38097
+        ],
+        "median_ns": 77.875
+      }
+    },
+    {
+      "name": "ram64",
+      "mode": 0,
+      "elapsed": 1000003,
+      "hits": 1,
+      "certified": 1000000,
+      "scalar": 3,
+      "blocks": 12,
+      "ram": 187503,
+      "regs": 4111,
+      "pc": 3,
+      "flags": 4,
+      "levels": 62,
+      "nodes": 19950,
+      "bytes": 282728,
+      "exact_endpoint_clocks": 1000000,
+      "walk": {
+        "prepare_ns": 0,
+        "first_ns": 7602054,
+        "batch": 1,
+        "samples_ns": [
+          3184915,
+          8197384,
+          7162079,
+          7803248,
+          7892874
+        ],
+        "median_ns": 7803248.0
+      },
+      "monitored": {
+        "prepare_ns": 0,
+        "first_ns": 5596984,
+        "batch": 1,
+        "samples_ns": [
+          18804822,
+          2261179,
+          1473078,
+          5475168,
+          8102160
+        ],
+        "median_ns": 5475168.0
+      },
+      "events": {
+        "prepare_ns": 240281752,
+        "first_ns": 13610,
+        "batch": 146,
+        "samples_ns": [
+          980162,
+          5017295,
+          4944756,
+          737215,
+          963787
+        ],
+        "median_ns": 6713.438356164384
+      },
+      "native_endpoint": {
+        "prepare_ns": 2005228180,
+        "first_ns": 199761,
+        "batch": 10,
+        "samples_ns": [
+          1099833,
+          1108516,
+          1055356,
+          1166965,
+          1171722
+        ],
+        "median_ns": 110851.6
+      },
+      "exact_endpoint": {
+        "prepare_ns": 2431399087,
+        "first_ns": 1603,
+        "batch": 1246,
+        "samples_ns": [
+          60031,
+          29675,
+          31588,
+          29014,
+          56265
+        ],
+        "median_ns": 25.351524879614768
+      }
+    },
+    {
+      "name": "ripple32",
+      "mode": 0,
+      "elapsed": 1000003,
+      "hits": 1,
+      "certified": 999934,
+      "scalar": 69,
+      "blocks": 3271,
+      "ram": 13527009464873684603,
+      "regs": 18203,
+      "pc": 93,
+      "flags": 6,
+      "levels": 3,
+      "nodes": 4521,
+      "bytes": 97580,
+      "exact_endpoint_clocks": 999856,
+      "walk": {
+        "prepare_ns": 0,
+        "first_ns": 8101659,
+        "batch": 1,
+        "samples_ns": [
+          8491378,
+          13631840,
+          8324441,
+          3789110,
+          15205139
+        ],
+        "median_ns": 8491378.0
+      },
+      "monitored": {
+        "prepare_ns": 0,
+        "first_ns": 16554200,
+        "batch": 1,
+        "samples_ns": [
+          10116897,
+          17769967,
+          15369288,
+          10237238,
+          11719499
+        ],
+        "median_ns": 11719499.0
+      },
+      "events": {
+        "prepare_ns": 142678527,
+        "first_ns": 3668426,
+        "batch": 1,
+        "samples_ns": [
+          16203313,
+          8828328,
+          19904134,
+          8064363,
+          8785844
+        ],
+        "median_ns": 8828328.0
+      },
+      "native_endpoint": {
+        "prepare_ns": 1719802308,
+        "first_ns": 38077,
+        "batch": 52,
+        "samples_ns": [
+          7032664,
+          6557294,
+          2059904,
+          6163769,
+          7928658
+        ],
+        "median_ns": 126101.80769230769
+      },
+      "exact_endpoint": {
+        "prepare_ns": 3771758453,
+        "first_ns": 13961,
+        "batch": 143,
+        "samples_ns": [
+          641219,
+          463090,
+          319092,
+          292412,
+          329909
+        ],
+        "median_ns": 2307.055944055944
+      }
+    },
+    {
+      "name": "scan32",
+      "mode": 0,
+      "elapsed": 1000003,
+      "hits": 1,
+      "certified": 999951,
+      "scalar": 52,
+      "blocks": 1505,
+      "ram": 18342704958,
+      "regs": 18206,
+      "pc": 76,
+      "flags": 4,
+      "levels": 4,
+      "nodes": 2758,
+      "bytes": 76424,
+      "exact_endpoint_clocks": 999864,
+      "walk": {
+        "prepare_ns": 0,
+        "first_ns": 8783110,
+        "batch": 1,
+        "samples_ns": [
+          3978118,
+          8285823,
+          7613887,
+          9278886,
+          13581625
+        ],
+        "median_ns": 8285823.0
+      },
+      "monitored": {
+        "prepare_ns": 0,
+        "first_ns": 26146572,
+        "batch": 1,
+        "samples_ns": [
+          21030872,
+          15068374,
+          14268363,
+          24769733,
+          18140721
+        ],
+        "median_ns": 18140721.0
+      },
+      "events": {
+        "prepare_ns": 232132922,
+        "first_ns": 910337,
+        "batch": 2,
+        "samples_ns": [
+          1799312,
+          1750638,
+          1911501,
+          13916581,
+          7331270
+        ],
+        "median_ns": 955750.5
+      },
+      "native_endpoint": {
+        "prepare_ns": 1883936428,
+        "first_ns": 74573,
+        "batch": 26,
+        "samples_ns": [
+          1116479,
+          1597236,
+          5367469,
+          1155478,
+          1623085
+        ],
+        "median_ns": 61432.153846153844
+      },
+      "exact_endpoint": {
+        "prepare_ns": 3328494865,
+        "first_ns": 10486,
+        "batch": 190,
+        "samples_ns": [
+          481989,
+          4688753,
+          526597,
+          467067,
+          4741252
+        ],
+        "median_ns": 2771.563157894737
+      }
+    },
+    {
+      "name": "shift8",
+      "mode": 0,
+      "elapsed": 1156,
+      "hits": 1,
+      "certified": 1138,
+      "scalar": 18,
+      "blocks": 4,
+      "ram": 240,
+      "regs": 3344,
+      "pc": 23,
+      "flags": 3,
+      "levels": 61,
+      "nodes": 1801,
+      "bytes": 64940,
+      "exact_endpoint_clocks": 1125,
+      "walk": {
+        "prepare_ns": 0,
+        "first_ns": 6000,
+        "batch": 333,
+        "samples_ns": [
+          1382772,
+          5383304,
+          1405876,
+          1256310,
+          1168998
+        ],
+        "median_ns": 4152.468468468468
+      },
+      "monitored": {
+        "prepare_ns": 0,
+        "first_ns": 13190,
+        "batch": 151,
+        "samples_ns": [
+          1076748,
+          964329,
+          964749,
+          13231114,
+          5244152
+        ],
+        "median_ns": 7130.781456953642
+      },
+      "events": {
+        "prepare_ns": 44302815,
+        "first_ns": 16054,
+        "batch": 124,
+        "samples_ns": [
+          354627,
+          306594,
+          312993,
+          304771,
+          325362
+        ],
+        "median_ns": 2524.1370967741937
+      },
+      "native_endpoint": {
+        "prepare_ns": 1004426019,
+        "first_ns": 1392,
+        "batch": 1435,
+        "samples_ns": [
+          222727,
+          181935,
+          197999,
+          177608,
+          197259
+        ],
+        "median_ns": 137.46271777003486
+      },
+      "exact_endpoint": {
+        "prepare_ns": 1065413072,
+        "first_ns": 2414,
+        "batch": 828,
+        "samples_ns": [
+          29865,
+          25488,
+          28303,
+          25038,
+          34281
+        ],
+        "median_ns": 34.182367149758456
+      }
+    },
+    {
+      "name": "timer",
+      "mode": 0,
+      "elapsed": 1000003,
+      "hits": 1,
+      "certified": 999995,
+      "scalar": 8,
+      "blocks": 12,
+      "ram": 659700123975,
+      "regs": 22806,
+      "pc": 8,
+      "flags": 2,
+      "levels": 59,
+      "nodes": 155976,
+      "bytes": 1915040,
+      "exact_endpoint_clocks": 999990,
+      "walk": {
+        "prepare_ns": 0,
+        "first_ns": 7353293,
+        "batch": 1,
+        "samples_ns": [
+          3873340,
+          8347088,
+          8360799,
+          12993238,
+          8673132
+        ],
+        "median_ns": 8360799.0
+      },
+      "monitored": {
+        "prepare_ns": 0,
+        "first_ns": 15481288,
+        "batch": 1,
+        "samples_ns": [
+          15148398,
+          15616146,
+          32544318,
+          18235539,
+          34802003
+        ],
+        "median_ns": 18235539.0
+      },
+      "events": {
+        "prepare_ns": 3427221251,
+        "first_ns": 73571,
+        "batch": 27,
+        "samples_ns": [
+          448558,
+          453906,
+          478293,
+          581370,
+          547749
+        ],
+        "median_ns": 17714.555555555555
+      },
+      "native_endpoint": {
+        "prepare_ns": 1836667654,
+        "first_ns": 84799,
+        "batch": 23,
+        "samples_ns": [
+          7157809,
+          7205302,
+          3360113,
+          7586768,
+          7475741
+        ],
+        "median_ns": 313274.0
+      },
+      "exact_endpoint": {
+        "prepare_ns": 1694550281,
+        "first_ns": 4457,
+        "batch": 448,
+        "samples_ns": [
+          580798,
+          537723,
+          4651397,
+          596743,
+          572166
+        ],
+        "median_ns": 1296.424107142857
+      }
+    },
+    {
+      "name": "classify32",
+      "mode": 0,
+      "elapsed": 1000003,
+      "hits": 1,
+      "certified": 999931,
+      "scalar": 72,
+      "blocks": 937,
+      "ram": 2436280660381,
+      "regs": 18195,
+      "pc": 48,
+      "flags": 0,
+      "levels": 5,
+      "nodes": 43422,
+      "bytes": 564392,
+      "exact_endpoint_clocks": 999863,
+      "walk": {
+        "prepare_ns": 0,
+        "first_ns": 9104845,
+        "batch": 1,
+        "samples_ns": [
+          4965920,
+          9530622,
+          13305919,
+          6775680,
+          8239266
+        ],
+        "median_ns": 8239266.0
+      },
+      "monitored": {
+        "prepare_ns": 0,
+        "first_ns": 21580098,
+        "batch": 1,
+        "samples_ns": [
+          26198041,
+          23076695,
+          18882684,
+          37870998,
+          11109634
+        ],
+        "median_ns": 23076695.0
+      },
+      "events": {
+        "prepare_ns": 501810645,
+        "first_ns": 7207625,
+        "batch": 1,
+        "samples_ns": [
+          8300109,
+          22702508,
+          7513748,
+          3182469,
+          6830813
+        ],
+        "median_ns": 7513748.0
+      },
+      "native_endpoint": {
+        "prepare_ns": 2003984520,
+        "first_ns": 411273,
+        "batch": 4,
+        "samples_ns": [
+          828935,
+          765990,
+          820332,
+          4725806,
+          551745
+        ],
+        "median_ns": 205083.0
+      },
+      "exact_endpoint": {
+        "prepare_ns": 2856034160,
+        "first_ns": 14102,
+        "batch": 141,
+        "samples_ns": [
+          314125,
+          278952,
+          302228,
+          271542,
+          179863
+        ],
+        "median_ns": 1978.3829787234042
+      }
+    },
+    {
+      "name": "hist32",
+      "mode": 0,
+      "elapsed": 1000003,
+      "hits": 1,
+      "certified": 999929,
+      "scalar": 74,
+      "blocks": 7165,
+      "ram": 7781646687659,
+      "regs": 37393,
+      "pc": 10,
+      "flags": 0,
+      "levels": 2,
+      "nodes": 8387,
+      "bytes": 143972,
+      "exact_endpoint_clocks": 999858,
+      "walk": {
+        "prepare_ns": 0,
+        "first_ns": 7238290,
+        "batch": 1,
+        "samples_ns": [
+          7211739,
+          8453948,
+          19468090,
+          3944787,
+          7572215
+        ],
+        "median_ns": 7572215.0
+      },
+      "monitored": {
+        "prepare_ns": 0,
+        "first_ns": 20953950,
+        "batch": 1,
+        "samples_ns": [
+          9920407,
+          16746133,
+          17597180,
+          26624691,
+          14488568
+        ],
+        "median_ns": 16746133.0
+      },
+      "events": {
+        "prepare_ns": 123813679,
+        "first_ns": 81296726,
+        "batch": 1,
+        "samples_ns": [
+          58409964,
+          55511204,
+          65412621,
+          67548199,
+          55947324
+        ],
+        "median_ns": 58409964.0
+      },
+      "native_endpoint": {
+        "prepare_ns": 1335664541,
+        "first_ns": 120101,
+        "batch": 16,
+        "samples_ns": [
+          951319,
+          823987,
+          1247477,
+          1153374,
+          1534371
+        ],
+        "median_ns": 72085.875
+      },
+      "exact_endpoint": {
+        "prepare_ns": 1865637203,
+        "first_ns": 46450,
+        "batch": 43,
+        "samples_ns": [
+          12523955,
+          1039893,
+          1552548,
+          17547766,
+          25166245
+        ],
+        "median_ns": 291254.76744186046
+      }
+    },
+    {
+      "name": "slew",
+      "mode": 0,
+      "elapsed": 130,
+      "hits": 1,
+      "certified": 122,
+      "scalar": 8,
+      "blocks": 5,
+      "ram": 0,
+      "regs": 4120,
+      "pc": 12,
+      "flags": 3,
+      "levels": 3,
+      "nodes": 6306,
+      "bytes": 119000,
+      "exact_endpoint_clocks": 113,
+      "walk": {
+        "prepare_ns": 0,
+        "first_ns": 821,
+        "batch": 2433,
+        "samples_ns": [
+          1974037,
+          5826477,
+          1731080,
+          1684740,
+          5741618
+        ],
+        "median_ns": 811.3592272914098
+      },
+      "monitored": {
+        "prepare_ns": 0,
+        "first_ns": 2163,
+        "batch": 924,
+        "samples_ns": [
+          1247017,
+          1207678,
+          1083259,
+          1098112,
+          1104462
+        ],
+        "median_ns": 1195.3051948051948
+      },
+      "events": {
+        "prepare_ns": 542265110,
+        "first_ns": 37627,
+        "batch": 53,
+        "samples_ns": [
+          183668,
+          155235,
+          157458,
+          4180876,
+          163948
+        ],
+        "median_ns": 3093.3584905660377
+      },
+      "native_endpoint": {
+        "prepare_ns": 1166105041,
+        "first_ns": 831,
+        "batch": 2403,
+        "samples_ns": [
+          177198,
+          136978,
+          116126,
+          117377,
+          125439
+        ],
+        "median_ns": 52.20099875156055
+      },
+      "exact_endpoint": {
+        "prepare_ns": 1314128325,
+        "first_ns": 2554,
+        "batch": 782,
+        "samples_ns": [
+          41222,
+          40271,
+          40772,
+          38678,
+          41784
+        ],
+        "median_ns": 52.1381074168798
+      }
+    },
+    {
+      "name": "counter12",
+      "mode": 0,
+      "elapsed": 355,
+      "hits": 1,
+      "certified": 350,
+      "scalar": 5,
+      "blocks": 3,
+      "ram": 0,
+      "regs": 4209,
+      "pc": 5,
+      "flags": 0,
+      "levels": 63,
+      "nodes": 1334,
+      "bytes": 59336,
+      "exact_endpoint_clocks": 345,
+      "walk": {
+        "prepare_ns": 0,
+        "first_ns": 1983,
+        "batch": 1008,
+        "samples_ns": [
+          2043933,
+          1865523,
+          5632264,
+          5758504,
+          1611409
+        ],
+        "median_ns": 2027.7113095238096
+      },
+      "monitored": {
+        "prepare_ns": 0,
+        "first_ns": 1783,
+        "batch": 1121,
+        "samples_ns": [
+          932902,
+          1138403,
+          974475,
+          1083811,
+          5324187
+        ],
+        "median_ns": 966.8251561106155
+      },
+      "events": {
+        "prepare_ns": 8582788,
+        "first_ns": 5318,
+        "batch": 376,
+        "samples_ns": [
+          1378666,
+          1333709,
+          1347148,
+          1438687,
+          1383033
+        ],
+        "median_ns": 3666.6648936170213
+      },
+      "native_endpoint": {
+        "prepare_ns": 583918017,
+        "first_ns": 611,
+        "batch": 3267,
+        "samples_ns": [
+          551765,
+          3704515,
+          4641454,
+          510061,
+          523402
+        ],
+        "median_ns": 168.8904193449648
+      },
+      "exact_endpoint": {
+        "prepare_ns": 764745719,
+        "first_ns": 2384,
+        "batch": 838,
+        "samples_ns": [
+          110897,
+          108194,
+          122075,
+          107643,
+          117187
+        ],
+        "median_ns": 132.33532219570407
+      }
+    },
+    {
+      "name": "fork16",
+      "mode": 0,
+      "elapsed": 1426,
+      "hits": 1,
+      "certified": 1419,
+      "scalar": 7,
+      "blocks": 158,
+      "ram": 0,
+      "regs": 4705,
+      "pc": 11,
+      "flags": 2,
+      "levels": 2,
+      "nodes": 26609,
+      "bytes": 362636,
+      "exact_endpoint_clocks": 1413,
+      "walk": {
+        "prepare_ns": 0,
+        "first_ns": 4988,
+        "batch": 400,
+        "samples_ns": [
+          6938921,
+          3054222,
+          18935334,
+          7171863,
+          3096726
+        ],
+        "median_ns": 17347.3025
+      },
+      "monitored": {
+        "prepare_ns": 0,
+        "first_ns": 16495,
+        "batch": 121,
+        "samples_ns": [
+          1470536,
+          5759255,
+          5842611,
+          1593732,
+          7341359
+        ],
+        "median_ns": 47597.14876033058
+      },
+      "events": {
+        "prepare_ns": 985443877,
+        "first_ns": 392224,
+        "batch": 5,
+        "samples_ns": [
+          5689390,
+          1141707,
+          1438507,
+          1244744,
+          16855277
+        ],
+        "median_ns": 287701.4
+      },
+      "native_endpoint": {
+        "prepare_ns": 718751371,
+        "first_ns": 2043,
+        "batch": 978,
+        "samples_ns": [
+          384141,
+          367516,
+          378262,
+          378443,
+          1130090
+        ],
+        "median_ns": 386.9560327198364
+      },
+      "exact_endpoint": {
+        "prepare_ns": 1077293470,
+        "first_ns": 11007,
+        "batch": 181,
+        "samples_ns": [
+          167975,
+          8823,
+          276859,
+          9234,
+          1720965
+        ],
+        "median_ns": 928.0386740331492
+      }
+    },
+    {
+      "name": "c12_down",
+      "mode": 0,
+      "elapsed": 4099,
+      "hits": 1,
+      "certified": 4094,
+      "scalar": 5,
+      "blocks": 10,
+      "ram": 0,
+      "regs": 6272,
+      "pc": 3,
+      "flags": 3,
+      "levels": 63,
+      "nodes": 1431,
+      "bytes": 60500,
+      "exact_endpoint_clocks": 4094,
+      "walk": {
+        "prepare_ns": 0,
+        "first_ns": 21202,
+        "batch": 94,
+        "samples_ns": [
+          2164304,
+          2121490,
+          6121040,
+          2228091,
+          6214882
+        ],
+        "median_ns": 23703.09574468085
+      },
+      "monitored": {
+        "prepare_ns": 0,
+        "first_ns": 9525,
+        "batch": 209,
+        "samples_ns": [
+          1728565,
+          5740876,
+          1790810,
+          5992156,
+          1685320
+        ],
+        "median_ns": 8568.468899521531
+      },
+      "events": {
+        "prepare_ns": 42830103,
+        "first_ns": 13801,
+        "batch": 144,
+        "samples_ns": [
+          620499,
+          591816,
+          607809,
+          591385,
+          617003
+        ],
+        "median_ns": 4220.895833333333
+      },
+      "native_endpoint": {
+        "prepare_ns": 823587264,
+        "first_ns": 2654,
+        "batch": 753,
+        "samples_ns": [
+          5482084,
+          1388190,
+          17411851,
+          1355792,
+          5426689
+        ],
+        "median_ns": 7206.758300132802
+      },
+      "exact_endpoint": {
+        "prepare_ns": 1006805575,
+        "first_ns": 4146,
+        "batch": 482,
+        "samples_ns": [
+          125210,
+          96446,
+          117428,
+          93982,
+          100962
+        ],
+        "median_ns": 209.46473029045643
+      }
+    },
+    {
+      "name": "counter32",
+      "mode": 0,
+      "elapsed": 1000003,
+      "hits": 1,
+      "certified": 1000000,
+      "scalar": 3,
+      "blocks": 12,
+      "ram": 187503,
+      "regs": 31,
+      "pc": 3,
+      "flags": 4,
+      "levels": 62,
+      "nodes": 5241,
+      "bytes": 106220,
+      "exact_endpoint_clocks": 1000000,
+      "walk": {
+        "prepare_ns": 0,
+        "first_ns": 8680842,
+        "batch": 1,
+        "samples_ns": [
+          3594249,
+          7398234,
+          3185100,
+          7452486,
+          7245723
+        ],
+        "median_ns": 7245723.0
+      },
+      "monitored": {
+        "prepare_ns": 0,
+        "first_ns": 6529267,
+        "batch": 1,
+        "samples_ns": [
+          1558979,
+          1512198,
+          5498549,
+          13807942,
+          1662686
+        ],
+        "median_ns": 1662686.0
+      },
+      "events": {
+        "prepare_ns": 93785964,
+        "first_ns": 19450,
+        "batch": 102,
+        "samples_ns": [
+          6180140,
+          383240,
+          401047,
+          349178,
+          773430
+        ],
+        "median_ns": 3931.8333333333335
+      },
+      "native_endpoint": {
+        "prepare_ns": 1169157224,
+        "first_ns": 182977,
+        "batch": 10,
+        "samples_ns": [
+          1043199,
+          1453208,
+          1081597,
+          1148428,
+          1103069
+        ],
+        "median_ns": 110306.9
+      },
+      "exact_endpoint": {
+        "prepare_ns": 1329386917,
+        "first_ns": 2213,
+        "batch": 903,
+        "samples_ns": [
+          48093,
+          19429,
+          22804,
+          19600,
+          23105
+        ],
+        "median_ns": 25.25359911406423
+      }
+    },
+    {
+      "name": "mix32",
+      "mode": 0,
+      "elapsed": 1000003,
+      "hits": 1,
+      "certified": 999990,
+      "scalar": 13,
+      "blocks": 8,
+      "ram": 25769878777,
+      "regs": 3609,
+      "pc": 14,
+      "flags": 4,
+      "levels": 61,
+      "nodes": 6303,
+      "bytes": 118964,
+      "exact_endpoint_clocks": 999938,
+      "walk": {
+        "prepare_ns": 0,
+        "first_ns": 3115924,
+        "batch": 1,
+        "samples_ns": [
+          5294431,
+          9165828,
+          19894080,
+          8955459,
+          8995331
+        ],
+        "median_ns": 8995331.0
+      },
+      "monitored": {
+        "prepare_ns": 0,
+        "first_ns": 12986919,
+        "batch": 1,
+        "samples_ns": [
+          19811556,
+          15913307,
+          11189130,
+          15658152,
+          15616368
+        ],
+        "median_ns": 15658152.0
+      },
+      "events": {
+        "prepare_ns": 17639900,
+        "first_ns": 7231,
+        "batch": 276,
+        "samples_ns": [
+          5666894,
+          1551358,
+          3860281,
+          9600506,
+          1564037
+        ],
+        "median_ns": 13986.52536231884
+      },
+      "native_endpoint": {
+        "prepare_ns": 1271560297,
+        "first_ns": 89295,
+        "batch": 22,
+        "samples_ns": [
+          2008849,
+          6057835,
+          2080729,
+          2020888,
+          20856756
+        ],
+        "median_ns": 94578.59090909091
+      },
+      "exact_endpoint": {
+        "prepare_ns": 1563952238,
+        "first_ns": 5989,
+        "batch": 333,
+        "samples_ns": [
+          196076,
+          179111,
+          185441,
+          178239,
+          178250
+        ],
+        "median_ns": 537.8708708708708
+      }
+    },
+    {
+      "name": "borrow64",
+      "mode": 0,
+      "elapsed": 1000003,
+      "hits": 1,
+      "certified": 999995,
+      "scalar": 8,
+      "blocks": 8,
+      "ram": 18446744073709395378,
+      "regs": 4109,
+      "pc": 2,
+      "flags": 6,
+      "levels": 62,
+      "nodes": 19969,
+      "bytes": 282956,
+      "exact_endpoint_clocks": 1000001,
+      "walk": {
+        "prepare_ns": 0,
+        "first_ns": 8381542,
+        "batch": 1,
+        "samples_ns": [
+          9096663,
+          23894251,
+          13217337,
+          13334946,
+          9082450
+        ],
+        "median_ns": 13217337.0
+      },
+      "monitored": {
+        "prepare_ns": 0,
+        "first_ns": 13848523,
+        "batch": 1,
+        "samples_ns": [
+          9296775,
+          13942674,
+          13640797,
+          9794378,
+          9677362
+        ],
+        "median_ns": 9794378.0
+      },
+      "events": {
+        "prepare_ns": 131043714,
+        "first_ns": 46120,
+        "batch": 43,
+        "samples_ns": [
+          542811,
+          501498,
+          503612,
+          550764,
+          496611
+        ],
+        "median_ns": 11711.906976744185
+      },
+      "native_endpoint": {
+        "prepare_ns": 1889685254,
+        "first_ns": 137829,
+        "batch": 14,
+        "samples_ns": [
+          6041411,
+          1949088,
+          1908607,
+          6120219,
+          5574944
+        ],
+        "median_ns": 398210.28571428574
+      },
+      "exact_endpoint": {
+        "prepare_ns": 2373628950,
+        "first_ns": 3175,
+        "batch": 629,
+        "samples_ns": [
+          68203,
+          27482,
+          32880,
+          29334,
+          25759
+        ],
+        "median_ns": 46.63593004769476
+      }
+    },
+    {
+      "name": "borrow44",
+      "mode": 0,
+      "elapsed": 1000003,
+      "hits": 1,
+      "certified": 999995,
+      "scalar": 8,
+      "blocks": 7,
+      "ram": 72057593397960704,
+      "regs": 4097,
+      "pc": 2,
+      "flags": 2,
+      "levels": 62,
+      "nodes": 10512,
+      "bytes": 169472,
+      "exact_endpoint_clocks": 1000001,
+      "walk": {
+        "prepare_ns": 0,
+        "first_ns": 11898903,
+        "batch": 1,
+        "samples_ns": [
+          9063963,
+          8348190,
+          27835103,
+          8882018,
+          9180008
+        ],
+        "median_ns": 9063963.0
+      },
+      "monitored": {
+        "prepare_ns": 0,
+        "first_ns": 3819879,
+        "batch": 1,
+        "samples_ns": [
+          7767712,
+          6896925,
+          3781732,
+          7407907,
+          7532506
+        ],
+        "median_ns": 7407907.0
+      },
+      "events": {
+        "prepare_ns": 46201321,
+        "first_ns": 14151,
+        "batch": 141,
+        "samples_ns": [
+          1133825,
+          1037199,
+          1039422,
+          5129531,
+          1070180
+        ],
+        "median_ns": 7589.929078014185
+      },
+      "native_endpoint": {
+        "prepare_ns": 2097590596,
+        "first_ns": 172041,
+        "batch": 11,
+        "samples_ns": [
+          5911474,
+          1921177,
+          5992957,
+          1905172,
+          5988551
+        ],
+        "median_ns": 537406.7272727273
+      },
+      "exact_endpoint": {
+        "prepare_ns": 2157678075,
+        "first_ns": 3025,
+        "batch": 660,
+        "samples_ns": [
+          45178,
+          27732,
+          31528,
+          26550,
+          30506
+        ],
+        "median_ns": 46.22121212121212
+      }
+    },
+    {
+      "name": "ram64",
+      "mode": 1,
+      "elapsed": 89478479,
+      "hits": 1,
+      "certified": 89478450,
+      "scalar": 29,
+      "blocks": 24,
+      "ram": 16777216,
+      "regs": 4097,
+      "pc": 35,
+      "flags": 0,
+      "levels": 24,
+      "nodes": 6457,
+      "bytes": 120812,
+      "exact_endpoint_clocks": 89478450,
+      "walk": {
+        "prepare_ns": 0,
+        "first_ns": 901833458,
+        "batch": 1,
+        "samples_ns": [
+          859900968,
+          893712711,
+          799271825,
+          825398874,
+          974375713
+        ],
+        "median_ns": 859900968.0
+      },
+      "monitored": {
+        "prepare_ns": 0,
+        "first_ns": 458841291,
+        "batch": 1,
+        "samples_ns": [
+          342322652,
+          357910621,
+          472648856,
+          388151710,
+          368331337
+        ],
+        "median_ns": 368331337.0
+      },
+      "events": {
+        "prepare_ns": 93374169,
+        "first_ns": 24897,
+        "batch": 80,
+        "samples_ns": [
+          5489415,
+          856807,
+          1201929,
+          1245394,
+          1213046
+        ],
+        "median_ns": 15163.075
+      },
+      "native_endpoint": {
+        "prepare_ns": 1991169852,
+        "first_ns": 34599887,
+        "batch": 1,
+        "samples_ns": [
+          35515953,
+          17656783,
+          54593345,
+          38171931,
+          38636435
+        ],
+        "median_ns": 38171931.0
+      },
+      "exact_endpoint": {
+        "prepare_ns": 1920771970,
+        "first_ns": 4997,
+        "batch": 400,
+        "samples_ns": [
+          32979,
+          17056,
+          31648,
+          27061,
+          33260
+        ],
+        "median_ns": 79.12
+      }
+    },
+    {
+      "name": "borrow64",
+      "mode": 2,
+      "elapsed": 100000000,
+      "hits": 0,
+      "certified": 99999996,
+      "scalar": 4,
+      "blocks": 15,
+      "ram": 18446744073693926612,
+      "regs": 4099,
+      "pc": 4,
+      "flags": 2,
+      "levels": 24,
+      "nodes": 6564,
+      "bytes": 122096,
+      "exact_endpoint_clocks": 99999996,
+      "walk": {
+        "prepare_ns": 0,
+        "first_ns": 1034708745,
+        "batch": 1,
+        "samples_ns": [
+          1159317107,
+          1028030072,
+          909552405,
+          1020718297,
+          1121538109
+        ],
+        "median_ns": 1028030072.0
+      },
+      "monitored": {
+        "prepare_ns": 0,
+        "first_ns": 1076698002,
+        "batch": 1,
+        "samples_ns": [
+          1174476955,
+          1142253137,
+          1123010462,
+          930673172,
+          1137677534
+        ],
+        "median_ns": 1137677534.0
+      },
+      "events": {
+        "prepare_ns": 84112142,
+        "first_ns": 22995,
+        "batch": 86,
+        "samples_ns": [
+          468609,
+          516762,
+          454147,
+          4587241,
+          725127
+        ],
+        "median_ns": 6008.860465116279
+      },
+      "native_endpoint": {
+        "prepare_ns": 2962367254,
+        "first_ns": 26061572,
+        "batch": 1,
+        "samples_ns": [
+          22810063,
+          22165096,
+          17443443,
+          29539355,
+          23509362
+        ],
+        "median_ns": 22810063.0
+      },
+      "exact_endpoint": {
+        "prepare_ns": 3011965774,
+        "first_ns": 3315,
+        "batch": 603,
+        "samples_ns": [
+          151208,
+          15454,
+          19880,
+          15373,
+          34752
+        ],
+        "median_ns": 32.96849087893864
+      }
+    },
+    {
+      "name": "ram64",
+      "mode": 3,
+      "elapsed": 18446744073709551615,
+      "hits": 18446744073709551615,
+      "certified": 18446744073709551533,
+      "scalar": 82,
+      "blocks": 61,
+      "ram": 9223372036854775808,
+      "regs": 4104,
+      "pc": 80,
+      "flags": 12,
+      "levels": 62,
+      "nodes": 16262,
+      "bytes": 238472,
+      "exact_endpoint_clocks": 18446744073709551533,
+      "events": {
+        "prepare_ns": 111957088,
+        "first_ns": 68994,
+        "batch": 28,
+        "samples_ns": [
+          2097793,
+          1890501,
+          1822618,
+          6115333,
+          1834996
+        ],
+        "median_ns": 67517.89285714286
+      },
+      "exact_endpoint": {
+        "prepare_ns": 2140971182,
+        "first_ns": 3525,
+        "batch": 567,
+        "samples_ns": [
+          113191,
+          62044,
+          65288,
+          62554,
+          69074
+        ],
+        "median_ns": 115.14638447971781
+      }
+    }
+  ]
+}

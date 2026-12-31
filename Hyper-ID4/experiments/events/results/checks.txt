@@ -1,0 +1,26 @@
+watch CLI passed
+opcode_checks=1048576
+limits_and_transient=pass
+mutants_detected=3 restored=pass
+profile_comparisons=42290
+compiled=1029 short=156 nodes=170877 total=67200 hits=17460 certified=35997 scalar_steps=64405911 actions=15920482
+distant_calls=4 simultaneous_store_clock=93824992236874
+window=1 windows=10003 transfers=1886 committed=30009 replays=0 discarded=0 overrun=0
+window=19 windows=1820 transfers=1886 committed=30009 replays=1812 discarded=32261 overrun=23153
+window=18446744073709551615 windows=1820 transfers=1886 committed=30009 replays=1812 discarded=5738486 overrun=5729378
+calls=7453 simultaneous=2091 replays=5113 committed=126519 discarded=5790730
+watch CLI passed
+opcode_checks=1048576
+limits_and_transient=pass
+mutants_detected=3 restored=pass
+profile_comparisons=42290
+compiled=1029 short=156 nodes=170877 total=67200 hits=17460 certified=35997 scalar_steps=64405911 actions=15920482
+distant_calls=4 simultaneous_store_clock=93824992236874
+window=1 windows=10003 transfers=1886 committed=30009 replays=0 discarded=0 overrun=0
+window=19 windows=1820 transfers=1886 committed=30009 replays=1812 discarded=32261 overrun=23153
+window=18446744073709551615 windows=1820 transfers=1886 committed=30009 replays=1812 discarded=5738486 overrun=5729378
+calls=7453 simultaneous=2091 replays=5113 committed=126519 discarded=5790730
+verified 19
+verified paired timings 18
+release {'offered': 48, 'passed': 48, 'plans': 144, 'compiled': 94, 'queries': 2574, 'hits': 782, 'ties': 270, 'accelerated': 769, 'certified': 1058581, 'elapsed': 1497851, 'tied_used': 42, 'tied_elapsed': 45510, 'tied_certified': 44482, 'masked_used': 0, 'masked_elapsed': 756, 'masked_certified': 0, 'silent_used': 44, 'silent_elapsed': 336489, 'silent_certified': 252939}
+audit {'offered': 48, 'passed': 48, 'plans': 144, 'compiled': 94, 'queries': 2574, 'hits': 782, 'ties': 270, 'accelerated': 769, 'certified': 1058581, 'elapsed': 1497851, 'tied_used': 42, 'tied_elapsed': 45510, 'tied_certified': 44482, 'masked_used': 0, 'masked_elapsed': 756, 'masked_certified': 0, 'silent_used': 44, 'silent_elapsed': 336489, 'silent_certified': 252939}
