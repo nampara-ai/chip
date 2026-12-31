@@ -1,0 +1,5 @@
+# Variability check after the first run
+
+The first native comparison showed a large timing discrepancy on two paths doing nominally identical work. Keep that initial measurement. Perform four more runs of the same frozen driver, with the same order, CPU, flags, inputs and controls, each in a fresh process with a fresh generated bundle. Include every result. The repetitions share the same host and workloads. They are a sensitivity check. The fixed catalog and its long extensions remain separate.
+
+For each method and workload take the median of five complete charged sequence totals separately for wall and thread CPU time. Report geometric means of the sixteen ratios of those medians, individual win counts and each long comparison separately. Show the range of per-run aggregate speed ratios and build time. Charge generation plus compilation separately because the direct and bundled comparator share generated routines and the harness includes all five configurations. Compare work ledgers across all runs before summarizing any times.

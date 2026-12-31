@@ -1,0 +1,1 @@
+collision_calls=20480 recurrence_queries=257 moving_events=45 priority_changes=8 saturation=pass

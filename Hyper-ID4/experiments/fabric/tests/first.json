@@ -1,0 +1,86 @@
+{
+  "counts": {
+    "checks": 4800,
+    "fields_0": 17624,
+    "fields_1": 15847,
+    "fields_2": 21490,
+    "fields_3": 17470,
+    "folded": 25,
+    "multi_trigger": 48608,
+    "oracle_steps": 213280,
+    "quiet_routes": 284,
+    "replay": 1641,
+    "set_race": 3948,
+    "three_modes": 3208,
+    "tied_ports": 128,
+    "transfers": 72431
+  },
+  "digest": "d89f2cd5a37e98d57223682f80a69e900c97886d8adaad37929a97025301d256",
+  "distant": [
+    {
+      "certified": 93824992236825,
+      "clock": 93824992236872,
+      "folded": 187649984473600,
+      "messages": 187649984473746,
+      "mode": 3,
+      "native": 304,
+      "queries": 305,
+      "replays": 1,
+      "scalar": 47,
+      "state": [
+        [
+          0,
+          0,
+          0,
+          14
+        ],
+        [
+          0,
+          0,
+          0,
+          11
+        ],
+        [
+          60,
+          4097,
+          0,
+          17592186044416
+        ]
+      ]
+    },
+    {
+      "certified": 93824992236825,
+      "clock": 93824992236872,
+      "folded": 187649984473600,
+      "messages": 187649984473746,
+      "mode": 4,
+      "native": 144,
+      "queries": 145,
+      "replays": 0,
+      "scalar": 47,
+      "state": [
+        [
+          0,
+          0,
+          0,
+          14
+        ],
+        [
+          0,
+          0,
+          0,
+          11
+        ],
+        [
+          60,
+          4097,
+          0,
+          17592186044416
+        ]
+      ]
+    }
+  ],
+  "episodes": 960,
+  "networks": 96,
+  "seed": "4d010a163723730c91492c33acb061bbfa602fa22e8b1e1e6b8c1df5e3af3233"
+}

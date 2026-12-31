@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f3ed">
+<title>Split · Interval timer</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+<script defer src="/provider.js"></script>
+<script defer src="/split.js"></script>
+</head>
+<body>
+<header>
+  <h1><svg viewBox="0 0 38 36" width="34" height="32" aria-hidden="true"><path d="M10 3H20L10 33H0ZM23 3H33L23 33H13Z" fill="currentColor"/></svg>Split</h1>
+  <span class="strap">Interval timer</span>
+  <button id="sound" aria-pressed="false">Sound off</button>
+</header>
+<main>
+  <section id="clock" aria-label="Playback">
+    <div class="line"><span id="status">Loading</span><span id="lap"></span></div>
+    <div class="dial">
+      <svg viewBox="0 0 330 330" aria-hidden="true">
+        <circle cx="165" cy="165" r="151" stroke="#3a403f" stroke-width="8"/>
+        <circle id="ring" cx="165" cy="165" r="151" pathLength="1" stroke-dasharray="1" transform="rotate(-90 165 165)" stroke-linecap="round" stroke-width="8"/>
+        <circle cx="165" cy="165" r="136" pathLength="60" stroke="#7a817d" stroke-dasharray=".08 .92" stroke-width="5"/>
+      </svg>
+      <div id="inside"><strong id="phase" aria-live="polite">Ready</strong><output id="time" aria-live="off">00:00</output><span id="next"></span></div>
+    </div>
+    <div class="controls">
+      <button id="reset" title="Reset" aria-label="Reset"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3.5 10a9 9 0 1 1 1 6"/></svg></button>
+      <button id="play">Start</button>
+      <button id="skip" aria-label="Next stage" title="Next stage"><svg viewBox="0 0 24 24"><path d="M5 5l11 7-11 7zM19 5v14"/></svg></button>
+    </div>
+    <div id="segments"></div>
+    <input id="seek" type="range" aria-label="Seek through session" value="0" min="0" max="1" step="1">
+    <div class="line progress"><span id="elapsed"></span><span id="pulse" role="status"></span><span id="total"></span></div>
+  </section>
+  <section id="editor" aria-label="Session editor">
+    <div class="line"><h2>Session</h2><select id="preset" aria-label="Choose a preset"><option value="">Presets</option><option value="training">Training</option><option value="focus">Focus</option><option value="quick">Quick demo</option></select></div>
+    <div class="settings">
+      <label>Rounds<input type="number" min="1" max="99" id="rounds"></label>
+      <label>Cue every <span>· seconds</span><input type="number" min="0" max="65535" id="cue"></label>
+    </div>
+    <div class="hint">Set cues to 0 for stage alarms alone.</div>
+    <div class="legend"><span>Stage</span><span>Min : sec</span></div>
+    <div id="stages"></div>
+    <button id="add">＋ Add stage</button>
+    <p id="note" role="alert"></p>
+    <p class="hint">Edit while paused. Changes reset playback and save on this device. Keep this tab open for live cues.</p>
+  </section>
+  <section id="plan">
+    <div class="line"><h2>Alarm schedule</h2><button id="csv">Export CSV ↓</button></div>
+    <div id="summary"></div>
+    <div id="timeline"></div>
+    <details><summary>Guest execution</summary><p id="stats"></p></details>
+  </section>
+</main>
+<footer>Split &nbsp; / &nbsp; Hyper-ID4 &nbsp; · &nbsp; Local session</footer>
+</body>
+</html>

@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="635" viewBox="0 0 1020 635">
+<rect width="1020" height="635" rx="16" fill="#fbfaf6"/>
+<g font-family="DejaVu Sans, sans-serif" fill="#1d3349">
+<text x="34" y="42" font-size="25" font-weight="700" text-anchor="start">Host interactions and the cost of replay</text>
+<text x="34" y="72" font-size="16" font-weight="400" text-anchor="start">Median wall time in milliseconds on a log scale. First and last refer to publisher order.</text>
+<path d="M57 108 L80 108" stroke="#1d3349" stroke-width="4"/>
+<text x="89" y="113" font-size="15" font-weight="400" text-anchor="start">Direct</text>
+<path d="M244 108 L267 108" stroke="#ada084" stroke-width="4"/>
+<text x="276" y="113" font-size="15" font-weight="400" text-anchor="start">Flat</text>
+<path d="M431 108 L454 108" stroke="#ca541e" stroke-width="4"/>
+<text x="463" y="113" font-size="15" font-weight="400" text-anchor="start">Fold, last</text>
+<path d="M618 108 L641 108" stroke="#4a7eab" stroke-width="4"/>
+<text x="650" y="113" font-size="15" font-weight="400" text-anchor="start">Fold, first</text>
+<path d="M805 108 L828 108" stroke="#048570" stroke-width="4"/>
+<text x="837" y="113" font-size="15" font-weight="400" text-anchor="start">Adaptive, last</text>
+<path d="M86 393.0 L954 393.0" stroke="#d8d8d0" stroke-width="1"/>
+<text x="71" y="398.0" font-size="14" font-weight="400" text-anchor="end">1</text>
+<path d="M86 270.5 L954 270.5" stroke="#d8d8d0" stroke-width="1"/>
+<text x="71" y="275.5" font-size="14" font-weight="400" text-anchor="end">10</text>
+<path d="M86 148.0 L954 148.0" stroke="#d8d8d0" stroke-width="1"/>
+<text x="71" y="153.0" font-size="14" font-weight="400" text-anchor="end">100</text>
+<polyline points="94,347.7 187,348.75 280,349.77 373,349.19 466,351.8 559,351.08 652,349.24 745,348.53 838,347.2 931,352.74" stroke="#1d3349" fill="none" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="94" cy="347.7" r="4" fill="#1d3349" stroke="#fbfaf6"/>
+<circle cx="187" cy="348.75" r="4" fill="#1d3349" stroke="#fbfaf6"/>
+<circle cx="280" cy="349.77" r="4" fill="#1d3349" stroke="#fbfaf6"/>
+<circle cx="373" cy="349.19" r="4" fill="#1d3349" stroke="#fbfaf6"/>
+<circle cx="466" cy="351.8" r="4" fill="#1d3349" stroke="#fbfaf6"/>
+<circle cx="559" cy="351.08" r="4" fill="#1d3349" stroke="#fbfaf6"/>
+<circle cx="652" cy="349.24" r="4" fill="#1d3349" stroke="#fbfaf6"/>
+<circle cx="745" cy="348.53" r="4" fill="#1d3349" stroke="#fbfaf6"/>
+<circle cx="838" cy="347.2" r="4" fill="#1d3349" stroke="#fbfaf6"/>
+<circle cx="931" cy="352.74" r="4" fill="#1d3349" stroke="#fbfaf6"/>
+<polyline points="94,261.86 187,261.08 280,262.64 373,262.73 466,262.8 559,263.05 652,262.4 745,261.44 838,263.87 931,269.58" stroke="#ada084" fill="none" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="94" cy="261.86" r="4" fill="#ada084" stroke="#fbfaf6"/>
+<circle cx="187" cy="261.08" r="4" fill="#ada084" stroke="#fbfaf6"/>
+<circle cx="280" cy="262.64" r="4" fill="#ada084" stroke="#fbfaf6"/>
+<circle cx="373" cy="262.73" r="4" fill="#ada084" stroke="#fbfaf6"/>
+<circle cx="466" cy="262.8" r="4" fill="#ada084" stroke="#fbfaf6"/>
+<circle cx="559" cy="263.05" r="4" fill="#ada084" stroke="#fbfaf6"/>
+<circle cx="652" cy="262.4" r="4" fill="#ada084" stroke="#fbfaf6"/>
+<circle cx="745" cy="261.44" r="4" fill="#ada084" stroke="#fbfaf6"/>
+<circle cx="838" cy="263.87" r="4" fill="#ada084" stroke="#fbfaf6"/>
+<circle cx="931" cy="269.58" r="4" fill="#ada084" stroke="#fbfaf6"/>
+<polyline points="94,360.8 187,347.54 280,339.48 373,327.01 466,304.65 559,277.28 652,247.75 745,215.38 838,190.6 931,161.04" stroke="#ca541e" fill="none" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="94" cy="360.8" r="4" fill="#ca541e" stroke="#fbfaf6"/>
+<circle cx="187" cy="347.54" r="4" fill="#ca541e" stroke="#fbfaf6"/>
+<circle cx="280" cy="339.48" r="4" fill="#ca541e" stroke="#fbfaf6"/>
+<circle cx="373" cy="327.01" r="4" fill="#ca541e" stroke="#fbfaf6"/>
+<circle cx="466" cy="304.65" r="4" fill="#ca541e" stroke="#fbfaf6"/>
+<circle cx="559" cy="277.28" r="4" fill="#ca541e" stroke="#fbfaf6"/>
+<circle cx="652" cy="247.75" r="4" fill="#ca541e" stroke="#fbfaf6"/>
+<circle cx="745" cy="215.38" r="4" fill="#ca541e" stroke="#fbfaf6"/>
+<circle cx="838" cy="190.6" r="4" fill="#ca541e" stroke="#fbfaf6"/>
+<circle cx="931" cy="161.04" r="4" fill="#ca541e" stroke="#fbfaf6"/>
+<polyline points="94,356.94 187,357.92 280,356.41 373,358.4 466,346.93 559,353.19 652,338.3 745,331.22 838,322.36 931,311.49" stroke="#4a7eab" fill="none" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="94" cy="356.94" r="4" fill="#4a7eab" stroke="#fbfaf6"/>
+<circle cx="187" cy="357.92" r="4" fill="#4a7eab" stroke="#fbfaf6"/>
+<circle cx="280" cy="356.41" r="4" fill="#4a7eab" stroke="#fbfaf6"/>
+<circle cx="373" cy="358.4" r="4" fill="#4a7eab" stroke="#fbfaf6"/>
+<circle cx="466" cy="346.93" r="4" fill="#4a7eab" stroke="#fbfaf6"/>
+<circle cx="559" cy="353.19" r="4" fill="#4a7eab" stroke="#fbfaf6"/>
+<circle cx="652" cy="338.3" r="4" fill="#4a7eab" stroke="#fbfaf6"/>
+<circle cx="745" cy="331.22" r="4" fill="#4a7eab" stroke="#fbfaf6"/>
+<circle cx="838" cy="322.36" r="4" fill="#4a7eab" stroke="#fbfaf6"/>
+<circle cx="931" cy="311.49" r="4" fill="#4a7eab" stroke="#fbfaf6"/>
+<polyline points="94,360.82 187,358.88 280,357.43 373,358.35 466,349.64 559,341.1 652,338.27 745,331.52 838,333.23 931,317.27" stroke="#048570" fill="none" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="94" cy="360.82" r="4" fill="#048570" stroke="#fbfaf6"/>
+<circle cx="187" cy="358.88" r="4" fill="#048570" stroke="#fbfaf6"/>
+<circle cx="280" cy="357.43" r="4" fill="#048570" stroke="#fbfaf6"/>
+<circle cx="373" cy="358.35" r="4" fill="#048570" stroke="#fbfaf6"/>
+<circle cx="466" cy="349.64" r="4" fill="#048570" stroke="#fbfaf6"/>
+<circle cx="559" cy="341.1" r="4" fill="#048570" stroke="#fbfaf6"/>
+<circle cx="652" cy="338.27" r="4" fill="#048570" stroke="#fbfaf6"/>
+<circle cx="745" cy="331.52" r="4" fill="#048570" stroke="#fbfaf6"/>
+<circle cx="838" cy="333.23" r="4" fill="#048570" stroke="#fbfaf6"/>
+<circle cx="931" cy="317.27" r="4" fill="#048570" stroke="#fbfaf6"/>
+<text x="34" y="436" font-size="16" font-weight="700" text-anchor="start">Leaf clocks covered by local repetition</text>
+<text x="402" y="436" font-size="14" font-weight="400" text-anchor="start">Adaptive, publisher last</text>
+<path d="M64 533 L962 533" stroke="#d8d8d0" stroke-width="1"/>
+<rect x="72" y="478.49" width="44" height="54.51" fill="#048570" rx="3"/>
+<text x="94" y="469.49" font-size="14" font-weight="400" text-anchor="middle">27.3%</text>
+<text x="94" y="559" font-size="14" font-weight="700" text-anchor="middle">0</text>
+<rect x="165" y="483.8" width="44" height="49.2" fill="#048570" rx="3"/>
+<text x="187" y="474.8" font-size="14" font-weight="400" text-anchor="middle">24.6%</text>
+<text x="187" y="559" font-size="14" font-weight="700" text-anchor="middle">12</text>
+<rect x="258" y="489.61" width="44" height="43.39" fill="#048570" rx="3"/>
+<text x="280" y="480.61" font-size="14" font-weight="400" text-anchor="middle">21.7%</text>
+<text x="280" y="559" font-size="14" font-weight="700" text-anchor="middle">24</text>
+<rect x="351" y="488.2" width="44" height="44.8" fill="#048570" rx="3"/>
+<text x="373" y="479.2" font-size="14" font-weight="400" text-anchor="middle">22.4%</text>
+<text x="373" y="559" font-size="14" font-weight="700" text-anchor="middle">49</text>
+<rect x="444" y="522.8" width="44" height="10.2" fill="#048570" rx="3"/>
+<text x="466" y="513.8" font-size="14" font-weight="400" text-anchor="middle">5.1%</text>
+<text x="466" y="559" font-size="14" font-weight="700" text-anchor="middle">98</text>
+<rect x="537" y="533.0" width="44" height="0.0" fill="#048570" rx="3"/>
+<text x="559" y="524.0" font-size="14" font-weight="400" text-anchor="middle">0%</text>
+<text x="559" y="559" font-size="14" font-weight="700" text-anchor="middle">197</text>
+<rect x="630" y="533.0" width="44" height="0.0" fill="#048570" rx="3"/>
+<text x="652" y="524.0" font-size="14" font-weight="400" text-anchor="middle">0%</text>
+<text x="652" y="559" font-size="14" font-weight="700" text-anchor="middle">395</text>
+<rect x="723" y="533.0" width="44" height="0.0" fill="#048570" rx="3"/>
+<text x="745" y="524.0" font-size="14" font-weight="400" text-anchor="middle">0%</text>
+<text x="745" y="559" font-size="14" font-weight="700" text-anchor="middle">790</text>
+<rect x="816" y="533.0" width="44" height="0.0" fill="#048570" rx="3"/>
+<text x="838" y="524.0" font-size="14" font-weight="400" text-anchor="middle">0%</text>
+<text x="838" y="559" font-size="14" font-weight="700" text-anchor="middle">1,580</text>
+<rect x="909" y="533.0" width="44" height="0.0" fill="#048570" rx="3"/>
+<text x="931" y="524.0" font-size="14" font-weight="400" text-anchor="middle">0%</text>
+<text x="931" y="559" font-size="14" font-weight="700" text-anchor="middle">3,159</text>
+<text x="510" y="586" font-size="15" font-weight="700" text-anchor="middle">Host events per 16,384 clocks, equally spaced scenarios</text>
+<text x="510" y="613" font-size="14" font-weight="400" text-anchor="middle">13 virtual processors   /   18,895 internal transfers   /   5 measured rounds per point</text>
+</g></svg>

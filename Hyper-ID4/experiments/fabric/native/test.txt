@@ -1,0 +1,1 @@
+seed=4d010a163723730c opcode_inputs=1048576 comparisons=1060867 random_ticks=2114443 ties=1536

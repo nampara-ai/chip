@@ -1,0 +1,11 @@
+# Split offline
+
+Open [Split.html](Split.html) in a browser with JavaScript enabled. Everything needed for a session is in the file. Choose **Presets** and **Quick demo**, then press **Start**. The first simultaneous stage and cue occurs two seconds into the twelve-second demonstration. Edit while paused to restart with a custom session. Storage depends on the browser's policy for local files. Keep the tab in the foreground for live cues. Device sleep or background throttling can delay or coalesce alerts.
+
+The [C application](../app/README.md) is the reference deployment of the processor fabric. The portable edition uses the same user interface and embeds the exact ROM bytes obtained from its compiled program with `--rom`. The [portable processor](guest.js) interprets the full instruction set in JavaScript, steps the two guests in lockstep, collects simultaneous alarms, delivers the one stage message and reloads the appropriate countdowns. It executes all guest instructions. Its event table powers playback, seeking and CSV export. Its timings are independent of the native and analytical benchmarks.
+
+The offline build keeps the guest logic in the file. It runs without a server, external resources or a native library. The host supplies stage durations, round limits and the display clock.
+
+From the parent study directory, `make app` builds the C timer and runs [the comparison](check.py) using Node.js and Python. The checker regenerates the HTML byte for byte, tests a randomized operand assignment for each opcode and input flag combination against the Python chip model, and compares every alarm row, guest rate and message count against C. The portable comparison used 4,096 instruction cases and 144 sessions with 93,425 alarm rows, including a full day with one cue per second. Its random session sample differs from the C application's own arithmetic oracle sample.
+
+Use `make browser` to exercise the hosted and offline editions with Playwright and Chromium. To regenerate the checked-in standalone file after changing the application, run `make -C app all` followed by `python3 -B portable/build.py ../../build/fabric/split portable/Split.html`. Recheck both deployments after generation.

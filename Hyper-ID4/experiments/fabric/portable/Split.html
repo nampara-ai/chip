@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f3ed">
+<title>Split · Interval timer</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+:root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#202521;background:#f5f3ed;font-variant-numeric:tabular-nums;--lime:#ccfc73;--line:#e2e3db}
+body{max-width:1090px;margin:0 auto;padding:0 clamp(14px,3vw,40px)}
+button,select,input{font:inherit;color:inherit;accent-color:#203a25;border:1px solid var(--line);background:white;border-radius:11px;padding:10px 12px;min-width:0}
+button,select{font-weight:600;font-size:14px;cursor:pointer;transition:background .14s}
+button:hover:enabled,select:hover:enabled{background:#eef1e8}
+button:active:enabled{transform:translateY(1px)}
+button:disabled,select:disabled{opacity:.5;cursor:default}
+input:focus,button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #82aa4c;outline-offset:2px}
+header,h1,.line,.controls,.settings{display:flex;align-items:center;gap:12px}
+header{padding:24px 0}
+h1{font-size:31px;gap:3px;letter-spacing:-2px;margin:0}
+h2{margin:0;font-size:24px;letter-spacing:-.9px}
+.strap,footer{font-size:14px;color:#636961}
+.strap{border-left:1px solid #cccfc6;padding-left:14px}
+#sound{margin-left:auto;border-radius:30px;min-width:104px}
+#sound[aria-pressed=true]{background:var(--lime);border-color:#b5df78}
+main{display:grid;grid-template-columns:1.13fr 1fr;gap:18px;align-items:start}
+section{border-radius:26px;background:#fff;padding:clamp(19px,2.5vw,30px);border:1px solid var(--line);min-width:0}
+.line{justify-content:space-between}
+#clock{background:#1c2220;color:white;border-color:#1c2220;--accent:var(--lime);box-shadow:0 10px 24px #26312d12;position:sticky;top:10px}
+#clock .line{color:#c2c9c4;font-size:14px;font-weight:500}
+#status{display:flex;align-items:center;gap:8px}
+#status:before{content:"";display:block;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.dial{position:relative;width:min(100%,365px);margin:16px auto;aspect-ratio:1}
+.dial svg{fill:none;width:100%}
+#ring{stroke:var(--accent)}
+#inside{position:absolute;inset:0;display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;container-type:inline-size}
+#time{font-weight:600;font-size:21cqw;letter-spacing:-.065em;line-height:1.16;padding-right:.065em}
+#time.wide{font-size:15cqw}
+#phase,#next{max-width:67%;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+#phase{font-size:clamp(18px,6cqw,26px);color:var(--accent);letter-spacing:-.04em}
+#next{color:#bdc4bf;font-size:14px}
+.controls{justify-content:center;gap:17px}
+.controls button{border:none;display:grid;place-items:center;border-radius:42px;height:53px;width:53px;color:white;background:#343c38}
+.controls button:hover:enabled{background:#48544e}
+.controls svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;width:21px}
+#play{flex:1;max-width:190px;height:60px;background:var(--accent);color:#18221a;font-size:18px}
+#play:hover:enabled{filter:brightness(.93)}
+#segments{display:flex;overflow:hidden;gap:1px;height:5px;border-radius:3px;margin-top:32px}
+#segments span{min-width:0}
+#seek{padding:0;width:100%;margin:4px 0;accent-color:#e3ebe4;cursor:pointer;background:transparent}
+#clock .progress{font-size:13px}
+#pulse{color:var(--accent)}
+.settings{margin-top:25px}
+.settings label{flex:1;min-width:0;display:block;font-size:14px;font-weight:600}
+.settings input{display:block;width:100%;margin-top:8px;font-size:18px}
+.settings span,.hint,#summary,details{font-size:13px;line-height:1.5;color:#656c64;font-weight:400}
+.hint{margin:9px 0 0}
+.legend,.row{display:grid;gap:7px;grid-template-columns:11px minmax(60px,1fr) 84px 33px;align-items:center}
+.legend{margin:25px 0 10px;color:#646c63;font-size:13px}
+.legend span:first-child{grid-column:2}
+.legend span:last-child{text-align:center}
+.row{margin:7px 0}
+.row i{width:9px;height:9px;border-radius:50%}
+.row input{width:100%;font-size:16px;padding:12px 8px}
+.row input.duration{text-align:center}
+.row button{font-size:23px;font-weight:400;border:none;color:#5c665d;padding:5px}
+#add{width:100%;border-style:dashed;background:#fafbf8;color:#395e40;margin:7px 0}
+#note{color:#963d27;font-size:14px}
+#note:empty{display:none}
+#plan{grid-column:1/-1}
+#summary{margin:8px 0 16px}
+#timeline{max-height:210px;overflow:auto}
+.event{display:flex;align-items:center;gap:14px;padding:12px 6px;border-top:1px solid var(--line);font-size:14px}
+.event time{min-width:63px;font-weight:600}
+.event b{font-weight:500;overflow-wrap:anywhere}
+.event span{margin-left:auto;color:#606b60;white-space:nowrap;font-size:13px}
+details{margin-top:16px}
+summary{cursor:pointer}
+footer{text-align:center;padding:22px 0 32px;font-size:12px}
+@media(max-width:790px){main{grid-template-columns:1fr}#clock{position:static}body{max-width:550px}header{padding:15px 0}#segments{margin-top:22px}.dial{margin:4px auto 10px;width:min(100%,330px)}}
+@media(max-width:400px){.strap{display:none}#plan h2{font-size:19px}#csv{padding:10px 8px}.settings span{display:block}.settings{align-items:end}}
+</style>
+</head>
+<body>
+<header>
+  <h1><svg viewBox="0 0 38 36" width="34" height="32" aria-hidden="true"><path d="M10 3H20L10 33H0ZM23 3H33L23 33H13Z" fill="currentColor"/></svg>Split</h1>
+  <span class="strap">Interval timer</span>
+  <button id="sound" aria-pressed="false">Sound off</button>
+</header>
+<main>
+  <section id="clock" aria-label="Playback">
+    <div class="line"><span id="status">Loading</span><span id="lap"></span></div>
+    <div class="dial">
+      <svg viewBox="0 0 330 330" aria-hidden="true">
+        <circle cx="165" cy="165" r="151" stroke="#3a403f" stroke-width="8"/>
+        <circle id="ring" cx="165" cy="165" r="151" pathLength="1" stroke-dasharray="1" transform="rotate(-90 165 165)" stroke-linecap="round" stroke-width="8"/>
+        <circle cx="165" cy="165" r="136" pathLength="60" stroke="#7a817d" stroke-dasharray=".08 .92" stroke-width="5"/>
+      </svg>
+      <div id="inside"><strong id="phase" aria-live="polite">Ready</strong><output id="time" aria-live="off">00:00</output><span id="next"></span></div>
+    </div>
+    <div class="controls">
+      <button id="reset" title="Reset" aria-label="Reset"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3.5 10a9 9 0 1 1 1 6"/></svg></button>
+      <button id="play">Start</button>
+      <button id="skip" aria-label="Next stage" title="Next stage"><svg viewBox="0 0 24 24"><path d="M5 5l11 7-11 7zM19 5v14"/></svg></button>
+    </div>
+    <div id="segments"></div>
+    <input id="seek" type="range" aria-label="Seek through session" value="0" min="0" max="1" step="1">
+    <div class="line progress"><span id="elapsed"></span><span id="pulse" role="status"></span><span id="total"></span></div>
+  </section>
+  <section id="editor" aria-label="Session editor">
+    <div class="line"><h2>Session</h2><select id="preset" aria-label="Choose a preset"><option value="">Presets</option><option value="training">Training</option><option value="focus">Focus</option><option value="quick">Quick demo</option></select></div>
+    <div class="settings">
+      <label>Rounds<input type="number" min="1" max="99" id="rounds"></label>
+      <label>Cue every <span>· seconds</span><input type="number" min="0" max="65535" id="cue"></label>
+    </div>
+    <div class="hint">Set cues to 0 for stage alarms alone.</div>
+    <div class="legend"><span>Stage</span><span>Min : sec</span></div>
+    <div id="stages"></div>
+    <button id="add">＋ Add stage</button>
+    <p id="note" role="alert"></p>
+    <p class="hint">Edit while paused. Changes reset playback and save on this device. Keep this tab open for live cues.</p>
+  </section>
+  <section id="plan">
+    <div class="line"><h2>Alarm schedule</h2><button id="csv">Export CSV ↓</button></div>
+    <div id="summary"></div>
+    <div id="timeline"></div>
+    <details><summary>Guest execution</summary><p id="stats"></p></details>
+  </section>
+</main>
+<footer>Split &nbsp; / &nbsp; Hyper-ID4 &nbsp; · &nbsp; Offline edition</footer>
+<script>
+"use strict";
+const timerRom=new Uint8Array([182,17,227,35,243,0,0,196,176,33,192,177,227,33,243,34,0,193,178,227,33,243,34,0,194,179,227,33,243,34,0,195,182,17,227,35,243,0,0,196,176,33,192,177,227,33,243,34,0,193,178,227,33,243,34,0,194,179,227,33,243,34,0,195,182,17,227,35,243,0,0,196,176,33,192,177,227,33,243,34,0,193,178,227,33,243,34,0,194,179,227,33,243,34,0,195,182,17,227,35,243,0,0,196,176,33,192,177,227,33,243,34,0,193,178,227,33,243,34,0,194,179,227,33,243,34,0,195,182,17,227,35,243,0,0,196,176,33,192,177,227,33,243,34,0,193,178,227,33,243,34,0,194,179,227,33,243,34,0,195,182,17,227,35,243,0,0,196,176,33,192,177,227,33,243,34,0,193,178,227,33,243,34,0,194,179,227,33,243,34,0,195,182,17,227,35,243,0,0,196,176,33,192,177,227,33,243,34,0,193,178,227,33,243,34,0,194,179,227,33,243,34,0,195,182,17,227,35,243,0,0,196,176,33,192,177,227,33,243,34,0,193,178,227,33,243,34,0,194,179,227,33,243,34,0,195]);
+"use strict";
+const timerError="The timer could not compute this session. Check each stage and reload.";
+class Processor {
+  constructor(image) {
+    this.rom=image;
+    this.r=new Uint8Array(4);
+    this.ram=new Uint8Array(16);
+    this.pc=0;
+    this.flags=0;
+  }
+  step() {
+    const ins=this.rom[this.pc], op=ins>>4, x=ins&15;
+    let d=x>>2;
+    const a=this.r[d], b=this.r[x&3];
+    let v, f=this.flags, jump=1;
+    switch(op) {
+      case 1:
+      case 2:{
+        const z=op===2?b^15:b;
+        v=a+z+Number(op===2);
+        f=(~(a^z)&(a^v)&8)|((v>>3)&2);
+        break;
+      }
+      case 3:v=a&b;break;
+      case 4:v=a|b;break;
+      case 5:v=a^b;break;
+      case 6:v=15^a;break;
+      case 7:v=a<<1;f=(f&8)|((a>>2)&2);break;
+      case 8:v=a>>1;f=(f&8)|((a&1)<<1);break;
+      case 9:this.r[0]=x;break;
+      case 10:this.r[d]=b;break;
+      case 11:v=this.ram[x];d=0;break;
+      case 12:this.ram[x]=this.r[0];break;
+      case 13:
+      case 14:
+      case 15:
+        if(op===15 || (f&(op===13?1:2)))jump=x<8?x:x-16;
+        break;
+    }
+    if(v!==undefined) {
+      v&=15;
+      this.r[d]=v;
+      this.flags=(f&10)|((v&8)>>1)|Number(!v);
+    }
+    this.pc=(this.pc+jump)&255;
+    return ins;
+  }
+}
+function makeSchedule({durations,rounds,cue}) {
+  const count=durations.length, rate=24, events=[];
+  const edge=new Processor(timerRom), pulse=new Processor(timerRom);
+  const reload=(cpu,value)=>{
+    for(let i=0;i<4;i++)cpu.ram[i]=(value>>>(4*i))&15;
+  };
+  const alarm=(op,cpu)=>op===0xc3 && !(cpu.ram[0]|cpu.ram[1]|cpu.ram[2]|cpu.ram[3]);
+  let index=0, lap=1, routed=0;
+  edge.r[1]=pulse.r[1]=1;
+  edge.r[3]=edge.ram[6]=16-count;
+  pulse.ram[4]=15;
+  reload(edge,durations[0]);
+  reload(pulse,cue);
+  for(let clock=1;clock<=86400*rate;clock++) {
+    const stage=alarm(edge.step(),edge), signal=alarm(pulse.step(),pulse)&&cue!==0;
+    if(!stage&&!signal)continue;
+    let next=index;
+    if(stage) {
+      routed++;
+      pulse.ram[4]=edge.ram[4];
+      next=pulse.ram[4];
+      if(next>=count)throw Error("invalid stage");
+      if(!next&&lap===rounds)next=15;
+    }
+    events.push([clock,index,lap,Number(stage),Number(signal),next]);
+    if(next===15)return {events,rate,routed,details:"Offline interpreter. "+(clock*2).toLocaleString()+" individual instructions executed."};
+    if(signal)reload(pulse,cue);
+    if(stage) {
+      if(!next)lap++;
+      index=next;
+      reload(edge,durations[index]);
+      edge.ram[6]=16-count+index;
+    }
+  }
+  throw Error("deadline");
+}
+
+"use strict";
+const $ = id => document.getElementById(id);
+const presets = {
+  training: {rounds:4, cue:30, stages:[["Work",90],["Recover",45],["Walk",60]]},
+  focus: {rounds:2, cue:0, stages:[["Focus",1500],["Break",300]]},
+  quick: {rounds:2, cue:2, stages:[["Ready",2],["Go",3],["Rest",1]]}
+};
+const colors = ["#ccfc73","#ffc296","#a6d8ff","#ebc1ff","#ffdc7a","#92e3d7"];
+const pad = x => String(x).padStart(2,"0");
+const ms = t => pad(Math.floor(t/60))+":"+pad(t%60);
+const fmt = t => t >= 3600 ? pad(Math.floor(t/3600))+":"+ms(t%3600) : ms(t);
+const stageTime = s => {
+  const m = /^(\d{1,4}):([0-5]\d)$/.exec(s);
+  return m ? Number(m[1])*60 + Number(m[2]) : 0;
+};
+let cfg, plan, edges, length, tick=0, origin=0, playing=false, active=-1;
+let generation=0, pending, audio, sound=false, flashUntil=0;
+function node(tag,value,cls) {
+  const e=document.createElement(tag);
+  if (cls) e.className=cls;
+  e.textContent=value;
+  return e;
+}
+function load(config) {
+  $("rounds").value=config.rounds;
+  $("cue").value=config.cue;
+  $("stages").replaceChildren();
+  for (const [label,seconds] of config.stages) row(label,seconds);
+  changed();
+}
+function row(label,seconds) {
+  const item=node("div","","row");
+  const name=node("input","");
+  name.maxLength=36;
+  name.value=label;
+  const duration=node("input","","duration");
+  duration.value=ms(seconds);
+  duration.title="Minutes and seconds, for example 03:30";
+  const del=node("button","×");
+  del.onclick=()=>{item.remove();changed()};
+  item.append(node("i",""),name,duration,del);
+  $("stages").append(item);
+}
+function rows() { return [...$("stages").children] }
+function lock() {
+  for(const x of $("editor").querySelectorAll("button,input,select")) x.disabled=playing;
+  if(rows().length===1) rows()[0].lastChild.disabled=true;
+  $("add").disabled=playing || rows().length>=12;
+  for(const id of ["play","reset","skip","seek","csv"]) $(id).disabled=!plan;
+}
+function changed() {
+  clearTimeout(pending);
+  const version=++generation;
+  plan=null;
+  tick=0;
+  active=-1;
+  lock();
+  $("note").textContent="";
+  $("status").textContent="Updating";
+  $("phase").textContent="Session";
+  $("time").textContent="00:00";
+  $("time").classList.remove("wide");
+  $("ring").style.strokeDashoffset=0;
+  $("play").textContent="Start";
+  $("seek").value=0;
+  for(const id of ["timeline","summary","stats","segments","next","total","lap","pulse","elapsed"]) $(id).replaceChildren();
+  const stages=rows().map((r,i)=>{
+    const [dot,name,time,remove]=r.children;
+    dot.style.background=colors[i%colors.length];
+    name.setAttribute("aria-label","Stage "+(i+1)+" name");
+    time.setAttribute("aria-label","Stage "+(i+1)+" duration");
+    remove.setAttribute("aria-label","Remove stage "+(i+1));
+    return [name.value.trim(),stageTime(time.value.trim())];
+  });
+  const rounds=$("rounds").valueAsNumber, cue=$("cue").valueAsNumber;
+  const fail = text => { $("note").textContent=text; $("status").textContent="Check session" };
+  if (!Number.isInteger(rounds)||rounds<1||rounds>99) return fail("Enter 1 to 99 rounds.");
+  if (!Number.isInteger(cue)||cue<0||cue>65535) return fail("Enter 0 to 65,535 whole seconds between cues.");
+  if (stages.some(([label])=>!label)) return fail("Give each stage a name.");
+  if (stages.some(([,s])=>s<1||s>65535)) return fail("Enter a duration from 00:01 to 1092:15 in minutes and seconds.");
+  const durations=stages.map(s=>s[1]);
+  if (rounds*durations.reduce((a,b)=>a+b)>86400) return fail("Limit the session to 24 hours.");
+  cfg={rounds,cue,stages};
+  pending=setTimeout(async()=>{
+    try {
+      const p=await makeSchedule({rounds,cue,durations});
+      if(version!==generation)return;
+      plan=p;
+      edges=plan.events.filter(e=>e[3]);
+      length=edges.at(-1)[0]/plan.rate;
+      $("seek").max=length;
+      $("total").textContent=fmt(length);
+      $("summary").textContent=edges.length+" stages · "+plan.events.filter(e=>e[4]).length+" cues · "+fmt(length)+" total";
+      $("stats").textContent="Two Hyper-ID4 timers · "+plan.rate+" guest clocks per second · "+plan.routed+" stage messages. "+plan.details;
+      for(const e of edges){
+        const segment=node("span","");
+        segment.style.flex=cfg.stages[e[1]][1];
+        segment.style.background=colors[e[1]%colors.length];
+        $("segments").append(segment);
+      }
+      try {localStorage.setItem("split-v1",JSON.stringify(cfg))}catch{}
+      lock();
+      draw();
+    }catch{
+      if(version===generation){plan=null;lock();fail(timerError)}
+    }
+  },160);
+}
+function after(events) {
+  let a=0,b=events.length;
+  while(a<b){
+    const m=(a+b)>>1;
+    if(events[m][0]<=tick*plan.rate)a=m+1;
+    else b=m;
+  }
+  return a;
+}
+function schedule(i) {
+  const box=$("timeline");
+  box.replaceChildren();
+  const list=plan.events;
+  const start=Math.min(i,Math.max(0,list.length-6));
+  for(const e of list.slice(start,start+40)){
+    const row=node("div","","event");
+    const name=cfg.stages[e[1]][0];
+    const title=e[3]?name+" ends"+(e[4]?" + cue":""):"Cue";
+    row.append(node("time",fmt(e[0]/plan.rate)),node("b",title),node("span","Round "+e[2]));
+    box.append(row);
+  }
+  if(list.length>40)box.append(node("div","Showing a window of the schedule. Export for all events.","hint"));
+  box.scrollTop=0;
+}
+function draw() {
+  const i=after(edges),j=after(plan.events),end=i===edges.length;
+  const e=edges[Math.min(i,edges.length-1)];
+  const remaining=end?0:e[0]/plan.rate-tick;
+  const time=fmt(Math.ceil(remaining));
+  const state=end?"Complete":playing?"Running":tick?"Paused":"Ready";
+  if($("status").textContent!==state)$("status").textContent=state;
+  $("lap").textContent="Round "+e[2]+" / "+cfg.rounds;
+  $("clock").style.setProperty("--accent",colors[e[1]%colors.length]);
+  $("ring").style.strokeDashoffset=end?0:1-remaining/cfg.stages[e[1]][1];
+  const name=end?"Session complete":cfg.stages[e[1]][0];
+  if($("phase").textContent!==name)$("phase").textContent=name;
+  $("time").classList.toggle("wide",time.length>5);
+  $("time").textContent=time;
+  $("next").textContent=end?fmt(length)+" elapsed":e[5]===15?"Last stage":"Next · "+cfg.stages[e[5]][0];
+  $("elapsed").textContent=fmt(Math.floor(tick));
+  $("seek").value=Math.floor(tick);
+  $("skip").disabled=end;
+  $("play").textContent=end?"Restart":playing?"Pause":tick?"Resume":"Start";
+  if(active!==j){active=j;schedule(j)}
+  if(!playing && tick!==length)flashUntil=0;
+  if(performance.now()>flashUntil)$("pulse").textContent="";
+}
+function beep(edge) {
+  if(!sound||!audio)return;
+  const osc=audio.createOscillator(),gain=audio.createGain();
+  const t=audio.currentTime;
+  osc.frequency.value=edge?880:550;
+  gain.gain.setValueAtTime(.08,t);
+  gain.gain.exponentialRampToValueAtTime(.001,t+.22);
+  osc.connect(gain).connect(audio.destination);
+  osc.start(t);
+  osc.stop(t+.23);
+}
+function update() {
+  tick=Math.min(length,(performance.now()-origin)/1000);
+  const j=after(plan.events);
+  if(j>active){
+    const e=plan.events[j-1];
+    beep(e[3]);
+    flashUntil=performance.now()+600;
+    $("pulse").textContent=e[3]?(e[4]?"Stage + cue":"Stage"):"Cue";
+  }
+  if(tick===length){playing=false;lock()}
+  draw();
+}
+function seek(t) {
+  tick=Math.min(length,t);
+  if(tick===length)playing=false;
+  flashUntil=0;
+  origin=performance.now()-tick*1000;
+  lock();
+  draw();
+}
+$("play").onclick=()=>{
+  if(playing){update();playing=false}
+  else {
+    if(tick===length)seek(0);
+    origin=performance.now()-tick*1000;
+    playing=true;
+    if(sound)audio.resume();
+  }
+  lock();
+  draw();
+};
+$("sound").onclick=()=>{
+  if(!sound) {
+    if(!window.AudioContext){$("sound").textContent="Audio unavailable";return}
+    audio??=new AudioContext();
+    audio.resume();
+  }
+  sound=!sound;
+  $("sound").setAttribute("aria-pressed",String(sound));
+  $("sound").textContent=sound?"Sound on":"Sound off";
+  if(sound)beep(false);
+};
+$("seek").oninput=e=>seek(e.currentTarget.valueAsNumber);
+$("skip").onclick=()=>seek(edges[after(edges)][0]/plan.rate);
+$("reset").onclick=()=>{playing=false;seek(0)};
+$("editor").oninput=e=>{if(e.target.tagName==="INPUT")changed()};
+$("preset").onchange=e=>{const key=e.target.value;if(key)load(presets[key]);e.target.value=""};
+$("add").onclick=()=>{row("Stage "+(rows().length+1),60);changed();rows().at(-1).children[1].select()};
+$("csv").onclick=()=>{
+  const lines=["guest_clock,elapsed_seconds,round,stage,stage_end,cue,stage_name"];
+  for(const [t,i,r,edge,pulse] of plan.events) {
+    const name=cfg.stages[i][0].replace(/^[=+@-]/,"'$&").replaceAll('"','""');
+    lines.push([t,t/plan.rate,r,i+1,edge,pulse,'"'+name+'"'].join(","));
+  }
+  const a=node("a","");
+  a.href=URL.createObjectURL(new Blob([lines.join("\r\n")+"\r\n"],{type:"text/csv;charset=utf-8"}));
+  a.download="split-schedule.csv";
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+setInterval(()=>{
+  if(playing)update();
+  else if($("pulse").textContent && performance.now()>flashUntil)$("pulse").textContent="";
+},50);
+try{load(JSON.parse(localStorage.getItem("split-v1"))||presets.training)}catch{load(presets.training)}
+</script>
+</body>
+</html>
