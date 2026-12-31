@@ -1,0 +1,270 @@
+{
+  "samples": 144,
+  "rejected": 2232,
+  "results": [
+    {
+      "beats": 1,
+      "view": "quiet",
+      "events": 0,
+      "signals": 0,
+      "transfers": 6,
+      "direct": {
+        "setup": 2815,
+        "run": 16124,
+        "total": 19069,
+        "min": 11066,
+        "max": 396049
+      },
+      "auto": {
+        "setup": 195246,
+        "run": 19870,
+        "total": 215116,
+        "min": 174765,
+        "max": 814443,
+        "steps": 216,
+        "folded": 0,
+        "replays": 0
+      },
+      "dense": {
+        "setup": 185470,
+        "run": 20581,
+        "total": 206051,
+        "min": 135926,
+        "max": 3895676,
+        "steps": 216,
+        "folded": 0,
+        "replays": 0
+      },
+      "sparse": {
+        "setup": 171600,
+        "run": 34552,
+        "total": 223468,
+        "min": 134684,
+        "max": 2585694,
+        "steps": 216,
+        "folded": 0,
+        "replays": 0
+      }
+    },
+    {
+      "beats": 100,
+      "view": "quiet",
+      "events": 0,
+      "signals": 0,
+      "transfers": 243,
+      "direct": {
+        "setup": 1683,
+        "run": 21923,
+        "total": 24347,
+        "min": 18137,
+        "max": 5058596
+      },
+      "auto": {
+        "setup": 135184,
+        "run": 321426,
+        "total": 447577,
+        "min": 367937,
+        "max": 4039374,
+        "steps": 13824,
+        "folded": 7776,
+        "replays": 0
+      },
+      "dense": {
+        "setup": 133322,
+        "run": 423110,
+        "total": 546447,
+        "min": 528901,
+        "max": 697266,
+        "steps": 21600,
+        "folded": 0,
+        "replays": 0
+      },
+      "sparse": {
+        "setup": 126391,
+        "run": 314256,
+        "total": 444913,
+        "min": 367506,
+        "max": 5619796,
+        "steps": 13824,
+        "folded": 7776,
+        "replays": 0
+      }
+    },
+    {
+      "beats": 10000,
+      "view": "quiet",
+      "events": 0,
+      "signals": 0,
+      "transfers": 23343,
+      "direct": {
+        "setup": 1543,
+        "run": 1038321,
+        "total": 1039773,
+        "min": 1023169,
+        "max": 2981193
+      },
+      "auto": {
+        "setup": 137788,
+        "run": 281726,
+        "total": 428819,
+        "min": 395990,
+        "max": 497933,
+        "steps": 12096,
+        "folded": 2147904,
+        "replays": 0
+      },
+      "dense": {
+        "setup": 132250,
+        "run": 43935722,
+        "total": 44060471,
+        "min": 42238002,
+        "max": 50849726,
+        "steps": 2160000,
+        "folded": 0,
+        "replays": 0
+      },
+      "sparse": {
+        "setup": 267575,
+        "run": 259362,
+        "total": 547869,
+        "min": 396189,
+        "max": 677375,
+        "steps": 12096,
+        "folded": 2147904,
+        "replays": 0
+      }
+    },
+    {
+      "beats": 100000,
+      "view": "quiet",
+      "events": 0,
+      "signals": 0,
+      "transfers": 233343,
+      "direct": {
+        "setup": 2704,
+        "run": 12536477,
+        "total": 12539181,
+        "min": 10521285,
+        "max": 30793399
+      },
+      "auto": {
+        "setup": 195846,
+        "run": 302358,
+        "total": 490302,
+        "min": 364392,
+        "max": 8133150,
+        "steps": 12096,
+        "folded": 21587904,
+        "replays": 0
+      },
+      "dense": {
+        "setup": 690885,
+        "run": 432386094,
+        "total": 432511273,
+        "min": 390523990,
+        "max": 481741003,
+        "steps": 21600000,
+        "folded": 0,
+        "replays": 0
+      },
+      "sparse": {
+        "setup": 185601,
+        "run": 261486,
+        "total": 446045,
+        "min": 350240,
+        "max": 1393058,
+        "steps": 12096,
+        "folded": 21587904,
+        "replays": 0
+      }
+    },
+    {
+      "beats": 10000,
+      "view": "switches",
+      "events": 5005,
+      "signals": 5837,
+      "transfers": 23343,
+      "direct": {
+        "setup": 3866,
+        "run": 1148588,
+        "total": 1151843,
+        "min": 1054176,
+        "max": 14956194
+      },
+      "auto": {
+        "setup": 566077,
+        "run": 53826803,
+        "total": 54214109,
+        "min": 48075953,
+        "max": 182270180,
+        "steps": 2160000,
+        "folded": 0,
+        "replays": 0
+      },
+      "dense": {
+        "setup": 421498,
+        "run": 56488922,
+        "total": 56910420,
+        "min": 48490952,
+        "max": 85684052,
+        "steps": 2160000,
+        "folded": 0,
+        "replays": 0
+      },
+      "sparse": {
+        "setup": 348698,
+        "run": 93255484,
+        "total": 93555157,
+        "min": 88572183,
+        "max": 109118743,
+        "steps": 3422012,
+        "folded": 0,
+        "replays": 3342
+      }
+    },
+    {
+      "beats": 10000,
+      "view": "all",
+      "events": 9995,
+      "signals": 23343,
+      "transfers": 23343,
+      "direct": {
+        "setup": 4647,
+        "run": 1154016,
+        "total": 1160216,
+        "min": 1155920,
+        "max": 7430557
+      },
+      "auto": {
+        "setup": 370010,
+        "run": 54720308,
+        "total": 55038970,
+        "min": 52161382,
+        "max": 62677860,
+        "steps": 2160000,
+        "folded": 0,
+        "replays": 0
+      },
+      "dense": {
+        "setup": 507438,
+        "run": 56773753,
+        "total": 57396806,
+        "min": 53345078,
+        "max": 71486523,
+        "steps": 2160000,
+        "folded": 0,
+        "replays": 0
+      },
+      "sparse": {
+        "setup": 662693,
+        "run": 280025444,
+        "total": 280632993,
+        "min": 275354614,
+        "max": 314445707,
+        "steps": 9810973,
+        "folded": 0,
+        "replays": 19979
+      }
+    }
+  ]
+}

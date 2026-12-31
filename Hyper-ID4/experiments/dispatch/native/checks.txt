@@ -1,0 +1,1 @@
+seed=4d45635581ce8896 gates=4194304 rejected=2008300 unconditional=925696 mutations=4 checks=4608 tied=129 steps=936375 links=196810 folded=93 replay=986 max_clock=pass

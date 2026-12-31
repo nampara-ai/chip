@@ -1,0 +1,1 @@
+opcodes=256 comparisons=1048576 stale_inputs=pass signature=23f4e4ff2883cd2afee1192ed15227e383814854e881e3c6a102c8f8f60ac7e1

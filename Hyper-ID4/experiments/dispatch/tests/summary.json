@@ -1,0 +1,44 @@
+{
+  "samples": 1560,
+  "layouts": 65,
+  "groups": [
+    1,
+    5
+  ],
+  "direct": {
+    "default_ns": 12534351,
+    "min_ns": 9919130,
+    "median_ns": 11554992.5,
+    "max_ns": 14061783,
+    "fasterThanAuto": 0,
+    "ties": 0,
+    "medianRatioToAuto": 12.303171336997078
+  },
+  "whole": {
+    "default_ns": 18137,
+    "min_ns": 10856,
+    "median_ns": 22158.5,
+    "max_ns": 136777,
+    "fasterThanAuto": 64,
+    "ties": 0,
+    "medianRatioToAuto": 0.029691039349773775
+  },
+  "parts": {
+    "default_ns": 36335,
+    "min_ns": 22694,
+    "median_ns": 42514,
+    "max_ns": 229628,
+    "fasterThanAuto": 64,
+    "ties": 0,
+    "medianRatioToAuto": 0.05113219605687126
+  },
+  "auto": {
+    "default_ns": 998412,
+    "min_ns": 290540,
+    "median_ns": 874469,
+    "max_ns": 5284131,
+    "fasterThanAuto": 0,
+    "ties": 64,
+    "medianRatioToAuto": 1
+  }
+}

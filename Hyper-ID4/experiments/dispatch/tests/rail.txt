@@ -1,0 +1,1 @@
+104 layouts, 1735 boundaries, 794 ties, 2879577 clocks, 238479 transfers per policy, 41640 state comparisons

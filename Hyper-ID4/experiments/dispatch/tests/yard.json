@@ -1,0 +1,10 @@
+{
+  "checks": 1764,
+  "edits": 1152,
+  "steps": 25212,
+  "seeks": 360,
+  "imports": 72,
+  "corrupt": 144,
+  "maxBeat": 10000000,
+  "maxBeatTransfers": 23333343
+}

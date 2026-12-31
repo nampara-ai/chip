@@ -1,0 +1,11 @@
+clean 504
+carry 1 dense 1 states
+wrap 0 dense 0 elapsed
+watch63 0 dense 0 hits
+private 1 dense 1 states
+priority 0 dense 0 states
+payload 0 dense 0 states
+count 0 dense 0 counts
+cut 0 dense 3 elapsed
+replicas 5 sparse 0 counts
+rollback 36 sparse 0 counts
