@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quotient lab · Hyper-ID4</title>
+<style>@@STYLE@@</style>
+</head>
+<body>
+<header><div class="wrap nav"><div class="brand"><svg width="31" height="31" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#afd5ff"/><path d="M7 8H12L20 16H26 M7 24H12L20 16 M7 16H15" fill="none" stroke="#102038" stroke-width="2.4"/><circle cx="25" cy="16" r="3" fill="#102038"/></svg>Hyper-ID4</div><span class="label">Quotient lab</span><button id="reset">Reset</button></div></header>
+<main class="wrap">
+<div class="title"><div><div class="eyebrow">Experiment 03 &nbsp; / &nbsp; Held-out ROMs</div><h1>Which bit matters?</h1></div><span id="verified" role="status"></span></div>
+<p class="intro">Change one bit in an earlier stage. Watch the final instruction that writes RAM, then see how long the processor takes to complete its next round.</p>
+<div class="scale">
+<div><small>Possible incoming vectors</small><b id="product"></b></div>
+<div><small>Terminal actions</small><b id="actions"></b></div>
+<div><small>Proof rows across 16 stages</small><b id="leaves"></b></div>
+</div>
+<section class="panel">
+<form id="controls">
+<label>Test program<select id="rom"></select></label>
+<label>Change<select id="mode"><option value="live">Live bit</option><option value="dead">Overwritten bit</option></select></label>
+<label>Unit<select id="unit"><option value="clocks">Clocks</option><option value="rounds">Rounds</option></select></label>
+<label>Target<input id="target" type="text" maxlength="171" autocomplete="off" inputmode="numeric"></label>
+<button id="go" type="submit">Evaluate</button>
+</form>
+<div id="presets"><button data-pick="before">Before write</button><button data-pick="first">At write</button><button data-pick="again">Two rounds</button><button data-pick="wide">10¹⁰⁰ clocks</button><div class="adjust"><button id="prev" aria-label="Previous unit">−1</button><button id="next" aria-label="Next unit">+1</button></div></div>
+</section>
+<div id="error" role="alert" hidden></div>
+<div id="result">
+<section class="panel board">
+<div class="head"><h2>RAM by execution order</h2><span id="difference"></span></div>
+<div class="track active"><div class="key"><strong>Start A</strong><span id="actionA"></span></div><div class="cells" id="a"></div></div>
+<div class="loop"><div></div><div class="rail"><span id="loopLabel"></span></div></div>
+<div class="track muted"><div class="key"><strong>Start B</strong><span id="actionB"></span></div><div class="cells" id="b"></div></div>
+<p id="meaning"></p>
+<div id="metrics">
+<div><span>Clock A</span><b id="time"></b></div>
+<div><span>Clock B</span><b id="other"></b></div>
+<div><span>Rounds A</span><b id="rounds"></b></div>
+<div><span>Rounds B</span><b id="roundsB"></b></div>
+</div>
+</section>
+<section class="panel readout">
+<div class="head"><h2>Trace a stage</h2><select id="focus" aria-label="Selected stage"></select></div>
+<div id="caption"></div>
+<div class="table" id="details"></div>
+</section>
+</div>
+<details class="notes"><summary>What the numbers mean</summary>
+<p>Each handoff vector contains all fifteen earlier RAM values just before the terminal stage. The product counts possible combinations over different starting states. A single start visits a small subset. These programs deliberately have short orbits so a separate scalar CPU can verify the answers.</p>
+<p>The compiler proves actions for all sixteen terminal input digits. The action labels beside the RAM refer to the first terminal visit. An action can keep or transform data that it never branches on. Earlier values remain visible until an instruction overwrites them.</p>
+<p>The live bit changes the terminal action. The overwritten bit reaches a SET whose payload a later SET replaces during the same tick. Every transfer is counted. The verification compares every RAM digit, register, flag, PC, elapsed clock, round boundary, public mask and wire count to a scalar orbit at the requested position.</p>
+</details>
+<footer>Hyper-ID4 &nbsp; / &nbsp; Quotient &nbsp; · &nbsp; Offline digital simulation</footer>
+</main>
+@@CODE@@
+</body>
+</html>

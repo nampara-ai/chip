@@ -1,0 +1,227 @@
+{
+  "clean": {
+    "answers": 3790,
+    "skipped": 0
+  },
+  "equivalent": {
+    "answers": 3790,
+    "skipped": 0
+  },
+  "list": [
+    {
+      "label": "map-seed",
+      "id": 0,
+      "kind": "run",
+      "budget": 20,
+      "fields": [
+        "states"
+      ],
+      "skipped": 0
+    },
+    {
+      "label": "set-order",
+      "id": 0,
+      "kind": "run",
+      "budget": 20,
+      "fields": [
+        "states"
+      ],
+      "skipped": 0
+    },
+    {
+      "label": "add-order",
+      "id": 0,
+      "kind": "run",
+      "budget": 20,
+      "fields": [
+        "states"
+      ],
+      "skipped": 0
+    },
+    {
+      "label": "overwrite-index",
+      "id": 0,
+      "kind": "run",
+      "budget": 20,
+      "fields": [
+        "states"
+      ],
+      "skipped": 0
+    },
+    {
+      "label": "shadow-count",
+      "id": 0,
+      "kind": "run",
+      "budget": 20,
+      "fields": [
+        "counts"
+      ],
+      "skipped": 0
+    },
+    {
+      "label": "erase-mask-input",
+      "id": 1,
+      "kind": "run",
+      "budget": 20,
+      "fields": [
+        "states",
+        "counts"
+      ],
+      "skipped": 0
+    },
+    {
+      "label": "value-route",
+      "id": 0,
+      "kind": "run",
+      "budget": 20,
+      "fields": [
+        "states"
+      ],
+      "skipped": 0
+    },
+    {
+      "label": "merge-classes",
+      "id": 0,
+      "kind": "run",
+      "budget": 20,
+      "fields": [
+        "states",
+        "counts"
+      ],
+      "skipped": 0
+    },
+    {
+      "label": "same-cell",
+      "id": 0,
+      "kind": "run",
+      "budget": 20,
+      "fields": [
+        "states"
+      ],
+      "skipped": 0
+    },
+    {
+      "label": "add-payload",
+      "id": 27,
+      "kind": "measure",
+      "budget": 31,
+      "fields": [
+        "states",
+        "counts",
+        "elapsed"
+      ],
+      "skipped": 0
+    },
+    {
+      "label": "pc",
+      "id": 21,
+      "kind": "measure",
+      "budget": 7,
+      "fields": [
+        "states"
+      ],
+      "skipped": 0
+    },
+    {
+      "label": "updates",
+      "id": 0,
+      "kind": "run",
+      "budget": 20,
+      "fields": [
+        "states"
+      ],
+      "skipped": 0
+    },
+    {
+      "label": "reg",
+      "id": 0,
+      "kind": "run",
+      "budget": 20,
+      "fields": [
+        "states"
+      ],
+      "skipped": 0
+    },
+    {
+      "label": "flags",
+      "id": 22,
+      "kind": "measure",
+      "budget": 1,
+      "fields": [
+        "states"
+      ],
+      "skipped": 0
+    },
+    {
+      "label": "block-cost",
+      "id": 0,
+      "kind": "run",
+      "budget": 32,
+      "fields": [
+        "states"
+      ],
+      "skipped": 0
+    },
+    {
+      "label": "wrong-prefix-cost",
+      "id": 0,
+      "kind": "run",
+      "budget": 79,
+      "fields": [
+        "states",
+        "counts"
+      ],
+      "skipped": 0
+    },
+    {
+      "label": "interval-count",
+      "id": 21,
+      "kind": "measure",
+      "budget": 3,
+      "fields": [
+        "counts"
+      ],
+      "skipped": 0
+    },
+    {
+      "label": "cycle-phase",
+      "id": 22,
+      "kind": "measure",
+      "budget": 7,
+      "fields": [
+        "states"
+      ],
+      "skipped": 0
+    },
+    {
+      "label": "cycle-counts",
+      "id": 21,
+      "kind": "measure",
+      "budget": 71,
+      "fields": [
+        "counts"
+      ],
+      "skipped": 0
+    },
+    {
+      "label": "tail-count",
+      "id": 0,
+      "kind": "run",
+      "budget": 15,
+      "fields": [
+        "counts"
+      ],
+      "skipped": 0
+    },
+    {
+      "label": "publication",
+      "id": 20,
+      "kind": "run",
+      "budget": 24,
+      "fields": [
+        "hits"
+      ],
+      "skipped": 0
+    }
+  ]
+}

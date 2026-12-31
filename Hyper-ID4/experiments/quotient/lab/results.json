@@ -1,0 +1,2724 @@
+{
+  "checks": {
+    "rows": {
+      "bit_63_with_tie": 0,
+      "branches": 13555,
+      "messages": 12387,
+      "mixed_writes": 6276,
+      "multi_bit_transfer": 216,
+      "on_deadline": 0,
+      "pc_wraps": 1362,
+      "public": 0,
+      "queries": 620,
+      "quiet_with_transfers": 620,
+      "ram_transfer": 249862,
+      "set_conflicts": 6276,
+      "simultaneous_devices": 0,
+      "steps": 1331499,
+      "visits": 11700,
+      "zero": 0
+    },
+    "scalar": {
+      "bit_63_with_tie": 0,
+      "branches": 9292,
+      "messages": 7341,
+      "mixed_writes": 0,
+      "multi_bit_transfer": 0,
+      "on_deadline": 0,
+      "pc_wraps": 1920,
+      "public": 0,
+      "queries": 576,
+      "quiet_with_transfers": 384,
+      "ram_transfer": 7341,
+      "set_conflicts": 0,
+      "simultaneous_devices": 0,
+      "steps": 50956,
+      "zero": 128
+    },
+    "suffix": {
+      "bit_63_with_tie": 336,
+      "branches": 14144,
+      "messages": 13919,
+      "mixed_writes": 396,
+      "multi_bit_transfer": 3,
+      "on_deadline": 12,
+      "pc_wraps": 865,
+      "public": 336,
+      "queries": 2688,
+      "quiet_with_transfers": 569,
+      "ram_transfer": 13919,
+      "set_conflicts": 396,
+      "simultaneous_devices": 0,
+      "steps": 64317,
+      "zero": 1423
+    }
+  },
+  "expected_sha256": "2902fe5eadc9c9d87f8b13e933e0c9d675cc9c94712b93bd4dc36a847b2d7fa5",
+  "families": {
+    "four": {
+      "branches": 192,
+      "classes": 3264,
+      "detected": 492,
+      "expanded": 533760,
+      "huge": 24,
+      "interventions": 72,
+      "leaves": 3264,
+      "paired": 48,
+      "profiles": 12,
+      "public": 0,
+      "replies": 504,
+      "wide": 360
+    },
+    "mesh": {
+      "branches": 5136,
+      "classes": 7680,
+      "detected": 576,
+      "expanded": 533760,
+      "huge": 24,
+      "interventions": 72,
+      "leaves": 9792,
+      "profiles": 12,
+      "public": 0,
+      "replies": 504,
+      "wide": 360
+    },
+    "prior": {
+      "branches": 256,
+      "classes": 4352,
+      "detected": 656,
+      "expanded": 204800,
+      "huge": 32,
+      "interventions": 96,
+      "leaves": 4352,
+      "paired": 64,
+      "profiles": 16,
+      "public": 0,
+      "replies": 672,
+      "wide": 480
+    },
+    "public": {
+      "branches": 5120,
+      "classes": 7584,
+      "detected": 576,
+      "expanded": 533760,
+      "huge": 0,
+      "interventions": 72,
+      "leaves": 9792,
+      "profiles": 12,
+      "public": 336,
+      "replies": 504,
+      "wide": 360
+    },
+    "triple": {
+      "branches": 192,
+      "classes": 3264,
+      "detected": 492,
+      "expanded": 153600,
+      "huge": 24,
+      "interventions": 72,
+      "leaves": 3264,
+      "paired": 48,
+      "profiles": 12,
+      "public": 0,
+      "replies": 504,
+      "wide": 360
+    }
+  },
+  "images_sha256": "cf975b7e8dbd341eff0d7b7f72451d3fb3364da2f5396ab3cf6ade4a2112e351",
+  "outputs_sha256": "e4b313d80459e1d5eb6f387ff64bc06ee47839e7588373c519c67fa760bf1838",
+  "programs": 32,
+  "records": [
+    {
+      "branches": 16,
+      "capacity": 45,
+      "classes": 272,
+      "clocks": 48332085778748208714,
+      "comparisons": 8,
+      "events": 242,
+      "expanded": 9664,
+      "family": "prior",
+      "first": 18801631864056172,
+      "index": 0,
+      "intervals": 242,
+      "leaves": 272,
+      "observed": 45,
+      "period": 6148914691236516767,
+      "probes": 4,
+      "profile": 0,
+      "public": false,
+      "same_branch": {
+        "digits": [
+          4,
+          6
+        ],
+        "schedule": [
+          3,
+          5
+        ]
+      },
+      "witness": {
+        "root": [
+          10,
+          5
+        ],
+        "root_inputs": [
+          9,
+          10
+        ],
+        "second": [
+          1,
+          4
+        ],
+        "top": 0
+      }
+    },
+    {
+      "branches": 16,
+      "capacity": 75,
+      "classes": 272,
+      "clocks": 32430776214428464342,
+      "comparisons": 8,
+      "events": 242,
+      "expanded": 15936,
+      "family": "prior",
+      "first": 26665698718334051,
+      "index": 0,
+      "intervals": 242,
+      "leaves": 272,
+      "observed": 69,
+      "period": 3689348814741910369,
+      "probes": 5,
+      "profile": 1,
+      "public": false,
+      "same_branch": {
+        "digits": [
+          12,
+          14
+        ],
+        "schedule": [
+          4,
+          2
+        ]
+      },
+      "witness": {
+        "root": [
+          2,
+          13
+        ],
+        "root_inputs": [
+          5,
+          2
+        ],
+        "second": [
+          1,
+          9
+        ],
+        "top": 0
+      }
+    },
+    {
+      "branches": 16,
+      "capacity": 75,
+      "classes": 272,
+      "clocks": 35697579847151091132,
+      "comparisons": 8,
+      "events": 244,
+      "expanded": 15936,
+      "family": "prior",
+      "first": 34537182125129565,
+      "index": 1,
+      "intervals": 244,
+      "leaves": 272,
+      "observed": 67,
+      "period": 3689348814741910061,
+      "probes": 4,
+      "profile": 0,
+      "public": false,
+      "same_branch": {
+        "digits": [
+          9,
+          11
+        ],
+        "schedule": [
+          3,
+          2
+        ]
+      },
+      "witness": {
+        "root": [
+          14,
+          15
+        ],
+        "root_inputs": [
+          1,
+          6
+        ],
+        "second": [
+          4,
+          3
+        ],
+        "top": 0
+      }
+    },
+    {
+      "branches": 16,
+      "capacity": 45,
+      "classes": 272,
+      "clocks": 53779231974134934677,
+      "comparisons": 8,
+      "events": 242,
+      "expanded": 9664,
+      "family": "prior",
+      "first": 120427551687481327,
+      "index": 1,
+      "intervals": 242,
+      "leaves": 272,
+      "observed": 40,
+      "period": 6148914691236516940,
+      "probes": 5,
+      "profile": 1,
+      "public": false,
+      "same_branch": {
+        "digits": [
+          14,
+          0
+        ],
+        "schedule": [
+          4,
+          14
+        ]
+      },
+      "witness": {
+        "root": [
+          14,
+          15
+        ],
+        "root_inputs": [
+          1,
+          2
+        ],
+        "second": [
+          4,
+          13
+        ],
+        "top": 0
+      }
+    },
+    {
+      "branches": 16,
+      "capacity": 45,
+      "classes": 272,
+      "clocks": 52914293346689959977,
+      "comparisons": 8,
+      "events": 244,
+      "expanded": 9664,
+      "family": "prior",
+      "first": 196286536321337427,
+      "index": 2,
+      "intervals": 244,
+      "leaves": 272,
+      "observed": 45,
+      "period": 6148914691236516703,
+      "probes": 4,
+      "profile": 0,
+      "public": false,
+      "same_branch": {
+        "digits": [
+          10,
+          12
+        ],
+        "schedule": [
+          8,
+          6
+        ]
+      },
+      "witness": {
+        "root": [
+          3,
+          0
+        ],
+        "root_inputs": [
+          7,
+          4
+        ],
+        "second": [
+          7,
+          10
+        ],
+        "top": 0
+      }
+    },
+    {
+      "branches": 16,
+      "capacity": 75,
+      "classes": 272,
+      "clocks": 34688525894696725599,
+      "comparisons": 8,
+      "events": 245,
+      "expanded": 15936,
+      "family": "prior",
+      "first": 14297729807410819,
+      "index": 2,
+      "intervals": 245,
+      "leaves": 272,
+      "observed": 69,
+      "period": 3689348814741910521,
+      "probes": 4,
+      "profile": 1,
+      "public": false,
+      "same_branch": {
+        "digits": [
+          12,
+          14
+        ],
+        "schedule": [
+          4,
+          2
+        ]
+      },
+      "witness": {
+        "root": [
+          0,
+          13
+        ],
+        "root_inputs": [
+          5,
+          2
+        ],
+        "second": [
+          1,
+          9
+        ],
+        "top": 1
+      }
+    },
+    {
+      "branches": 16,
+      "capacity": 75,
+      "classes": 272,
+      "clocks": 37045016683120652430,
+      "comparisons": 8,
+      "events": 242,
+      "expanded": 15936,
+      "family": "prior",
+      "first": 53596862675529738,
+      "index": 3,
+      "intervals": 242,
+      "leaves": 272,
+      "observed": 72,
+      "period": 3689348814741910061,
+      "probes": 4,
+      "profile": 0,
+      "public": false,
+      "same_branch": {
+        "digits": [
+          10,
+          12
+        ],
+        "schedule": [
+          1,
+          4
+        ]
+      },
+      "witness": {
+        "root": [
+          15,
+          2
+        ],
+        "root_inputs": [
+          13,
+          10
+        ],
+        "second": [
+          3,
+          2
+        ],
+        "top": 1
+      }
+    },
+    {
+      "branches": 16,
+      "capacity": 45,
+      "classes": 272,
+      "clocks": 55262339885843904704,
+      "comparisons": 8,
+      "events": 241,
+      "expanded": 9664,
+      "family": "prior",
+      "first": 155975996993240649,
+      "index": 3,
+      "intervals": 241,
+      "leaves": 272,
+      "observed": 45,
+      "period": 6148914691236516701,
+      "probes": 4,
+      "profile": 1,
+      "public": false,
+      "same_branch": {
+        "digits": [
+          4,
+          6
+        ],
+        "schedule": [
+          1,
+          4
+        ]
+      },
+      "witness": {
+        "root": [
+          2,
+          5
+        ],
+        "root_inputs": [
+          7,
+          4
+        ],
+        "second": [
+          3,
+          1
+        ],
+        "top": 0
+      }
+    },
+    {
+      "branches": 16,
+      "capacity": 45,
+      "classes": 272,
+      "clocks": 53387173188144021401,
+      "comparisons": 8,
+      "events": 242,
+      "expanded": 9664,
+      "family": "prior",
+      "first": 50981720873268150,
+      "index": 4,
+      "intervals": 242,
+      "leaves": 272,
+      "observed": 42,
+      "period": 6148914691236516975,
+      "probes": 5,
+      "profile": 0,
+      "public": false,
+      "same_branch": {
+        "digits": [
+          12,
+          14
+        ],
+        "schedule": [
+          2,
+          4
+        ]
+      },
+      "witness": {
+        "root": [
+          2,
+          13
+        ],
+        "root_inputs": [
+          1,
+          2
+        ],
+        "second": [
+          1,
+          11
+        ],
+        "top": 0
+      }
+    },
+    {
+      "branches": 16,
+      "capacity": 75,
+      "classes": 272,
+      "clocks": 35026297747298209256,
+      "comparisons": 8,
+      "events": 242,
+      "expanded": 15936,
+      "family": "prior",
+      "first": 104105664210223331,
+      "index": 4,
+      "intervals": 242,
+      "leaves": 272,
+      "observed": 72,
+      "period": 3689348814741909992,
+      "probes": 4,
+      "profile": 1,
+      "public": false,
+      "same_branch": {
+        "digits": [
+          4,
+          6
+        ],
+        "schedule": [
+          5,
+          3
+        ]
+      },
+      "witness": {
+        "root": [
+          10,
+          5
+        ],
+        "root_inputs": [
+          13,
+          10
+        ],
+        "second": [
+          1,
+          2
+        ],
+        "top": 0
+      }
+    },
+    {
+      "branches": 16,
+      "capacity": 75,
+      "classes": 272,
+      "clocks": 36846031530520443205,
+      "comparisons": 8,
+      "events": 245,
+      "expanded": 15936,
+      "family": "prior",
+      "first": 72033939869212446,
+      "index": 5,
+      "intervals": 245,
+      "leaves": 272,
+      "observed": 75,
+      "period": 3689348814741910067,
+      "probes": 4,
+      "profile": 0,
+      "public": false,
+      "same_branch": {
+        "digits": [
+          15,
+          1
+        ],
+        "schedule": [
+          1,
+          3
+        ]
+      },
+      "witness": {
+        "root": [
+          8,
+          3
+        ],
+        "root_inputs": [
+          9,
+          14
+        ],
+        "second": [
+          2,
+          3
+        ],
+        "top": 1
+      }
+    },
+    {
+      "branches": 16,
+      "capacity": 45,
+      "classes": 272,
+      "clocks": 54927683794439793192,
+      "comparisons": 8,
+      "events": 241,
+      "expanded": 9664,
+      "family": "prior",
+      "first": 64682353860534970,
+      "index": 5,
+      "intervals": 241,
+      "leaves": 272,
+      "observed": 45,
+      "period": 6148914691236516952,
+      "probes": 5,
+      "profile": 1,
+      "public": false,
+      "same_branch": {
+        "digits": [
+          11,
+          13
+        ],
+        "schedule": [
+          9,
+          11
+        ]
+      },
+      "witness": {
+        "root": [
+          1,
+          12
+        ],
+        "root_inputs": [
+          3,
+          0
+        ],
+        "second": [
+          1,
+          4
+        ],
+        "top": 0
+      }
+    },
+    {
+      "branches": 16,
+      "capacity": 45,
+      "classes": 272,
+      "clocks": 53324186694214567828,
+      "comparisons": 8,
+      "events": 242,
+      "expanded": 9664,
+      "family": "prior",
+      "first": 59193561927766957,
+      "index": 6,
+      "intervals": 242,
+      "leaves": 272,
+      "observed": 45,
+      "period": 6148914691236516716,
+      "probes": 4,
+      "profile": 0,
+      "public": false,
+      "same_branch": {
+        "digits": [
+          13,
+          15
+        ],
+        "schedule": [
+          9,
+          3
+        ]
+      },
+      "witness": {
+        "root": [
+          3,
+          14
+        ],
+        "root_inputs": [
+          7,
+          4
+        ],
+        "second": [
+          7,
+          2
+        ],
+        "top": 0
+      }
+    },
+    {
+      "branches": 16,
+      "capacity": 75,
+      "classes": 272,
+      "clocks": 34963278268051384198,
+      "comparisons": 8,
+      "events": 242,
+      "expanded": 15936,
+      "family": "prior",
+      "first": 25219621232935020,
+      "index": 6,
+      "intervals": 242,
+      "leaves": 272,
+      "observed": 64,
+      "period": 3689348814741910378,
+      "probes": 5,
+      "profile": 1,
+      "public": false,
+      "same_branch": {
+        "digits": [
+          2,
+          4
+        ],
+        "schedule": [
+          1,
+          12
+        ]
+      },
+      "witness": {
+        "root": [
+          8,
+          3
+        ],
+        "root_inputs": [
+          7,
+          0
+        ],
+        "second": [
+          8,
+          1
+        ],
+        "top": 1
+      }
+    },
+    {
+      "branches": 16,
+      "capacity": 75,
+      "classes": 272,
+      "clocks": 34693293067275302012,
+      "comparisons": 8,
+      "events": 243,
+      "expanded": 15936,
+      "family": "prior",
+      "first": 108146460546901079,
+      "index": 7,
+      "intervals": 243,
+      "leaves": 272,
+      "observed": 68,
+      "period": 3689348814741910340,
+      "probes": 5,
+      "profile": 0,
+      "public": false,
+      "same_branch": {
+        "digits": [
+          6,
+          8
+        ],
+        "schedule": [
+          10,
+          8
+        ]
+      },
+      "witness": {
+        "root": [
+          12,
+          7
+        ],
+        "root_inputs": [
+          7,
+          0
+        ],
+        "second": [
+          4,
+          1
+        ],
+        "top": 0
+      }
+    },
+    {
+      "branches": 16,
+      "capacity": 45,
+      "classes": 272,
+      "clocks": 52919060398472582639,
+      "comparisons": 8,
+      "events": 242,
+      "expanded": 9664,
+      "family": "prior",
+      "first": 137374081974830612,
+      "index": 7,
+      "intervals": 242,
+      "leaves": 272,
+      "observed": 45,
+      "period": 6148914691236516729,
+      "probes": 4,
+      "profile": 1,
+      "public": false,
+      "same_branch": {
+        "digits": [
+          2,
+          4
+        ],
+        "schedule": [
+          3,
+          1
+        ]
+      },
+      "witness": {
+        "root": [
+          8,
+          3
+        ],
+        "root_inputs": [
+          7,
+          4
+        ],
+        "second": [
+          2,
+          7
+        ],
+        "top": 0
+      }
+    },
+    {
+      "branches": 16,
+      "capacity": 45,
+      "classes": 272,
+      "clocks": 60209791514487474275,
+      "comparisons": 8,
+      "events": 242,
+      "expanded": 9664,
+      "family": "triple",
+      "first": 84834365675364395,
+      "index": 0,
+      "intervals": 242,
+      "leaves": 272,
+      "observed": 45,
+      "period": 6148914691236516734,
+      "probes": 4,
+      "profile": 0,
+      "public": false,
+      "same_branch": {
+        "digits": [
+          4,
+          6
+        ],
+        "schedule": [
+          1,
+          4
+        ]
+      },
+      "witness": {
+        "root": [
+          10,
+          5
+        ],
+        "root_inputs": [
+          7,
+          4
+        ],
+        "second": [
+          8,
+          1
+        ],
+        "top": 0
+      }
+    },
+    {
+      "branches": 16,
+      "capacity": 75,
+      "classes": 272,
+      "clocks": 39543037872034155046,
+      "comparisons": 8,
+      "events": 242,
+      "expanded": 15936,
+      "family": "triple",
+      "first": 129631083325952690,
+      "index": 0,
+      "intervals": 242,
+      "leaves": 272,
+      "observed": 57,
+      "period": 3689348814741910406,
+      "probes": 4,
+      "profile": 1,
+      "public": false,
+      "same_branch": {
+        "digits": [
+          7,
+          9
+        ],
+        "schedule": [
+          1,
+          7
+        ]
+      },
+      "witness": {
+        "root": [
+          6,
+          1
+        ],
+        "root_inputs": [
+          7,
+          0
+        ],
+        "second": [
+          10,
+          1
+        ],
+        "top": 0
+      }
+    },
+    {
+      "branches": 16,
+      "capacity": 75,
+      "classes": 272,
+      "clocks": 39156080043347985797,
+      "comparisons": 8,
+      "events": 241,
+      "expanded": 15936,
+      "family": "triple",
+      "first": 27375190147575491,
+      "index": 1,
+      "intervals": 241,
+      "leaves": 272,
+      "observed": 69,
+      "period": 3689348814741910077,
+      "probes": 4,
+      "profile": 0,
+      "public": false,
+      "same_branch": {
+        "digits": [
+          3,
+          5
+        ],
+        "schedule": [
+          5,
+          1
+        ]
+      },
+      "witness": {
+        "root": [
+          3,
+          4
+        ],
+        "root_inputs": [
+          1,
+          6
+        ],
+        "second": [
+          5,
+          1
+        ],
+        "top": 0
+      }
+    },
+    {
+      "branches": 16,
+      "capacity": 45,
+      "classes": 272,
+      "clocks": 59543575316479055085,
+      "comparisons": 8,
+      "events": 241,
+      "expanded": 9664,
+      "family": "triple",
+      "first": 21784155946505404,
+      "index": 1,
+      "intervals": 241,
+      "leaves": 272,
+      "observed": 41,
+      "period": 6148914691236516964,
+      "probes": 4,
+      "profile": 1,
+      "public": false,
+      "same_branch": {
+        "digits": [
+          3,
+          5
+        ],
+        "schedule": [
+          1,
+          3
+        ]
+      },
+      "witness": {
+        "root": [
+          3,
+          4
+        ],
+        "root_inputs": [
+          1,
+          2
+        ],
+        "second": [
+          1,
+          10
+        ],
+        "top": 0
+      }
+    },
+    {
+      "branches": 16,
+      "capacity": 45,
+      "classes": 272,
+      "clocks": 46837154657416905623,
+      "comparisons": 8,
+      "events": 243,
+      "expanded": 9664,
+      "family": "triple",
+      "first": 106210378248736213,
+      "index": 2,
+      "intervals": 243,
+      "leaves": 272,
+      "observed": 45,
+      "period": 6148914691236516657,
+      "probes": 4,
+      "profile": 0,
+      "public": false,
+      "same_branch": {
+        "digits": [
+          5,
+          7
+        ],
+        "schedule": [
+          4,
+          6
+        ]
+      },
+      "witness": {
+        "root": [
+          3,
+          6
+        ],
+        "root_inputs": [
+          9,
+          10
+        ],
+        "second": [
+          2,
+          5
+        ],
+        "top": 0
+      }
+    },
+    {
+      "branches": 16,
+      "capacity": 75,
+      "classes": 272,
+      "clocks": 31070953081446415677,
+      "comparisons": 8,
+      "events": 251,
+      "expanded": 15936,
+      "family": "triple",
+      "first": 30238949457233247,
+      "index": 2,
+      "intervals": 251,
+      "leaves": 272,
+      "observed": 72,
+      "period": 3689348814741910050,
+      "probes": 4,
+      "profile": 1,
+      "public": false,
+      "same_branch": {
+        "digits": [
+          9,
+          11
+        ],
+        "schedule": [
+          1,
+          2
+        ]
+      },
+      "witness": {
+        "root": [
+          7,
+          10
+        ],
+        "root_inputs": [
+          9,
+          14
+        ],
+        "second": [
+          3,
+          2
+        ],
+        "top": 0
+      }
+    },
+    {
+      "branches": 16,
+      "capacity": 75,
+      "classes": 272,
+      "clocks": 32355292786451612758,
+      "comparisons": 8,
+      "events": 243,
+      "expanded": 15936,
+      "family": "triple",
+      "first": 60143449994760172,
+      "index": 3,
+      "intervals": 243,
+      "leaves": 272,
+      "observed": 61,
+      "period": 3689348814741910345,
+      "probes": 5,
+      "profile": 0,
+      "public": false,
+      "same_branch": {
+        "digits": [
+          7,
+          9
+        ],
+        "schedule": [
+          1,
+          7
+        ]
+      },
+      "witness": {
+        "root": [
+          7,
+          8
+        ],
+        "root_inputs": [
+          7,
+          0
+        ],
+        "second": [
+          1,
+          8
+        ],
+        "top": 1
+      }
+    },
+    {
+      "branches": 16,
+      "capacity": 45,
+      "classes": 272,
+      "clocks": 48256604283003323640,
+      "comparisons": 8,
+      "events": 241,
+      "expanded": 9664,
+      "family": "triple",
+      "first": 12025271436041188,
+      "index": 3,
+      "intervals": 241,
+      "leaves": 272,
+      "observed": 45,
+      "period": 6148914691236516708,
+      "probes": 5,
+      "profile": 1,
+      "public": false,
+      "same_branch": {
+        "digits": [
+          0,
+          2
+        ],
+        "schedule": [
+          10,
+          3
+        ]
+      },
+      "witness": {
+        "root": [
+          0,
+          1
+        ],
+        "root_inputs": [
+          7,
+          4
+        ],
+        "second": [
+          10,
+          3
+        ],
+        "top": 0
+      }
+    },
+    {
+      "branches": 16,
+      "capacity": 45,
+      "classes": 272,
+      "clocks": 59475756533841937404,
+      "comparisons": 8,
+      "events": 245,
+      "expanded": 9664,
+      "family": "triple",
+      "first": 221798031123009865,
+      "index": 4,
+      "intervals": 245,
+      "leaves": 272,
+      "observed": 45,
+      "period": 6148914691236516631,
+      "probes": 4,
+      "profile": 0,
+      "public": false,
+      "same_branch": {
+        "digits": [
+          0,
+          2
+        ],
+        "schedule": [
+          5,
+          6
+        ]
+      },
+      "witness": {
+        "root": [
+          4,
+          1
+        ],
+        "root_inputs": [
+          15,
+          12
+        ],
+        "second": [
+          4,
+          5
+        ],
+        "top": 0
+      }
+    },
+    {
+      "branches": 16,
+      "capacity": 75,
+      "classes": 272,
+      "clocks": 39088261261214179131,
+      "comparisons": 8,
+      "events": 245,
+      "expanded": 15936,
+      "family": "triple",
+      "first": 156051169161968593,
+      "index": 4,
+      "intervals": 245,
+      "leaves": 272,
+      "observed": 75,
+      "period": 3689348814741910076,
+      "probes": 4,
+      "profile": 1,
+      "public": false,
+      "same_branch": {
+        "digits": [
+          11,
+          13
+        ],
+        "schedule": [
+          1,
+          3
+        ]
+      },
+      "witness": {
+        "root": [
+          4,
+          1
+        ],
+        "root_inputs": [
+          15,
+          8
+        ],
+        "second": [
+          5,
+          2
+        ],
+        "top": 0
+      }
+    },
+    {
+      "branches": 16,
+      "capacity": 75,
+      "classes": 272,
+      "clocks": 35625555970600513941,
+      "comparisons": 8,
+      "events": 241,
+      "expanded": 15936,
+      "family": "triple",
+      "first": 42411063775904409,
+      "index": 5,
+      "intervals": 241,
+      "leaves": 272,
+      "observed": 69,
+      "period": 3689348814741910028,
+      "probes": 4,
+      "profile": 0,
+      "public": false,
+      "same_branch": {
+        "digits": [
+          1,
+          3
+        ],
+        "schedule": [
+          2,
+          5
+        ]
+      },
+      "witness": {
+        "root": [
+          5,
+          2
+        ],
+        "root_inputs": [
+          15,
+          8
+        ],
+        "second": [
+          4,
+          2
+        ],
+        "top": 0
+      }
+    },
+    {
+      "branches": 16,
+      "capacity": 45,
+      "classes": 272,
+      "clocks": 53707208234014702400,
+      "comparisons": 8,
+      "events": 242,
+      "expanded": 9664,
+      "family": "triple",
+      "first": 137469436881001622,
+      "index": 5,
+      "intervals": 242,
+      "leaves": 272,
+      "observed": 45,
+      "period": 6148914691236516649,
+      "probes": 4,
+      "profile": 1,
+      "public": false,
+      "same_branch": {
+        "digits": [
+          9,
+          11
+        ],
+        "schedule": [
+          5,
+          2
+        ]
+      },
+      "witness": {
+        "root": [
+          13,
+          10
+        ],
+        "root_inputs": [
+          7,
+          4
+        ],
+        "second": [
+          9,
+          8
+        ],
+        "top": 0
+      }
+    },
+    {
+      "branches": 16,
+      "capacity": 225,
+      "classes": 272,
+      "clocks": 48028236699601325352,
+      "comparisons": 11,
+      "events": 1203,
+      "expanded": 44224,
+      "family": "four",
+      "first": 2591577043950658,
+      "index": 0,
+      "intervals": 1203,
+      "leaves": 272,
+      "observed": 207,
+      "period": 6148914691236514020,
+      "probes": 5,
+      "profile": 0,
+      "public": false,
+      "same_branch": {
+        "digits": [
+          6,
+          8
+        ],
+        "schedule": [
+          12,
+          6
+        ]
+      },
+      "witness": {
+        "root": [
+          12,
+          7
+        ],
+        "root_inputs": [
+          1,
+          2
+        ],
+        "second": [
+          2,
+          5
+        ],
+        "top": 0
+      }
+    },
+    {
+      "branches": 16,
+      "capacity": 225,
+      "classes": 272,
+      "clocks": 32207146678445904850,
+      "comparisons": 10,
+      "events": 724,
+      "expanded": 44736,
+      "family": "four",
+      "first": 17764949969956956,
+      "index": 0,
+      "intervals": 724,
+      "leaves": 272,
+      "observed": 207,
+      "period": 3689348814741909467,
+      "probes": 4,
+      "profile": 1,
+      "public": false,
+      "same_branch": {
+        "digits": [
+          3,
+          5
+        ],
+        "schedule": [
+          5,
+          4
+        ]
+      },
+      "witness": {
+        "root": [
+          14,
+          9
+        ],
+        "root_inputs": [
+          15,
+          8
+        ],
+        "second": [
+          2,
+          1
+        ],
+        "top": 0
+      }
+    },
+    {
+      "branches": 16,
+      "capacity": 225,
+      "classes": 272,
+      "clocks": 36853318645229586270,
+      "comparisons": 10,
+      "events": 733,
+      "expanded": 44736,
+      "family": "four",
+      "first": 29587046735420577,
+      "index": 1,
+      "intervals": 733,
+      "leaves": 272,
+      "observed": 213,
+      "period": 3689348814741909410,
+      "probes": 4,
+      "profile": 0,
+      "public": false,
+      "same_branch": {
+        "digits": [
+          11,
+          13
+        ],
+        "schedule": [
+          2,
+          4
+        ]
+      },
+      "witness": {
+        "root": [
+          10,
+          13
+        ],
+        "root_inputs": [
+          1,
+          6
+        ],
+        "second": [
+          2,
+          4
+        ],
+        "top": 1
+      }
+    },
+    {
+      "branches": 16,
+      "capacity": 225,
+      "classes": 272,
+      "clocks": 55006234402340169151,
+      "comparisons": 11,
+      "events": 1202,
+      "expanded": 44224,
+      "family": "four",
+      "first": 352098709383952,
+      "index": 1,
+      "intervals": 1202,
+      "leaves": 272,
+      "observed": 223,
+      "period": 6148914691236514617,
+      "probes": 4,
+      "profile": 1,
+      "public": false,
+      "same_branch": {
+        "digits": [
+          9,
+          11
+        ],
+        "schedule": [
+          5,
+          2
+        ]
+      },
+      "witness": {
+        "root": [
+          7,
+          10
+        ],
+        "root_inputs": [
+          7,
+          4
+        ],
+        "second": [
+          1,
+          8
+        ],
+        "top": 0
+      }
+    },
+    {
+      "branches": 16,
+      "capacity": 225,
+      "classes": 272,
+      "clocks": 55681191901856969462,
+      "comparisons": 11,
+      "events": 1203,
+      "expanded": 44224,
+      "family": "four",
+      "first": 5675856181960275,
+      "index": 2,
+      "intervals": 1203,
+      "leaves": 272,
+      "observed": 222,
+      "period": 6148914691236514305,
+      "probes": 5,
+      "profile": 0,
+      "public": false,
+      "same_branch": {
+        "digits": [
+          4,
+          6
+        ],
+        "schedule": [
+          10,
+          12
+        ]
+      },
+      "witness": {
+        "root": [
+          2,
+          5
+        ],
+        "root_inputs": [
+          1,
+          2
+        ],
+        "second": [
+          1,
+          3
+        ],
+        "top": 0
+      }
+    },
+    {
+      "branches": 16,
+      "capacity": 225,
+      "classes": 272,
+      "clocks": 37256703252736121332,
+      "comparisons": 10,
+      "events": 735,
+      "expanded": 44736,
+      "family": "four",
+      "first": 5567519856377281,
+      "index": 2,
+      "intervals": 735,
+      "leaves": 272,
+      "observed": 225,
+      "period": 3689348814741909363,
+      "probes": 4,
+      "profile": 1,
+      "public": false,
+      "same_branch": {
+        "digits": [
+          10,
+          12
+        ],
+        "schedule": [
+          2,
+          1
+        ]
+      },
+      "witness": {
+        "root": [
+          10,
+          13
+        ],
+        "root_inputs": [
+          9,
+          14
+        ],
+        "second": [
+          2,
+          1
+        ],
+        "top": 0
+      }
+    },
+    {
+      "branches": 16,
+      "capacity": 225,
+      "classes": 272,
+      "clocks": 35035581130448510666,
+      "comparisons": 10,
+      "events": 722,
+      "expanded": 44736,
+      "family": "four",
+      "first": 26428107378193518,
+      "index": 3,
+      "intervals": 722,
+      "leaves": 272,
+      "observed": 225,
+      "period": 3689348814741909398,
+      "probes": 4,
+      "profile": 0,
+      "public": false,
+      "same_branch": {
+        "digits": [
+          11,
+          13
+        ],
+        "schedule": [
+          2,
+          1
+        ]
+      },
+      "witness": {
+        "root": [
+          6,
+          3
+        ],
+        "root_inputs": [
+          9,
+          14
+        ],
+        "second": [
+          2,
+          3
+        ],
+        "top": 1
+      }
+    },
+    {
+      "branches": 16,
+      "capacity": 225,
+      "classes": 272,
+      "clocks": 53468511974837961398,
+      "comparisons": 11,
+      "events": 1204,
+      "expanded": 44224,
+      "family": "four",
+      "first": 38298940755235923,
+      "index": 3,
+      "intervals": 1204,
+      "leaves": 272,
+      "observed": 225,
+      "period": 6148914691236514666,
+      "probes": 4,
+      "profile": 1,
+      "public": false,
+      "same_branch": {
+        "digits": [
+          15,
+          1
+        ],
+        "schedule": [
+          1,
+          5
+        ]
+      },
+      "witness": {
+        "root": [
+          1,
+          14
+        ],
+        "root_inputs": [
+          15,
+          12
+        ],
+        "second": [
+          5,
+          2
+        ],
+        "top": 0
+      }
+    },
+    {
+      "branches": 16,
+      "capacity": 225,
+      "classes": 272,
+      "clocks": 54490625528813195042,
+      "comparisons": 11,
+      "events": 1202,
+      "expanded": 44224,
+      "family": "four",
+      "first": 37242493443397612,
+      "index": 4,
+      "intervals": 1202,
+      "leaves": 272,
+      "observed": 199,
+      "period": 6148914691236514110,
+      "probes": 5,
+      "profile": 0,
+      "public": false,
+      "same_branch": {
+        "digits": [
+          7,
+          9
+        ],
+        "schedule": [
+          5,
+          7
+        ]
+      },
+      "witness": {
+        "root": [
+          5,
+          8
+        ],
+        "root_inputs": [
+          1,
+          2
+        ],
+        "second": [
+          3,
+          6
+        ],
+        "top": 0
+      }
+    },
+    {
+      "branches": 16,
+      "capacity": 225,
+      "classes": 272,
+      "clocks": 36057663519008187419,
+      "comparisons": 10,
+      "events": 731,
+      "expanded": 44736,
+      "family": "four",
+      "first": 33958891862033669,
+      "index": 4,
+      "intervals": 731,
+      "leaves": 272,
+      "observed": 223,
+      "period": 3689348814741909469,
+      "probes": 4,
+      "profile": 1,
+      "public": false,
+      "same_branch": {
+        "digits": [
+          3,
+          5
+        ],
+        "schedule": [
+          3,
+          2
+        ]
+      },
+      "witness": {
+        "root": [
+          11,
+          14
+        ],
+        "root_inputs": [
+          9,
+          14
+        ],
+        "second": [
+          2,
+          1
+        ],
+        "top": 2
+      }
+    },
+    {
+      "branches": 16,
+      "capacity": 225,
+      "classes": 272,
+      "clocks": 38350052190882199454,
+      "comparisons": 10,
+      "events": 724,
+      "expanded": 44736,
+      "family": "four",
+      "first": 8325467598087176,
+      "index": 5,
+      "intervals": 724,
+      "leaves": 272,
+      "observed": 216,
+      "period": 3689348814741909494,
+      "probes": 4,
+      "profile": 0,
+      "public": false,
+      "same_branch": {
+        "digits": [
+          3,
+          5
+        ],
+        "schedule": [
+          5,
+          4
+        ]
+      },
+      "witness": {
+        "root": [
+          9,
+          4
+        ],
+        "root_inputs": [
+          15,
+          8
+        ],
+        "second": [
+          1,
+          5
+        ],
+        "top": 0
+      }
+    },
+    {
+      "branches": 16,
+      "capacity": 225,
+      "classes": 272,
+      "clocks": 59079887007429317520,
+      "comparisons": 11,
+      "events": 1203,
+      "expanded": 44224,
+      "family": "four",
+      "first": 41313502015444029,
+      "index": 5,
+      "intervals": 1203,
+      "leaves": 272,
+      "observed": 220,
+      "period": 6148914691236514812,
+      "probes": 4,
+      "profile": 1,
+      "public": false,
+      "same_branch": {
+        "digits": [
+          13,
+          15
+        ],
+        "schedule": [
+          3,
+          5
+        ]
+      },
+      "witness": {
+        "root": [
+          3,
+          14
+        ],
+        "root_inputs": [
+          9,
+          10
+        ],
+        "second": [
+          2,
+          4
+        ],
+        "top": 0
+      }
+    },
+    {
+      "branches": 528,
+      "capacity": 225,
+      "classes": 624,
+      "clocks": 4459920962280798013,
+      "comparisons": 7,
+      "events": 104,
+      "expanded": 44224,
+      "family": "mesh",
+      "first": 8096379785023467,
+      "index": 0,
+      "intervals": 104,
+      "leaves": 912,
+      "observed": 83,
+      "period": 491751904731690125,
+      "probes": 4,
+      "profile": 0,
+      "public": false,
+      "witness": {
+        "root": [
+          3,
+          4
+        ],
+        "root_inputs": [
+          11,
+          8
+        ],
+        "second": [
+          2,
+          5
+        ],
+        "top": 1
+      }
+    },
+    {
+      "branches": 336,
+      "capacity": 225,
+      "classes": 640,
+      "clocks": 4148028746026484712,
+      "comparisons": 7,
+      "events": 121,
+      "expanded": 44736,
+      "family": "mesh",
+      "first": 20269616188573272,
+      "index": 0,
+      "intervals": 121,
+      "leaves": 720,
+      "observed": 93,
+      "period": 409892215690973944,
+      "probes": 4,
+      "profile": 1,
+      "public": false,
+      "witness": {
+        "root": [
+          13,
+          14
+        ],
+        "root_inputs": [
+          13,
+          10
+        ],
+        "second": [
+          1,
+          2
+        ],
+        "top": 1
+      }
+    },
+    {
+      "branches": 528,
+      "capacity": 225,
+      "classes": 640,
+      "clocks": 688160115715380321,
+      "comparisons": 7,
+      "events": 95,
+      "expanded": 44736,
+      "family": "mesh",
+      "first": 9487634293712456,
+      "index": 1,
+      "intervals": 95,
+      "leaves": 960,
+      "observed": 81,
+      "period": 81979794652497934,
+      "probes": 4,
+      "profile": 0,
+      "public": false,
+      "witness": {
+        "root": [
+          11,
+          12
+        ],
+        "root_inputs": [
+          9,
+          14
+        ],
+        "second": [
+          2,
+          1
+        ],
+        "top": 0
+      }
+    },
+    {
+      "branches": 320,
+      "capacity": 225,
+      "classes": 624,
+      "clocks": 621552678229875269,
+      "comparisons": 7,
+      "events": 97,
+      "expanded": 44224,
+      "family": "mesh",
+      "first": 6244165608304899,
+      "index": 1,
+      "intervals": 97,
+      "leaves": 672,
+      "observed": 77,
+      "period": 81932496105626975,
+      "probes": 4,
+      "profile": 1,
+      "public": false,
+      "witness": {
+        "root": [
+          13,
+          14
+        ],
+        "root_inputs": [
+          15,
+          12
+        ],
+        "second": [
+          1,
+          2
+        ],
+        "top": 0
+      }
+    },
+    {
+      "branches": 528,
+      "capacity": 225,
+      "classes": 624,
+      "clocks": 805290694015632116,
+      "comparisons": 6,
+      "events": 47,
+      "expanded": 44224,
+      "family": "mesh",
+      "first": 19782118522060636,
+      "index": 2,
+      "intervals": 47,
+      "leaves": 912,
+      "observed": 42,
+      "period": 81805385025628744,
+      "probes": 4,
+      "profile": 0,
+      "public": false,
+      "witness": {
+        "root": [
+          4,
+          5
+        ],
+        "root_inputs": [
+          9,
+          10
+        ],
+        "second": [
+          3,
+          4
+        ],
+        "top": 0
+      }
+    },
+    {
+      "branches": 336,
+      "capacity": 225,
+      "classes": 640,
+      "clocks": 2678436826433284415,
+      "comparisons": 7,
+      "events": 71,
+      "expanded": 44736,
+      "family": "mesh",
+      "first": 27869531585338997,
+      "index": 2,
+      "intervals": 71,
+      "leaves": 720,
+      "observed": 60,
+      "period": 245670107598937055,
+      "probes": 5,
+      "profile": 1,
+      "public": false,
+      "witness": {
+        "root": [
+          12,
+          13
+        ],
+        "root_inputs": [
+          5,
+          2
+        ],
+        "second": [
+          4,
+          9
+        ],
+        "top": 0
+      }
+    },
+    {
+      "branches": 528,
+      "capacity": 225,
+      "classes": 640,
+      "clocks": 664552501920806440,
+      "comparisons": 7,
+      "events": 106,
+      "expanded": 44736,
+      "family": "mesh",
+      "first": 10727541363775331,
+      "index": 3,
+      "intervals": 106,
+      "leaves": 960,
+      "observed": 83,
+      "period": 78582222500029918,
+      "probes": 4,
+      "profile": 0,
+      "public": false,
+      "witness": {
+        "root": [
+          1,
+          12
+        ],
+        "root_inputs": [
+          13,
+          10
+        ],
+        "second": [
+          5,
+          4
+        ],
+        "top": 0
+      }
+    },
+    {
+      "branches": 320,
+      "capacity": 225,
+      "classes": 624,
+      "clocks": 3694979737077874562,
+      "comparisons": 7,
+      "events": 125,
+      "expanded": 44224,
+      "family": "mesh",
+      "first": 3932139840528896,
+      "index": 3,
+      "intervals": 125,
+      "leaves": 672,
+      "observed": 94,
+      "period": 483062577709343808,
+      "probes": 5,
+      "profile": 1,
+      "public": false,
+      "witness": {
+        "root": [
+          5,
+          0
+        ],
+        "root_inputs": [
+          1,
+          2
+        ],
+        "second": [
+          3,
+          14
+        ],
+        "top": 0
+      }
+    },
+    {
+      "branches": 384,
+      "capacity": 225,
+      "classes": 480,
+      "clocks": 1893361896510202029,
+      "comparisons": 6,
+      "events": 55,
+      "expanded": 44224,
+      "family": "mesh",
+      "first": 24601036582007486,
+      "index": 4,
+      "intervals": 55,
+      "leaves": 672,
+      "observed": 50,
+      "period": 245928436014304046,
+      "probes": 5,
+      "profile": 0,
+      "public": false,
+      "witness": {
+        "root": [
+          5,
+          6
+        ],
+        "root_inputs": [
+          1,
+          2
+        ],
+        "second": [
+          3,
+          12
+        ],
+        "top": 0
+      }
+    },
+    {
+      "branches": 464,
+      "capacity": 225,
+      "classes": 880,
+      "clocks": 2787072221224539770,
+      "comparisons": 7,
+      "events": 97,
+      "expanded": 44736,
+      "family": "mesh",
+      "first": 21729714703695578,
+      "index": 4,
+      "intervals": 97,
+      "leaves": 960,
+      "observed": 83,
+      "period": 327904563134585819,
+      "probes": 4,
+      "profile": 1,
+      "public": false,
+      "witness": {
+        "root": [
+          14,
+          15
+        ],
+        "root_inputs": [
+          15,
+          8
+        ],
+        "second": [
+          2,
+          1
+        ],
+        "top": 1
+      }
+    },
+    {
+      "branches": 336,
+      "capacity": 225,
+      "classes": 640,
+      "clocks": 818587734524924339,
+      "comparisons": 8,
+      "events": 131,
+      "expanded": 44736,
+      "family": "mesh",
+      "first": 15126012614653307,
+      "index": 5,
+      "intervals": 131,
+      "leaves": 720,
+      "observed": 108,
+      "period": 87103946145433505,
+      "probes": 4,
+      "profile": 0,
+      "public": false,
+      "witness": {
+        "root": [
+          4,
+          7
+        ],
+        "root_inputs": [
+          13,
+          10
+        ],
+        "second": [
+          5,
+          4
+        ],
+        "top": 0
+      }
+    },
+    {
+      "branches": 528,
+      "capacity": 225,
+      "classes": 624,
+      "clocks": 748064054797121102,
+      "comparisons": 7,
+      "events": 92,
+      "expanded": 44224,
+      "family": "mesh",
+      "first": 8943021067008244,
+      "index": 5,
+      "intervals": 92,
+      "leaves": 912,
+      "observed": 75,
+      "period": 87097573988787535,
+      "probes": 4,
+      "profile": 1,
+      "public": false,
+      "witness": {
+        "root": [
+          2,
+          5
+        ],
+        "root_inputs": [
+          15,
+          12
+        ],
+        "second": [
+          6,
+          4
+        ],
+        "top": 0
+      }
+    },
+    {
+      "branches": 528,
+      "capacity": 225,
+      "classes": 624,
+      "clocks": 801602957030136707,
+      "comparisons": 0,
+      "events": 18,
+      "expanded": 44224,
+      "family": "public",
+      "first": 26389370039480439,
+      "index": 0,
+      "intervals": 1,
+      "leaves": 912,
+      "observed": 16,
+      "period": 81985512455728517,
+      "probes": 5,
+      "profile": 0,
+      "public": true,
+      "witness": {
+        "root": [
+          3,
+          4
+        ],
+        "root_inputs": [
+          3,
+          0
+        ],
+        "second": [
+          1,
+          12
+        ],
+        "top": 0
+      }
+    },
+    {
+      "branches": 336,
+      "capacity": 225,
+      "classes": 640,
+      "clocks": 878144098196642751,
+      "comparisons": 0,
+      "events": 25,
+      "expanded": 44736,
+      "family": "public",
+      "first": 24578191430985262,
+      "index": 0,
+      "intervals": 1,
+      "leaves": 720,
+      "observed": 21,
+      "period": 81985510508872627,
+      "probes": 5,
+      "profile": 1,
+      "public": true,
+      "witness": {
+        "root": [
+          15,
+          0
+        ],
+        "root_inputs": [
+          7,
+          0
+        ],
+        "second": [
+          9,
+          1
+        ],
+        "top": 0
+      }
+    },
+    {
+      "branches": 528,
+      "capacity": 225,
+      "classes": 640,
+      "clocks": 836055222619325185,
+      "comparisons": 0,
+      "events": 24,
+      "expanded": 44736,
+      "family": "public",
+      "first": 48875840069210760,
+      "index": 1,
+      "intervals": 1,
+      "leaves": 960,
+      "observed": 22,
+      "period": 79933876863465259,
+      "probes": 4,
+      "profile": 0,
+      "public": true,
+      "witness": {
+        "root": [
+          11,
+          14
+        ],
+        "root_inputs": [
+          15,
+          8
+        ],
+        "second": [
+          1,
+          2
+        ],
+        "top": 0
+      }
+    },
+    {
+      "branches": 320,
+      "capacity": 225,
+      "classes": 624,
+      "clocks": 3092688915188707253,
+      "comparisons": 0,
+      "events": 72,
+      "expanded": 44224,
+      "family": "public",
+      "first": 45062140044415789,
+      "index": 1,
+      "intervals": 1,
+      "leaves": 672,
+      "observed": 61,
+      "period": 320446071424609480,
+      "probes": 4,
+      "profile": 1,
+      "public": true,
+      "witness": {
+        "root": [
+          13,
+          0
+        ],
+        "root_inputs": [
+          9,
+          10
+        ],
+        "second": [
+          3,
+          7
+        ],
+        "top": 0
+      }
+    },
+    {
+      "branches": 320,
+      "capacity": 225,
+      "classes": 624,
+      "clocks": 4826455502742339766,
+      "comparisons": 0,
+      "events": 124,
+      "expanded": 44224,
+      "family": "public",
+      "first": 21045416405954387,
+      "index": 2,
+      "intervals": 1,
+      "leaves": 672,
+      "observed": 97,
+      "period": 491566629538303393,
+      "probes": 4,
+      "profile": 0,
+      "public": true,
+      "witness": {
+        "root": [
+          13,
+          10
+        ],
+        "root_inputs": [
+          9,
+          10
+        ],
+        "second": [
+          3,
+          1
+        ],
+        "top": 0
+      }
+    },
+    {
+      "branches": 528,
+      "capacity": 225,
+      "classes": 640,
+      "clocks": 879976097124627893,
+      "comparisons": 0,
+      "events": 21,
+      "expanded": 44736,
+      "family": "public",
+      "first": 6329986204587658,
+      "index": 2,
+      "intervals": 1,
+      "leaves": 960,
+      "observed": 19,
+      "period": 81897956952768417,
+      "probes": 4,
+      "profile": 1,
+      "public": true,
+      "witness": {
+        "root": [
+          1,
+          14
+        ],
+        "root_inputs": [
+          9,
+          14
+        ],
+        "second": [
+          3,
+          1
+        ],
+        "top": 0
+      }
+    },
+    {
+      "branches": 528,
+      "capacity": 225,
+      "classes": 640,
+      "clocks": 858445525160082568,
+      "comparisons": 0,
+      "events": 70,
+      "expanded": 44736,
+      "family": "public",
+      "first": 50156651800426829,
+      "index": 3,
+      "intervals": 1,
+      "leaves": 960,
+      "observed": 59,
+      "period": 81972469555213023,
+      "probes": 4,
+      "profile": 0,
+      "public": true,
+      "witness": {
+        "root": [
+          14,
+          11
+        ],
+        "root_inputs": [
+          7,
+          0
+        ],
+        "second": [
+          2,
+          5
+        ],
+        "top": 0
+      }
+    },
+    {
+      "branches": 320,
+      "capacity": 225,
+      "classes": 624,
+      "clocks": 7933566644403063696,
+      "comparisons": 0,
+      "events": 217,
+      "expanded": 44224,
+      "family": "public",
+      "first": 3960011867901302,
+      "index": 3,
+      "intervals": 1,
+      "leaves": 672,
+      "observed": 135,
+      "period": 819717111486575121,
+      "probes": 4,
+      "profile": 1,
+      "public": true,
+      "witness": {
+        "root": [
+          12,
+          9
+        ],
+        "root_inputs": [
+          9,
+          10
+        ],
+        "second": [
+          2,
+          1
+        ],
+        "top": 0
+      }
+    },
+    {
+      "branches": 528,
+      "capacity": 225,
+      "classes": 624,
+      "clocks": 643527471978894196,
+      "comparisons": 0,
+      "events": 63,
+      "expanded": 44224,
+      "family": "public",
+      "first": 3605304985764073,
+      "index": 4,
+      "intervals": 1,
+      "leaves": 912,
+      "observed": 56,
+      "period": 81854799724814822,
+      "probes": 5,
+      "profile": 0,
+      "public": true,
+      "witness": {
+        "root": [
+          10,
+          5
+        ],
+        "root_inputs": [
+          1,
+          2
+        ],
+        "second": [
+          8,
+          3
+        ],
+        "top": 0
+      }
+    },
+    {
+      "branches": 336,
+      "capacity": 225,
+      "classes": 640,
+      "clocks": 718762665971731624,
+      "comparisons": 0,
+      "events": 126,
+      "expanded": 44736,
+      "family": "public",
+      "first": 28447703800563625,
+      "index": 4,
+      "intervals": 1,
+      "leaves": 720,
+      "observed": 104,
+      "period": 81924855718687457,
+      "probes": 4,
+      "profile": 1,
+      "public": true,
+      "witness": {
+        "root": [
+          2,
+          13
+        ],
+        "root_inputs": [
+          13,
+          10
+        ],
+        "second": [
+          2,
+          1
+        ],
+        "top": 0
+      }
+    },
+    {
+      "branches": 528,
+      "capacity": 225,
+      "classes": 640,
+      "clocks": 815225717481900754,
+      "comparisons": 0,
+      "events": 82,
+      "expanded": 44736,
+      "family": "public",
+      "first": 25400422145491264,
+      "index": 5,
+      "intervals": 1,
+      "leaves": 960,
+      "observed": 66,
+      "period": 81985522184911136,
+      "probes": 4,
+      "profile": 0,
+      "public": true,
+      "witness": {
+        "root": [
+          4,
+          15
+        ],
+        "root_inputs": [
+          15,
+          8
+        ],
+        "second": [
+          5,
+          1
+        ],
+        "top": 0
+      }
+    },
+    {
+      "branches": 320,
+      "capacity": 225,
+      "classes": 624,
+      "clocks": 729036797941207859,
+      "comparisons": 0,
+      "events": 35,
+      "expanded": 44224,
+      "family": "public",
+      "first": 36064038285773085,
+      "index": 5,
+      "intervals": 1,
+      "leaves": 672,
+      "observed": 30,
+      "period": 81985517904091731,
+      "probes": 5,
+      "profile": 1,
+      "public": true,
+      "witness": {
+        "root": [
+          12,
+          7
+        ],
+        "root_inputs": [
+          3,
+          0
+        ],
+        "second": [
+          4,
+          5
+        ],
+        "top": 0
+      }
+    }
+  ],
+  "seed": "2f9895441f10a727b5d2e480e9e16244d1ce9215c90a824b7c069b0433124bc9",
+  "summary": {
+    "branches": 10896,
+    "classes": 26144,
+    "detected": 2792,
+    "expanded": 1959680,
+    "huge": 104,
+    "interventions": 384,
+    "leaves": 30464,
+    "paired": 160,
+    "profiles": 64,
+    "public": 336,
+    "replies": 2688,
+    "wide": 1920
+  },
+  "tasks_sha256": "77f12bf7390eff75bef6897ace142ea4f9f15988cb21692242f801fd723dce49"
+}
