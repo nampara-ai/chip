@@ -1,0 +1,7 @@
+# Native replay after the descriptor fix
+
+At the [second freeze](../../Revision.md), 50d2ff1, we verified FROZEN.sha256 and regenerated the six original boards. Every byte of the 1,367,829-byte input to the [C checks](../README.md) matched the first build. The [saved digest](stream.sha256) covers the ROMs, proposed rows, whole-orbit comparisons and query fixtures. [The extra regression](replay.js) also checks all six certificates with non-enumerable opcode watches and again with inherited watches. All twelve configurations produced the original certificates and closed their RAM orbits at 2^64 rounds.
+
+A fresh release build and an AddressSanitizer and UndefinedBehaviorSanitizer build reproduced [the same results](../checks.txt). Leak detection remained disabled. Repeating [the timing protocol](../README.md) on logical CPU 2 gave median batch means of 8.275 µs per deadline query near 2^48 clocks and 1.122 µs per visit-count query near 2^40 complete rounds on case 4. Native construction including verification took 3.96 ms. Three fresh process deployments gave a 115.67 ms median. Both [the measurements](samples.csv) and [the separate startup trials](deploy.json) are retained with [the summary](summary.json). The two older runs used the original compiler. The input repair does not imply a speed change.
+
+Run `make verify` here for the digest comparison, archived ledger, and additional descriptor checks. Run `make check` to include the complete C suite.

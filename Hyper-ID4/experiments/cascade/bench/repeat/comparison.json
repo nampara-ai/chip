@@ -1,0 +1,129 @@
+{
+  "verified": "5f150e9046829c5f6f12fac8ebdfd562e2e0f23718a006f1bc59be2f2c3faf4d",
+  "first": {
+    "host": {
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
+      "kernel": "6.18.64",
+      "node": "v24.24.0",
+      "omp": "1",
+      "pinned": "3"
+    },
+    "hash": "cbfe8469e206bb345848220508c2ed402f4c2f4786427acadd7cc53416754597",
+    "answers": 3360,
+    "plans": 664,
+    "controls": 53,
+    "track": {
+      "weighted": {
+        "median": 4799206163.5,
+        "madFraction": 0.07864827570248223,
+        "lo": 4090101960,
+        "hi": 7047417996
+      },
+      "cascade": {
+        "median": 5458839,
+        "madFraction": 0.24764789729098075,
+        "lo": 1840185,
+        "hi": 7314204
+      },
+      "ratio": 997.265009899755,
+      "lastRatio": 53728.12853134085
+    },
+    "cohorts": [
+      {
+        "id": "4.0",
+        "boardCold": 820640.5,
+        "boardRepeat": 104327.5,
+        "medianCold": 809371.25,
+        "medianRepeat": 55994.5,
+        "weightedTotalRatio": 7.503557053134912
+      },
+      {
+        "id": "4.1",
+        "boardCold": 881873.5,
+        "boardRepeat": 90892.5,
+        "medianCold": 829681.75,
+        "medianRepeat": 74893.25,
+        "weightedTotalRatio": 6.339471756001442
+      },
+      {
+        "id": "4.2",
+        "boardCold": 747405.5,
+        "boardRepeat": 71999,
+        "medianCold": 784881.75,
+        "medianRepeat": 64993.25,
+        "processCold": 11763856.5
+      },
+      {
+        "id": "4.3",
+        "boardCold": 956896,
+        "boardRepeat": 126927,
+        "medianCold": 781492,
+        "medianRepeat": 94923.75,
+        "processCold": 11611776.5
+      }
+    ]
+  },
+  "repeat": {
+    "host": {
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
+      "kernel": "6.18.64",
+      "node": "v24.24.0",
+      "omp": "1",
+      "pinned": "3"
+    },
+    "hash": "9c6030cf2005c511ad317896eb5b42b47235ebc7cff26b0daef7643482c47c65",
+    "answers": 3360,
+    "plans": 664,
+    "controls": 53,
+    "track": {
+      "weighted": {
+        "median": 4063043710,
+        "madFraction": 0.07190918024851867,
+        "lo": 3586148752,
+        "hi": 4489435634
+      },
+      "cascade": {
+        "median": 1176011.5,
+        "madFraction": 0.02100829796307264,
+        "lo": 1130604,
+        "hi": 1304632
+      },
+      "ratio": 3386.561829194069,
+      "lastRatio": 53758.41967958881
+    },
+    "cohorts": [
+      {
+        "id": "4.0",
+        "boardCold": 475848.5,
+        "boardRepeat": 39174.5,
+        "medianCold": 694843.75,
+        "medianRepeat": 46598.25,
+        "weightedTotalRatio": 8.35847763889749
+      },
+      {
+        "id": "4.1",
+        "boardCold": 856159,
+        "boardRepeat": 75950.5,
+        "medianCold": 759474.5,
+        "medianRepeat": 71117.5,
+        "weightedTotalRatio": 5.721441374539184
+      },
+      {
+        "id": "4.2",
+        "boardCold": 657509.5,
+        "boardRepeat": 44958.5,
+        "medianCold": 670181.75,
+        "medianRepeat": 56618.25,
+        "processCold": 10307249.5
+      },
+      {
+        "id": "4.3",
+        "boardCold": 988205,
+        "boardRepeat": 83567,
+        "medianCold": 987902,
+        "medianRepeat": 85269.75,
+        "processCold": 9769025.5
+      }
+    ]
+  }
+}

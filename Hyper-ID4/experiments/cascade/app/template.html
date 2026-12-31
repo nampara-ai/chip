@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cascade · Hyper-ID4</title>
+<style>@@STYLE@@</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="brand"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#0a4541"/><path d="M6 10h8v8h8v8h8" fill="none" stroke="#adfad8" stroke-width="3.2"/><circle cx="25" cy="11" r="3.5" fill="#ffc475"/></svg>Cascade</div>
+<span class="product">Hyper-ID4 <b> / </b> Exact state lab</span>
+<button id="reset">Reset</button>
+</div></header>
+<main class="wrap">
+<form id="controls">
+<div class="inputs">
+<label>Program<select id="program"></select></label>
+<label>Measure<select id="unit"><option value="clock">Guest clocks</option><option value="round">Completed rounds</option></select></label>
+<label>Target<input id="target" type="text" inputmode="numeric" autocomplete="off" value="281474976710656" maxlength="171"></label>
+<button type="submit" class="primary">Evaluate <span>↗</span></button>
+</div>
+<div class="tools">
+<button type="button" data-t="24" data-u="round">Old limit · 2²⁴ rounds</button>
+<button type="button" data-t="40" data-u="round">2⁴⁰ rounds</button>
+<button type="button" data-t="48" data-u="clock">2⁴⁸ clocks</button>
+<button type="button" data-t="64" data-u="round">2⁶⁴ rounds</button>
+<button type="button" data-t="100" data-u="clock">10¹⁰⁰ clocks</button>
+<div class="pair"><button type="button" id="prev">−1</button><button type="button" id="next">+1</button></div>
+</div>
+<div class="inputs edit">
+<label>Initial RAM · addresses 0 to F<input id="ram" spellcheck="false" maxlength="16" autocomplete="off" autocapitalize="characters"></label>
+<label>Pause on first store<select id="watch"></select></label>
+<div class="tip">Edit the sixteen hexadecimal digits and evaluate again. The plan reuses its verified local transitions.</div>
+</div>
+</form>
+<div id="error" role="alert" hidden></div>
+<section id="result">
+<div class="summary">
+<div class="hero">
+<div class="status"><span class="kicker" id="status">Exact endpoint</span><span id="checked" role="status"></span></div>
+<div class="numbers"><article><span>Elapsed clocks</span><strong id="elapsed"></strong></article><article><span>Completed rounds</span><strong id="rounds"></strong></article></div>
+<div class="metrics"><article><span>Scalar tail</span><b id="tail"></b></article><article><span>Candidate rounds</span><b id="candidates"></b></article><article><span>Cost probes</span><b id="probes"></b></article></div>
+</div>
+<div class="snapshot">
+<h2>Processor state</h2><div id="registers" class="cells"></div>
+<div class="ramhead">RAM <span>Changed digit</span></div>
+<div id="memory" class="cells"></div>
+</div>
+</div>
+<section class="panel">
+<div class="lead"><div><h2>Event propagation</h2><p>Each store can activate the next stage. Select a row to inspect its transition.</p></div>
+<div class="legend"><i></i> Continue <i></i> Return</div></div>
+<div class="grid caption"><span>Stage</span><span>RAM</span><span>16 local inputs · 0 to F</span><span>Gates</span><span>Stores · log scale</span></div>
+<div id="chain"></div>
+<div id="detail"></div>
+</section>
+<details class="panel"><summary>How the compiler reached this state</summary>
+<p id="math"></p><p id="orbit"></p>
+<p>Each stage has one row for each possible digit. The compiler derives the rows from the ROM, then counts how many events reach each stage. The initial RAM can change those counts. A public stop ends execution immediately after the observed instruction and its deliveries.</p>
+<p>The cross-check uses a separate arithmetic model for these six programs. It compares all 92 state bits, elapsed clocks, public masks and every wire count. The two calculations share the older interpreter for residual instructions. Inputs may have up to 128 decimal digits.</p>
+</details>
+</section>
+<footer>Hyper-ID4 · Local execution <span>All six original nonlinear ROMs</span></footer>
+</main>
+@@SCRIPTS@@
+</body></html>

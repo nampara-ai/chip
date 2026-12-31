@@ -1,0 +1,19 @@
+{
+  "configurations": 192,
+  "digest": "f2760c92bb117fd27560a204edfe2985e3e41d6541600d9e78add47fd6139630",
+  "max_width": 88,
+  "min_width": 0,
+  "probes": {
+    "0": 48,
+    "1": 7,
+    "2": 26,
+    "3": 29,
+    "4": 38,
+    "5": 25,
+    "6": 18,
+    "7": 1
+  },
+  "public": 64,
+  "queries": 384,
+  "quiet": 320
+}
