@@ -1,0 +1,22 @@
+#ifndef HYPER_ID4_JIT_COMPILER_H
+#define HYPER_ID4_JIT_COMPILER_H
+
+#include <stdbool.h>
+#include <stdint.h>
+#include "../include/id4_state.h"
+
+typedef void (*Id4JitFn)(Id4State *state, uint64_t cycles);
+
+typedef struct {
+    void *dl_handle;
+    Id4JitFn fn;
+    char so_path[256];
+    double compile_s;
+    bool ready;
+} Id4JitModule;
+
+
+bool jit_compile_rom(Id4JitModule *mod, const Id4Rom *rom);
+void jit_free(Id4JitModule *mod);
+
+#endif

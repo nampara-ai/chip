@@ -1,0 +1,18 @@
+PASS test_avx512 (AVX-512): 160000 transitions across all 256 opcodes matched scalar 100%
+PASS test_jit: 2490720 states, 11 ROMs, all 256 instruction encodings
+PASS 20 branch ROMs, 2545664 state checks, 92160 split runs, 25856 fixed-cost returns
+PASS 139264 scalar and JIT round checks including all 4096 counts, all carry depths and LFSR basis vectors
+PASS five application ROMs, two false-jump regressions, one valid affine jump
+PASS Fibonacci controls, cold and warm cache, invalid cache recovery
+PASS counter12 21 stops plus 1,000,003 cycles in four modes
+PASS ram64 23 stops plus 1,000,003 cycles in four modes
+PASS lfsr32 15 stops plus 1,000,003 cycles in four modes
+PASS fib 15 stops plus 1,000,003 cycles in four modes
+PASS 3096576 affine proposals, 1795584 accepted, all matched
+PASS cycle and tail accounting
+PASS 33410 cases, 5724418 transitions, 342000 AVX-512 chunks
+probes=2621440 hits=2115452 reference_steps=151131328 mismatch=0
+PASS cache integrity, 992 bit flips, 124 truncations, dispatch accounting
+PASS 384 differential runs on 128 seeded ROMs
+PASS 28 cross-ROM cache runs
+PASS 36 verifier runs across 1, 2 and 4 OpenMP threads

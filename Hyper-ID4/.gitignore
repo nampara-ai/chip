@@ -1,0 +1,5 @@
+/build/
+/reference/ID4-3G/build/
+__pycache__/
+*.pyc
+.DS_Store

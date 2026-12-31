@@ -1,0 +1,8 @@
+PASS test_avx512 (AVX-512): 160000 transitions across all 256 opcodes matched scalar 100%
+PASS 33410 cases, 5724418 transitions, 342000 AVX-512 chunks
+PASS 3096576 affine proposals, 1795584 accepted, all matched
+PASS cycle and tail accounting
+PASS test_avx512 (scalar fallback): 160000 transitions across all 256 opcodes matched scalar 100%
+PASS 33410 cases, 5724418 transitions, 0 AVX-512 chunks
+PASS 3096576 affine proposals, 1795584 accepted, all matched
+PASS cycle and tail accounting

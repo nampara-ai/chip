@@ -1,0 +1,106 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hyper-ID4 v3.2 | Benchmark results</title><style>
+:root{--ink:#132e33;--green:#067157;--soft:#476367;--line:#c7d7d3;--orange:#b24a23}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#eff3ef;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:850px;margin:0 auto;background:#fff;box-shadow:0 0 44px #12332008}header,section,footer{padding:32px clamp(18px,5vw,54px)}
+header{background:#102f34;color:white;border-top:6px solid #66d2ac}header p{color:#d5e6e2;max-width:605px;font-size:17px;margin-bottom:0}
+.eyebrow,h4,.mono,.times{font-family:ui-monospace,Menlo,Consolas,monospace} .eyebrow,h4{letter-spacing:.095em;text-transform:uppercase;font-size:12px;font-weight:700}
+.eyebrow{color:#8ce6c8}h1{font-size:clamp(32px,6vw,54px);letter-spacing:-.045em;line-height:1.03;margin:24px 0 14px}
+h2{font-size:25px;line-height:1.15;letter-spacing:-.027em;margin:0 0 12px}h3{font-size:17px;margin:0 0 15px}h4{margin:18px 0 4px;color:var(--green)}
+p{margin:9px 0 13px}section{border-bottom:1px solid var(--line)}.note,footer,details p,.caption{font-size:14px;color:var(--soft)}
+button,input,label,summary{cursor:pointer}input{position:absolute;opacity:0;width:2px;height:2px}
+label{display:inline-block;font-size:14px;padding:8px 15px;margin:6px 0 16px 0;border:1px solid var(--line);border-radius:24px;font-weight:600}
+input:checked+label{color:white;background:var(--ink);border-color:var(--ink)}input:focus-visible+label{outline:3px solid orange}
+#warm:checked~.cold,#cold:checked~.warm{display:none}
+.caption{display:flex;justify-content:space-between;gap:10px;padding:0 0 8px;font-weight:500}
+article{padding:17px 0;border-top:1px solid var(--line)}.row{display:grid;grid-template-columns:125px 1fr 52px;align-items:center;column-gap:14px;font-size:15px;margin-top:10px}
+.row b{text-align:right;font-family:ui-monospace,monospace}.track{height:14px;border-right:2px solid var(--orange);background:#e8efec;position:relative}
+.track i{display:block;height:100%;background:var(--green)}.track:after{content:"";position:absolute;inset:0 33.333%;border-left:1px solid #ffffff90;border-right:1px solid #ffffff90}
+.hyper i{background:#29758b}.strict i{background:#173747}.target{color:var(--orange);white-space:nowrap}
+.call{padding:16px;background:#ecf6f0;border-left:3px solid var(--green);font-size:15px;margin-top:10px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:28px}.metric{font-size:26px;font-weight:bold;letter-spacing:-.025em;line-height:1.15;display:block;margin-top:18px}
+.mono{overflow-wrap:anywhere;font-size:13px;padding:10px;background:#eff3f2;color:#223d42}summary{padding:15px 0;font-weight:650}details{border-top:1px solid var(--line)}.times{display:flex;flex-wrap:wrap;gap:8px;font-size:13px}.times span{padding:5px 8px;background:#ecf6f0}
+footer{background:#f4f8f7}footer p{margin-bottom:0}code{overflow-wrap:anywhere}
+@media(max-width:550px){header,section,footer{padding-block:24px}.row{grid-template-columns:108px minmax(0,1fr) 47px;column-gap:7px;font-size:13px}.pair{display:block}.caption{font-size:12px}h2{font-size:22px}label{font-size:13px;padding:7px 12px}}
+@media print{body{background:#fff}header,.track,.track i,label,footer{print-color-adjust:exact;-webkit-print-color-adjust:exact}article,.pair,details{break-inside:avoid}section{padding-block:16px}}
+
+.track{border:0}.track:after{inset:0 auto 0 var(--target);border:0;border-left:2px solid var(--orange)}
+.old i{background:#7a8f91}.row{grid-template-columns:46px 1fr 60px}article .note{margin-top:14px}h3 small{float:right;color:var(--green);font-size:14px;line-height:1.85}
+.mono{white-space:pre-wrap}pre{margin-bottom:14px}header h1 span{color:#8ce6c8}
+.pair>div{margin-top:12px}.pair .metric{margin:6px 0 2px}.times span{font-size:12px}.pair div>p{margin-bottom:0}
+@media print{#warm:checked~.cold,#cold:checked~.warm{display:block}input,label{display:none}.warm:before{content:'Warm medians'}.cold:before{content:'Cold runs'}}
+</style></head><body><main>
+
+<header><div class="eyebrow">Hyper-ID4 &nbsp; / &nbsp; v3.2 &nbsp; / &nbsp; LFSR32</div>
+<h1><span>59.31 billion</span> guest<br>cycles per second</h1>
+<p>Native JIT on the original 86-byte ROM. The warm median was 55.75 times the v3.1 baseline. All 26 runs in the direct comparison recorded zero skipped cycles.</p></header>
+<section><h2>Same ROM, same CPU, both versions</h2>
+<p>Each process ran five billion guest cycles from reset six times. The cold run includes compilation and loading. Five warm runs reused the compiled code and started with fresh machine state.</p>
+<input type="radio" name="period" id="warm" checked><label for="warm">Warm median</label>
+<input type="radio" name="period" id="cold"><label for="cold">Cold run</label>
+<div class="warm"><div class="caption"><span>0 to 64 billion guest cycles/s</span><span class="target">Target 3.00</span></div><article><h3>Native JIT <small>55.75× v3.1</small></h3><div class="row old"><span>v3.1</span><div class="track" aria-hidden="true" style="--target:4.6875%"><i style="width:1.662304%"></i></div><b>1.06</b></div><div class="row jit"><span>v3.2</span><div class="track" aria-hidden="true" style="--target:4.6875%"><i style="width:92.673181%"></i></div><b>59.31</b></div><div class="note">Elapsed time for 5 billion cycles &nbsp;·&nbsp; v3.1 4.69980 s &nbsp;·&nbsp; v3.2 0.08430 s</div></article><article><h3>Strict Hyper <small>55.64× v3.1</small></h3><div class="row old"><span>v3.1</span><div class="track" aria-hidden="true" style="--target:4.6875%"><i style="width:1.673431%"></i></div><b>1.07</b></div><div class="row strict"><span>v3.2</span><div class="track" aria-hidden="true" style="--target:4.6875%"><i style="width:93.117461%"></i></div><b>59.60</b></div><div class="note">Elapsed time for 5 billion cycles &nbsp;·&nbsp; v3.1 4.66855 s &nbsp;·&nbsp; v3.2 0.08390 s</div></article></div><div class="cold"><div class="caption"><span>0 to 16 billion guest cycles/s</span><span class="target">Target 3.00</span></div><article><h3>Native JIT <small>10.13× v3.1</small></h3><div class="row old"><span>v3.1</span><div class="track" aria-hidden="true" style="--target:18.75%"><i style="width:6.237533%"></i></div><b>1.00</b></div><div class="row jit"><span>v3.2</span><div class="track" aria-hidden="true" style="--target:18.75%"><i style="width:63.210432%"></i></div><b>10.11</b></div><div class="note">Elapsed time for 5 billion cycles &nbsp;·&nbsp; v3.1 5.00999 s &nbsp;·&nbsp; v3.2 0.49438 s</div></article><article><h3>Strict Hyper <small>11.62× v3.1</small></h3><div class="row old"><span>v3.1</span><div class="track" aria-hidden="true" style="--target:18.75%"><i style="width:6.324451%"></i></div><b>1.01</b></div><div class="row strict"><span>v3.2</span><div class="track" aria-hidden="true" style="--target:18.75%"><i style="width:73.469266%"></i></div><b>11.76</b></div><div class="note">Elapsed time for 5 billion cycles &nbsp;·&nbsp; v3.1 4.94114 s &nbsp;·&nbsp; v3.2 0.42535 s</div></article></div>
+<p class="call"><b>Both modes share the JIT.</b> Strict Hyper commits the first 4,131 guest cycles through the verifier here. The warm ranges overlap. The small difference between the medians gives little evidence of a speed advantage for either mode.</p>
+<details><summary>Inspect all 24 five-billion-cycle samples</summary>
+<p>Process order appears below. Each group shows its cold run followed by five warm wall times in seconds. The internal timer includes execution and live checks. The process timer also includes launch, ROM input, output and teardown.</p>
+<article><h3>v3.1 &nbsp; / &nbsp; Native JIT</h3>
+    <p>Cold 5.009993470 s including 0.298856 s of compilation. Total process time across six samples was 28.534178 s.</p>
+    <div class="times"><span>4.741442948</span><span>4.735464449</span><span>4.669318034</span><span>4.699803508</span><span>4.670529882</span></div><p>Warm range 1.055 to 1.071 billion guest cycles/s.</p></article><article><h3>v3.2 &nbsp; / &nbsp; Native JIT</h3>
+    <p>Cold 0.494380423 s including 0.409361 s of compilation. Total process time across six samples was 0.920834 s.</p>
+    <div class="times"><span>0.082846934</span><span>0.083172313</span><span>0.084301628</span><span>0.086325071</span><span>0.086067533</span></div><p>Warm range 57.921 to 60.352 billion guest cycles/s.</p></article><article><h3>v3.2 &nbsp; / &nbsp; Strict Hyper</h3>
+    <p>Cold 0.425347926 s including 0.339559 s of compilation. Total process time across six samples was 0.850756 s.</p>
+    <div class="times"><span>0.086566041</span><span>0.084856144</span><span>0.083309652</span><span>0.083899410</span><span>0.083564140</span></div><p>Warm range 57.759 to 60.017 billion guest cycles/s.</p></article><article><h3>v3.1 &nbsp; / &nbsp; Strict Hyper</h3>
+    <p>Cold 4.941140407 s including 0.317194 s of compilation. Total process time across six samples was 28.302531 s.</p>
+    <div class="times"><span>4.668553182</span><span>4.691006486</span><span>4.656189052</span><span>4.636143407</span><span>4.703052906</span></div><p>Warm range 1.063 to 1.078 billion guest cycles/s.</p></article></details></section>
+<section><h2>One full period from reset</h2>
+<p>Each v3.2 command ran 253,403,070,414 guest cycles in one cold sample. That covers 9 setup instructions and 4,294,967,295 consecutive rounds of 59 instructions each.</p>
+<div class="pair"><div><b>Native JIT</b><span class="metric">4.7670 s</span>from launch to exit<p class="note">Internal timer 4.763251 s, including JIT compilation. Rate 53.20 billion guest cycles/s.</p></div><div><b>Strict Hyper</b><span class="metric">4.7634 s</span>from launch to exit<p class="note">Internal timer 4.759949 s, including JIT compilation. Rate 53.24 billion guest cycles/s.</p></div></div>
+<h4>Final state in both runs</h4>
+<div class="mono">PC 9 &nbsp;·&nbsp; Registers 0x4712 &nbsp;·&nbsp; Flags 0 &nbsp;·&nbsp; RAM 0x0000000000000002</div>
+<p>A separate run checked the program counter, all four registers, flags and every RAM nibble at every round boundary. The first return to seed 2 occurred at round 4,294,967,295. Another continuous run checked 4,096 intermediate and final states.</p></section>
+<section><h2>Where the speed comes from</h2>
+<p>Each path through the nine data-dependent branches costs the same number of guest instructions. The JIT traces the paths, computes the result for each bit and combines bits moving together. GCC reduces the hot path to ten x86-64 instructions per round on this host.</p>
+<p>The loop consumes the previous round’s value on every pass. The JIT reconstructs state at the requested stop and executes partial rounds instruction by instruction. Intermediate states inside a fused round stay implicit. These rates measure architectural simulation throughput. Physical clock frequency, transistor solving and continuous per-instruction tracing are separate measurements.</p>
+<details><summary>Read the ten instructions in the native loop</summary>
+<pre class="mono">4120:  mov    ecx,edx
+4122:  lea    esi,[rdx+rdx*1]
+4125:  mov    edi,edx
+4127:  sub    rax,0x3b
+412b:  sar    ecx,0x1f
+412e:  and    ecx,0x400007
+4134:  xor    esi,ecx
+4136:  mov    edx,esi
+4138:  cmp    rax,0x3a
+413c:  ja     4120 &lt;region_9+0x20&gt;</pre>
+<p>The loop subtracts 0x3B (59), applies the shift and feedback, and branches back if the remaining count exceeds 0x3A (58). The JIT derives the mask from the ROM. The archive includes the generated C and both listings in <code>results/codegen/</code>.</p></details>
+<h4>Counting five billion cycles</h4>
+<p>An instrumented build of the same generated source counted native iterations and individual guest instructions. The timed builds ran with those counters compiled out.</p>
+<div class="mono">Native JIT<br>84,745,762 × 59 + 9 setup + 33 tail = 5,000,000,000<br><br>Strict Hyper<br>4,131 verified + 84,745,692 × 59 + 41 individual = 5,000,000,000</div>
+<p>Both paths reached PC 60 with registers 0x4718, flags 6 and RAM 0xC8C4727A. A longer counted run recorded all 4,294,967,295 iterations through one cycle past the period boundary.</p></section>
+<section><h2>How far the result carries</h2>
+<p>The unchanged v3.1 benchmark runner independently measured 57.56 billion guest cycles/s for v3.2 native JIT and 58.75 for strict Hyper. The variable-length counters take the existing JIT path.</p>
+<div class="pair"><div><b>64-bit RAM counter</b><span class="metric">2.055</span>native billion cycles/s<br>2.041 strict Hyper</div>
+<div><b>12-bit register counter</b><span class="metric">1.756</span>native billion cycles/s<br>1.745 strict Hyper</div></div>
+<p class="note">Values use the five warm samples in <code>results/main.jsonl</code>. The original suite includes separate skip-enabled controls, including Fibonacci. All headline rates use the explicit no-skip comparison.</p>
+<details><summary>Regression tests and coverage</summary>
+<h4>Stopping and restarting</h4>
+<p>All 59 possible tail lengths at five billion cycles, both sides of the period boundary and resumes passed. The original ROM plus seven variants passed 181,248 native and instrumented comparisons across two rounds, with changed constants, branch conditions, RAM locations, aliases and entry guards.</p>
+<h4>Compiler and simulator</h4>
+<p>2,490,720 checks across all 256 instruction encodings. Another 2,545,664 state checks on 20 branch programs included 92,160 split runs. Data instruction checks covered 851,968 cases and 1,024 generated branch graphs supplied 65,536 more comparisons. The suite exercised randomized ROMs, rollback, cache corruption, carry to bit 32 and the verified execution path with one, two and four threads.</p>
+<h4>Independent reference</h4>
+<p>The bundled ID4-3G checks covered 240,000 ISA states and nine short analog traces. Address and undefined-behavior sanitizers covered host-side compiler tests with leak detection disabled. Generated shared libraries retained release flags.</p></details></section>
+<section><h2>Reproduce the comparison</h2>
+<p>Intel Xeon Platinum 8573C, Linux x86-64, GCC 14.2.0. One OpenMP thread pinned to logical CPU 3. The paired commands ran serially in the order v3.1 native, v3.2 native, v3.2 strict, v3.1 strict, then both full-period commands.</p>
+<pre class="mono">make -j2
+python3 -B -m benchmarks.compare --cpu 3
+make stress
+make anchors
+make orbit
+make every-round
+make codegen
+python3 -B -m tests.verify_results
+python3 -B -m benchmarks.compare --verify results/comparison.json</pre>
+<p class="note">Choose an available CPU on your host. The comparison creates a temporary build from the v3.1 source control, checks the ROM and shared source files, and writes new measurements to <code>build/comparison.json</code>. The recorded comparison lives in <code>results/comparison.json</code>.</p>
+<details><summary>Baseline and ROM fingerprints</summary>
+<h4>Original v3.1 ZIP &nbsp; / &nbsp; SHA-256</h4><div class="mono">b226087b60df399e46ede06f93ff98b081436f91ad52d33c911f813ff70f2e59</div>
+<h4>LFSR32 ROM &nbsp; / &nbsp; SHA-256</h4><div class="mono">3572e9beba245139b6d9c5fdc65646ea83e659f974702a00387bc109d9247b49</div></details></section>
+<footer><b>Hyper-ID4 v3.2 &nbsp; / &nbsp; 30 December 2026</b><p>These timings describe the original v3.2 build. The SDK includes the source control, raw records and release notes covering the later C cache guard.</p></footer></main></body></html>

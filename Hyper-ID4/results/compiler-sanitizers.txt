@@ -1,0 +1,4 @@
+PASS 851968 data instruction comparisons across all 208 encodings
+PASS 65536 state comparisons across 1024 generated branch graphs
+PASS 20 branch ROMs, 2545664 state checks, 92160 split runs, 25856 fixed-cost returns
+PASS 139264 scalar and JIT round checks including all 4096 counts, all carry depths and LFSR basis vectors

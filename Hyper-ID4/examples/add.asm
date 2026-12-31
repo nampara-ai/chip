@@ -1,0 +1,3 @@
+LDI 7
+MOV R1, R0
+ADD R0, R1

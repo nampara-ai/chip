@@ -1,0 +1,8 @@
+LDI 1
+MOV R2, R0
+LDI 0
+next: MOV R1, R2
+MOV R2, R0
+ADD R0, R1
+ST 0
+JMP next

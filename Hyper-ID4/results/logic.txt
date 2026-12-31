@@ -1,0 +1,2 @@
+PASS 851968 data instruction comparisons across all 208 encodings
+PASS 65536 state comparisons across 1024 generated branch graphs

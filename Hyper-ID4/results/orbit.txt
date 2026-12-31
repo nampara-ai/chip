@@ -1,0 +1,9 @@
+rounds=536870912 checkpoints=512 state=080848ee
+rounds=1073741824 checkpoints=1024 state=004012c4
+rounds=1610612736 checkpoints=1536 state=04432e92
+rounds=2147483648 checkpoints=2048 state=00021006
+rounds=2684354560 checkpoints=2560 state=003190c4
+rounds=3221225472 checkpoints=3072 state=02121682
+rounds=3758096384 checkpoints=3584 state=2323fe96
+rounds=4294967295 checkpoints=4096 state=00000002
+PASS continuous JIT trajectory, 253403070405 guest cycles plus 9 setup, 4096 state checks

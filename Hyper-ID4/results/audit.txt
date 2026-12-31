@@ -1,0 +1,5 @@
+PASS base-lfsr32.jsonl    3 configurations    18 runs    90,000,000,000 guest cycles
+PASS carry.jsonl    3 configurations    6 runs    137,438,953,512 guest cycles
+PASS control.jsonl    16 configurations    64 runs    4,000,004,812,000,000 guest cycles
+PASS counter-repeat.jsonl    3 configurations    18 runs    90,000,000,000 guest cycles
+PASS main.jsonl    9 configurations    54 runs    270,000,000,000 guest cycles

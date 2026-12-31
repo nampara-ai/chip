@@ -1,0 +1,2 @@
+PASS both versions, all timed states and cycle accounts
+PASS rejected 42 altered records including a balanced one-cycle skip in each group
