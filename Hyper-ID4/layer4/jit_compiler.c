@@ -9,6 +9,9 @@
 #include <unistd.h>
 #include "packed_loop.h"
 #include "carry.h"
+#include "cascade.h"
+#include "controller.h"
+#include "stride.h"
 
 static double now_sec(void) {
     struct timespec ts;
@@ -222,6 +225,35 @@ static void emit_arithmetic(FILE *fp, const Flow *g, const Id4Rom *rom, unsigned
     fputs("  st->ram=ram; st->regs=r0|(r1<<4)|(r2<<8)|(r3<<12); st->flags=z|(c<<1)|n|v;\n  return cycles;\n}\n",fp);
 }
 
+static void plan_weighted(FILE *fp, const Id4Rom *rom, Entry *plans) {
+    bool target[256] = {false}, cascade = false, stride = false, controller = false;
+    for (unsigned pc = 0; pc < 256; ++pc) {
+        uint8_t ins = rom->bytes[pc];
+        if (ins >= 0xd0 && (ins & 8)) target[branch_to((uint8_t)pc, ins)] = true;
+    }
+    bool reserved[256] = {false};
+    for (unsigned pc = 0; pc < 256; ++pc) {
+        Carry pack;
+        if (target[pc] && certify_carry(&pack,rom,pc))
+            for (unsigned j = 0; j < 256; ++j) reserved[j] |= pack.used[j];
+    }
+    for (unsigned pc = 0; pc < 256; ++pc) {
+        if (!target[pc] || plans[pc].length || reserved[pc]) continue;
+        const char *kind;
+        if (!cascade && plan_cascade(fp,rom,pc,&plans[pc])) {
+            cascade = true;
+            kind = "cascade";
+        } else if (!stride && plan_stride(fp,rom,pc,&plans[pc])) {
+            stride = true;
+            kind = "stride";
+        } else if (!controller && plan_controller(fp,rom,pc,&plans[pc])) {
+            controller = true;
+            kind = "controller";
+        } else continue;
+        fprintf(fp,"const char id4_plan_%u[]=\"%s\";\n",pc,kind);
+    }
+}
+
 static void plan_flows(FILE *fp, const Id4Rom *rom, Entry *plans, bool exact) {
     bool seen[256] = {false}, target[256] = {false}, first = true;
     for (unsigned pc = 0; pc < 256; ++pc) {
@@ -245,6 +277,7 @@ static void plan_flows(FILE *fp, const Id4Rom *rom, Entry *plans, bool exact) {
                 for (unsigned i = 0; i < 256; ++i) seen[i] |= pack.used[i];
                 plans[pc] = pack.entry;
                 emit_carry(fp,pc,&pack,exact);
+                if (exact) fprintf(fp,"const char id4_plan_%u[]=\"packed\";\n",pc);
                 continue;
             }
         }
@@ -304,9 +337,11 @@ static bool compile_module(Id4JitModule *mod, const Id4Rom *rom, bool exact) {
         "typedef struct { uint64_t ram; uint16_t regs; uint8_t pc; uint8_t flags; } Id4State;\n"
         "#ifdef ID4_AUDIT\nvolatile uint64_t id4_rounds, id4_region_cycles, id4_plain;\n"
         "#define ID4_STEP() (++id4_plain)\n#else\n#define ID4_STEP() ((void)0)\n#endif\n");
-    if (exact) fputs("_Thread_local uint64_t id4_exact_rounds, id4_exact_cycles;\n",fp);
+    if (exact) fputs("_Thread_local uint64_t id4_exact_rounds, id4_exact_cycles;\n"
+                     "_Thread_local uint64_t id4_stride_edge_rounds, id4_stride_edge_cycles;\n",fp);
     Entry *plans = calloc(256, sizeof *plans);
     if (plans) plan_regions(fp, rom, plans, exact);
+    if (plans && exact) plan_weighted(fp, rom, plans);
     if (plans) plan_flows(fp, rom, plans, exact);
     bool candidates[256] = {false}, members[256] = {false};
     for (int pc = 0; pc < 256; ++pc) {
@@ -314,7 +349,7 @@ static bool compile_module(Id4JitModule *mod, const Id4Rom *rom, bool exact) {
         if (ins >= 0xf8) candidates[branch_to((uint8_t)pc, ins)] = true;
     }
     fputs("void id4_jit_exec(Id4State *st, uint64_t cycles) {\n",fp);
-    if (exact) fputs("  id4_exact_rounds=id4_exact_cycles=0;\n",fp);
+    if (exact) fputs("  id4_exact_rounds=id4_exact_cycles=0;\n  id4_stride_edge_rounds=id4_stride_edge_cycles=0;\n",fp);
     fprintf(fp,
         "  if (cycles == 0) return;\n"
         "  uint64_t ram = st->ram;\n"
@@ -451,10 +486,26 @@ bool jit_compile_exact(Id4JitModule *mod, const Id4Rom *rom) {
     return compile_module(mod,rom,true);
 }
 
-uint64_t jit_evaluated_cycles(const Id4JitModule *mod) {
+static uint64_t exact_counter(const Id4JitModule *mod, const char *name) {
     if (!mod || !mod->ready) return 0;
-    uint64_t *value = dlsym(mod->dl_handle,"id4_exact_cycles");
+    uint64_t *value = dlsym(mod->dl_handle,name);
     return value ? *value : 0;
+}
+
+uint64_t jit_evaluated_cycles(const Id4JitModule *mod) {
+    return exact_counter(mod,"id4_exact_cycles");
+}
+
+uint64_t jit_evaluated_rounds(const Id4JitModule *mod) {
+    return exact_counter(mod,"id4_exact_rounds");
+}
+
+uint64_t jit_edge_rounds(const Id4JitModule *mod) {
+    return exact_counter(mod,"id4_stride_edge_rounds");
+}
+
+uint64_t jit_edge_cycles(const Id4JitModule *mod) {
+    return exact_counter(mod,"id4_stride_edge_cycles");
 }
 
 void jit_free(Id4JitModule *mod) {

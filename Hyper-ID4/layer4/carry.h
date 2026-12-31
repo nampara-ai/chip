@@ -79,6 +79,63 @@ static bool certify_carry(Carry *p, const Id4Rom *rom, unsigned head) {
     return false;
 }
 
+static void emit_carry_inverse(FILE *fp, const Carry *p) {
+    unsigned n = p->size;
+    bool direct = p->cost[n-1] <= 16U*p->cost[0];
+    for (unsigned d = 1; d < n; ++d)
+        if (p->cost[d] < p->cost[d-1]) direct = false;
+    if (direct && p->cost[n-1] == p->cost[0]) {
+        fputs("  uint64_t lo=cycles/cost[0], debit=lo*cost[0];\n",fp);
+        return;
+    }
+    fprintf(fp,"  const uint64_t bias=%sx;\n",p->sub ? "~" : "");
+    if (direct) {
+        __uint128_t period = p->cost[0];
+        for (unsigned d = 1; d < n; ++d)
+            period = 16*period + (p->cost[d]-p->cost[d-1]);
+        __uint128_t scale = (__uint128_t)1 << (64+4*(n-1));
+        uint64_t multiplier = (uint64_t)(1+(scale-1)/period);
+        fprintf(fp,"  uint64_t k=(uint64_t)(((__uint128_t)cycles*0x%016" PRIx64 "ULL)>>64);\n",multiplier);
+    } else {
+        fprintf(fp,"  uint64_t lo=0, hi=cycles/%uU, debit=0;\n",p->least);
+        fputs("  while (lo<hi) {\n    uint64_t k=lo+((hi-lo)>>1)+1;\n",fp);
+    }
+    bool narrow = direct && p->cost[0] > 1;
+    if (narrow) fputs("  uint64_t surcharge=0;\n",fp);
+    fputs("  __int128_t sum=(__int128_t)k*cost[0];\n",fp);
+    for (unsigned d = 1; d < n; ++d) {
+        int diff = (int)p->cost[d]-p->cost[d-1];
+        if (!diff) continue;
+        uint64_t low = (UINT64_C(1)<<(4*d))-1;
+        if (narrow)
+            fprintf(fp,"  surcharge+=%dULL*((k+(bias&0x%" PRIx64 "ULL))>>%u);\n",diff,low,4*d);
+        else
+            fprintf(fp,"  sum+=(__int128_t)(%d)*(__int128_t)(((__uint128_t)k+(bias&0x%" PRIx64 "ULL))>>%u);\n",diff,low,4*d);
+    }
+    if (narrow) fputs("  sum+=surcharge;\n",fp);
+    if (!direct) {
+        fputs("    if (sum<=cycles) { lo=k; debit=(uint64_t)sum; } else hi=k-1;\n  }\n",fp);
+        return;
+    }
+    fputs("  unsigned back=sum>cycles;\n"
+          "  unsigned r=(unsigned)(back ? sum-cycles-1 : cycles-sum);\n"
+          "  uint64_t phase=bias+k;\n"
+          "  unsigned lead=(back ? phase : ~phase)&15U;\n"
+          "  unsigned count=r/cost[0]+back, extra=0;\n"
+          "  if (count>lead) {\n"
+          "    unsigned d=__builtin_ctzll(((phase+(back?0U:16U))&~15ULL)|stop)>>2;\n"
+          "    unsigned delta=cost[d]-cost[0];\n"
+          "    if (r<lead*cost[0]+cost[d]) {\n"
+          "      count=lead+back; extra=back*delta;\n"
+          "    } else {\n"
+          "      count=(r-delta)/cost[0]+back; extra=delta;\n"
+          "    }\n"
+          "  }\n"
+          "  uint64_t lo=back?k-count:k+count;\n"
+          "  uint64_t paid=count*cost[0]+extra;\n"
+          "  uint64_t debit=(uint64_t)(back?sum-paid:sum+paid);\n",fp);
+}
+
 static void emit_carry(FILE *fp, unsigned head, const Carry *p, bool exact) {
     unsigned n = p->size, shift = 4*p->base;
     uint64_t mask = UINT64_MAX >> (64-4*n);
@@ -97,16 +154,7 @@ static void emit_carry(FILE *fp, unsigned head, const Carry *p, bool exact) {
     fprintf(fp,"  };\n  const uint64_t mask=0x%016" PRIx64 "ULL, stop=0x%016" PRIx64 "ULL;\n",mask,sentinel);
     fprintf(fp,"  uint64_t x=(st->ram>>%u)&mask;\n",shift);
     if (exact) {
-        fprintf(fp,"  const uint64_t bias=%sx;\n",p->sub ? "~" : "");
-        fprintf(fp,"  uint64_t lo=0, hi=cycles/%uU, debit=0;\n",p->least);
-        fputs("  while (lo<hi) {\n    uint64_t k=lo+((hi-lo)>>1)+1;\n"
-              "    __int128_t sum=(__int128_t)k*cost[0];\n",fp);
-        for (unsigned d = 1; d < n; ++d) {
-            int diff = (int)p->cost[d]-p->cost[d-1];
-            if (diff) fprintf(fp,"    sum+=(__int128_t)(%d)*(__int128_t)(((__uint128_t)k+(bias&0x%" PRIx64 "ULL))>>%u);\n",
-                             diff,(UINT64_C(1)<<(4*d))-1,4*d);
-        }
-        fputs("    if (sum<=cycles) { lo=k; debit=(uint64_t)sum; } else hi=k-1;\n  }\n",fp);
+        emit_carry_inverse(fp,p);
         fprintf(fp,"  x=(x%c lo)&mask; cycles-=debit;\n",add);
         fputs("  id4_exact_rounds+=lo; id4_exact_cycles+=debit;\n",fp);
     } else {

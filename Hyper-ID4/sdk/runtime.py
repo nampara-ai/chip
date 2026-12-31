@@ -85,6 +85,13 @@ def _check(row, cycles, mode):
             raise RuntimeError("Unexpected skip activity")
         if scalar and mode != "scalar":
             raise RuntimeError("Unexpected scalar tail")
+    if mode == "exact":
+        rounds = integer("l4_exact_rounds", skipped)
+        edges = integer("l4_edge_rounds", rounds)
+        cost = integer("l4_edge_cycles", skipped)
+        if (edges > cost or rounds-edges > skipped-cost or bool(edges) != bool(cost)
+                or bool(rounds-edges) != bool(skipped-cost)):
+            raise RuntimeError("Invalid exact round accounting")
     if mode == "exact" and (spec or row.get("eff_ghz") != 0 or row.get("speedup_vs_3ghz") != 0):
         raise RuntimeError("Unexpected throughput or speculation in exact mode")
     if {"jit": jit, "scalar": scalar, "verifier": spec}.get(mode, cycles) != cycles:

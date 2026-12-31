@@ -120,6 +120,7 @@ static int run(const Id4Rom *image, const Config *cfg, Id4JitModule *module, uns
     VerifierStats vstats = {0};
     Id4State pred[257];
     Id4State cur = id4_state_zero();
+    uint64_t rounds = 0, edges = 0, edge_cycles = 0;
     uint64_t done = 0, evaluated = 0, jit_cycles = 0, spec_cycles = 0;
     double compile_s = 0, verify_s = 0, jit_s = 0;
     bool loaded = false;
@@ -191,7 +192,12 @@ static int run(const Id4Rom *image, const Config *cfg, Id4JitModule *module, uns
             jit_s = now_sec() - t;
             if (cfg->exact) {
                 evaluated = jit_evaluated_cycles(module);
-                if (evaluated > rem) goto failed;
+                rounds = jit_evaluated_rounds(module);
+                edges = jit_edge_rounds(module);
+                edge_cycles = jit_edge_cycles(module);
+                if (evaluated > rem || rounds > evaluated || edges > rounds || edges > edge_cycles ||
+                    edge_cycles > evaluated || rounds-edges > evaluated-edge_cycles ||
+                    (!edges && edge_cycles) || ((rounds == edges) != (evaluated == edge_cycles))) goto failed;
             }
             jit_cycles = rem - evaluated;
             done += rem;
@@ -269,6 +275,7 @@ static int run(const Id4Rom *image, const Config *cfg, Id4JitModule *module, uns
            "\"l2_affine_certs\":%" PRIu64 ",\"l2_affine_jumped\":%" PRIu64 ","
            "\"l2_avx512_chunks\":%" PRIu64 ",\"l2_spec_batches\":%" PRIu64 ","
            "\"l2_spec_hit_pct\":%.2f,\"l2_rollbacks\":%" PRIu64 ",\"l1_online_updates\":%" PRIu64 ","
+           "\"l4_exact_rounds\":%" PRIu64 ",\"l4_edge_rounds\":%" PRIu64 ",\"l4_edge_cycles\":%" PRIu64 ","
            "\"l4_jit_cycles\":%" PRIu64 "}\n",
            cfg->baseline ? "baseline" : cfg->exact ? "exact_state" : cfg->jit_only ? "jit_native" : "hyper_v3",
            run_id, target_cycles, cur.pc, cur.regs, cur.flags, cur.ram, dt, compile_s, verify_s, jit_s,
@@ -277,7 +284,7 @@ static int run(const Id4Rom *image, const Config *cfg, Id4JitModule *module, uns
            vstats.path_a_cycle_certs_verified, vstats.path_a_cycles_jumped, vstats.path_a_proof_cycles,
            vstats.path_a_affine_certs_verified, vstats.path_a_affine_cycles_jumped,
            vstats.path_b_avx512_chunks, vstats.path_b_batches, hit_rate, vstats.path_b_rollbacks,
-           oracle.online_updates, jit_cycles);
+           oracle.online_updates, rounds, edges, edge_cycles, jit_cycles);
     oracle_free(&oracle);
     stcache_free(&cache);
     return 0;

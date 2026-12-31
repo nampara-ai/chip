@@ -19,6 +19,9 @@ typedef struct {
 bool jit_compile_rom(Id4JitModule *mod, const Id4Rom *rom);
 bool jit_compile_exact(Id4JitModule *mod, const Id4Rom *rom);
 uint64_t jit_evaluated_cycles(const Id4JitModule *mod);
+uint64_t jit_evaluated_rounds(const Id4JitModule *mod);
+uint64_t jit_edge_rounds(const Id4JitModule *mod);
+uint64_t jit_edge_cycles(const Id4JitModule *mod);
 void jit_free(Id4JitModule *mod);
 
 #endif

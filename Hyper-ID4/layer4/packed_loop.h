@@ -575,7 +575,10 @@ static void plan_regions(FILE *fp, const Id4Rom *rom, Entry *plans, bool exact) 
         if (!lower_region(&r, rom, &l, &s)) continue;
         for (int j = 0; j < 256; ++j) member[j] |= r.used[j];
         plans[pc] = r.entry;
-        if (exact && emit_linear_exact(fp, (unsigned)pc, &r, &l, &s)) continue;
+        if (exact && emit_linear_exact(fp, (unsigned)pc, &r, &l, &s)) {
+            fprintf(fp,"const char id4_plan_%u[]=\"affine\";\n",(unsigned)pc);
+            continue;
+        }
         emit_kernel(fp, (unsigned)pc, &r, &l, &s, NULL);
     }
 }

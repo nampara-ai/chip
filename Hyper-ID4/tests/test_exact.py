@@ -21,7 +21,11 @@ class ExactTests(unittest.TestCase):
         for mode in ("jit", "exact"):
             row = run(rom, 21849, mode=mode, verify=True)
             self.assertEqual(_check(row, 21849, mode), (3, 0x1012, 0, 0x2000))
-            self.assertEqual(row["skipped_cycles"], 0)
+            if mode == "jit":
+                self.assertEqual(row["skipped_cycles"], 0)
+            else:
+                self.assertEqual(row["l4_exact_rounds"], 4095)
+                self.assertEqual(row["skipped_cycles"], 21825)
 
     def test_borrow(self):
         rom = bytes.fromhex("91acb023c060d2fbb123c160d2fab223c260d2fab323c360fb")
