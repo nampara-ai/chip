@@ -1,0 +1,190 @@
+{
+  "shift8": {
+    "starts": 256,
+    "short_comparisons": 147968,
+    "split_comparisons": 4608,
+    "digest": "0567b1ba69d475eb6d3ffbac1eb12d120a2919f213e19feec1a3f5ff37266ed3",
+    "cycles": 1000000000,
+    "expected": [
+      19,
+      3353,
+      6,
+      137
+    ],
+    "counts": {
+      "id4_rounds": 0,
+      "id4_region_cycles": 0,
+      "id4_plain": 21,
+      "id4_dynamic_rounds": 66631827,
+      "id4_dynamic_cycles": 999999979
+    },
+    "entries": [
+      "if (cycles >= 17 && f <= 15 && r1 == 1 && r2 == 13) {"
+    ]
+  },
+  "ripple32": {
+    "starts": 256,
+    "short_comparisons": 147968,
+    "split_comparisons": 4608,
+    "digest": "44b69c3988a9ef2abadfc60256a42b727fec98e7b13281221c3be780c7447d31",
+    "cycles": 1000000000,
+    "expected": [
+      100,
+      18195,
+      0,
+      1528221313833189438
+    ],
+    "counts": {
+      "id4_rounds": 0,
+      "id4_region_cycles": 0,
+      "id4_plain": 66,
+      "id4_dynamic_rounds": 13071982,
+      "id4_dynamic_cycles": 999999934
+    },
+    "entries": [
+      "if (cycles >= 80 && f <= 15 && r1 == 1 && r2 == 7 && r3 == 4) {"
+    ]
+  },
+  "classify32": {
+    "starts": 256,
+    "short_comparisons": 147968,
+    "split_comparisons": 4608,
+    "digest": "3e7be2516337fd6fa51cd92a32bba20f9bf254eb0afc8d4ddef52e2be46dab4f",
+    "cycles": 1000000000,
+    "expected": [
+      52,
+      18199,
+      0,
+      3442373620324
+    ],
+    "counts": {
+      "id4_rounds": 0,
+      "id4_region_cycles": 0,
+      "id4_plain": 37,
+      "id4_dynamic_rounds": 14981441,
+      "id4_dynamic_cycles": 999999963
+    },
+    "entries": [
+      "if (cycles >= 68 && f <= 15 && r1 == 1 && r2 == 7 && r3 == 4) {"
+    ]
+  },
+  "scan32": {
+    "starts": 256,
+    "short_comparisons": 147968,
+    "split_comparisons": 4608,
+    "digest": "b51355cfadd5309b4f4a0e3f9cc74ed1259a00811582b5d4ee7622fc9512d68b",
+    "cycles": 1000000000,
+    "expected": [
+      48,
+      18196,
+      1,
+      5348086193
+    ],
+    "counts": {
+      "id4_rounds": 0,
+      "id4_region_cycles": 0,
+      "id4_plain": 79,
+      "id4_dynamic_rounds": 12012219,
+      "id4_dynamic_cycles": 999999921
+    },
+    "entries": [
+      "if (cycles >= 123 && f <= 15 && r1 == 1 && r2 == 7 && r3 == 4) {"
+    ]
+  },
+  "hist32": {
+    "starts": 256,
+    "short_comparisons": 147968,
+    "split_comparisons": 4608,
+    "digest": "589e5f0a0b0e8c481e7af578f1b9a1e4067e215a6254f2ae432049095b8bfa19",
+    "cycles": 1000000000,
+    "expected": [
+      27,
+      12827,
+      4,
+      5861388053359
+    ],
+    "counts": {
+      "id4_rounds": 0,
+      "id4_region_cycles": 0,
+      "id4_plain": 22,
+      "id4_dynamic_rounds": 14267774,
+      "id4_dynamic_cycles": 999999978
+    },
+    "entries": [
+      "if (cycles >= 142)",
+      "if (cycles >= 71 && f <= 15 && r1 == 1 && r2 == 2) {"
+    ]
+  },
+  "fork16": {
+    "starts": 256,
+    "short_comparisons": 147968,
+    "split_comparisons": 4608,
+    "digest": "9eb2f610c4978d96d7499c5e0e1515be6b81019e2a314b35e549260042b080e4",
+    "cycles": 1000000000,
+    "expected": [
+      12,
+      2245,
+      3,
+      0
+    ],
+    "counts": {
+      "id4_rounds": 0,
+      "id4_region_cycles": 0,
+      "id4_plain": 8,
+      "id4_dynamic_rounds": 221859704,
+      "id4_dynamic_cycles": 999999992
+    },
+    "entries": [
+      "if (cycles >= 12)",
+      "if (cycles >= 6 && f <= 15) {"
+    ]
+  },
+  "timer": {
+    "starts": 256,
+    "short_comparisons": 147968,
+    "split_comparisons": 4608,
+    "digest": "2c179bb0a3fad3c1c973096be4d282d5120cf3a864be5ae78713fc78c971d672",
+    "cycles": 1000000000,
+    "expected": [
+      13,
+      22804,
+      2,
+      640371009652
+    ],
+    "counts": {
+      "id4_rounds": 0,
+      "id4_region_cycles": 0,
+      "id4_plain": 72,
+      "id4_dynamic_rounds": 173061114,
+      "id4_dynamic_cycles": 999999928
+    },
+    "entries": [
+      "if (cycles >= 138)",
+      "if (cycles >= 69 && f <= 15 && r1 == 1 && r2 == 9 && r3 == 5) {"
+    ]
+  },
+  "slew": {
+    "starts": 256,
+    "short_comparisons": 147968,
+    "split_comparisons": 4608,
+    "digest": "b380712f2252b3e7d1c3b8de4965752f41dd097a0584168d29895194c1d1ad08",
+    "cycles": 1000000000,
+    "expected": [
+      10,
+      5210,
+      10,
+      0
+    ],
+    "counts": {
+      "id4_rounds": 0,
+      "id4_region_cycles": 0,
+      "id4_plain": 10,
+      "id4_dynamic_rounds": 118959107,
+      "id4_dynamic_cycles": 999999990
+    },
+    "entries": [
+      "if (cycles >= 18)",
+      "if (cycles >= 9 && f <= 15 && r3 == 1) {"
+    ]
+  }
+}

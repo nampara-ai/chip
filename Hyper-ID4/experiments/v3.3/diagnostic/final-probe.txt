@@ -1,0 +1,4 @@
+hist32 kernel ['static __attribute__((noinline,noclone)) uint64_t region_4(Id4State *st, uint64_t cycles) {'] debit -
+[[1.669241109, (60, 12831, 4, '00000ebff3e21ac9')], [6.566276615, (60, 12831, 4, '00000ebff3e21ac9')]] OK
+fork16 kernel ['static __attribute__((noinline,noclone)) uint64_t region_5(Id4State *st, uint64_t cycles) {'] debit -
+[[2.142106763, (6, 20163, 2, '0000000000000000')], [4.222267954, (6, 20163, 2, '0000000000000000')]] OK

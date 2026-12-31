@@ -75,6 +75,185 @@ static void emit_op_body(FILE *fp, uint8_t instr) {
     }
 }
 
+static unsigned short_loop(const Id4Rom *rom, uint8_t head, uint8_t *path) {
+    uint8_t pc = head;
+    unsigned forks = 0;
+    for (unsigned n = 0; n < 32; ++n) {
+        for (unsigned k = 0; k < n; ++k) if (path[k] == pc) return 0;
+        path[n] = pc;
+        uint8_t op = rom->bytes[pc];
+        if (op >= 0xd0 && op < 0xf0 && ++forks > 1) return 0;
+        pc = after(pc, op);
+        if (pc == head) return forks == 1 && n > 1 ? n + 1 : 0;
+    }
+    return 0;
+}
+
+static void write_back(FILE *fp, unsigned dirty) {
+    for (unsigned d = 0; d < 16; ++d)
+        if ((dirty >> d) & 1U)
+            fprintf(fp,"  ram=(ram & ~(15ULL<<%u))|((uint64_t)m%u<<%u);\n",4*d,d,4*d);
+}
+
+static void flush_flags(FILE *fp, int deferred) {
+    if (deferred < 0) return;
+    fputs("  f=(~(lhs^rhs)&(lhs^sum)&8U)|((sum>>3)&2U)|((sum&15U)==0U)|((sum>>1)&4U);\n",fp);
+}
+
+static void emit_short_loop(FILE *fp, const Id4Rom *rom, uint8_t head, const uint8_t *path, unsigned length) {
+    unsigned used = 0, dirty = 0;
+    int deferred = -1, branch = -1;
+    for (unsigned i = 0; i < length; ++i) {
+        uint8_t ins = rom->bytes[path[i]];
+        unsigned op = ins >> 4;
+        if (op == 13 || op == 14) branch = (int)i;
+        if ((op >= 1 && op <= 8) || op == 11) deferred = op <= 2 ? (int)i : -1;
+        if (ins >= 0xb0 && ins < 0xd0) used |= 1U << (ins & 15);
+        if ((ins >> 4) == 12) dirty |= 1U << (ins & 15);
+    }
+    fputs("  {\n",fp);
+    for (unsigned d = 0; d < 16; ++d)
+        if ((used >> d) & 1U)
+            fprintf(fp,"  uint32_t m%u=(ram>>%u)&15;\n",d,4*d);
+    if (deferred >= branch) deferred = -1;
+    if (deferred >= 0) fputs("  uint32_t lhs,rhs,sum;\n",fp);
+    fputs("  do {\n",fp);
+    for (unsigned i = 0; i < length; ++i) {
+        uint8_t ins = rom->bytes[path[i]];
+        unsigned digit = ins & 15;
+        fputs("  ID4_STEP();\n",fp);
+        if ((int)i == deferred) {
+            unsigned sub = (ins >> 4) == 2;
+            fprintf(fp,"  lhs=r%u; rhs=r%u^%uU; sum=lhs+rhs+%uU; r%u=sum&15U;\n",
+                    digit>>2,digit&3,sub*15,sub,digit>>2);
+        } else if (ins < 0xb0) emit_op_body(fp,ins);
+        else if (ins < 0xc0) fprintf(fp,"  r0=m%u; f=(f&10U)|(r0==0)|((r0&8)>>1);\n",digit);
+        else if (ins < 0xd0) fprintf(fp,"  m%u=r0;\n",digit);
+        else if (ins < 0xf0) {
+            uint8_t side = branch_to(path[i],ins);
+            const char *test = deferred < 0 ? (ins < 0xe0 ? "f & 1U" : "f & 2U")
+                                            : (ins < 0xe0 ? "(sum&15U)==0" : "sum>=16U");
+            fprintf(fp,"  if (%s) { cycles-=%uU;\n",test,i+1);
+            flush_flags(fp,deferred);
+            write_back(fp,dirty);
+            fprintf(fp,"  if (cycles<=32) goto T_%u; goto F_%u; }\n",side,side);
+        }
+    }
+    fprintf(fp,"  cycles-=%uU; __asm__ volatile(\"\" : \"+r\"(cycles));\n  } while (cycles>32);\n",length);
+    flush_flags(fp,deferred);
+    write_back(fp,dirty);
+    fprintf(fp,"  goto T_%u;\n  }\n",head);
+}
+
+static unsigned arithmetic_bound(const Flow *g, const Id4Rom *rom, unsigned head) {
+    unsigned cost[257] = {0}, arithmetic = 0;
+    for (unsigned pc = 0; pc < 256; ++pc) {
+        unsigned op = rom->bytes[pc] >> 4;
+        if (g->region.used[pc] && (op == 1 || op == 2)) ++arithmetic;
+    }
+    if (!arithmetic) return 0;
+    bool changed;
+    do {
+        changed = false;
+        for (int pc = 255; pc >= 0; --pc) {
+            if (!g->region.used[pc] || cost[pc]) continue;
+            unsigned a = g->succ[pc][0], b = g->succ[pc][1];
+            if ((a < 256 && !cost[a]) || (b < 256 && !cost[b])) continue;
+            cost[pc] = 1 + (cost[a] > cost[b] ? cost[a] : cost[b]);
+            changed = true;
+        }
+    } while (changed && !cost[head]);
+    return cost[head];
+}
+
+static void emit_digit_op(FILE *fp, unsigned byte) {
+    unsigned op = byte >> 4, arg = byte & 15, d = arg >> 2, b = arg & 3;
+    if (op == 0 || op >= 13) return;
+    if (op == 9) fprintf(fp, "    r0=%u;\n", arg);
+    else if (op == 10) fprintf(fp, "    r%u=r%u;\n", d, b);
+    else if (op == 12) fprintf(fp, "    m%u=r0;\n", arg);
+    else {
+        if (op < 3) {
+            fprintf(fp, "    { unsigned a=r%u,b=r%u^%u,x=a+b+%u; r%u=x&15; c=x>>4; v=(~(a^b)&(a^x))&8; }\n",
+                    d, b, op==2 ? 15U : 0U, op-1, d);
+        } else if (op <= 5) {
+            fprintf(fp, "    r%u %c= r%u;\n", d, "&|^"[op-3], b);
+        } else if (op == 6) fprintf(fp, "    r%u ^= 15;\n", d);
+        else if (op == 7) fprintf(fp, "    c=r%u>>3; r%u=(r%u<<1)&15;\n", d,d,d);
+        else if (op == 8) fprintf(fp, "    c=r%u&1; r%u>>=1;\n", d,d);
+        else {
+            fprintf(fp, "    r0=m%u;\n", arg);
+            d = 0;
+        }
+        fprintf(fp, "    z=(r%u==0); n=(r%u&8)>>1;\n",d,d);
+    }
+}
+
+static void emit_arithmetic(FILE *fp, const Flow *g, const Id4Rom *rom, unsigned head, unsigned limit) {
+    fprintf(fp, "static __attribute__((noinline,noclone)) uint64_t region_%u(Id4State *st, uint64_t cycles) {\n", head);
+    fputs("  uint64_t ram=st->ram; unsigned z=st->flags&1, c=(st->flags>>1)&1, n=st->flags&4, v=st->flags&8;\n",fp);
+    for (unsigned j = 0; j < 4; ++j) {
+        int forced = g->region.entry.guard[j];
+        if (forced < 0) fprintf(fp,"  unsigned r%u=(st->regs>>%u)&15;\n",j,4*j);
+        else fprintf(fp,"  unsigned r%u=%d;\n",j,forced);
+    }
+    unsigned dirty = 0;
+    for (unsigned i = 0; i < 16; ++i) fprintf(fp, "  unsigned m%u=(ram>>%u)&15;\n",i,4*i);
+    for (unsigned pass = 2; pass; --pass) {
+        char tag = pass == 2 ? 'B' : 'L';
+        if (pass == 2) fprintf(fp, "  if (cycles >= %u)\n",2*limit);
+        fprintf(fp,"  do {\n    unsigned spent=0; goto %c%u;\n",tag,head);
+        for (unsigned pc = 0; pc < 256; ++pc) {
+            if (!g->region.used[pc]) continue;
+            unsigned byte = rom->bytes[pc], op = byte>>4;
+            if (op == 12) dirty |= 1U << (byte & 15);
+            fprintf(fp,"  %c%u: ++spent;\n",tag,pc);
+            emit_digit_op(fp, byte);
+            if (op == 13 || op == 14)
+                fprintf(fp,"    if (%c) goto %c%u;\n",op==13 ? 'z' : 'c', tag, g->succ[pc][1]);
+            fprintf(fp, "    goto %c%u;\n",tag,g->succ[pc][0]);
+        }
+        fprintf(fp,"  %c256: cycles-=spent; __asm__ volatile(\"\" : \"+r\"(cycles));\n",tag);
+        fputs("#ifdef ID4_AUDIT\n    ++id4_dynamic_rounds; id4_dynamic_cycles+=spent;\n#endif\n",fp);
+        fprintf(fp, "  } while (cycles >= %u);\n",limit*pass);
+    }
+    write_back(fp,dirty);
+    fputs("  st->ram=ram; st->regs=r0|(r1<<4)|(r2<<8)|(r3<<12); st->flags=z|(c<<1)|n|v;\n  return cycles;\n}\n",fp);
+}
+
+static void plan_flows(FILE *fp, const Id4Rom *rom, Entry *plans) {
+    bool seen[256] = {false}, target[256] = {false}, first = true;
+    for (unsigned pc = 0; pc < 256; ++pc) {
+        uint8_t ins = rom->bytes[pc];
+        if (ins >= 0xd0 && (ins & 8)) target[branch_to((uint8_t)pc, ins)] = true;
+    }
+    Flow *g = malloc(sizeof *g);
+    if (!g) return;
+    for (unsigned pc = 0; pc < 256; ++pc) {
+        if (!target[pc] || plans[pc].length || seen[pc]) continue;
+        uint8_t path[32];
+        if (short_loop(rom, (uint8_t)pc, path)) continue;
+        Wiring s;
+        if (!compile_flow(g, rom, pc, &s)) continue;
+        bool overlap = false;
+        for (unsigned i = 0; i < 256; ++i)
+            if (g->region.used[i] && (plans[i].length || seen[i])) overlap = true;
+        if (overlap) continue;
+        if (first) {
+            fputs("#ifdef ID4_AUDIT\nvolatile uint64_t id4_dynamic_rounds, id4_dynamic_cycles;\n#endif\n", fp);
+            first = false;
+        }
+        for (unsigned i = 0; i < 256; ++i) seen[i] |= g->region.used[i];
+        plans[pc] = g->region.entry;
+        unsigned limit = arithmetic_bound(g, rom, pc);
+        if (limit) {
+            plans[pc].length = limit;
+            emit_arithmetic(fp, g, rom, pc, limit);
+        } else emit_kernel(fp, pc, &g->region, &g->logic, &s, g);
+    }
+    free(g);
+}
+
 bool jit_compile_rom(Id4JitModule *mod, const Id4Rom *rom) {
     if (!mod || !rom) return false;
     memset(mod, 0, sizeof(*mod));
@@ -110,6 +289,12 @@ bool jit_compile_rom(Id4JitModule *mod, const Id4Rom *rom) {
         "#define ID4_STEP() (++id4_plain)\n#else\n#define ID4_STEP() ((void)0)\n#endif\n");
     Entry *plans = calloc(256, sizeof *plans);
     if (plans) plan_regions(fp, rom, plans);
+    if (plans) plan_flows(fp, rom, plans);
+    bool candidates[256] = {false}, members[256] = {false};
+    for (int pc = 0; pc < 256; ++pc) {
+        uint8_t ins = rom->bytes[pc];
+        if (ins >= 0xf8) candidates[branch_to((uint8_t)pc, ins)] = true;
+    }
     fprintf(fp,
         "void id4_jit_exec(Id4State *st, uint64_t cycles) {\n"
         "  if (cycles == 0) return;\n"
@@ -129,6 +314,15 @@ bool jit_compile_rom(Id4JitModule *mod, const Id4Rom *rom) {
     for (int pc = 0; pc < 256; pc++) {
         fprintf(fp, "F_%d:\n", pc);
         if (plans) emit_entry(fp, pc, &plans[pc]);
+        if (plans && !plans[pc].length && candidates[pc] && !members[pc]) {
+            uint8_t path[32];
+            unsigned length = short_loop(rom, (uint8_t)pc, path);
+            if (length) {
+                for (unsigned i = 0; i < length; ++i) members[path[i]] = true;
+                emit_short_loop(fp, rom, (uint8_t)pc, path, length);
+                continue;
+            }
+        }
         int cur = pc;
         int cost = 0;
         while (cost < 16) {

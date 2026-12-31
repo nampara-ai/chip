@@ -1,0 +1,3 @@
+51031485817a48584713db0beb374beb14d0ef398c794db42c1138d265c163d6  second/Hyper-ID4/layer4/jit_compiler.c
+a612e6b535cbccb686cddf31d91ec28644906c39aafbaed717e5d83bd224cf22  second/Hyper-ID4/layer4/packed_loop.h
+691fd9dc3eae1a9b47b100b27f75dfe2d9622389ff1bf207bec13ac5bd21f49e  second/Hyper-ID4/build/hyper_cpu

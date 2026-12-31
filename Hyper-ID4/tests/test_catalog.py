@@ -28,7 +28,10 @@ class CatalogTests(unittest.TestCase):
 
     def test_reproducible(self):
         self.assertEqual(self.doc["version"], "3.2")
-        self.assertEqual(self.doc["api_sha256"], API_V32)
+        previous = dict(self.doc, types=dict(self.doc["types"]))
+        previous["types"].pop("Flow")
+        self.assertEqual(atlas.api_fingerprint(previous), API_V32)
+        self.assertEqual(self.doc["api_sha256"], "82b5512788738ca515ccd18cea2572b060566f3052ebd06d800cd7ea25b415f3")
         self.assertEqual(self.doc["api_sha256"], atlas.api_fingerprint(self.doc))
         for path, expected in atlas.outputs(self.doc).items():
             self.assertEqual(path.read_bytes(), expected, path)

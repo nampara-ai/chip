@@ -603,7 +603,7 @@
       "law": "256 fast labels + 256 single-step labels",
       "note": "Pass unused module storage. Check for success before invoking fn. The compiler creates a private directory in /tmp, calls GCC and loads the shared object before removing its files.",
       "signature": "bool jit_compile_rom(Id4JitModule *mod, const Id4Rom *rom)",
-      "source": "layer4/jit_compiler.c#L78-L226",
+      "source": "layer4/jit_compiler.c#L257-L420",
       "builder": "jit_compile_rom",
       "header": "layer4/jit_compiler.h#L19-L19",
       "bench": "jit"
@@ -615,7 +615,7 @@
       "law": "dl_handle = NULL, fn = NULL, ready = false",
       "note": "All copies of the function pointer expire when the module unloads.",
       "signature": "void jit_free(Id4JitModule *mod)",
-      "source": "layer4/jit_compiler.c#L228-L235",
+      "source": "layer4/jit_compiler.c#L422-L429",
       "builder": "jit_free",
       "header": "layer4/jit_compiler.h#L20-L20",
       "bench": "jit"
@@ -629,6 +629,94 @@
       "signature": "static void emit_op_body(FILE *fp, uint8_t instr)",
       "source": "layer4/jit_compiler.c#L18-L76",
       "builder": "emit_op_body",
+      "bench": "jit"
+    },
+    "arithmetic_bound": {
+      "family": "Compiler",
+      "role": "Internal C",
+      "purpose": "Decide whether a complete arithmetic trip has acyclic control flow.",
+      "law": "longest = 1 + max(successor lengths)",
+      "note": "Zero leaves the bit-level compiler in charge. The header return is terminal and costs zero after the return instruction.",
+      "signature": "static unsigned arithmetic_bound(const Flow *g, const Id4Rom *rom, unsigned head)",
+      "source": "layer4/jit_compiler.c#L148-L167",
+      "builder": "arithmetic_bound",
+      "bench": "jit"
+    },
+    "emit_digit_op": {
+      "family": "Compiler",
+      "role": "Internal C",
+      "purpose": "Emit native arithmetic, data movement and individual flag updates.",
+      "law": "digit = result & 15",
+      "note": "The carry lane is one bit. Negative and overflow occupy their original positions. Conditional instructions read the current zero and carry lanes.",
+      "signature": "static void emit_digit_op(FILE *fp, unsigned byte)",
+      "source": "layer4/jit_compiler.c#L169-L190",
+      "builder": "emit_digit_op",
+      "bench": "jit"
+    },
+    "emit_arithmetic": {
+      "family": "Compiler",
+      "role": "Internal C",
+      "purpose": "Keep nibbles in local integers and count visited instructions.",
+      "law": "cycles remaining >= twice the bound for the main body",
+      "note": "The final complete trips use a second copy of the loop. This lets the host discard intermediate flag calculations that later trips overwrite.",
+      "signature": "static void emit_arithmetic(FILE *fp, const Flow *g, const Id4Rom *rom, unsigned head, unsigned limit)",
+      "source": "layer4/jit_compiler.c#L192-L222",
+      "builder": "emit_arithmetic",
+      "bench": "jit"
+    },
+    "plan_flows": {
+      "family": "Compiler",
+      "role": "Internal C",
+      "purpose": "Select variable-cost loops with disjoint footprints.",
+      "law": "one plan per candidate header",
+      "note": "Earlier fixed plans have priority. The short single-exit emitter retains its fall-through loops. Allocation failure leaves the ordinary path available.",
+      "signature": "static void plan_flows(FILE *fp, const Id4Rom *rom, Entry *plans)",
+      "source": "layer4/jit_compiler.c#L224-L255",
+      "builder": "plan_flows",
+      "bench": "jit"
+    },
+    "short_loop": {
+      "family": "Compiler",
+      "role": "Internal C",
+      "purpose": "Follow fall-through control flow to one conditional exit and a backedge.",
+      "law": "3 <= cost <= 32, exactly one conditional",
+      "note": "Reject internal repeats and loops outside the budget. Existing packed plans retain priority at their entries.",
+      "signature": "static unsigned short_loop(const Id4Rom *rom, uint8_t head, uint8_t *path)",
+      "source": "layer4/jit_compiler.c#L78-L90",
+      "builder": "short_loop",
+      "bench": "jit"
+    },
+    "write_back": {
+      "family": "Compiler",
+      "role": "Internal C",
+      "purpose": "Commit RAM digits that a compiled loop can write.",
+      "law": "shift = 4 * address",
+      "note": "Every touched digit starts with its input value. An early branch preserves digits whose store has yet to execute.",
+      "signature": "static void write_back(FILE *fp, unsigned dirty)",
+      "source": "layer4/jit_compiler.c#L92-L96",
+      "builder": "write_back",
+      "bench": "jit"
+    },
+    "flush_flags": {
+      "family": "Compiler",
+      "role": "Internal C",
+      "purpose": "Materialize deferred arithmetic flags at either exit.",
+      "law": "sum = lhs + rhs + subtraction",
+      "note": "The predicate uses the low nibble or bit four. Restore all four flags from the saved operands and full sum.",
+      "signature": "static void flush_flags(FILE *fp, int deferred)",
+      "source": "layer4/jit_compiler.c#L98-L101",
+      "builder": "flush_flags",
+      "bench": "jit"
+    },
+    "emit_short_loop": {
+      "family": "Compiler",
+      "role": "Internal C",
+      "purpose": "Compile one fall-through loop with a conditional side exit.",
+      "law": "cost = position + 1 at exit or full path length",
+      "note": "Every entry has at least 33 cycles available. The tail handles stops inside the last iteration. Delay flags only if ADD or SUB is the final flag writer and precedes the branch.",
+      "signature": "static void emit_short_loop(FILE *fp, const Id4Rom *rom, uint8_t head, const uint8_t *path, unsigned length)",
+      "source": "layer4/jit_compiler.c#L103-L146",
+      "builder": "emit_short_loop",
       "bench": "jit"
     },
     "jit_time": {
@@ -741,14 +829,91 @@
       "builder": "lower_region",
       "bench": "logic"
     },
+    "simple_inputs": {
+      "family": "Native emission",
+      "role": "Internal C",
+      "purpose": "Recognize a constant, RAM wire or pairwise XOR of those inputs.",
+      "law": "0 and 1 are constant wires",
+      "note": "Other sources retain their individual bit expressions.",
+      "signature": "static bool simple_inputs(const Logic *l, Wire w)",
+      "source": "layer4/packed_loop.h#L192-L195",
+      "builder": "simple_inputs",
+      "bench": "codegen"
+    },
+    "scatter_input": {
+      "family": "Native emission",
+      "role": "Internal C",
+      "purpose": "Align one set of bit operands to their destination lanes.",
+      "law": "shift = destination - source",
+      "note": "Build a mask per distance, including repeated sources and constant contributions.",
+      "signature": "static void scatter_input(FILE *fp, const Logic *l, const Wire *lane, unsigned width)",
+      "source": "layer4/packed_loop.h#L197-L212",
+      "builder": "scatter_input",
+      "bench": "codegen"
+    },
+    "map_flow": {
+      "family": "Native emission",
+      "role": "Internal C",
+      "purpose": "Compute control flow through the first return to the header.",
+      "law": "post(v) = {v} union the intersection of successor sets",
+      "note": "Node 256 terminates a trip. Every reachable node must have a route to it. The closest common postdominator supplies a branch join.",
+      "signature": "static bool map_flow(Flow *g, const Id4Rom *rom, unsigned head)",
+      "source": "layer4/packed_loop.h#L269-L331",
+      "builder": "map_flow",
+      "bench": "codegen"
+    },
+    "lower_span": {
+      "family": "Native emission",
+      "role": "Internal C",
+      "purpose": "Compile one interval between a fork and its join.",
+      "law": "debit = base + sum(weight × active predicate)",
+      "note": "Both paths begin with the same wiring. Join the effects of the selected path. Recursion, instruction growth and gate allocation have independent bounds.",
+      "signature": "static bool lower_span(Flow *g, const Id4Rom *rom, Wiring *s, unsigned pc, unsigned end, Wire active, unsigned depth, int *base, unsigned *bound)",
+      "source": "layer4/packed_loop.h#L333-L373",
+      "builder": "lower_span",
+      "bench": "codegen"
+    },
+    "compile_flow": {
+      "family": "Native emission",
+      "role": "Internal C",
+      "purpose": "Construct a bounded variable-cost round and its entry conditions.",
+      "law": "minimum available budget = largest compiled path bound",
+      "note": "A second lowering pass can specialize registers proven to leave a round with constant values. The emitter checks each such assumption on entry.",
+      "signature": "static bool compile_flow(Flow *g, const Id4Rom *rom, unsigned head, Wiring *s)",
+      "source": "layer4/packed_loop.h#L375-L413",
+      "builder": "compile_flow",
+      "bench": "codegen"
+    },
+    "emit_cell": {
+      "family": "Native emission",
+      "role": "Internal C",
+      "purpose": "Reduce a complex function to one host constant.",
+      "law": "16 four-bit outputs or 64 single-bit outputs",
+      "note": "Compute every combination of the selected input bits. For debit functions, factor out a common scale and minimum. The result represents one nibble or the current trip cost.",
+      "signature": "static bool emit_cell(FILE *fp, const Logic *l, const Wire *bits, const int *weight, unsigned id, unsigned size)",
+      "source": "layer4/packed_loop.h#L415-L483",
+      "builder": "emit_cell",
+      "bench": "codegen"
+    },
+    "emit_cost": {
+      "family": "Native emission",
+      "role": "Internal C",
+      "purpose": "Emit the signed branch contributions for one iteration.",
+      "law": "cost = constant + sum(weight × bit)",
+      "note": "A population count combines RAM bits with an equal weight. All terms use the pre-update state.",
+      "signature": "static void emit_cost(FILE *fp, const Flow *g)",
+      "source": "layer4/packed_loop.h#L485-L502",
+      "builder": "emit_cost",
+      "bench": "codegen"
+    },
     "emit_packed_ram": {
       "family": "Native emission",
       "role": "Internal C",
       "purpose": "Combine wires that move the same distance into masked shifts.",
       "law": "displacement = destination bit - source bit",
       "note": "A reused bit expands through unsigned subtraction from zero and a destination mask. XOR combines contributions to the new word.",
-      "signature": "static void emit_packed_ram(FILE *fp, const Logic *l, const Wiring *s, unsigned width)",
-      "source": "layer4/packed_loop.h#L192-L222",
+      "signature": "static void emit_packed_ram(FILE *fp, const Logic *l, const Wiring *s, unsigned width, bool pack)",
+      "source": "layer4/packed_loop.h#L214-L259",
       "builder": "emit_packed_ram",
       "bench": "codegen"
     },
@@ -756,10 +921,10 @@
       "family": "Native emission",
       "role": "Internal C",
       "purpose": "Emit a native loop that advances one complete guest round per pass.",
-      "law": "cycles' = cycles - length",
+      "law": "cycles' = cycles - actual cost",
       "note": "The 32-bit form preserves upper RAM on exit. The function returns a residual cycle count. Compiling with ID4_AUDIT adds per-round counters.",
-      "signature": "static void emit_kernel(FILE *fp, unsigned pc, const Region *r, const Logic *l, const Wiring *s)",
-      "source": "layer4/packed_loop.h#L224-L254",
+      "signature": "static void emit_kernel(FILE *fp, unsigned pc, const Region *r, const Logic *l, const Wiring *s, const Flow *flow)",
+      "source": "layer4/packed_loop.h#L504-L559",
       "builder": "emit_kernel",
       "bench": "codegen"
     },
@@ -770,7 +935,7 @@
       "law": "candidate = branch target with signed displacement below zero",
       "note": "Candidates are visited in address order. A header already covered by a previously accepted region is skipped.",
       "signature": "static void plan_regions(FILE *fp, const Id4Rom *rom, Entry *plans)",
-      "source": "layer4/packed_loop.h#L256-L273",
+      "source": "layer4/packed_loop.h#L561-L578",
       "builder": "plan_regions",
       "bench": "codegen"
     },
@@ -781,7 +946,7 @@
       "law": "cycles >= length, flags <= 15, all register guards match",
       "note": "An exact round boundary returns at the loop header. A residual budget enters single-step code. A failed guard keeps the ordinary block path.",
       "signature": "static void emit_entry(FILE *fp, int pc, const Entry *r)",
-      "source": "layer4/packed_loop.h#L275-L283",
+      "source": "layer4/packed_loop.h#L580-L588",
       "builder": "emit_entry",
       "bench": "codegen"
     },
@@ -962,7 +1127,7 @@
       "source": "tests/test_catalog.py",
       "command": "python3 -B -m unittest tests.test_catalog",
       "purpose": "State and energy fields in the electrical adapter",
-      "sha256": "81a63ef445b73203c0770c6fe24ffa81d8cda4b6aadff1bd08cda853bb38f6aa"
+      "sha256": "d070d0231650234af01e3f39dd251d6f07a0c8157cc5d2e08697017974f03f54"
     },
     "anchors": {
       "source": "tests/test_anchors.py",
@@ -1022,7 +1187,7 @@
       "source": "tests/test_regions.c",
       "command": "make build/test_regions && ./build/test_regions",
       "purpose": "Branch shapes, register guards and resuming at arbitrary stops",
-      "sha256": "6742cf810fd22e7baa0b445c2e312992b65f5c7dd0e1330f1d7d3ff7051acc6e"
+      "sha256": "575b96bc7dc958afbe2c3424622879a65d98d96b02020d23de9236dc2819bf3b"
     },
     "codegen": {
       "source": "tests/test_codegen.py",
@@ -1168,13 +1333,19 @@
       "source": "layer4/packed_loop.h#L12-L15",
       "language": "C",
       "declaration": "typedef struct { unsigned length; int guard[4]; } Entry;",
-      "purpose": "A proven round length and four optional guard digits. A zero length disables the entry."
+      "purpose": "A proven upper bound on round length and four optional guard digits. A zero length disables the entry."
     },
     "Region": {
       "source": "layer4/packed_loop.h#L16-L21",
       "language": "C",
       "declaration": "typedef struct { Level level[256]; bool used[256]; Entry entry; unsigned written, memory_width; } Region;",
       "purpose": "One candidate loop with its paired paths, used addresses, guard and write footprint."
+    },
+    "Flow": {
+      "source": "layer4/packed_loop.h#L261-L267",
+      "language": "C",
+      "declaration": "typedef struct { Logic logic; Region region; uint64_t post[257][4]; unsigned succ[256][2], join[256], count; int weight[MAX_GATES]; } Flow;",
+      "purpose": "Private compiler state for the postdominators, Boolean gates, region footprint and signed cost weights."
     },
     "Instruction": {
       "source": "sdk/isa.py#L5-L9",
@@ -1907,7 +2078,7 @@
     "Hyper-ID4.html": "e1e81040efb263ba71062759e4be8f0d1cbf76e1ea594483afe9e52cfd895e3e",
     "LICENSE": "534990fbeead4d316dad7829e068cacda5e83984d0c40447891b4fa633044909",
     "Makefile": "689c60ee81de83aea9c8074de96b6fdcc56397fd987b933ce7a95a055d0972bb",
-    "README.md": "b0671ffb6bd6dc9bf636e374db25b2df9586e6bbd08d2af2a82d285f94e6a476",
+    "README.md": "435a797736e3de9dcced8b3f1fa7276d84604bd0d04f3f975db58708196406a3",
     "baseline/Hyper-ID4-v3.1-source.zip": "24355eb1d489550b3804e5889f72bb62a309a6be01e70e9a7000a6b4f664d90c",
     "benchmarks/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "benchmarks/bench_realtime.py": "7a6eb80378a1de43a2d597b62c5e34c51b3c67691a23f852f596d320d945362d",
@@ -1927,9 +2098,9 @@
     "layer2/verifier.h": "a7b82e2a704fc09f05e7b5354bff93f501cf813267f3808d7c4fdc52f071d26d",
     "layer3/spacetime_cache.c": "b8a4be10e79c37336477adcfbd24d8547444932614284d37bad6a3a0a68a06d4",
     "layer3/spacetime_cache.h": "781d4d823388c05f5ef10edbfa3750135de8f3d62741d592a3807873ae07cb03",
-    "layer4/jit_compiler.c": "76e4f39ab0fa41003f3f29d683691bbd69c56f96b28c1ae5b23a6ed850bd4968",
+    "layer4/jit_compiler.c": "51031485817a48584713db0beb374beb14d0ef398c794db42c1138d265c163d6",
     "layer4/jit_compiler.h": "0455d4bc904b4874771a6986ba6c786fe9eecf56f1d8e1c209d4d7b8995d3060",
-    "layer4/packed_loop.h": "01a5d9270fd7938cc584805523705fb6c69960f7f20cafadb2fd157ad6d944d2",
+    "layer4/packed_loop.h": "a612e6b535cbccb686cddf31d91ec28644906c39aafbaed717e5d83bd224cf22",
     "reference/ID4-3G/Makefile": "9ecad03a81d5cd5b2eefedb02726b4a1f93922cf1bc0b0146c9c9505b02eb63f",
     "reference/ID4-3G/circuits/id4.h": "aabd7a72753cb38b683c1fef669414d41304629434f70f63a40f0f8ae6287870",
     "reference/ID4-3G/cpu_bus.h": "75cd1a9c604a11dba38c987a27568bbd40ad6396a7064d3363b381fefa1ea12e",
@@ -1974,7 +2145,7 @@
     "roms/lfsr32.rom": "3572e9beba245139b6d9c5fdc65646ea83e659f974702a00387bc109d9247b49",
     "roms/mix32.rom": "4f32a18c7a0fa93e4962719290a5425c8f7a2450cef54c9b8d29f86cd3ad4c60",
     "roms/ram64.rom": "3bf909eaddfe1134d35fd0af4b726f6737fd8084345d910a330587118c06a842",
-    "sdk/Engine.md": "e25a7dbbafade1c2707d76eea4a423a119c8a4ff0b2795b4d4270b0d91fadf8e",
+    "sdk/Engine.md": "9ea6e5dfed8696c1b54ca1e726b24149fb85ea9bb7faeb6b04d5c3137dac856e",
     "sdk/Programming.md": "fd6bc512036e71c1540844bfbd575c33cc220ab08df92ece22fec33dcad16583",
     "sdk/README.md": "c4a2e085522a1dfe27659a62f9610e16aa94ef0a3c37023d875dac2c651f81ea",
     "sdk/Release.md": "df365cc797811a62f55640cbd4cbf9b8ea5e3414df53eba13c84cfbf1c6627ac",
@@ -1994,7 +2165,7 @@
     "tests/test_anchors.py": "de6f2017af0a64fa5c6513ccd13a451f0618dfcf41b99c06686d148283e0a05d",
     "tests/test_avx512.c": "7033bfadd841744d95dd7cd9fe95566da5dfdea4fca1e5ec6a536cfa7b68c3b2",
     "tests/test_cache.c": "2a83db6a78f004f4ad56463b98e6d10a01d824a1fcb6971a0dffc25e3c053001",
-    "tests/test_catalog.py": "81a63ef445b73203c0770c6fe24ffa81d8cda4b6aadff1bd08cda853bb38f6aa",
+    "tests/test_catalog.py": "d070d0231650234af01e3f39dd251d6f07a0c8157cc5d2e08697017974f03f54",
     "tests/test_codegen.py": "97e19f87f2363c1e55dd092e9121be90eb28c9e7fb7051321e7aa1ec4e5a58de",
     "tests/test_components.c": "d605d263cac0c2a2dc9327247883d4eae4ff06ec4bb4c4000bb2fd5da447e9e6",
     "tests/test_counters.py": "000f39d31733b0cdf8fa4477cfd3eb153ccfbe72cddeef311020ed15dff5fa3d",
@@ -2003,7 +2174,7 @@
     "tests/test_logic.c": "29b0524f4c2b33e153242ab3b3a44a0625ff8e5269fdf1d0c7f8190ed51df409",
     "tests/test_measurements.py": "35be72e6834bdc74fd013c0ef9dd363c1029b205c04c817091e48acc1722ac5b",
     "tests/test_orbit.c": "65ba3cdada3cbf328a93b8c795cb1f78657ad33313630044f3089698de8f0297",
-    "tests/test_regions.c": "6742cf810fd22e7baa0b445c2e312992b65f5c7dd0e1330f1d7d3ff7051acc6e",
+    "tests/test_regions.c": "575b96bc7dc958afbe2c3424622879a65d98d96b02020d23de9236dc2819bf3b",
     "tests/test_release.py": "2c8c534e7be74b47b554c7b1fecaa91b42ffaba3726816dd92b1c753562965f5",
     "tests/test_sdk.py": "a3cd5440a75469178532dd5a24b17881cbbd952793ecc976413d762c11faffdc",
     "tests/test_slices.c": "ea2785abae61a7fd115567472d2de3830ab1c44970a71047f214580c521b2683",
@@ -2014,9 +2185,9 @@
     "tools/atlas.py": "3c6ac1bf1f33281d3dd92664525de926abc5c13a0d056affd19ad35119458680",
     "tools/check_source.py": "f6a9068c1dc5eb2d628dbeccdc84ee37460b700c7e8ed0b78f8890f0a0e5b379",
     "tools/inventory.txt": "bac2f7a0fd4640cbf0c7ce9ff6a1be7db7c1f99920eb03c6685fa163ce86f422",
-    "tools/parts.py": "3ae0f44ef74b8e892ab9bcc6379d9451ec2c734691510743a6c28b3a7f1bf271",
+    "tools/parts.py": "3a89083bf857dbeda521199586adced8de08fa416933ef255038322210644822",
     "tools/sdk.py": "4d75cc0a64bf68fa2f9a768dda94adab722071ee47aaad8fbe3353a812bb5a60",
     "tools/workbench.py": "edb817a450ee21b83ce1d2f89f8780fadb9471a708978fcdcdc57f7e86497369"
   },
-  "api_sha256": "e99c4a53b098ff8b313d18eb9d629f46ff0dac449df219ea6fc1d28c0e12b83a"
+  "api_sha256": "82b5512788738ca515ccd18cea2572b060566f3052ebd06d800cd7ea25b415f3"
 }

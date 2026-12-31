@@ -1,0 +1,721 @@
+diff --git a/layer4/jit_compiler.c b/layer4/jit_compiler.c
+--- a/layer4/jit_compiler.c
++++ b/layer4/jit_compiler.c
+@@ -75,6 +75,185 @@
+     }
+ }
+
++static unsigned short_loop(const Id4Rom *rom, uint8_t head, uint8_t *path) {
++    uint8_t pc = head;
++    unsigned forks = 0;
++    for (unsigned n = 0; n < 32; ++n) {
++        for (unsigned k = 0; k < n; ++k) if (path[k] == pc) return 0;
++        path[n] = pc;
++        uint8_t op = rom->bytes[pc];
++        if (op >= 0xd0 && op < 0xf0 && ++forks > 1) return 0;
++        pc = after(pc, op);
++        if (pc == head) return forks == 1 && n > 1 ? n + 1 : 0;
++    }
++    return 0;
++}
++
++static void write_back(FILE *fp, unsigned dirty) {
++    for (unsigned d = 0; d < 16; ++d)
++        if ((dirty >> d) & 1U)
++            fprintf(fp,"  ram=(ram & ~(15ULL<<%u))|((uint64_t)m%u<<%u);\n",4*d,d,4*d);
++}
++
++static void flush_flags(FILE *fp, int deferred) {
++    if (deferred < 0) return;
++    fputs("  f=(~(lhs^rhs)&(lhs^sum)&8U)|((sum>>3)&2U)|((sum&15U)==0U)|((sum>>1)&4U);\n",fp);
++}
++
++static void emit_short_loop(FILE *fp, const Id4Rom *rom, uint8_t head, const uint8_t *path, unsigned length) {
++    unsigned used = 0, dirty = 0;
++    int deferred = -1, branch = -1;
++    for (unsigned i = 0; i < length; ++i) {
++        uint8_t ins = rom->bytes[path[i]];
++        unsigned op = ins >> 4;
++        if (op == 13 || op == 14) branch = (int)i;
++        if ((op >= 1 && op <= 8) || op == 11) deferred = op <= 2 ? (int)i : -1;
++        if (ins >= 0xb0 && ins < 0xd0) used |= 1U << (ins & 15);
++        if ((ins >> 4) == 12) dirty |= 1U << (ins & 15);
++    }
++    fputs("  {\n",fp);
++    for (unsigned d = 0; d < 16; ++d)
++        if ((used >> d) & 1U)
++            fprintf(fp,"  uint32_t m%u=(ram>>%u)&15;\n",d,4*d);
++    if (deferred >= branch) deferred = -1;
++    if (deferred >= 0) fputs("  uint32_t lhs,rhs,sum;\n",fp);
++    fputs("  do {\n",fp);
++    for (unsigned i = 0; i < length; ++i) {
++        uint8_t ins = rom->bytes[path[i]];
++        unsigned digit = ins & 15;
++        fputs("  ID4_STEP();\n",fp);
++        if ((int)i == deferred) {
++            unsigned sub = (ins >> 4) == 2;
++            fprintf(fp,"  lhs=r%u; rhs=r%u^%uU; sum=lhs+rhs+%uU; r%u=sum&15U;\n",
++                    digit>>2,digit&3,sub*15,sub,digit>>2);
++        } else if (ins < 0xb0) emit_op_body(fp,ins);
++        else if (ins < 0xc0) fprintf(fp,"  r0=m%u; f=(f&10U)|(r0==0)|((r0&8)>>1);\n",digit);
++        else if (ins < 0xd0) fprintf(fp,"  m%u=r0;\n",digit);
++        else if (ins < 0xf0) {
++            uint8_t side = branch_to(path[i],ins);
++            const char *test = deferred < 0 ? (ins < 0xe0 ? "f & 1U" : "f & 2U")
++                                            : (ins < 0xe0 ? "(sum&15U)==0" : "sum>=16U");
++            fprintf(fp,"  if (%s) { cycles-=%uU;\n",test,i+1);
++            flush_flags(fp,deferred);
++            write_back(fp,dirty);
++            fprintf(fp,"  if (cycles<=32) goto T_%u; goto F_%u; }\n",side,side);
++        }
++    }
++    fprintf(fp,"  cycles-=%uU; __asm__ volatile(\"\" : \"+r\"(cycles));\n  } while (cycles>32);\n",length);
++    flush_flags(fp,deferred);
++    write_back(fp,dirty);
++    fprintf(fp,"  goto T_%u;\n  }\n",head);
++}
++
++static unsigned arithmetic_bound(const Flow *g, const Id4Rom *rom, unsigned head) {
++    unsigned cost[257] = {0}, arithmetic = 0;
++    for (unsigned pc = 0; pc < 256; ++pc) {
++        unsigned op = rom->bytes[pc] >> 4;
++        if (g->region.used[pc] && (op == 1 || op == 2)) ++arithmetic;
++    }
++    if (!arithmetic) return 0;
++    bool changed;
++    do {
++        changed = false;
++        for (int pc = 255; pc >= 0; --pc) {
++            if (!g->region.used[pc] || cost[pc]) continue;
++            unsigned a = g->succ[pc][0], b = g->succ[pc][1];
++            if ((a < 256 && !cost[a]) || (b < 256 && !cost[b])) continue;
++            cost[pc] = 1 + (cost[a] > cost[b] ? cost[a] : cost[b]);
++            changed = true;
++        }
++    } while (changed && !cost[head]);
++    return cost[head];
++}
++
++static void emit_digit_op(FILE *fp, unsigned byte) {
++    unsigned op = byte >> 4, arg = byte & 15, d = arg >> 2, b = arg & 3;
++    if (op == 0 || op >= 13) return;
++    if (op == 9) fprintf(fp, "    r0=%u;\n", arg);
++    else if (op == 10) fprintf(fp, "    r%u=r%u;\n", d, b);
++    else if (op == 12) fprintf(fp, "    m%u=r0;\n", arg);
++    else {
++        if (op < 3) {
++            fprintf(fp, "    { unsigned a=r%u,b=r%u^%u,x=a+b+%u; r%u=x&15; c=x>>4; v=(~(a^b)&(a^x))&8; }\n",
++                    d, b, op==2 ? 15U : 0U, op-1, d);
++        } else if (op <= 5) {
++            fprintf(fp, "    r%u %c= r%u;\n", d, "&|^"[op-3], b);
++        } else if (op == 6) fprintf(fp, "    r%u ^= 15;\n", d);
++        else if (op == 7) fprintf(fp, "    c=r%u>>3; r%u=(r%u<<1)&15;\n", d,d,d);
++        else if (op == 8) fprintf(fp, "    c=r%u&1; r%u>>=1;\n", d,d);
++        else {
++            fprintf(fp, "    r0=m%u;\n", arg);
++            d = 0;
++        }
++        fprintf(fp, "    z=(r%u==0); n=(r%u&8)>>1;\n",d,d);
++    }
++}
++
++static void emit_arithmetic(FILE *fp, const Flow *g, const Id4Rom *rom, unsigned head, unsigned limit) {
++    fprintf(fp, "static __attribute__((noinline,noclone)) uint64_t region_%u(Id4State *st, uint64_t cycles) {\n", head);
++    fputs("  uint64_t ram=st->ram; unsigned z=st->flags&1, c=(st->flags>>1)&1, n=st->flags&4, v=st->flags&8;\n",fp);
++    for (unsigned j = 0; j < 4; ++j) {
++        int forced = g->region.entry.guard[j];
++        if (forced < 0) fprintf(fp,"  unsigned r%u=(st->regs>>%u)&15;\n",j,4*j);
++        else fprintf(fp,"  unsigned r%u=%d;\n",j,forced);
++    }
++    unsigned dirty = 0;
++    for (unsigned i = 0; i < 16; ++i) fprintf(fp, "  unsigned m%u=(ram>>%u)&15;\n",i,4*i);
++    for (unsigned pass = 2; pass; --pass) {
++        char tag = pass == 2 ? 'B' : 'L';
++        if (pass == 2) fprintf(fp, "  if (cycles >= %u)\n",2*limit);
++        fprintf(fp,"  do {\n    unsigned spent=0; goto %c%u;\n",tag,head);
++        for (unsigned pc = 0; pc < 256; ++pc) {
++            if (!g->region.used[pc]) continue;
++            unsigned byte = rom->bytes[pc], op = byte>>4;
++            if (op == 12) dirty |= 1U << (byte & 15);
++            fprintf(fp,"  %c%u: ++spent;\n",tag,pc);
++            emit_digit_op(fp, byte);
++            if (op == 13 || op == 14)
++                fprintf(fp,"    if (%c) goto %c%u;\n",op==13 ? 'z' : 'c', tag, g->succ[pc][1]);
++            fprintf(fp, "    goto %c%u;\n",tag,g->succ[pc][0]);
++        }
++        fprintf(fp,"  %c256: cycles-=spent; __asm__ volatile(\"\" : \"+r\"(cycles));\n",tag);
++        fputs("#ifdef ID4_AUDIT\n    ++id4_dynamic_rounds; id4_dynamic_cycles+=spent;\n#endif\n",fp);
++        fprintf(fp, "  } while (cycles >= %u);\n",limit*pass);
++    }
++    write_back(fp,dirty);
++    fputs("  st->ram=ram; st->regs=r0|(r1<<4)|(r2<<8)|(r3<<12); st->flags=z|(c<<1)|n|v;\n  return cycles;\n}\n",fp);
++}
++
++static void plan_flows(FILE *fp, const Id4Rom *rom, Entry *plans) {
++    bool seen[256] = {false}, target[256] = {false}, first = true;
++    for (unsigned pc = 0; pc < 256; ++pc) {
++        uint8_t ins = rom->bytes[pc];
++        if (ins >= 0xd0 && (ins & 8)) target[branch_to((uint8_t)pc, ins)] = true;
++    }
++    Flow *g = malloc(sizeof *g);
++    if (!g) return;
++    for (unsigned pc = 0; pc < 256; ++pc) {
++        if (!target[pc] || plans[pc].length || seen[pc]) continue;
++        uint8_t path[32];
++        if (short_loop(rom, (uint8_t)pc, path)) continue;
++        Wiring s;
++        if (!compile_flow(g, rom, pc, &s)) continue;
++        bool overlap = false;
++        for (unsigned i = 0; i < 256; ++i)
++            if (g->region.used[i] && (plans[i].length || seen[i])) overlap = true;
++        if (overlap) continue;
++        if (first) {
++            fputs("#ifdef ID4_AUDIT\nvolatile uint64_t id4_dynamic_rounds, id4_dynamic_cycles;\n#endif\n", fp);
++            first = false;
++        }
++        for (unsigned i = 0; i < 256; ++i) seen[i] |= g->region.used[i];
++        plans[pc] = g->region.entry;
++        unsigned limit = arithmetic_bound(g, rom, pc);
++        if (limit) {
++            plans[pc].length = limit;
++            emit_arithmetic(fp, g, rom, pc, limit);
++        } else emit_kernel(fp, pc, &g->region, &g->logic, &s, g);
++    }
++    free(g);
++}
++
+ bool jit_compile_rom(Id4JitModule *mod, const Id4Rom *rom) {
+     if (!mod || !rom) return false;
+     memset(mod, 0, sizeof(*mod));
+@@ -110,6 +289,12 @@
+         "#define ID4_STEP() (++id4_plain)\n#else\n#define ID4_STEP() ((void)0)\n#endif\n");
+     Entry *plans = calloc(256, sizeof *plans);
+     if (plans) plan_regions(fp, rom, plans);
++    if (plans) plan_flows(fp, rom, plans);
++    bool candidates[256] = {false}, members[256] = {false};
++    for (int pc = 0; pc < 256; ++pc) {
++        uint8_t ins = rom->bytes[pc];
++        if (ins >= 0xf8) candidates[branch_to((uint8_t)pc, ins)] = true;
++    }
+     fprintf(fp,
+         "void id4_jit_exec(Id4State *st, uint64_t cycles) {\n"
+         "  if (cycles == 0) return;\n"
+@@ -129,6 +314,15 @@
+     for (int pc = 0; pc < 256; pc++) {
+         fprintf(fp, "F_%d:\n", pc);
+         if (plans) emit_entry(fp, pc, &plans[pc]);
++        if (plans && !plans[pc].length && candidates[pc] && !members[pc]) {
++            uint8_t path[32];
++            unsigned length = short_loop(rom, (uint8_t)pc, path);
++            if (length) {
++                for (unsigned i = 0; i < length; ++i) members[path[i]] = true;
++                emit_short_loop(fp, rom, (uint8_t)pc, path, length);
++                continue;
++            }
++        }
+         int cur = pc;
+         int cost = 0;
+         while (cost < 16) {
+diff --git a/layer4/packed_loop.h b/layer4/packed_loop.h
+--- a/layer4/packed_loop.h
++++ b/layer4/packed_loop.h
+@@ -189,9 +189,33 @@
+     return !l->overflow;
+ }
+
+-static void emit_packed_ram(FILE *fp, const Logic *l, const Wiring *s, unsigned width) {
++static bool simple_inputs(const Logic *l, Wire w) {
++    if (w < INPUT_BASE + RAM_BITS) return true;
++    return w >= FIRST_GATE && l->g[w].op == '^' && l->g[w].b < INPUT_BASE + RAM_BITS;
++}
++
++static void scatter_input(FILE *fp, const Logic *l, const Wire *lane, unsigned width) {
++    uint64_t shifts[127] = {0}, ones = 0;
++    for (unsigned i = 0; i < width; ++i) {
++        Wire w = lane[i];
++        for (int j = 0; j < 2; ++j) {
++            Wire src = w < FIRST_GATE ? (j ? 0 : w) : (j ? l->g[w].b : l->g[w].a);
++            if (src == 1) ones ^= UINT64_C(1) << i;
++            if (src >= INPUT_BASE) shifts[63+i+INPUT_BASE-src] ^= UINT64_C(1) << i;
++        }
++    }
++    fprintf(fp, "(0x%016" PRIx64 "ULL", ones);
++    for (int i = -63; i <= 63; ++i)
++        if (shifts[i+63]) fprintf(fp, " ^ (((uint64_t)ram %s %d)&0x%016" PRIx64 "ULL)",
++                                  i < 0 ? ">>" : "<<", abs(i), shifts[i+63]);
++    fputs(")", fp);
++}
++
++static void emit_packed_ram(FILE *fp, const Logic *l, const Wiring *s, unsigned width, bool pack) {
+     uint64_t shifts[127] = {0};
+     uint64_t masks[MAX_GATES] = {0};
++    Wire left[64] = {0}, right[64] = {0};
++    unsigned products = 0;
+     for (unsigned dst = 0; dst < width; ++dst) {
+         Wire v = s->bit[dst];
+         Wire terms[2] = {v, 0};
+@@ -200,7 +224,13 @@
+             terms[1] = l->g[v].b;
+         }
+         for (unsigned j = 0; j < 2; ++j) {
+-            masks[terms[j]] ^= UINT64_C(1) << dst;
++            Wire w = terms[j];
++            if (pack && w >= FIRST_GATE && !left[dst] && l->g[w].op == '&' &&
++                simple_inputs(l, l->g[w].a) && simple_inputs(l, l->g[w].b)) {
++                left[dst] = l->g[w].a;
++                right[dst] = l->g[w].b;
++                ++products;
++            } else masks[w] ^= UINT64_C(1) << dst;
+         }
+     }
+     for (int src = 0; src < RAM_BITS; ++src) {
+@@ -212,6 +242,13 @@
+         }
+     }
+     fprintf(fp, "    ram = 0ULL");
++    if (products) {
++        fputs("\n      ^ (", fp);
++        scatter_input(fp, l, left, width);
++        fputs(" & ", fp);
++        scatter_input(fp, l, right, width);
++        fputs(")", fp);
++    }
+     for (int k = -63; k <= 63; ++k) {
+         if (!shifts[63+k]) continue;
+         fprintf(fp, "\n      ^ (((uint64_t)ram %s %d) & 0x%016" PRIx64 "ULL)", k < 0 ? ">>" : "<<", abs(k), shifts[63+k]);
+@@ -221,7 +258,250 @@
+     fprintf(fp, ";\n");
+ }
+
+-static void emit_kernel(FILE *fp, unsigned pc, const Region *r, const Logic *l, const Wiring *s) {
++typedef struct {
++    Logic logic;
++    Region region;
++    uint64_t post[257][4];
++    unsigned succ[256][2], join[256], count;
++    int weight[MAX_GATES];
++} Flow;
++
++static bool map_flow(Flow *g, const Id4Rom *rom, unsigned head) {
++    unsigned order[256], n = 1;
++    bool finish[257] = {false};
++    finish[256] = true;
++    order[0] = head;
++    Region *r = &g->region;
++    r->used[head] = true;
++    unsigned forks = 0;
++    for (unsigned i = 0; i < n; ++i) {
++        unsigned pc = order[i];
++        uint8_t op = rom->bytes[pc];
++        r->written |= writes(op);
++        if (accessed_bits(op) > r->memory_width) r->memory_width = accessed_bits(op);
++        if (op >= 0xd0 && op < 0xf0) ++forks;
++        for (unsigned a = 0; a < 2; ++a) {
++            unsigned next = a && op >= 0xd0 ? branch_to((uint8_t)pc, op) : after((uint8_t)pc, op);
++            g->succ[pc][a] = next == head ? 256 : next;
++            if (!r->used[next]) {
++                order[n++] = next;
++                r->used[next] = true;
++            }
++        }
++        for (unsigned k = 0; k < 4; ++k) g->post[pc][k] = UINT64_MAX;
++    }
++    if (!forks || n < 3) return false;
++    bool changed;
++    do {
++        changed = false;
++        for (unsigned j = n; j > 0; --j) {
++            unsigned pc = order[j-1], a = g->succ[pc][0], b = g->succ[pc][1];
++            if (!finish[pc] && (finish[a] || finish[b])) {
++                finish[pc] = true;
++                changed = true;
++            }
++            for (unsigned k = 0; k < 4; ++k) {
++                uint64_t bits = g->post[a][k] & g->post[b][k];
++                if (k == pc/64) bits |= UINT64_C(1) << (pc%64);
++                if (g->post[pc][k] != bits) {
++                    g->post[pc][k] = bits;
++                    changed = true;
++                }
++            }
++        }
++    } while (changed);
++    for (unsigned j = 0; j < n; ++j) {
++        unsigned pc = order[j], best = 0;
++        if (!finish[pc]) return false;
++        g->join[pc] = 256;
++        if (g->succ[pc][0] == g->succ[pc][1]) continue;
++        for (unsigned i = 0; i < n; ++i) {
++            unsigned p = order[i];
++            if (p == pc || !(g->post[pc][p/64] & (UINT64_C(1) << (p%64)))) continue;
++            unsigned size = 0;
++            for (unsigned k = 0; k < 4; ++k) size += (unsigned)__builtin_popcountll(g->post[p][k]);
++            if (size > best) {
++                best = size;
++                g->join[pc] = p;
++            }
++        }
++    }
++    entry_constants(r, rom, head);
++    return true;
++}
++
++static bool lower_span(Flow *g, const Id4Rom *rom, Wiring *s, unsigned pc, unsigned end,
++                       Wire active, unsigned depth, int *base, unsigned *bound) {
++    Logic *l = &g->logic;
++    *base = 0;
++    *bound = 0;
++    if (depth > 32) return false;
++    while (pc != end) {
++        if (pc >= 256 || ++g->count > 1024 || l->overflow) return false;
++        uint8_t ins = rom->bytes[pc];
++        unsigned a = g->succ[pc][0], b = g->succ[pc][1];
++        ++*base;
++        ++*bound;
++        if (a == b) {
++            lower_op(l, s, ins);
++            pc = a;
++            continue;
++        }
++        Wire pred = s->bit[FLAG_BASE + (ins >> 4) - 13];
++        if (pred <= 1) {
++            pc = pred ? b : a;
++            continue;
++        }
++        unsigned join = g->join[pc];
++        Wire yes = gate(l, '&', active, pred);
++        Wire no = gate(l, '^', active, yes);
++        Wiring taken = *s;
++        int ca, cb;
++        unsigned ma, mb;
++        if (!lower_span(g, rom, s, a, join, no, depth+1, &ca, &ma) ||
++            !lower_span(g, rom, &taken, b, join, yes, depth+1, &cb, &mb)) return false;
++        for (unsigned j = 0; j < STATE_BITS; ++j) {
++            Wire diff = gate(l, '^', s->bit[j], taken.bit[j]);
++            s->bit[j] = gate(l, '^', s->bit[j], gate(l, '&', pred, diff));
++        }
++        *base += ca;
++        g->weight[yes] += cb-ca;
++        *bound += ma > mb ? ma : mb;
++        pc = join;
++    }
++    return !l->overflow;
++}
++
++static bool compile_flow(Flow *g, const Id4Rom *rom, unsigned head, Wiring *s) {
++    memset(g, 0, sizeof *g);
++    if (!map_flow(g, rom, head)) return false;
++    for (int pass = 0; pass < 2; ++pass) {
++        g->count = 0;
++        memset(g->weight, 0, sizeof g->weight);
++        g->logic.next = FIRST_GATE;
++        for (unsigned j = 0; j < STATE_BITS; ++j) s->bit[j] = INPUT_BASE+j;
++        for (unsigned k = 0; k < 4; ++k) {
++            int val = g->region.entry.guard[k];
++            if (val >= 0) for (int i = 0; i < 4; ++i) s->bit[REG_BASE + 4*k + i] = (val >> i) & 1;
++        }
++        int base;
++        unsigned bound;
++        if (!lower_span(g, rom, s, head, 256, 1, 0, &base, &bound)) return false;
++        g->weight[1] += base;
++        g->region.entry.length = bound;
++        if (bound < 3 || bound > 256) return false;
++        if (pass) return true;
++        bool fixed = false;
++        for (unsigned k = 0; k < 4; ++k) {
++            if (g->region.entry.guard[k] >= 0) continue;
++            const Wire *bits = s->bit + REG_BASE + 4*k;
++            if ((bits[0]|bits[1]|bits[2]|bits[3]) > 1) continue;
++            int val = bits[0] | (bits[1]<<1) | (bits[2]<<2) | (bits[3]<<3);
++            bool read = false;
++            for (unsigned i = FIRST_GATE; i < g->logic.next; ++i) {
++                const Gate *v = g->logic.g+i;
++                if ((v->a-INPUT_BASE-REG_BASE)/4U == k || (v->b-INPUT_BASE-REG_BASE)/4U == k) read = true;
++            }
++            if (read) {
++                g->region.entry.guard[k] = val;
++                fixed = true;
++            }
++        }
++        if (!fixed) return true;
++    }
++    return false;
++}
++
++static bool emit_cell(FILE *fp, const Logic *l, const Wire *bits, const int *weight, unsigned id, unsigned size) {
++    bool used[MAX_GATES] = {false};
++    if (bits) {
++        for (unsigned i = 0; i < size; ++i) used[bits[i]] = true;
++    } else {
++        for (unsigned i = 1; i < l->next; ++i) used[i] = weight[i] != 0;
++    }
++    unsigned gates = 0;
++    for (unsigned i = l->next; i > FIRST_GATE; ) {
++        --i;
++        if (!used[i]) continue;
++        ++gates;
++        used[l->g[i].a] = true;
++        used[l->g[i].b] = true;
++    }
++    if (gates < 10) return false;
++    uint64_t values[MAX_GATES] = {0, UINT64_MAX};
++    static const uint64_t columns[6] = {
++        UINT64_C(0xaaaaaaaaaaaaaaaa), UINT64_C(0xcccccccccccccccc),
++        UINT64_C(0xf0f0f0f0f0f0f0f0), UINT64_C(0xff00ff00ff00ff00),
++        UINT64_C(0xffff0000ffff0000), UINT64_C(0xffffffff00000000)
++    };
++    unsigned sources[6], n = 0;
++    for (unsigned i = INPUT_BASE; i < FIRST_GATE; ++i) {
++        if (!used[i]) continue;
++        if (n == (size == 1 ? 6U : 4U)) return false;
++        values[i] = columns[n];
++        sources[n++] = i;
++    }
++    for (unsigned i = FIRST_GATE; i < l->next; ++i) {
++        const Gate *g = &l->g[i];
++        uint64_t a = values[g->a], b = values[g->b];
++        values[i] = g->op == '&' ? a & b : g->op == '|' ? a | b : a ^ b;
++    }
++    int result[64] = {0}, lo = 0, step = 1;
++    for (unsigned x = 0; x < (1U << n); ++x) {
++        if (bits) {
++            for (unsigned i = 0; i < size; ++i) result[x] |= (int)((values[bits[i]] >> x) & 1) << i;
++        } else {
++            for (unsigned i = 1; i < l->next; ++i) result[x] += weight[i] * (int)((values[i] >> x) & 1);
++            if (result[x] <= 0 || result[x] > 256) return false;
++            if (!x || result[x] < lo) lo = result[x];
++        }
++    }
++    if (!bits) {
++        int divisor = 0;
++        for (unsigned i = 0; i < (1U << n); ++i) {
++            int delta = result[i] - lo;
++            while (delta) {
++                int r = divisor % delta;
++                divisor = delta;
++                delta = r;
++            }
++        }
++        if (divisor) step = divisor;
++    }
++    uint64_t truth = 0;
++    for (unsigned x = 0; x < (1U << n); ++x) {
++        unsigned digit = (unsigned)((result[x]-lo)/step);
++        if (digit >= (1U << size)) return false;
++        truth |= (uint64_t)digit << (size*x);
++    }
++    if (bits) fprintf(fp, "    const uint64_t cell%u = ", id);
++    else fprintf(fp, "    const uint64_t debit = %dU + %dU * ", lo, step);
++    fprintf(fp, "((0x%016" PRIx64 "ULL >> (0", truth);
++    for (unsigned j = 0; j < n; ++j) fprintf(fp, " | (b%u<<%u)", sources[j], size == 1 ? j : j+2);
++    fprintf(fp, ")) & %uU);\n", (1U<<size)-1);
++    return true;
++}
++
++static void emit_cost(FILE *fp, const Flow *g) {
++    fprintf(fp, "    uint64_t debit = %dU", g->weight[1]);
++    for (unsigned i = INPUT_BASE; i < g->logic.next; ++i) {
++        int w = g->weight[i];
++        if (!w) continue;
++        uint64_t mask = 0;
++        if (i < INPUT_BASE + RAM_BITS) {
++            for (unsigned j = INPUT_BASE; j < INPUT_BASE + RAM_BITS; ++j)
++                if (g->weight[j] == w) mask |= UINT64_C(1) << (j-INPUT_BASE);
++            if (i-INPUT_BASE != (unsigned)__builtin_ctzll(mask)) continue;
++        }
++        fprintf(fp, " %c %uULL * ", w < 0 ? '-' : '+', (unsigned)abs(w));
++        if (mask && (mask & (mask-1)))
++            fprintf(fp, "__builtin_popcountll(ram & 0x%016" PRIx64 "ULL)", mask);
++        else fprintf(fp, "b%u", i);
++    }
++    fputs(";\n", fp);
++}
++
++static void emit_kernel(FILE *fp, unsigned pc, const Region *r, const Logic *l, const Wiring *s, const Flow *flow) {
+     const char *lanes[] = {"r0", "r1", "r2", "r3"};
+     unsigned width = r->memory_width <= 32 ? 32 : 64;
+     fprintf(fp, "static __attribute__((noinline,noclone)) uint64_t region_%u(Id4State *st, uint64_t cycles) {\n", pc);
+@@ -238,15 +518,40 @@
+         const Gate *g = &l->g[i];
+         fprintf(fp, "    const uint64_t b%u = b%u %c b%u;\n", i, g->a, g->op, g->b);
+     }
++    Wiring out = *s;
++    bool cell[STATE_BITS/4] = {false};
++    if (flow) {
++        if (!emit_cell(fp, l, NULL, flow->weight, 0, 4)) emit_cost(fp, flow);
++        for (unsigned pos = 0; pos < STATE_BITS; pos += 4) {
++            cell[pos/4] = emit_cell(fp, l, s->bit + pos, NULL, pos, 4);
++            if (cell[pos/4]) memset(out.bit+pos, 0, 4*sizeof(Wire));
++        }
++    }
+     for (int j = 0; j < 4; ++j) {
++        if (cell[REG_BASE/4+j]) {
++            fprintf(fp, "    r%d = cell%d;\n", j, REG_BASE+4*j);
++            continue;
++        }
+         const Wire *v = s->bit + REG_BASE + 4*j;
+         fprintf(fp, "    %s = b%u | (b%u<<1) | (b%u<<2) | (b%u<<3);\n", lanes[j], v[0], v[1], v[2], v[3]);
+     }
+-    for (int i = 0; i < 4; ++i) fprintf(fp, "    f%d = b%u;\n", i, s->bit[FLAG_BASE+i]);
+-    emit_packed_ram(fp, l, s, width);
+-    fprintf(fp, "    cycles -= %u;\n", r->entry.length);
+-    fprintf(fp, "    __asm__ volatile(\"\" : \"+r\"(cycles));\n");
+-    fprintf(fp, "#ifdef ID4_AUDIT\n    ++id4_rounds; id4_region_cycles += %u;\n#endif\n", r->entry.length);
++    for (int i = 0; i < 4; ++i) {
++        if (cell[FLAG_BASE/4]) fprintf(fp, "    f%d = (cell%d>>%d)&1;\n", i, FLAG_BASE, i);
++        else if (flow && emit_cell(fp, l, s->bit+FLAG_BASE+i, NULL, FLAG_BASE+i, 1))
++            fprintf(fp, "    f%d = cell%d;\n", i, FLAG_BASE+i);
++        else fprintf(fp, "    f%d = b%u;\n", i, s->bit[FLAG_BASE+i]);
++    }
++    emit_packed_ram(fp, l, &out, width, flow != NULL);
++    for (unsigned pos = 0; pos < width; pos += 4)
++        if (cell[pos/4]) fprintf(fp, "    ram |= cell%u << %u;\n", pos, pos);
++    if (flow) {
++        fputs("    cycles -= debit;\n    __asm__ volatile(\"\" : \"+r\"(cycles));\n", fp);
++        fputs("#ifdef ID4_AUDIT\n    ++id4_dynamic_rounds; id4_dynamic_cycles += debit;\n#endif\n", fp);
++    } else {
++        fprintf(fp, "    cycles -= %u;\n", r->entry.length);
++        fprintf(fp, "    __asm__ volatile(\"\" : \"+r\"(cycles));\n");
++        fprintf(fp, "#ifdef ID4_AUDIT\n    ++id4_rounds; id4_region_cycles += %u;\n#endif\n", r->entry.length);
++    }
+     fprintf(fp, "  } while (cycles >= %u);\n", r->entry.length);
+     if (width == 32) fprintf(fp, "  st->ram=(st->ram & 0xffffffff00000000ULL) | ram;\n");
+     else fprintf(fp, "  st->ram=ram;\n");
+@@ -268,7 +573,7 @@
+         if (!lower_region(&r, rom, &l, &s)) continue;
+         for (int j = 0; j < 256; ++j) member[j] |= r.used[j];
+         plans[pc] = r.entry;
+-        emit_kernel(fp, (unsigned)pc, &r, &l, &s);
++        emit_kernel(fp, (unsigned)pc, &r, &l, &s, NULL);
+     }
+ }
+
+diff --git a/tests/test_regions.c b/tests/test_regions.c
+--- a/tests/test_regions.c
++++ b/tests/test_regions.c
+@@ -173,6 +173,25 @@
+         chain(lengths[i], headers[i], i % 4);
+     indirect(9, (const uint8_t[]){15, 14, 13, 12, 11, 10, 9, 8, 15, 10}, 0);
+     indirect(0, (const uint8_t[]){0, 1, 2, 2, 3, 4, 5, 6, 0, 2}, 1);
++    static const uint8_t early[] = {0xd4,0x11,0xcf,0xfd,0xbf,0xf0};
++    static const uint8_t two[] = {0xd6,0x11,0xcf,0xe5,0xc0,0xfb,0xbf,0xf0,0xb0,0xf0};
++    static const uint8_t minus[] = {0xbf,0x21,0xcf,0xe2,0xfc,0xb0,0xf0};
++    static const uint8_t alias[] = {0x10,0xa3,0xd3,0xc0,0xfc,0xcf,0xf0};
++    static const uint8_t shift[] = {0x21,0x71,0xc2,0xe2,0xfc,0x81,0xf0};
++    static const uint8_t changed[] = {0x11,0x9a,0xaf,0xd2,0xfc,0xce,0xf0};
++    uint8_t limit[33] = {[0]=0xd0,[7]=0xf2,[8]=0xf8,[15]=0xf2,[16]=0xf8,
++                         [23]=0xf2,[24]=0xf8,[31]=0xf9};
++    exercise(early, sizeof early, 0, 0);
++    exercise(early, sizeof early, 254, 0);
++    exercise(two, sizeof two, 250, 0);
++    exercise(minus, sizeof minus, 0, 0);
++    exercise(alias, sizeof alias, 252, 0);
++    exercise(shift, sizeof shift, 0, 0);
++    exercise(changed, sizeof changed, 251, 0);
++    exercise(limit, 32, 0, 0);
++    limit[31] = 0;
++    limit[32] = 0xf8;
++    exercise(limit, 33, 0, 0);
+     printf("PASS %u branch ROMs, %" PRIu64 " state checks, %" PRIu64
+            " split runs, %" PRIu64 " fixed-cost returns\n", modules, checks, split_checks, returns);
+     return 0;
+diff --git a/tests/test_catalog.py b/tests/test_catalog.py
+--- a/tests/test_catalog.py
++++ b/tests/test_catalog.py
+@@ -28,7 +28,10 @@
+
+     def test_reproducible(self):
+         self.assertEqual(self.doc["version"], "3.2")
+-        self.assertEqual(self.doc["api_sha256"], API_V32)
++        previous = dict(self.doc, types=dict(self.doc["types"]))
++        previous["types"].pop("Flow")
++        self.assertEqual(atlas.api_fingerprint(previous), API_V32)
++        self.assertEqual(self.doc["api_sha256"], "82b5512788738ca515ccd18cea2572b060566f3052ebd06d800cd7ea25b415f3")
+         self.assertEqual(self.doc["api_sha256"], atlas.api_fingerprint(self.doc))
+         for path, expected in atlas.outputs(self.doc).items():
+             self.assertEqual(path.read_bytes(), expected, path)
+diff --git a/tools/parts.py b/tools/parts.py
+--- a/tools/parts.py
++++ b/tools/parts.py
+@@ -152,6 +152,22 @@
+          "All copies of the function pointer expire when the module unloads."),
+         ("emit_op_body", "Translate the data effects of one ROM byte to C statements.", "destination = (instruction >> 2) & 3",
+          "Arithmetic wraps at four bits. The surrounding emitter supplies PC movement, cycle debit and control flow."),
++        ("arithmetic_bound", "Decide whether a complete arithmetic trip has acyclic control flow.", "longest = 1 + max(successor lengths)",
++         "Zero leaves the bit-level compiler in charge. The header return is terminal and costs zero after the return instruction."),
++        ("emit_digit_op", "Emit native arithmetic, data movement and individual flag updates.", "digit = result & 15",
++         "The carry lane is one bit. Negative and overflow occupy their original positions. Conditional instructions read the current zero and carry lanes."),
++        ("emit_arithmetic", "Keep nibbles in local integers and count visited instructions.", "cycles remaining >= twice the bound for the main body",
++         "The final complete trips use a second copy of the loop. This lets the host discard intermediate flag calculations that later trips overwrite."),
++        ("plan_flows", "Select variable-cost loops with disjoint footprints.", "one plan per candidate header",
++         "Earlier fixed plans have priority. The short single-exit emitter retains its fall-through loops. Allocation failure leaves the ordinary path available."),
++        ("short_loop", "Follow fall-through control flow to one conditional exit and a backedge.", "3 <= cost <= 32, exactly one conditional",
++         "Reject internal repeats and loops outside the budget. Existing packed plans retain priority at their entries."),
++        ("write_back", "Commit RAM digits that a compiled loop can write.", "shift = 4 * address",
++         "Every touched digit starts with its input value. An early branch preserves digits whose store has yet to execute."),
++        ("flush_flags", "Materialize deferred arithmetic flags at either exit.", "sum = lhs + rhs + subtraction",
++         "The predicate uses the low nibble or bit four. Restore all four flags from the saved operands and full sum."),
++        ("emit_short_loop", "Compile one fall-through loop with a conditional side exit.", "cost = position + 1 at exit or full path length",
++         "Every entry has at least 33 cycles available. The tail handles stops inside the last iteration. Delay flags only if ADD or SUB is the final flag writer and precedes the branch."),
+         ("jit_time", "Read elapsed host time during native compilation.", "seconds = tv_sec + tv_nsec * 1e-9",
+          "This clock uses CLOCK_MONOTONIC. Subtract two readings to measure compilation and loading.")
+     ]),
+@@ -178,9 +194,23 @@
+          "The predicate is the flag at the fork. Each arm can subsequently change the flags used at later forks.")
+     ]),
+     ("Native emission", "layer4/packed_loop.h", "codegen", [
++        ("simple_inputs", "Recognize a constant, RAM wire or pairwise XOR of those inputs.", "0 and 1 are constant wires",
++         "Other sources retain their individual bit expressions."),
++        ("scatter_input", "Align one set of bit operands to their destination lanes.", "shift = destination - source",
++         "Build a mask per distance, including repeated sources and constant contributions."),
++        ("map_flow", "Compute control flow through the first return to the header.", "post(v) = {v} union the intersection of successor sets",
++         "Node 256 terminates a trip. Every reachable node must have a route to it. The closest common postdominator supplies a branch join."),
++        ("lower_span", "Compile one interval between a fork and its join.", "debit = base + sum(weight × active predicate)",
++         "Both paths begin with the same wiring. Join the effects of the selected path. Recursion, instruction growth and gate allocation have independent bounds."),
++        ("compile_flow", "Construct a bounded variable-cost round and its entry conditions.", "minimum available budget = largest compiled path bound",
++         "A second lowering pass can specialize registers proven to leave a round with constant values. The emitter checks each such assumption on entry."),
++        ("emit_cell", "Reduce a complex function to one host constant.", "16 four-bit outputs or 64 single-bit outputs",
++         "Compute every combination of the selected input bits. For debit functions, factor out a common scale and minimum. The result represents one nibble or the current trip cost."),
++        ("emit_cost", "Emit the signed branch contributions for one iteration.", "cost = constant + sum(weight × bit)",
++         "A population count combines RAM bits with an equal weight. All terms use the pre-update state."),
+         ("emit_packed_ram", "Combine wires that move the same distance into masked shifts.", "displacement = destination bit - source bit",
+          "A reused bit expands through unsigned subtraction from zero and a destination mask. XOR combines contributions to the new word."),
+-        ("emit_kernel", "Emit a native loop that advances one complete guest round per pass.", "cycles' = cycles - length",
++        ("emit_kernel", "Emit a native loop that advances one complete guest round per pass.", "cycles' = cycles - actual cost",
+          "The 32-bit form preserves upper RAM on exit. The function returns a residual cycle count. Compiling with ID4_AUDIT adds per-round counters."),
+         ("plan_regions", "Find candidates from backward jump and branch targets.", "candidate = branch target with signed displacement below zero",
+          "Candidates are visited in address order. A header already covered by a previously accepted region is skipped."),
+@@ -278,7 +308,8 @@
+     "Gate": "Two input wires and a commutative Boolean operation.",
+     "Logic": "Shared expression table, next free identifier and overflow indicator.",
+     "Level": "The taken and fallthrough addresses at one execution depth, with a possible branch predicate.",
+-    "Entry": "A proven round length and four optional guard digits. A zero length disables the entry.",
++    "Entry": "A proven upper bound on round length and four optional guard digits. A zero length disables the entry.",
++    "Flow": "Private compiler state for the postdominators, Boolean gates, region footprint and signed cost weights.",
+     "Region": "One candidate loop with its paired paths, used addresses, guard and write footprint.",
+     "Config": "Parsed run options for the native command line.",
+     "Instruction": "One high-nibble opcode with operand syntax, written flags and operation.",
+diff --git a/sdk/Engine.md b/sdk/Engine.md
+--- a/sdk/Engine.md
++++ b/sdk/Engine.md
+@@ -296,6 +296,20 @@
+
+ The emitter groups RAM bits moving the same distance into one shift and a mask. One source bit feeding several positions can be expanded to a word with unsigned `0 - bit` and then masked. A region touching only RAM addresses 0 through 7 can operate on a 32-bit word. The upper half is preserved on return. Higher accesses select the 64-bit form. The generated loop consumes the previous iteration's state, subtracts L and passes its budget through a compiler barrier each time. A complete traversal returns to the header. A nonzero remainder uses the per-instruction path from the header.
+
++### Experimental v3.3 paths
++
++The variable-path patch keeps the v3.2 public interface and its version string. Check the compiler source digests to identify the experimental build. The original balanced compiler still has first choice. For short loops with one conditional exit, the compiler holds touched RAM digits in locals, evaluates the branch, commits each dirty digit and debits the number of instructions through the exit. It can reconstruct the flags at the exit when an ADD or SUB is the last flag writer and precedes that branch.
++
++For more complex paths, a new planner starts at a backward target. It replaces every return to that header with a terminal node. It finds the first instruction common to both arms of a branch by computing postdominators. Each arm receives a copy of the incoming state. At the join, the compiler selects all 84 state bits under the original predicate. A nested branch contributes to the cost only on paths that reach it. The debit equals the all-fall-through base plus the weighted predicates selected on this trip. An upper bound controls entry and reentry. The exact debit controls the remaining budget. Partial paths use the ordinary single-step code.
++
++Inner loops can be expanded when symbolic execution proves a finite return within the planner limits. The limits are 32 nested decisions, 1,024 instruction visits during lowering, 2,048 Boolean slots and an upper bound of 256 guest instructions per complete trip. Unsupported shapes fall back to ordinary execution. A second guarded pass can specialize registers whose output is constant on all paths. A failed guard keeps the ordinary path available.
++
++The compiler groups equal-weight RAM bits using population count and aligns independent bit operations into word masks. When a complex expression depends on at most four inputs, the emitter can pack its truth table into one 64-bit constant, with four bits per result. A single output flag can use up to six inputs. These constants describe parts of one iteration, including the branch cost. Each native trip reads its own input state and performs one update. A compiler barrier preserves the budget dependency between successive trips.
++
++For arithmetic graphs, a separate pass tests whether cutting the return edge leaves an acyclic graph. If it does, a digit-level emitter keeps RAM nibbles and condition flags in native integer locals, follows the selected control path and counts each instruction visited. Its main body begins with room for two maximum-length trips. It always leaves enough budget for another complete trip. A second copy runs the final complete trips with the ordinary bound, so the host compiler can discard intermediate flag work that the next trip overwrites. An exact partial tail still uses single-step labels. Arithmetic inside a bounded inner cycle retains the Boolean path.
++
++With ID4_AUDIT, generated modules that contain a variable-cost kernel export id4_dynamic_rounds and id4_dynamic_cycles. Include the dynamic cycle count alongside id4_region_cycles and id4_plain when reconciling the requested budget. The separate short-loop pass increments id4_plain once per instruction. The CLI reports all these paths under l4_jit_cycles.
++
+ ### Worked example · LFSR32
+
+ The [86-byte ROM](../roms/lfsr32.rom) places 1, 7, and 4 in R1, R2, and R3. After nine setup instructions it has PC 9, R0 equal to 2 and RAM equal to 2. The compiler discovers nine conditional branches along a 59-instruction round. The [captured C](../results/codegen/emitted.c) names the packed function `region_9`. Its guard checks the three invariant registers. Signal `b33` represents input RAM bit 31.

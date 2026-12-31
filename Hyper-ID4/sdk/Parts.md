@@ -2,7 +2,7 @@
 
 [Field guide](README.md) · [Machine index](catalog.json) · [Programming](Programming.md) · [Execution](Engine.md)
 
-Find any of the 84 functions by name, follow the implementation link, then run the associated check from the product directory. Each command exercises a whole fixture. The C library and inline functions are available through [hyper_id4.h](../include/hyper_id4.h). Internal C names locate implementation details. The Python entries name their defining modules. For local JSON lookup, run the following commands.
+Find any of the 99 functions by name, follow the implementation link, then run the associated check from the product directory. Each command exercises a whole fixture. The C library and inline functions are available through [hyper_id4.h](../include/hyper_id4.h). Internal C names locate implementation details. The Python entries name their defining modules. For local JSON lookup, run the following commands.
 
 ```sh
 python3 -B -m tools.atlas id4_step
@@ -97,8 +97,9 @@ Select a type to inspect its exact field order. The machine index includes the d
 | [`Gate`](../layer4/packed_loop.h#L9-L9) | C | Two input wires and a commutative Boolean operation. |
 | [`Logic`](../layer4/packed_loop.h#L10-L10) | C | Shared expression table, next free identifier and overflow indicator. |
 | [`Level`](../layer4/packed_loop.h#L11-L11) | C | The taken and fallthrough addresses at one execution depth, with a possible branch predicate. |
-| [`Entry`](../layer4/packed_loop.h#L12-L15) | C | A proven round length and four optional guard digits. A zero length disables the entry. |
+| [`Entry`](../layer4/packed_loop.h#L12-L15) | C | A proven upper bound on round length and four optional guard digits. A zero length disables the entry. |
 | [`Region`](../layer4/packed_loop.h#L16-L21) | C | One candidate loop with its paired paths, used addresses, guard and write footprint. |
+| [`Flow`](../layer4/packed_loop.h#L261-L267) | C | Private compiler state for the postdominators, Boolean gates, region footprint and signed cost weights. |
 | [`Instruction`](../sdk/isa.py#L5-L9) | Python | One high-nibble opcode with operand syntax, written flags and operation. |
 | [`TraceStep`](../sdk/runtime.py#L22-L29) | Python | The fetched instruction and all architectural outputs at one cycle boundary. |
 | [`Config`](../src/hyper_cpu.c#L103-L108) | C | Parsed run options for the native command line. |
@@ -855,7 +856,7 @@ Compile the padded ROM and load its native entry point.
 
 Pass unused module storage. Check for success before invoking fn. The compiler creates a private directory in /tmp, calls GCC and loads the shared object before removing its files.
 
-C library · [Implementation](../layer4/jit_compiler.c#L78-L226) · [Declaration](../layer4/jit_compiler.h#L19-L19) · [jit fixture](../tests/test_jit.c)
+C library · [Implementation](../layer4/jit_compiler.c#L257-L420) · [Declaration](../layer4/jit_compiler.h#L19-L19) · [jit fixture](../tests/test_jit.c)
 
 `make build/test_jit && ./build/test_jit`
 
@@ -869,7 +870,7 @@ Unload native code after all calls have finished.
 
 All copies of the function pointer expire when the module unloads.
 
-C library · [Implementation](../layer4/jit_compiler.c#L228-L235) · [Declaration](../layer4/jit_compiler.h#L20-L20) · [jit fixture](../tests/test_jit.c)
+C library · [Implementation](../layer4/jit_compiler.c#L422-L429) · [Declaration](../layer4/jit_compiler.h#L20-L20) · [jit fixture](../tests/test_jit.c)
 
 `make build/test_jit && ./build/test_jit`
 
@@ -884,6 +885,118 @@ Translate the data effects of one ROM byte to C statements.
 Arithmetic wraps at four bits. The surrounding emitter supplies PC movement, cycle debit and control flow.
 
 Internal C · [Implementation](../layer4/jit_compiler.c#L18-L76) · [jit fixture](../tests/test_jit.c)
+
+`make build/test_jit && ./build/test_jit`
+
+### arithmetic_bound
+
+Decide whether a complete arithmetic trip has acyclic control flow.
+
+`static unsigned arithmetic_bound(const Flow *g, const Id4Rom *rom, unsigned head)`
+
+`longest = 1 + max(successor lengths)`
+
+Zero leaves the bit-level compiler in charge. The header return is terminal and costs zero after the return instruction.
+
+Internal C · [Implementation](../layer4/jit_compiler.c#L148-L167) · [jit fixture](../tests/test_jit.c)
+
+`make build/test_jit && ./build/test_jit`
+
+### emit_digit_op
+
+Emit native arithmetic, data movement and individual flag updates.
+
+`static void emit_digit_op(FILE *fp, unsigned byte)`
+
+`digit = result & 15`
+
+The carry lane is one bit. Negative and overflow occupy their original positions. Conditional instructions read the current zero and carry lanes.
+
+Internal C · [Implementation](../layer4/jit_compiler.c#L169-L190) · [jit fixture](../tests/test_jit.c)
+
+`make build/test_jit && ./build/test_jit`
+
+### emit_arithmetic
+
+Keep nibbles in local integers and count visited instructions.
+
+`static void emit_arithmetic(FILE *fp, const Flow *g, const Id4Rom *rom, unsigned head, unsigned limit)`
+
+`cycles remaining >= twice the bound for the main body`
+
+The final complete trips use a second copy of the loop. This lets the host discard intermediate flag calculations that later trips overwrite.
+
+Internal C · [Implementation](../layer4/jit_compiler.c#L192-L222) · [jit fixture](../tests/test_jit.c)
+
+`make build/test_jit && ./build/test_jit`
+
+### plan_flows
+
+Select variable-cost loops with disjoint footprints.
+
+`static void plan_flows(FILE *fp, const Id4Rom *rom, Entry *plans)`
+
+`one plan per candidate header`
+
+Earlier fixed plans have priority. The short single-exit emitter retains its fall-through loops. Allocation failure leaves the ordinary path available.
+
+Internal C · [Implementation](../layer4/jit_compiler.c#L224-L255) · [jit fixture](../tests/test_jit.c)
+
+`make build/test_jit && ./build/test_jit`
+
+### short_loop
+
+Follow fall-through control flow to one conditional exit and a backedge.
+
+`static unsigned short_loop(const Id4Rom *rom, uint8_t head, uint8_t *path)`
+
+`3 <= cost <= 32, exactly one conditional`
+
+Reject internal repeats and loops outside the budget. Existing packed plans retain priority at their entries.
+
+Internal C · [Implementation](../layer4/jit_compiler.c#L78-L90) · [jit fixture](../tests/test_jit.c)
+
+`make build/test_jit && ./build/test_jit`
+
+### write_back
+
+Commit RAM digits that a compiled loop can write.
+
+`static void write_back(FILE *fp, unsigned dirty)`
+
+`shift = 4 * address`
+
+Every touched digit starts with its input value. An early branch preserves digits whose store has yet to execute.
+
+Internal C · [Implementation](../layer4/jit_compiler.c#L92-L96) · [jit fixture](../tests/test_jit.c)
+
+`make build/test_jit && ./build/test_jit`
+
+### flush_flags
+
+Materialize deferred arithmetic flags at either exit.
+
+`static void flush_flags(FILE *fp, int deferred)`
+
+`sum = lhs + rhs + subtraction`
+
+The predicate uses the low nibble or bit four. Restore all four flags from the saved operands and full sum.
+
+Internal C · [Implementation](../layer4/jit_compiler.c#L98-L101) · [jit fixture](../tests/test_jit.c)
+
+`make build/test_jit && ./build/test_jit`
+
+### emit_short_loop
+
+Compile one fall-through loop with a conditional side exit.
+
+`static void emit_short_loop(FILE *fp, const Id4Rom *rom, uint8_t head, const uint8_t *path, unsigned length)`
+
+`cost = position + 1 at exit or full path length`
+
+Every entry has at least 33 cycles available. The tail handles stops inside the last iteration. Delay flags only if ADD or SUB is the final flag writer and precedes the branch.
+
+Internal C · [Implementation](../layer4/jit_compiler.c#L103-L146) · [jit fixture](../tests/test_jit.c)
 
 `make build/test_jit && ./build/test_jit`
 
@@ -1033,17 +1146,115 @@ Internal C · [Implementation](../layer4/packed_loop.h#L161-L190) · [logic fixt
 
 ## Native emission
 
+### simple_inputs
+
+Recognize a constant, RAM wire or pairwise XOR of those inputs.
+
+`static bool simple_inputs(const Logic *l, Wire w)`
+
+`0 and 1 are constant wires`
+
+Other sources retain their individual bit expressions.
+
+Internal C · [Implementation](../layer4/packed_loop.h#L192-L195) · [codegen fixture](../tests/test_codegen.py)
+
+`make codegen`
+
+### scatter_input
+
+Align one set of bit operands to their destination lanes.
+
+`static void scatter_input(FILE *fp, const Logic *l, const Wire *lane, unsigned width)`
+
+`shift = destination - source`
+
+Build a mask per distance, including repeated sources and constant contributions.
+
+Internal C · [Implementation](../layer4/packed_loop.h#L197-L212) · [codegen fixture](../tests/test_codegen.py)
+
+`make codegen`
+
+### map_flow
+
+Compute control flow through the first return to the header.
+
+`static bool map_flow(Flow *g, const Id4Rom *rom, unsigned head)`
+
+`post(v) = {v} union the intersection of successor sets`
+
+Node 256 terminates a trip. Every reachable node must have a route to it. The closest common postdominator supplies a branch join.
+
+Internal C · [Implementation](../layer4/packed_loop.h#L269-L331) · [codegen fixture](../tests/test_codegen.py)
+
+`make codegen`
+
+### lower_span
+
+Compile one interval between a fork and its join.
+
+`static bool lower_span(Flow *g, const Id4Rom *rom, Wiring *s, unsigned pc, unsigned end, Wire active, unsigned depth, int *base, unsigned *bound)`
+
+`debit = base + sum(weight × active predicate)`
+
+Both paths begin with the same wiring. Join the effects of the selected path. Recursion, instruction growth and gate allocation have independent bounds.
+
+Internal C · [Implementation](../layer4/packed_loop.h#L333-L373) · [codegen fixture](../tests/test_codegen.py)
+
+`make codegen`
+
+### compile_flow
+
+Construct a bounded variable-cost round and its entry conditions.
+
+`static bool compile_flow(Flow *g, const Id4Rom *rom, unsigned head, Wiring *s)`
+
+`minimum available budget = largest compiled path bound`
+
+A second lowering pass can specialize registers proven to leave a round with constant values. The emitter checks each such assumption on entry.
+
+Internal C · [Implementation](../layer4/packed_loop.h#L375-L413) · [codegen fixture](../tests/test_codegen.py)
+
+`make codegen`
+
+### emit_cell
+
+Reduce a complex function to one host constant.
+
+`static bool emit_cell(FILE *fp, const Logic *l, const Wire *bits, const int *weight, unsigned id, unsigned size)`
+
+`16 four-bit outputs or 64 single-bit outputs`
+
+Compute every combination of the selected input bits. For debit functions, factor out a common scale and minimum. The result represents one nibble or the current trip cost.
+
+Internal C · [Implementation](../layer4/packed_loop.h#L415-L483) · [codegen fixture](../tests/test_codegen.py)
+
+`make codegen`
+
+### emit_cost
+
+Emit the signed branch contributions for one iteration.
+
+`static void emit_cost(FILE *fp, const Flow *g)`
+
+`cost = constant + sum(weight × bit)`
+
+A population count combines RAM bits with an equal weight. All terms use the pre-update state.
+
+Internal C · [Implementation](../layer4/packed_loop.h#L485-L502) · [codegen fixture](../tests/test_codegen.py)
+
+`make codegen`
+
 ### emit_packed_ram
 
 Combine wires that move the same distance into masked shifts.
 
-`static void emit_packed_ram(FILE *fp, const Logic *l, const Wiring *s, unsigned width)`
+`static void emit_packed_ram(FILE *fp, const Logic *l, const Wiring *s, unsigned width, bool pack)`
 
 `displacement = destination bit - source bit`
 
 A reused bit expands through unsigned subtraction from zero and a destination mask. XOR combines contributions to the new word.
 
-Internal C · [Implementation](../layer4/packed_loop.h#L192-L222) · [codegen fixture](../tests/test_codegen.py)
+Internal C · [Implementation](../layer4/packed_loop.h#L214-L259) · [codegen fixture](../tests/test_codegen.py)
 
 `make codegen`
 
@@ -1051,13 +1262,13 @@ Internal C · [Implementation](../layer4/packed_loop.h#L192-L222) · [codegen fi
 
 Emit a native loop that advances one complete guest round per pass.
 
-`static void emit_kernel(FILE *fp, unsigned pc, const Region *r, const Logic *l, const Wiring *s)`
+`static void emit_kernel(FILE *fp, unsigned pc, const Region *r, const Logic *l, const Wiring *s, const Flow *flow)`
 
-`cycles' = cycles - length`
+`cycles' = cycles - actual cost`
 
 The 32-bit form preserves upper RAM on exit. The function returns a residual cycle count. Compiling with ID4_AUDIT adds per-round counters.
 
-Internal C · [Implementation](../layer4/packed_loop.h#L224-L254) · [codegen fixture](../tests/test_codegen.py)
+Internal C · [Implementation](../layer4/packed_loop.h#L504-L559) · [codegen fixture](../tests/test_codegen.py)
 
 `make codegen`
 
@@ -1071,7 +1282,7 @@ Find candidates from backward jump and branch targets.
 
 Candidates are visited in address order. A header already covered by a previously accepted region is skipped.
 
-Internal C · [Implementation](../layer4/packed_loop.h#L256-L273) · [codegen fixture](../tests/test_codegen.py)
+Internal C · [Implementation](../layer4/packed_loop.h#L561-L578) · [codegen fixture](../tests/test_codegen.py)
 
 `make codegen`
 
@@ -1085,7 +1296,7 @@ Guard the fast path and return an exact partial-round state.
 
 An exact round boundary returns at the loop header. A residual budget enters single-step code. A failed guard keeps the ordinary block path.
 
-Internal C · [Implementation](../layer4/packed_loop.h#L275-L283) · [codegen fixture](../tests/test_codegen.py)
+Internal C · [Implementation](../layer4/packed_loop.h#L580-L588) · [codegen fixture](../tests/test_codegen.py)
 
 `make codegen`
 

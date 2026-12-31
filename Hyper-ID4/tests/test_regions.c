@@ -173,6 +173,25 @@ int main(void) {
         chain(lengths[i], headers[i], i % 4);
     indirect(9, (const uint8_t[]){15, 14, 13, 12, 11, 10, 9, 8, 15, 10}, 0);
     indirect(0, (const uint8_t[]){0, 1, 2, 2, 3, 4, 5, 6, 0, 2}, 1);
+    static const uint8_t early[] = {0xd4,0x11,0xcf,0xfd,0xbf,0xf0};
+    static const uint8_t two[] = {0xd6,0x11,0xcf,0xe5,0xc0,0xfb,0xbf,0xf0,0xb0,0xf0};
+    static const uint8_t minus[] = {0xbf,0x21,0xcf,0xe2,0xfc,0xb0,0xf0};
+    static const uint8_t alias[] = {0x10,0xa3,0xd3,0xc0,0xfc,0xcf,0xf0};
+    static const uint8_t shift[] = {0x21,0x71,0xc2,0xe2,0xfc,0x81,0xf0};
+    static const uint8_t changed[] = {0x11,0x9a,0xaf,0xd2,0xfc,0xce,0xf0};
+    uint8_t limit[33] = {[0]=0xd0,[7]=0xf2,[8]=0xf8,[15]=0xf2,[16]=0xf8,
+                         [23]=0xf2,[24]=0xf8,[31]=0xf9};
+    exercise(early, sizeof early, 0, 0);
+    exercise(early, sizeof early, 254, 0);
+    exercise(two, sizeof two, 250, 0);
+    exercise(minus, sizeof minus, 0, 0);
+    exercise(alias, sizeof alias, 252, 0);
+    exercise(shift, sizeof shift, 0, 0);
+    exercise(changed, sizeof changed, 251, 0);
+    exercise(limit, 32, 0, 0);
+    limit[31] = 0;
+    limit[32] = 0xf8;
+    exercise(limit, 33, 0, 0);
     printf("PASS %u branch ROMs, %" PRIu64 " state checks, %" PRIu64
            " split runs, %" PRIu64 " fixed-cost returns\n", modules, checks, split_checks, returns);
     return 0;

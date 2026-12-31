@@ -1,8 +1,12 @@
 # chip
 
+**Hyper-ID4 v3.3 compiler trial** · [Implementation](Hyper-ID4/layer4/) · [13-ROM comparison](Hyper-ID4/experiments/v3.3/) · [Replay kit](Hyper-ID4/experiments/Hyper-ID4-v3.3-Nested.zip) · [Published v3.2](https://github.com/nampara-ai/chip/tree/56cd0d320c10e3e0d09d50045c81a37996e36516/Hyper-ID4)
+
+This branch preserves the compiler tested on nested branches and variable-length loops. The SDK retains the v3.2 interface and version identifier. The [raw records](Hyper-ID4/experiments/v3.3/results/comparison.jsonl) identify the two compilers by source and executable hashes. The measurements cover uninterrupted execution on a single AMD EPYC VM with cycle skipping disabled.
+
 Two four-bit processors share one instruction set. Each directory contains a complete build, SDK, component catalog, examples and checks. A ROM you write for one runs on both.
 
-| | [ID4-3G](ID4-3G/) | [Hyper-ID4 v3.2](Hyper-ID4/) |
+| | [ID4-3G](ID4-3G/) | [Hyper-ID4 v3.3 trial](Hyper-ID4/) |
 |---|---|---|
 | What it models | 2,626 ideal MOSFETs and their connections | Program counter, registers, flags and RAM at instruction boundaries |
 | What you can measure | Voltage, current, charge, energy and settling at a simulated 3 GHz | Guest cycles per second, verified execution, native compilation and state reuse |

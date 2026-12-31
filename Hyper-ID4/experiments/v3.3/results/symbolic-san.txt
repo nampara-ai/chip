@@ -1,0 +1,2 @@
+PASS 1292 compiled and 7 rejected graphs, 523 guarded, 1266 variable, 1168 with returns over 32
+PASS 135104 symbolic states and costs, 14273044 scalar steps, 19 positive and 14417 negative cost terms, 16896 native guard and fallback checks
