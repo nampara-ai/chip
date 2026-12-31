@@ -1,0 +1,10 @@
+# Confluence evaluation plan
+
+[Parent release](https://github.com/nampara-ai/chip/tree/fb25ed91b84bb51bb3a8f88fae04fd81a482b4f8) · [New programs](lab/Protocol.md) · [Timing and memory](bench/Protocol.md)
+
+The parent is Quotient at Git tree 9aa00f502ae855eaac2fd95070e9cbf8bad206b8. Freeze the exact compiler, [proof](Proof.md), generators, scorers, timing scripts and software controls in a Git commit with SHA-256 content manifest before any fresh draw. Use the all-zero development seed and known images until that commit. Retain the first fresh seed and all results. A compiler correction during evaluation requires a new freeze and a new draw, retaining the first observations.
+
+1. Rebuild the bound stage source and compare its bytes. Recheck the parent manifests. Exercise the inherited fixtures, [RAM edits](tests/edits.js), [wide translations](tests/offsets.js) and [directed controls](control). Include checks deliberately damaging state keys, donor histories and other quantities. Separate detectable timeouts or guard errors from wrong observable answers.
+2. Use a single OS-generated 256-bit seed for the [new ROM study](lab/Protocol.md). Require byte uniqueness against the previous set. Keep comparisons for isolated states, one-bit differences, public stops, exact convergence and changed clock origins. Program families and the generator are known. The new program bytes are an internal holdout.
+3. Once other CPU-intensive tests finish, execute the [pinned benchmark](bench/Protocol.md) on known boards with sequential measurement runs. Compare the same nine-call plans against Quotient and an ablation retaining two independent starts with joining disabled. Record the first measurements, including regressions and spread. Collect heap measurements separately. No timing threshold determines correctness.
+4. Supplement with an offline browser demonstration. Verify the staged repository from a clean archive, including both the new and frozen parent test suites. Keep metadata, reproducible controls and raw timing records. These records provide internal reproducibility, with no external attestation.

@@ -1,0 +1,83 @@
+{
+  "stats": {
+    "boards": 18,
+    "answers": 524,
+    "positive": 3,
+    "negative": 15,
+    "unsafeClock": 10,
+    "unsafeRound": 7,
+    "ordinaryShared": 32,
+    "isolated": 2,
+    "rebasedToNumber": 60
+  },
+  "baseline": {
+    "checked": 524
+  },
+  "witnesses": [
+    {
+      "label": "round-base",
+      "checked": 3,
+      "kind": "runBig",
+      "diffs": [
+        "rounds"
+      ]
+    },
+    {
+      "label": "clock-base",
+      "checked": 19,
+      "kind": "measureBig",
+      "diffs": [
+        "elapsed"
+      ]
+    },
+    {
+      "label": "rounded-history",
+      "checked": 327,
+      "kind": "runBig",
+      "diffs": [
+        "counts"
+      ]
+    },
+    {
+      "label": "missing-history",
+      "checked": 3,
+      "kind": "runBig",
+      "diffs": [
+        "counts"
+      ]
+    },
+    {
+      "label": "retain-source",
+      "checked": 3,
+      "kind": "runBig",
+      "diffs": [
+        "counts"
+      ]
+    },
+    {
+      "label": "collapse-wires",
+      "checked": 3,
+      "kind": "runBig",
+      "diffs": [
+        "counts"
+      ]
+    },
+    {
+      "label": "wrong-slot",
+      "checked": 3,
+      "kind": "runBig",
+      "diffs": [
+        "counts"
+      ]
+    },
+    {
+      "label": "cross-units",
+      "checked": 3,
+      "kind": "runBig",
+      "diffs": [
+        "counts"
+      ]
+    }
+  ],
+  "rejectedIncomplete": 2
+}
