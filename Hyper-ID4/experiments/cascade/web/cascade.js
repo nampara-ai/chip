@@ -10,13 +10,36 @@ const Cascade=(()=>{
     if(!Number.isSafeInteger(x)||x<0||x>max)throw RangeError("integer outside range");
     return x;
   }
+  function copy(list,max,transform=x=>x){
+    if(!Array.isArray(list)||list.length>max)throw TypeError("invalid list");
+    const result=[];
+    for(let i=0;i<list.length;i++){
+      if(!(i in list))throw TypeError("missing value");
+      result.push(transform(list[i]));
+    }
+    return result;
+  }
+  function records(devices,wires){
+    const watch=w=>{
+      const t={};
+      const fields=["op","pc","regs","flags","ram"];
+      for(const k of Object.keys(w))if(!fields.includes(k))throw TypeError("unknown watch field");
+      for(const k of fields){
+        const v=w[k];
+        if(v!==undefined)t[k]=k==="ram"?copy(v,256,x=>copy(x,3)):copy(v,2);
+      }
+      return t;
+    };
+    const dev=copy(devices,65536,d=>({rom:copy(d.rom,256),publish:d.publish,watches:copy(d.watches,64,watch)}));
+    const links=copy(wires,1048576,w=>({source:w.source,target:w.target,trigger:w.trigger,mode:w.mode,
+      field:w.field,index:w.index,digit:w.digit,scale:w.scale,bias:w.bias}));
+    return [dev,links];
+  }
   function one(states){
     if(!Array.isArray(states)||states.length!==1)throw TypeError("one state required");
-    const s=states[0];
-    range(s.regs,65535);range(s.flags,15);range(s.pc,255);
-    if(!Array.isArray(s.ram)||s.ram.length!==16)throw TypeError("RAM");
-    for(let i=0;i<16;i++)range(s.ram[i],15);
-    return s;
+    const s=states[0],ram=copy(s.ram,16,v=>range(v,15));
+    if(ram.length!==16)throw TypeError("RAM");
+    return {pc:range(s.pc,255),regs:range(s.regs,65535),flags:range(s.flags,15),ram};
   }
   function prepare(devices,wires){
     if(devices.length!==1)reject("multiple devices");
@@ -328,9 +351,9 @@ const Cascade=(()=>{
     return {chain,evaluate,invert,orbit,stop,degree,rate,low,high};
   }
   function compile(devices,wires,policy="auto",options={}){
-    if(policy!=="auto"&&policy!=="cascade")return previous.compile(devices,wires,policy,options);
-    const original=previous.compile(devices,wires,"weighted",options);
-    const [d,w]=structuredClone([devices,wires]);
+    const [d,w]=records(devices,wires);
+    if(policy!=="auto"&&policy!=="cascade")return previous.compile(d,w,policy,options);
+    const original=previous.compile(d,w,"weighted",options);
     let board,reason="",last,dense,builds=0,reuses=0;
     try{board=prepare(d,w)}catch(e){if(!(e instanceof Refusal))throw e;reason=e.message}
     const banks=new Map();
@@ -381,7 +404,7 @@ const Cascade=(()=>{
       const s=one(states),image=lookup(s);
       if(!image){
         if(wide)throw new Refusal(reason);
-        return fallback(states,n,round);
+        return fallback([s],n,round);
       }
       const m=prepareQuery(image,s),target=BigInt(n),stop=m.stop;
       let {rounds,probes,width}=round?
