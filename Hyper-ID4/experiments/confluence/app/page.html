@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Confluence · Hyper-ID4</title>
+<style>@@STYLE@@</style>
+</head>
+<body>
+<header><div class="wrap top">
+<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#7eedcb"/><path d="M7 9Q12 9 16 16Q19 22 25 22M7 22H25" stroke="#16272c" stroke-width="2.6" fill="none"/><circle cx="24" cy="22" r="3" fill="#16272c"/></svg>
+<strong>Hyper-ID4</strong><span>Confluence lab</span><button id="reset">Reset</button>
+</div></header>
+<main class="wrap">
+<div class="headline"><div><small>Experiment 04 &nbsp; / &nbsp; 32 held-out ROMs</small>
+<h1>When two runs meet</h1></div><span id="verified" role="status"></span></div>
+<p class="intro">Edit a starting state. Follow both runs to the first stored point where all 92 bits agree, then step through their shared future.</p>
+<section class="controls">
+<label>Program<select id="rom"></select></label>
+<label>Change in run B<select id="edit">
+<option value="slow">Delay one return</option><option value="shift">Shift out a bit</option><option value="ahead">Advance the phase</option><option value="apart">Flip a preserved bit</option><option value="flags">Flip a flag</option><option value="scratch">Flip a register bit</option><option value="reverse">Reverse the delay</option><option value="interior">Start inside run A</option>
+</select></label>
+<label>Stop rule<select id="stop"><option value="quiet">At deadline</option><option value="public">At public event</option></select></label>
+</section>
+<div id="error" role="alert" hidden></div>
+<div id="lab">
+<section class="map">
+<div class="heading"><h2 id="meet">Shared state</h2><span id="cost"></span></div>
+<div class="plot">
+<div class="times"><div class="first">A <b id="cutA"></b></div><div class="second">B <b id="cutB"></b></div></div>
+<svg viewBox="0 0 600 122" preserveAspectRatio="none" aria-label="Stored boundaries and shared execution" role="img">
+<g id="split"><path d="M5 24 H595 M5 98 H595"/></g>
+<g id="merge"><path d="M5 24 H142 C195 24 198 61 248 61"/><path d="M5 98 H142 C195 98 198 61 248 61"/><path d="M248 61H596"/><path d="M581 54L595 61L581 68"/><path id="ticks" d="M289 61H569"/><circle cx="248" cy="61" r="8"/></g>
+</svg>
+<div class="shared"><strong id="reuse"></strong><span id="suffix"></span></div>
+</div>
+<p id="story"></p>
+</section>
+<section>
+<div class="heading"><h2>Inspect the clock</h2><span id="equal"></span></div>
+<form id="form">
+<label>Comparison<select id="alignment"><option value="join">Align at match</option><option value="absolute">Same clock</option></select></label>
+<label><span id="unit">Clocks from match</span><input id="clock" autocomplete="off" spellcheck="false" value="0"></label>
+<button id="go">Evaluate</button>
+</form>
+<div class="bar">
+<button id="begin">Start</button><button id="meeting">At match</button><button id="hundred">10¹⁰⁰ clocks</button><button id="event" hidden>Public stop</button>
+<div></div><button id="prev" aria-label="Back one clock">−1</button><button id="next" aria-label="Forward one clock">+1</button>
+</div>
+<div id="readout">
+<div class="rows" id="metrics"></div>
+<div class="ramhead"><h3>RAM by address</h3><span id="different"></span></div>
+<div id="memory"></div>
+<p id="receipt"></p>
+<details><summary>Ordered transfer counts</summary><div class="rows" id="wires"></div></details>
+</div>
+</section>
+<details class="notes"><summary>How the lab checks its work</summary>
+<p>Confluence builds run A to a distant deadline. Then it computes B from a changed starting state. Every stored match uses the full program counter, packed registers, flags and sixteen RAM digits at a return boundary. The two paths show execution order. Their lengths are schematic.</p>
+<p>The interval counts compare the work to construct B at 10¹⁰⁰ clocks with sharing enabled and disabled. The plan with sharing disabled keeps the same two starting-state slots. These counts measure index construction. Individual intervals can represent different amounts of guest time.</p>
+<p>The page also steps a scalar processor through both programs until a public stop or a full-state repeat. It checks the first matching stored boundary, the requested endpoints and every counter. With a match, aligned steps use a separate time origin for each run. Negative offsets look backward. Public events include delivery before stopping. RAM values and register fields use hexadecimal digits.</p>
+</details>
+<footer>Hyper-ID4 &nbsp; / &nbsp; Confluence &nbsp; · &nbsp; Offline digital simulation</footer>
+</div>
+</main>
+@@CODE@@
+</body>
+</html>

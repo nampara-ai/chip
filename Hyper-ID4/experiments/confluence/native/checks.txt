@@ -1,0 +1,1 @@
+roms=32 modes=64 pairs=512 joins=448 isolated=64 interior=64 events=15084 replies=10682 large=4096 shared=5824 public=2816 partial=5858 ticks=1299499
