@@ -1,0 +1,12 @@
+original matches 62
+memory-read single 1 first 2 states
+state-patch single 1 first 1 states
+pc-patch single 1 first 1 states
+wire-patch single 1 first 1 counts
+composed-cost double 1 first 1 elapsed
+composed-counts double 1 first 1 counts
+period-clock repeat 1 first 0 states counts
+period-counts repeat 1 first 0 counts
+publication public 24 first 0 hits
+assignment-order effect 24 first 0 states
+cut barrier 2 first 0 cuts

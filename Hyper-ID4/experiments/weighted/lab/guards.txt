@@ -1,0 +1,17 @@
+opcodes 00-0f paired inputs 16
+opcodes 10-1f paired inputs 3136
+opcodes 20-2f paired inputs 3136
+opcodes 30-3f paired inputs 50176
+opcodes 40-4f paired inputs 50176
+opcodes 50-5f paired inputs 50176
+opcodes 60-6f paired inputs 4096
+opcodes 70-7f paired inputs 4096
+opcodes 80-8f paired inputs 4096
+opcodes 90-9f paired inputs 16
+opcodes a0-af paired inputs 256
+opcodes b0-bf paired inputs 4096
+opcodes c0-cf paired inputs 256
+opcodes d0-df paired inputs 256
+opcodes e0-ef paired inputs 256
+opcodes f0-ff paired inputs 16
+states 348512 built 174256 reused 174256
