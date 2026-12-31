@@ -1,0 +1,238 @@
+{
+  "clean": {
+    "answers": 3650,
+    "skipped": 0
+  },
+  "equivalent": {
+    "answers": 3650,
+    "skipped": 0
+  },
+  "list": [
+    {
+      "label": "clock-join",
+      "id": 0,
+      "kind": "measure",
+      "budget": 2,
+      "fields": [
+        "elapsed"
+      ],
+      "skipped": 0
+    },
+    {
+      "label": "flag-keep",
+      "id": 2,
+      "kind": "measure",
+      "budget": 1,
+      "fields": [
+        "states"
+      ],
+      "skipped": 0
+    },
+    {
+      "label": "pc-displacement",
+      "id": 0,
+      "kind": "run",
+      "budget": 24,
+      "fields": [
+        "states",
+        "counts",
+        "hits"
+      ],
+      "skipped": 0
+    },
+    {
+      "label": "digit-join",
+      "id": 0,
+      "kind": "measure",
+      "budget": 2,
+      "fields": [
+        "states"
+      ],
+      "skipped": 0
+    },
+    {
+      "label": "cycle-ram",
+      "id": 5,
+      "kind": "run",
+      "budget": 3101,
+      "fields": [
+        "states"
+      ],
+      "skipped": 0
+    },
+    {
+      "label": "cycle-counts",
+      "id": 1,
+      "kind": "measure",
+      "budget": 71,
+      "fields": [
+        "counts"
+      ],
+      "skipped": 0
+    },
+    {
+      "label": "cycle-cost",
+      "id": 1,
+      "kind": "measure",
+      "budget": 71,
+      "fields": [
+        "elapsed"
+      ],
+      "skipped": 0
+    },
+    {
+      "label": "return-clipping",
+      "id": 0,
+      "kind": "measure",
+      "budget": 3,
+      "fields": [
+        "states",
+        "counts",
+        "elapsed"
+      ],
+      "skipped": 0
+    },
+    {
+      "label": "stopping-atom",
+      "id": 0,
+      "kind": "run",
+      "budget": 24,
+      "fields": [
+        "hits"
+      ],
+      "skipped": 0
+    },
+    {
+      "label": "stopping-ram",
+      "id": 0,
+      "kind": "run",
+      "budget": 3,
+      "fields": [
+        "states"
+      ],
+      "skipped": 0
+    },
+    {
+      "label": "terminal-counts",
+      "id": 0,
+      "kind": "run",
+      "budget": 3,
+      "fields": [
+        "counts"
+      ],
+      "skipped": 0
+    },
+    {
+      "label": "carry-restart",
+      "id": 1,
+      "kind": "measure",
+      "budget": 7,
+      "fields": [
+        "states",
+        "counts",
+        "elapsed"
+      ],
+      "skipped": 0
+    },
+    {
+      "label": "collapse-all-handoffs",
+      "id": 4,
+      "kind": "measure",
+      "budget": 15,
+      "fields": [
+        "states",
+        "counts",
+        "elapsed"
+      ],
+      "skipped": 0
+    },
+    {
+      "label": "follow-local-only",
+      "id": 12,
+      "kind": "measure",
+      "budget": 3,
+      "fields": [
+        "states"
+      ],
+      "skipped": 0
+    },
+    {
+      "label": "ignore-inherited",
+      "id": 4,
+      "kind": "measure",
+      "budget": 15,
+      "fields": [
+        "states",
+        "counts",
+        "elapsed"
+      ],
+      "skipped": 0
+    },
+    {
+      "label": "restart-key",
+      "id": 1,
+      "kind": "measure",
+      "budget": 7,
+      "fields": [
+        "states",
+        "counts",
+        "elapsed"
+      ],
+      "skipped": 0
+    },
+    {
+      "label": "premature-cycle",
+      "id": 4,
+      "kind": "measure",
+      "budget": 245,
+      "fields": [
+        "states",
+        "counts",
+        "elapsed"
+      ],
+      "skipped": 0
+    },
+    {
+      "label": "set-add",
+      "id": 3,
+      "kind": "measure",
+      "budget": 2,
+      "fields": [
+        "states"
+      ],
+      "skipped": 0
+    },
+    {
+      "label": "xor-write",
+      "id": 1,
+      "kind": "measure",
+      "budget": 3,
+      "fields": [
+        "states"
+      ],
+      "skipped": 0
+    },
+    {
+      "label": "add-write",
+      "id": 2,
+      "kind": "measure",
+      "budget": 1,
+      "fields": [
+        "states"
+      ],
+      "skipped": 0
+    },
+    {
+      "label": "context-identity",
+      "id": 4,
+      "kind": "measure",
+      "budget": 15,
+      "fields": [
+        "states",
+        "counts",
+        "elapsed"
+      ],
+      "skipped": 0
+    }
+  ]
+}
