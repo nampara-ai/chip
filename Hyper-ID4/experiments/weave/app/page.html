@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pulse Scope · Hyper-ID4 Weave</title>
+<style>@@STYLE@@</style>
+</head>
+<body>
+<header>
+<div class="wrap nav">
+<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#99f0c5"/><path d="M6 16H11V9H17V23H22V16H27" fill="none" stroke="#0f2522" stroke-width="2.6" stroke-linejoin="round"/></svg>
+<strong>Hyper-ID4</strong><span>Weave lab</span>
+<div class="gap"></div>
+<span id="verified" role="status">Initializing</span>
+</div>
+</header>
+<main class="wrap">
+<div class="title">
+<div><small>Experiment 05 &nbsp; / &nbsp; Interactive execution</small><h1>Pulse Scope</h1></div>
+<div class="actions">
+<button id="run" class="active">Run</button>
+<button id="step">Step</button>
+<button id="replay">Replay</button>
+<button id="reset">Reset</button>
+</div>
+</div>
+<p class="intro">Drive a four-bit pulse divider. Watch its output change as the processor reuses parts of earlier runs.</p>
+<div id="error" role="alert" hidden></div>
+<div class="grid">
+<section class="scope">
+<div class="head"><h2>Signal history</h2><span id="status">Paused</span></div>
+<div class="legends">
+<span><i class="mint"></i>Output phase <b id="phase"></b></span>
+<span><i class="orange"></i>Drive <b id="value"></b></span>
+<span><i class="violet"></i>Reused clocks <b id="portion"></b></span>
+</div>
+<div class="screen">
+<div class="scales" aria-hidden="true"><span>15</span><span>0</span><span>+15</span><span>−15</span><span>100%</span><span>0%</span></div>
+<svg id="traces" viewBox="0 0 768 288" preserveAspectRatio="none" aria-label="Guest phase, host drive and reused fraction of guest clocks per sample" role="img">
+<defs>
+<pattern id="fine" width="16" height="12" patternUnits="userSpaceOnUse"><path d="M16 0H0V12" stroke="#24353c" fill="none"/></pattern>
+<pattern id="major" width="96" height="48" patternUnits="userSpaceOnUse"><path d="M96 0H0V48" stroke="#334c55" stroke-width="1.6" fill="none"/></pattern>
+<linearGradient id="light" x2="0%" y2="100%"><stop offset="0%" stop-color="#99f0c5" stop-opacity=".27"/><stop offset="100%" stop-color="#99f0c5" stop-opacity=".02"/></linearGradient>
+</defs>
+<rect width="768" height="288" fill="url(#fine)"/><rect width="768" height="288" fill="url(#major)"/>
+<path d="M0 132H768 M0 228H768" stroke="#304654"/><path d="M0 180H768" stroke="#576062" stroke-dasharray="4 5"/>
+<path id="fill" fill="url(#light)"/>
+<path id="output" stroke="#95f7c7" stroke-width="2.4" fill="none"/>
+<path id="drivepath" stroke="#ffb67c" stroke-width="2.1" fill="none"/>
+<path id="reusepath" fill="#b7a8f4"/>
+<path id="marker" stroke="#fff8d9" stroke-width="1.2" stroke-dasharray="3 5" fill="none"/>
+</svg>
+</div>
+<div class="scaleText"><span id="from"></span><span>Samples</span><span id="to"></span></div>
+<div id="cursor"><label for="spot">Inspect sample</label><input type="range" id="spot" min="1" max="1" step="1" value="1"><output for="spot" id="index"></output></div>
+<div class="details" id="details"></div>
+</section>
+<section class="panel">
+<div class="head"><h2>Signal source</h2><small>Host input</small></div>
+<label for="wave">Waveform</label>
+<select id="wave"><option value="flat">Constant</option><option value="triangle" selected>Triangle</option><option value="square">Square</option><option value="ramp">Ramp</option></select>
+<div class="row"><label for="drive">Drive level</label><output id="amplitude" for="drive"></output></div>
+<input type="range" min="-15" max="15" step="1" value="9" id="drive">
+<div class="ends"><span>−15</span><span>0</span><span>+15</span></div>
+<div class="row"><label for="turns">Returns per sample</label><output id="length" for="turns"></output></div>
+<input type="range" min="1" max="512" step="1" value="282" id="turns">
+<div class="ends"><span>1</span><span>512</span></div>
+<div class="hint">Try a short window to limit how much of the future each sample can share.</div>
+<button id="pulse">Shift phase by 8</button>
+<p>Apply a single half-turn to the output at the next boundary. This also takes one sample while paused.</p>
+</section>
+</div>
+<div class="tape"><span id="record"></span><span id="replayStatus" aria-live="polite"></span></div>
+<section class="stats">
+<div class="head"><h2>Execution totals</h2><small>Since reset</small></div>
+<div id="totals"></div>
+<div class="meter"><i id="level"></i></div>
+<p id="summary"></p>
+</section>
+<details class="stats" open>
+<summary>Host time and storage</summary>
+<div id="timing"></div>
+<p>Engine time includes lazy compilation. Host input, engine and scalar checks are measured separately. Timer resolution, scheduling and rendering affect the display. Use the paired benchmarks for speed comparisons.</p>
+</details>
+<details class="stats">
+<summary>What the processor does</summary>
+<p>At each sample the host adds the signed drive to RAM 0 and clamps it to 0 through 15. The chip then advances by the selected number of returns. Every return increments RAM 0. On overflow the chip increments RAM 1 and copies that phase back into RAM 0. Each pulse changes the wait for the next one.</p>
+<p>Each trace column shows one sample, regardless of elapsed wall time. The output is RAM 1 at the end of the sample. The orange line gives the requested drive before clamping. Purple bars show the fraction of guest clocks supplied through a link to another stored path. Reusing a path at the same start has a separate restoration counter.</p>
+<p>The scope opens with 96 real samples and continues at a target of 15 samples per second unless reduced motion is enabled. Pause to inspect an older sample. Replay starts with a fresh processor and empty graph. It checks every recorded input, state, clock total, transfer count and graph receipt. Reset clears the recording and keeps the controls.</p>
+<p>The independent scalar engine executes every guest clock for every sample. The application stops if the processor answers diverge. All execution is local to this page.</p>
+</details>
+<footer>Hyper-ID4 &nbsp; / &nbsp; Weave &nbsp; · &nbsp; Digital simulation</footer>
+</main>
+@@CODE@@
+</body>
+</html>

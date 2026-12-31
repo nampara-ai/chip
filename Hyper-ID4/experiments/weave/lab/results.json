@@ -1,0 +1,2058 @@
+{
+  "images_sha256": "d139f7fbe872ac8b098058e3faf10538c9d8a633093fbf28447da9b85a0963fb",
+  "names": [
+    "base",
+    "early",
+    "late",
+    "shadow",
+    "branch",
+    "child",
+    "apart",
+    "inner"
+  ],
+  "prior": 244,
+  "records": [
+    {
+      "answers": "b91cd61309fd3fb04a6a576a9715060afce4374d4765cab5b0314dc33c333d35",
+      "cuts": [
+        {
+          "donor": "114",
+          "lead": 1312,
+          "name": "early",
+          "source": "76",
+          "visits": "4"
+        },
+        {
+          "donor": "19",
+          "lead": 1407,
+          "name": "late",
+          "source": "57",
+          "visits": "3"
+        },
+        {
+          "donor": "38",
+          "lead": 1388,
+          "name": "shadow",
+          "source": "38",
+          "visits": "2"
+        },
+        {
+          "donor": "38",
+          "lead": 1388,
+          "name": "child",
+          "source": "38",
+          "visits": "2"
+        },
+        {
+          "donor": "95",
+          "lead": 1331,
+          "name": "inner",
+          "source": "0",
+          "visits": "0"
+        }
+      ],
+      "family": "outer-left",
+      "hi": 6,
+      "high": 5,
+      "increment": 1,
+      "index": 0,
+      "inputs": "e46fc87f9f0e4931c54ce8dcd4afdb1115205d57079da166f4bbf397b4a631cf",
+      "lag": 14,
+      "lo": 11,
+      "marker": 5,
+      "offset": 15,
+      "order": [
+        5,
+        14,
+        11,
+        6,
+        1
+      ],
+      "passive": 13,
+      "phase": 9,
+      "rom": "1c9550b767842c4dbbb59383be9df03149c5464cc0bb296d716efe16203859c5",
+      "shift": 2,
+      "top": 1,
+      "wait": 9
+    },
+    {
+      "answers": "03d90c23d8a4f64e0cfdb87a7487105046c72159335775b4c268a796c4a0cbde",
+      "cuts": [
+        {
+          "donor": "120",
+          "lead": 1701,
+          "name": "early",
+          "source": "80",
+          "visits": "4"
+        },
+        {
+          "donor": "20",
+          "lead": 1801,
+          "name": "late",
+          "source": "60",
+          "visits": "3"
+        },
+        {
+          "donor": "60",
+          "lead": 1761,
+          "name": "shadow",
+          "source": "60",
+          "visits": "3"
+        },
+        {
+          "donor": "60",
+          "lead": 1761,
+          "name": "child",
+          "source": "60",
+          "visits": "3"
+        },
+        {
+          "donor": "100",
+          "lead": 1721,
+          "name": "inner",
+          "source": "0",
+          "visits": "0"
+        }
+      ],
+      "family": "outer-left",
+      "hi": 7,
+      "high": 6,
+      "increment": 1,
+      "index": 1,
+      "inputs": "a799a3036e93c0bc54e2124732f1b783027d3ef01ed34c7d29c00f3e0d7b61bb",
+      "lag": 12,
+      "lo": 15,
+      "marker": 1,
+      "offset": 1,
+      "order": [
+        1,
+        12,
+        15,
+        7,
+        6
+      ],
+      "passive": 0,
+      "phase": 10,
+      "rom": "b90040b6686d02566dae41798ac41c03a342b15cdc8ffbefd4137154bef4fe6d",
+      "shift": 3,
+      "top": 6,
+      "wait": 9
+    },
+    {
+      "answers": "602baf732b1c64e339ed4529543c899394577ef705b9d2d39b31e3ae5aff32f8",
+      "cuts": [
+        {
+          "donor": "108",
+          "lead": 1241,
+          "name": "early",
+          "source": "72",
+          "visits": "4"
+        },
+        {
+          "donor": "18",
+          "lead": 1331,
+          "name": "late",
+          "source": "54",
+          "visits": "3"
+        },
+        {
+          "donor": "72",
+          "lead": 1277,
+          "name": "shadow",
+          "source": "72",
+          "visits": "4"
+        },
+        {
+          "donor": "72",
+          "lead": 1277,
+          "name": "child",
+          "source": "72",
+          "visits": "4"
+        },
+        {
+          "donor": "90",
+          "lead": 1259,
+          "name": "inner",
+          "source": "0",
+          "visits": "0"
+        }
+      ],
+      "family": "outer-left",
+      "hi": 9,
+      "high": 5,
+      "increment": 15,
+      "index": 2,
+      "inputs": "07f442abe2fc1fe43d0a66e29f4ee2b88dce0cee964cebdeaf755bf0285e674d",
+      "lag": 3,
+      "lo": 8,
+      "marker": 6,
+      "offset": 3,
+      "order": [
+        6,
+        3,
+        8,
+        9,
+        7
+      ],
+      "passive": 13,
+      "phase": 7,
+      "rom": "5995e1c73821fca5ce8de4efdf8410e815565c622ec81293b7833aa905efc4d5",
+      "shift": 4,
+      "top": 7,
+      "wait": 9
+    },
+    {
+      "answers": "08800e861245ce32bb2e43ffa19c549439bfa12ee24bf7102bad923eecafda97",
+      "cuts": [
+        {
+          "donor": "114",
+          "lead": 2275,
+          "name": "early",
+          "source": "76",
+          "visits": "4"
+        },
+        {
+          "donor": "19",
+          "lead": 2370,
+          "name": "late",
+          "source": "57",
+          "visits": "3"
+        },
+        {
+          "donor": "38",
+          "lead": 2351,
+          "name": "shadow",
+          "source": "38",
+          "visits": "2"
+        },
+        {
+          "donor": "38",
+          "lead": 2351,
+          "name": "child",
+          "source": "38",
+          "visits": "2"
+        },
+        {
+          "donor": "95",
+          "lead": 2294,
+          "name": "inner",
+          "source": "0",
+          "visits": "0"
+        }
+      ],
+      "family": "outer-left",
+      "hi": 14,
+      "high": 8,
+      "increment": 15,
+      "index": 3,
+      "inputs": "6d702cb789f9e556bfa6c693fca77f575c5372ad2433e7afe711d078c4e96955",
+      "lag": 7,
+      "lo": 12,
+      "marker": 9,
+      "offset": 5,
+      "order": [
+        9,
+        7,
+        12,
+        14,
+        3
+      ],
+      "passive": 6,
+      "phase": 12,
+      "rom": "67ec5724cc245de1ae547fa7d552b3559b22c72460c263bf33414582fd41d943",
+      "shift": 2,
+      "top": 3,
+      "wait": 11
+    },
+    {
+      "answers": "e88cc29cb59448859cf1d1595d0d831ea0841a56d68fd7d80786eae832e54aa1",
+      "cuts": [
+        {
+          "donor": "126",
+          "lead": 2540,
+          "name": "early",
+          "source": "84",
+          "visits": "4"
+        },
+        {
+          "donor": "21",
+          "lead": 2645,
+          "name": "late",
+          "source": "63",
+          "visits": "3"
+        },
+        {
+          "donor": "63",
+          "lead": 2603,
+          "name": "shadow",
+          "source": "63",
+          "visits": "3"
+        },
+        {
+          "donor": "63",
+          "lead": 2603,
+          "name": "child",
+          "source": "63",
+          "visits": "3"
+        },
+        {
+          "donor": "105",
+          "lead": 2561,
+          "name": "inner",
+          "source": "0",
+          "visits": "0"
+        }
+      ],
+      "family": "outer-left",
+      "hi": 1,
+      "high": 8,
+      "increment": 1,
+      "index": 4,
+      "inputs": "662936fdb9da89fa80c232afec4f19059a9b035b6d85dec47ebeab5aef057386",
+      "lag": 11,
+      "lo": 0,
+      "marker": 8,
+      "offset": 3,
+      "order": [
+        8,
+        11,
+        0,
+        1,
+        2
+      ],
+      "passive": 3,
+      "phase": 11,
+      "rom": "446af374a7d2ddae4c1e5417db670d865a09697d000414a1850a6fdb6837a00c",
+      "shift": 3,
+      "top": 2,
+      "wait": 12
+    },
+    {
+      "answers": "9bdf072e874194d79f6e9ea3e0b17d4382396f4c8a42399be67a7881acddac08",
+      "cuts": [
+        {
+          "donor": "120",
+          "lead": 2108,
+          "name": "early",
+          "source": "80",
+          "visits": "4"
+        },
+        {
+          "donor": "20",
+          "lead": 2208,
+          "name": "late",
+          "source": "60",
+          "visits": "3"
+        },
+        {
+          "donor": "80",
+          "lead": 2148,
+          "name": "shadow",
+          "source": "80",
+          "visits": "4"
+        },
+        {
+          "donor": "80",
+          "lead": 2148,
+          "name": "child",
+          "source": "80",
+          "visits": "4"
+        },
+        {
+          "donor": "100",
+          "lead": 2128,
+          "name": "inner",
+          "source": "0",
+          "visits": "0"
+        }
+      ],
+      "family": "outer-left",
+      "hi": 0,
+      "high": 7,
+      "increment": 1,
+      "index": 5,
+      "inputs": "95729582378cdf0673eea36e4d68c367158cab885dcf4a294f0f24c637149f73",
+      "lag": 5,
+      "lo": 10,
+      "marker": 12,
+      "offset": 7,
+      "order": [
+        12,
+        5,
+        10,
+        0,
+        3
+      ],
+      "passive": 4,
+      "phase": 13,
+      "rom": "2ef2ac5afe6ef4c150eb9a7bb4b44c181ac2ba65a2ee47ad65b1d11a8bb1c716",
+      "shift": 4,
+      "top": 3,
+      "wait": 13
+    },
+    {
+      "answers": "c1e63a2f5709612959f69dcf17db6b53af41219fa5d739a1bdf1f3d5783b2c44",
+      "cuts": [
+        {
+          "donor": "114",
+          "lead": 1328,
+          "name": "early",
+          "source": "76",
+          "visits": "4"
+        },
+        {
+          "donor": "19",
+          "lead": 1423,
+          "name": "late",
+          "source": "57",
+          "visits": "3"
+        },
+        {
+          "donor": "38",
+          "lead": 1404,
+          "name": "shadow",
+          "source": "38",
+          "visits": "2"
+        },
+        {
+          "donor": "38",
+          "lead": 1404,
+          "name": "child",
+          "source": "38",
+          "visits": "2"
+        },
+        {
+          "donor": "95",
+          "lead": 1347,
+          "name": "inner",
+          "source": "0",
+          "visits": "0"
+        }
+      ],
+      "family": "outer-left",
+      "hi": 3,
+      "high": 5,
+      "increment": 15,
+      "index": 6,
+      "inputs": "48aab914a08389a69143431f70c9f9416da6789b39286ba85c81e585e17c7401",
+      "lag": 7,
+      "lo": 6,
+      "marker": 1,
+      "offset": 11,
+      "order": [
+        1,
+        7,
+        6,
+        3,
+        10
+      ],
+      "passive": 14,
+      "phase": 12,
+      "rom": "73b9f00253fc1a80ef990a67918c0826329afb9717f01088ec84266c07b70d9b",
+      "shift": 2,
+      "top": 10,
+      "wait": 10
+    },
+    {
+      "answers": "9caf7b605a6cc22e272d3863eb187fec56137af17ef5d8f5c60876d8af32b367",
+      "cuts": [
+        {
+          "donor": "114",
+          "lead": 2237,
+          "name": "early",
+          "source": "76",
+          "visits": "4"
+        },
+        {
+          "donor": "19",
+          "lead": 2332,
+          "name": "late",
+          "source": "57",
+          "visits": "3"
+        },
+        {
+          "donor": "57",
+          "lead": 2294,
+          "name": "shadow",
+          "source": "57",
+          "visits": "3"
+        },
+        {
+          "donor": "57",
+          "lead": 2294,
+          "name": "child",
+          "source": "57",
+          "visits": "3"
+        },
+        {
+          "donor": "95",
+          "lead": 2256,
+          "name": "inner",
+          "source": "0",
+          "visits": "0"
+        }
+      ],
+      "family": "outer-left",
+      "hi": 6,
+      "high": 8,
+      "increment": 15,
+      "index": 7,
+      "inputs": "89ddf5f7a53e9db3668719de703aaf6851f93a86a1990af301f7c567af3cf3a3",
+      "lag": 13,
+      "lo": 3,
+      "marker": 4,
+      "offset": 1,
+      "order": [
+        4,
+        13,
+        3,
+        6,
+        5
+      ],
+      "passive": 2,
+      "phase": 11,
+      "rom": "7a5d63ce1a1508e9027e4062fb39caf4b220cf04e7f1fd48739066e754609de4",
+      "shift": 3,
+      "top": 5,
+      "wait": 9
+    },
+    {
+      "answers": "667e24f954543dd867d40030f228d1eae202fe2598a7290ed2def1fdcbcd73f2",
+      "cuts": [
+        {
+          "donor": "108",
+          "lead": 2177,
+          "name": "early",
+          "source": "72",
+          "visits": "4"
+        },
+        {
+          "donor": "18",
+          "lead": 2267,
+          "name": "late",
+          "source": "54",
+          "visits": "3"
+        },
+        {
+          "donor": "36",
+          "lead": 2249,
+          "name": "shadow",
+          "source": "36",
+          "visits": "2"
+        },
+        {
+          "donor": "36",
+          "lead": 2249,
+          "name": "child",
+          "source": "36",
+          "visits": "2"
+        },
+        {
+          "donor": "90",
+          "lead": 2195,
+          "name": "inner",
+          "source": "0",
+          "visits": "0"
+        }
+      ],
+      "family": "outer-right",
+      "hi": 6,
+      "high": 8,
+      "increment": 1,
+      "index": 0,
+      "inputs": "1e3416d943fe7810c2675b3841ca206ca7509e03158f3162d4f903eef5b3044c",
+      "lag": 1,
+      "lo": 5,
+      "marker": 8,
+      "offset": 7,
+      "order": [
+        8,
+        1,
+        5,
+        6,
+        4
+      ],
+      "passive": 7,
+      "phase": 7,
+      "rom": "6419f3e94609d967497c3ad954346541919d07e9219cc1b5bf65f2ac227cab98",
+      "shift": 2,
+      "top": 4,
+      "wait": 12
+    },
+    {
+      "answers": "db964ddb70759edeaa8410d4630b04094d36a36a5d9a9e4e84ae3b0c1987833c",
+      "cuts": [
+        {
+          "donor": "90",
+          "lead": 1317,
+          "name": "early",
+          "source": "60",
+          "visits": "4"
+        },
+        {
+          "donor": "15",
+          "lead": 1392,
+          "name": "late",
+          "source": "45",
+          "visits": "3"
+        },
+        {
+          "donor": "45",
+          "lead": 1362,
+          "name": "shadow",
+          "source": "45",
+          "visits": "3"
+        },
+        {
+          "donor": "45",
+          "lead": 1362,
+          "name": "child",
+          "source": "45",
+          "visits": "3"
+        },
+        {
+          "donor": "75",
+          "lead": 1332,
+          "name": "inner",
+          "source": "0",
+          "visits": "0"
+        }
+      ],
+      "family": "outer-right",
+      "hi": 11,
+      "high": 6,
+      "increment": 1,
+      "index": 1,
+      "inputs": "4cefe5d07a785f361c589e65332a225457e1d734be20a627f7cd3fc707b158fe",
+      "lag": 4,
+      "lo": 0,
+      "marker": 3,
+      "offset": 5,
+      "order": [
+        3,
+        4,
+        0,
+        11,
+        2
+      ],
+      "passive": 5,
+      "phase": 13,
+      "rom": "2cac9cc83339abf897b50782d18453ea599e525299bd824f26b1b9cca6aaa12f",
+      "shift": 3,
+      "top": 2,
+      "wait": 11
+    },
+    {
+      "answers": "97698ae101ffa422e6f3f51cc7a30a260809fdb40c07e1f68cb08b8d5a320cbd",
+      "cuts": [
+        {
+          "donor": "114",
+          "lead": 1936,
+          "name": "early",
+          "source": "76",
+          "visits": "4"
+        },
+        {
+          "donor": "19",
+          "lead": 2031,
+          "name": "late",
+          "source": "57",
+          "visits": "3"
+        },
+        {
+          "donor": "76",
+          "lead": 1974,
+          "name": "shadow",
+          "source": "76",
+          "visits": "4"
+        },
+        {
+          "donor": "76",
+          "lead": 1974,
+          "name": "child",
+          "source": "76",
+          "visits": "4"
+        },
+        {
+          "donor": "95",
+          "lead": 1955,
+          "name": "inner",
+          "source": "0",
+          "visits": "0"
+        }
+      ],
+      "family": "outer-right",
+      "hi": 2,
+      "high": 7,
+      "increment": 15,
+      "index": 2,
+      "inputs": "072d214f0e5e6a561606d774ddab43a31f4c196834e595f59a179c2bc565c4c7",
+      "lag": 5,
+      "lo": 10,
+      "marker": 14,
+      "offset": 11,
+      "order": [
+        14,
+        5,
+        10,
+        2,
+        1
+      ],
+      "passive": 12,
+      "phase": 12,
+      "rom": "1dd36d9e2b80cdbec7963af2b9aded582d60556eb6cb315cf4de84a37e116276",
+      "shift": 4,
+      "top": 1,
+      "wait": 9
+    },
+    {
+      "answers": "2acc900920b7ed2006b5425661c460c5bf87e98d026932f7a64a446c73960382",
+      "cuts": [
+        {
+          "donor": "96",
+          "lead": 1129,
+          "name": "early",
+          "source": "64",
+          "visits": "4"
+        },
+        {
+          "donor": "16",
+          "lead": 1209,
+          "name": "late",
+          "source": "48",
+          "visits": "3"
+        },
+        {
+          "donor": "32",
+          "lead": 1193,
+          "name": "shadow",
+          "source": "32",
+          "visits": "2"
+        },
+        {
+          "donor": "32",
+          "lead": 1193,
+          "name": "child",
+          "source": "32",
+          "visits": "2"
+        },
+        {
+          "donor": "80",
+          "lead": 1145,
+          "name": "inner",
+          "source": "0",
+          "visits": "0"
+        }
+      ],
+      "family": "outer-right",
+      "hi": 4,
+      "high": 5,
+      "increment": 15,
+      "index": 3,
+      "inputs": "c71a37f758f7ee39fcd788becc5c1b0a5749cda811647150f84b872664c660b2",
+      "lag": 8,
+      "lo": 12,
+      "marker": 1,
+      "offset": 13,
+      "order": [
+        1,
+        8,
+        12,
+        4,
+        7
+      ],
+      "passive": 10,
+      "phase": 13,
+      "rom": "aa006d09a2dab7fabfc84acccbd2d168848c2b4c1573214bb695dcb8a0df988a",
+      "shift": 2,
+      "top": 7,
+      "wait": 10
+    },
+    {
+      "answers": "69e6daa91b2e84fb9c734e56d7e5da8a94d4da9d86921a575bfd2ff6c661223d",
+      "cuts": [
+        {
+          "donor": "114",
+          "lead": 1307,
+          "name": "early",
+          "source": "76",
+          "visits": "4"
+        },
+        {
+          "donor": "19",
+          "lead": 1402,
+          "name": "late",
+          "source": "57",
+          "visits": "3"
+        },
+        {
+          "donor": "57",
+          "lead": 1364,
+          "name": "shadow",
+          "source": "57",
+          "visits": "3"
+        },
+        {
+          "donor": "57",
+          "lead": 1364,
+          "name": "child",
+          "source": "57",
+          "visits": "3"
+        },
+        {
+          "donor": "95",
+          "lead": 1326,
+          "name": "inner",
+          "source": "0",
+          "visits": "0"
+        }
+      ],
+      "family": "outer-right",
+      "hi": 9,
+      "high": 5,
+      "increment": 1,
+      "index": 4,
+      "inputs": "f8c86cc63a5891bbbb86faaca679518eccb2da8c1a3e694756128adcd5afe295",
+      "lag": 0,
+      "lo": 14,
+      "marker": 3,
+      "offset": 5,
+      "order": [
+        3,
+        0,
+        14,
+        9,
+        8
+      ],
+      "passive": 2,
+      "phase": 7,
+      "rom": "07c8ea85a4ffc96d9ab93f1d0993b2f4b742b92dfca97c76fb2e9e5709a19296",
+      "shift": 3,
+      "top": 8,
+      "wait": 9
+    },
+    {
+      "answers": "a796f275b6c0363e44b953a5477f599a14d24667148a7d208519396cc05dd218",
+      "cuts": [
+        {
+          "donor": "108",
+          "lead": 1891,
+          "name": "early",
+          "source": "72",
+          "visits": "4"
+        },
+        {
+          "donor": "18",
+          "lead": 1981,
+          "name": "late",
+          "source": "54",
+          "visits": "3"
+        },
+        {
+          "donor": "72",
+          "lead": 1927,
+          "name": "shadow",
+          "source": "72",
+          "visits": "4"
+        },
+        {
+          "donor": "72",
+          "lead": 1927,
+          "name": "child",
+          "source": "72",
+          "visits": "4"
+        },
+        {
+          "donor": "90",
+          "lead": 1909,
+          "name": "inner",
+          "source": "0",
+          "visits": "0"
+        }
+      ],
+      "family": "outer-right",
+      "hi": 0,
+      "high": 7,
+      "increment": 1,
+      "index": 5,
+      "inputs": "314f0c08aa0eb22603d2ffa88e7e1a0d731f8781260a0637b9ac75eb6cfae571",
+      "lag": 10,
+      "lo": 6,
+      "marker": 9,
+      "offset": 15,
+      "order": [
+        9,
+        10,
+        6,
+        0,
+        2
+      ],
+      "passive": 13,
+      "phase": 8,
+      "rom": "0813f3c9a041e66553e67e203cd584e1370f85f4b9f8830c422acff4e9b3bd11",
+      "shift": 4,
+      "top": 2,
+      "wait": 12
+    },
+    {
+      "answers": "a842e360eb85dd3b725eff8c6a457d018ca6cce15b2c80426083d7a898894ae9",
+      "cuts": [
+        {
+          "donor": "114",
+          "lead": 2323,
+          "name": "early",
+          "source": "76",
+          "visits": "4"
+        },
+        {
+          "donor": "19",
+          "lead": 2418,
+          "name": "late",
+          "source": "57",
+          "visits": "3"
+        },
+        {
+          "donor": "38",
+          "lead": 2399,
+          "name": "shadow",
+          "source": "38",
+          "visits": "2"
+        },
+        {
+          "donor": "38",
+          "lead": 2399,
+          "name": "child",
+          "source": "38",
+          "visits": "2"
+        },
+        {
+          "donor": "95",
+          "lead": 2342,
+          "name": "inner",
+          "source": "0",
+          "visits": "0"
+        }
+      ],
+      "family": "outer-right",
+      "hi": 0,
+      "high": 8,
+      "increment": 15,
+      "index": 6,
+      "inputs": "2a08b659c811d99cd37cbece2bb23ce4d51d458b70f6001930f5b28cc3bbd01d",
+      "lag": 12,
+      "lo": 1,
+      "marker": 10,
+      "offset": 13,
+      "order": [
+        10,
+        12,
+        1,
+        0,
+        11
+      ],
+      "passive": 14,
+      "phase": 12,
+      "rom": "49b6e5a751db2da610a277a9a42529df825c630562364840ca67a0bf4abc66e1",
+      "shift": 2,
+      "top": 11,
+      "wait": 13
+    },
+    {
+      "answers": "0914bbe7f11093cc1661f179570084c653209b1f18ae6bec59115c5fc8e784dc",
+      "cuts": [
+        {
+          "donor": "102",
+          "lead": 1175,
+          "name": "early",
+          "source": "68",
+          "visits": "4"
+        },
+        {
+          "donor": "17",
+          "lead": 1260,
+          "name": "late",
+          "source": "51",
+          "visits": "3"
+        },
+        {
+          "donor": "51",
+          "lead": 1226,
+          "name": "shadow",
+          "source": "51",
+          "visits": "3"
+        },
+        {
+          "donor": "51",
+          "lead": 1226,
+          "name": "child",
+          "source": "51",
+          "visits": "3"
+        },
+        {
+          "donor": "85",
+          "lead": 1192,
+          "name": "inner",
+          "source": "0",
+          "visits": "0"
+        }
+      ],
+      "family": "outer-right",
+      "hi": 13,
+      "high": 5,
+      "increment": 15,
+      "index": 7,
+      "inputs": "1222b997f545b9fce54153439cb17a048a633c4deb6d8b5fdb345872fb2cd6be",
+      "lag": 10,
+      "lo": 6,
+      "marker": 14,
+      "offset": 1,
+      "order": [
+        14,
+        10,
+        6,
+        13,
+        4
+      ],
+      "passive": 1,
+      "phase": 12,
+      "rom": "c2c3f1eb60b3a78f85540ca73fdaa111e520265f925e893c6a4e88854dac6b7f",
+      "shift": 3,
+      "top": 4,
+      "wait": 9
+    },
+    {
+      "answers": "adb9cec1f875ae51d3c83b4357ea9ccbe64de1d0a9bfbb3c01722155e00433f5",
+      "cuts": [
+        {
+          "donor": "832",
+          "lead": 226,
+          "name": "early",
+          "source": "806",
+          "visits": "58"
+        },
+        {
+          "donor": "611",
+          "lead": 447,
+          "name": "late",
+          "source": "637",
+          "visits": "46"
+        },
+        {
+          "donor": "390",
+          "lead": 668,
+          "name": "shadow",
+          "source": "390",
+          "visits": "28"
+        },
+        {
+          "donor": "390",
+          "lead": 668,
+          "name": "child",
+          "source": "390",
+          "visits": "28"
+        },
+        {
+          "donor": "65",
+          "lead": 993,
+          "name": "inner",
+          "source": "0",
+          "visits": "0"
+        }
+      ],
+      "family": "nested-left",
+      "hi": 11,
+      "high": 5,
+      "increment": 1,
+      "index": 0,
+      "inputs": "e76182b0fe7a6f84108cb73ada2ba99acec58d3c1af634a642d8e97cacdab341",
+      "lag": 8,
+      "lo": 3,
+      "marker": 1,
+      "offset": 5,
+      "order": [
+        1,
+        3,
+        8,
+        11,
+        2
+      ],
+      "passive": 5,
+      "phase": 13,
+      "rom": "ef2c6fee13ea4aa2ce77c567fcce7b480c40b20dd48dcffc4c403ae3e31cadfc",
+      "shift": 2,
+      "top": 2,
+      "wait": 12
+    },
+    {
+      "answers": "5e18aff91a7c2c4e265e374e48e6609ef1eab325897d6659374352efbda1b3c0",
+      "cuts": [
+        {
+          "donor": "784",
+          "lead": 824,
+          "name": "early",
+          "source": "760",
+          "visits": "59"
+        },
+        {
+          "donor": "579",
+          "lead": 1029,
+          "name": "late",
+          "source": "603",
+          "visits": "47"
+        },
+        {
+          "donor": "579",
+          "lead": 1029,
+          "name": "shadow",
+          "source": "579",
+          "visits": "45"
+        },
+        {
+          "donor": "579",
+          "lead": 1029,
+          "name": "child",
+          "source": "579",
+          "visits": "45"
+        },
+        {
+          "donor": "60",
+          "lead": 1548,
+          "name": "inner",
+          "source": "0",
+          "visits": "0"
+        }
+      ],
+      "family": "nested-left",
+      "hi": 5,
+      "high": 8,
+      "increment": 1,
+      "index": 1,
+      "inputs": "4f96357b513e8be1a7a311114bc8be9f4a6b9669067911f69944b5a8687a61e4",
+      "lag": 10,
+      "lo": 11,
+      "marker": 6,
+      "offset": 5,
+      "order": [
+        6,
+        11,
+        10,
+        5,
+        13
+      ],
+      "passive": 3,
+      "phase": 10,
+      "rom": "ceb87de0faecdcee16e014c5428b6334259c650f20a7e5b5fdd0944199e49280",
+      "shift": 3,
+      "top": 13,
+      "wait": 13
+    },
+    {
+      "answers": "7066e27d2338552517756b8cf31696e89ac4fc4103e9278ec44babc940d68cac",
+      "cuts": [
+        {
+          "donor": "756",
+          "lead": 617,
+          "name": "early",
+          "source": "732",
+          "visits": "57"
+        },
+        {
+          "donor": "552",
+          "lead": 821,
+          "name": "late",
+          "source": "576",
+          "visits": "45"
+        },
+        {
+          "donor": "756",
+          "lead": 617,
+          "name": "shadow",
+          "source": "756",
+          "visits": "59"
+        },
+        {
+          "donor": "756",
+          "lead": 617,
+          "name": "child",
+          "source": "756",
+          "visits": "59"
+        },
+        {
+          "donor": "60",
+          "lead": 1313,
+          "name": "inner",
+          "source": "0",
+          "visits": "0"
+        }
+      ],
+      "family": "nested-left",
+      "hi": 0,
+      "high": 7,
+      "increment": 15,
+      "index": 2,
+      "inputs": "204f1e2683c52bf74b6a909d2e091ee2f07fb4aa1f08f88639b8d5b87162c042",
+      "lag": 10,
+      "lo": 14,
+      "marker": 2,
+      "offset": 1,
+      "order": [
+        2,
+        14,
+        10,
+        0,
+        9
+      ],
+      "passive": 11,
+      "phase": 7,
+      "rom": "5c059560225e7b17753d93042c0ef8651268f7f66288aae80c3a999ce8ef0977",
+      "shift": 4,
+      "top": 9,
+      "wait": 11
+    },
+    {
+      "answers": "1bce8216874ae9877723725e5b31c13c92df00f550ce7e40d16aaa462ff0f301",
+      "cuts": [
+        {
+          "donor": "888",
+          "lead": 240,
+          "name": "early",
+          "source": "860",
+          "visits": "58"
+        },
+        {
+          "donor": "652",
+          "lead": 476,
+          "name": "late",
+          "source": "680",
+          "visits": "46"
+        },
+        {
+          "donor": "416",
+          "lead": 712,
+          "name": "shadow",
+          "source": "416",
+          "visits": "28"
+        },
+        {
+          "donor": "416",
+          "lead": 712,
+          "name": "child",
+          "source": "416",
+          "visits": "28"
+        },
+        {
+          "donor": "70",
+          "lead": 1058,
+          "name": "inner",
+          "source": "0",
+          "visits": "0"
+        }
+      ],
+      "family": "nested-left",
+      "hi": 12,
+      "high": 5,
+      "increment": 15,
+      "index": 3,
+      "inputs": "556f423a99a3044f4791ca7c1813885a0691cc2825e656731cbd5dc68d4a0d25",
+      "lag": 5,
+      "lo": 11,
+      "marker": 4,
+      "offset": 13,
+      "order": [
+        4,
+        11,
+        5,
+        12,
+        3
+      ],
+      "passive": 1,
+      "phase": 9,
+      "rom": "efb7f15ea1561ef288806f6d716fce09d37513cd565098310aa17303f9a59d5c",
+      "shift": 2,
+      "top": 3,
+      "wait": 12
+    },
+    {
+      "answers": "a665681041f5caa35ec7814b07c0047b0c06e702026cad97ec4e64174b3b313b",
+      "cuts": [
+        {
+          "donor": "870",
+          "lead": 946,
+          "name": "early",
+          "source": "842",
+          "visits": "57"
+        },
+        {
+          "donor": "635",
+          "lead": 1181,
+          "name": "late",
+          "source": "663",
+          "visits": "45"
+        },
+        {
+          "donor": "635",
+          "lead": 1181,
+          "name": "shadow",
+          "source": "635",
+          "visits": "43"
+        },
+        {
+          "donor": "635",
+          "lead": 1181,
+          "name": "child",
+          "source": "635",
+          "visits": "43"
+        },
+        {
+          "donor": "70",
+          "lead": 1746,
+          "name": "inner",
+          "source": "0",
+          "visits": "0"
+        }
+      ],
+      "family": "nested-left",
+      "hi": 4,
+      "high": 8,
+      "increment": 1,
+      "index": 4,
+      "inputs": "db82c257b78d423798195bb2c8dc80be203378c5674287143172e792c17b5e57",
+      "lag": 8,
+      "lo": 12,
+      "marker": 9,
+      "offset": 7,
+      "order": [
+        9,
+        12,
+        8,
+        4,
+        3
+      ],
+      "passive": 10,
+      "phase": 8,
+      "rom": "f3e70ac05e0a0e24bad82a7976db02642652334d651ad721e7231478fd978da4",
+      "shift": 3,
+      "top": 3,
+      "wait": 11
+    },
+    {
+      "answers": "5f75416dffb7d55d5993753695e4cc7d589fac7d5597692222870326adcc7926",
+      "cuts": [
+        {
+          "donor": "811",
+          "lead": 223,
+          "name": "early",
+          "source": "785",
+          "visits": "57"
+        },
+        {
+          "donor": "592",
+          "lead": 442,
+          "name": "late",
+          "source": "618",
+          "visits": "45"
+        },
+        {
+          "donor": "811",
+          "lead": 223,
+          "name": "shadow",
+          "source": "811",
+          "visits": "59"
+        },
+        {
+          "donor": "811",
+          "lead": 223,
+          "name": "child",
+          "source": "811",
+          "visits": "59"
+        },
+        {
+          "donor": "65",
+          "lead": 969,
+          "name": "inner",
+          "source": "0",
+          "visits": "0"
+        }
+      ],
+      "family": "nested-left",
+      "hi": 11,
+      "high": 5,
+      "increment": 1,
+      "index": 5,
+      "inputs": "a7742fa38fb172bac39f31b4837652b7b141a290654559391dda2f9c760a60cc",
+      "lag": 1,
+      "lo": 3,
+      "marker": 2,
+      "offset": 11,
+      "order": [
+        2,
+        3,
+        1,
+        11,
+        14
+      ],
+      "passive": 8,
+      "phase": 13,
+      "rom": "7f95018b051ebb72ec1dad42e4b3843c54322eb9e41b288b6f5eea9a11e7e409",
+      "shift": 4,
+      "top": 14,
+      "wait": 11
+    },
+    {
+      "answers": "74cb526cb71ffbc3f6f28d336dbfe1cb02ffdda76c6d2ec9ca61ccc3a5a32b5e",
+      "cuts": [
+        {
+          "donor": "802",
+          "lead": 224,
+          "name": "early",
+          "source": "776",
+          "visits": "56"
+        },
+        {
+          "donor": "582",
+          "lead": 444,
+          "name": "late",
+          "source": "608",
+          "visits": "44"
+        },
+        {
+          "donor": "362",
+          "lead": 664,
+          "name": "shadow",
+          "source": "362",
+          "visits": "26"
+        },
+        {
+          "donor": "362",
+          "lead": 664,
+          "name": "child",
+          "source": "362",
+          "visits": "26"
+        },
+        {
+          "donor": "65",
+          "lead": 961,
+          "name": "inner",
+          "source": "0",
+          "visits": "0"
+        }
+      ],
+      "family": "nested-left",
+      "hi": 14,
+      "high": 5,
+      "increment": 15,
+      "index": 6,
+      "inputs": "901e44eac46564be02cbf913f985a84a1494d234760f2cac9e6d38142a503990",
+      "lag": 3,
+      "lo": 4,
+      "marker": 9,
+      "offset": 5,
+      "order": [
+        9,
+        4,
+        3,
+        14,
+        11
+      ],
+      "passive": 2,
+      "phase": 8,
+      "rom": "6890117d8c7d569481edba816b36997c06ce6065deb8a1c88e8b8901decf7f8d",
+      "shift": 2,
+      "top": 11,
+      "wait": 10
+    },
+    {
+      "answers": "408fab38c0cb4ae8d247a26b66bbc728218c10a31b4f23cd63d75c99d72d27b4",
+      "cuts": [
+        {
+          "donor": "682",
+          "lead": 566,
+          "name": "early",
+          "source": "660",
+          "visits": "56"
+        },
+        {
+          "donor": "495",
+          "lead": 753,
+          "name": "late",
+          "source": "517",
+          "visits": "44"
+        },
+        {
+          "donor": "495",
+          "lead": 753,
+          "name": "shadow",
+          "source": "495",
+          "visits": "42"
+        },
+        {
+          "donor": "495",
+          "lead": 753,
+          "name": "child",
+          "source": "495",
+          "visits": "42"
+        },
+        {
+          "donor": "55",
+          "lead": 1193,
+          "name": "inner",
+          "source": "0",
+          "visits": "0"
+        }
+      ],
+      "family": "nested-left",
+      "hi": 14,
+      "high": 7,
+      "increment": 15,
+      "index": 7,
+      "inputs": "cf70549ef436b16f60987b8e2e3abc46553d0d11eeb999e5c16aeb7f89a89b7b",
+      "lag": 3,
+      "lo": 0,
+      "marker": 11,
+      "offset": 1,
+      "order": [
+        11,
+        0,
+        3,
+        14,
+        4
+      ],
+      "passive": 5,
+      "phase": 7,
+      "rom": "c5798d66020f80b7931b788da2ee4288a0b85e41dc317895e6bdbc85f2f067e1",
+      "shift": 3,
+      "top": 4,
+      "wait": 10
+    },
+    {
+      "answers": "f38fcbad953df7216f7327a76d33796970ee3c494f6e14aca81e204a5289badd",
+      "cuts": [
+        {
+          "donor": "789",
+          "lead": 224,
+          "name": "early",
+          "source": "763",
+          "visits": "55"
+        },
+        {
+          "donor": "569",
+          "lead": 444,
+          "name": "late",
+          "source": "595",
+          "visits": "43"
+        },
+        {
+          "donor": "349",
+          "lead": 664,
+          "name": "shadow",
+          "source": "349",
+          "visits": "25"
+        },
+        {
+          "donor": "349",
+          "lead": 664,
+          "name": "child",
+          "source": "349",
+          "visits": "25"
+        },
+        {
+          "donor": "65",
+          "lead": 948,
+          "name": "inner",
+          "source": "0",
+          "visits": "0"
+        }
+      ],
+      "family": "nested-right",
+      "hi": 1,
+      "high": 5,
+      "increment": 1,
+      "index": 0,
+      "inputs": "23b6618e2929d820e9b4393c97f56ced2725be7cea37f7310235b05c7f02813c",
+      "lag": 3,
+      "lo": 15,
+      "marker": 11,
+      "offset": 5,
+      "order": [
+        11,
+        15,
+        3,
+        1,
+        7
+      ],
+      "passive": 6,
+      "phase": 9,
+      "rom": "7fc6bf4bec92b043a731311dd63e3be31d734016b27ebf2c2a402091c2318687",
+      "shift": 2,
+      "top": 7,
+      "wait": 9
+    },
+    {
+      "answers": "fd35e710c3718778a3507ea51371c892b22ca984f4aa84041f4aee5d5e0e8f80",
+      "cuts": [
+        {
+          "donor": "841",
+          "lead": 885,
+          "name": "early",
+          "source": "815",
+          "visits": "59"
+        },
+        {
+          "donor": "621",
+          "lead": 1105,
+          "name": "late",
+          "source": "647",
+          "visits": "47"
+        },
+        {
+          "donor": "621",
+          "lead": 1105,
+          "name": "shadow",
+          "source": "621",
+          "visits": "45"
+        },
+        {
+          "donor": "621",
+          "lead": 1105,
+          "name": "child",
+          "source": "621",
+          "visits": "45"
+        },
+        {
+          "donor": "65",
+          "lead": 1661,
+          "name": "inner",
+          "source": "0",
+          "visits": "0"
+        }
+      ],
+      "family": "nested-right",
+      "hi": 9,
+      "high": 8,
+      "increment": 1,
+      "index": 1,
+      "inputs": "a150ca88ca7f3c70174bbca921aa4a745cb5d77431580ceef9199311d69b37ba",
+      "lag": 13,
+      "lo": 4,
+      "marker": 3,
+      "offset": 5,
+      "order": [
+        3,
+        4,
+        13,
+        9,
+        0
+      ],
+      "passive": 14,
+      "phase": 12,
+      "rom": "0bc628a299e6cb171ad080d143668429596d52fd8acfab4a94801190721a997e",
+      "shift": 3,
+      "top": 0,
+      "wait": 13
+    },
+    {
+      "answers": "bed604914b14b58842b2c6e809abe8f47c906923706ae7e70c4b4e7201ed520f",
+      "cuts": [
+        {
+          "donor": "740",
+          "lead": 613,
+          "name": "early",
+          "source": "716",
+          "visits": "56"
+        },
+        {
+          "donor": "537",
+          "lead": 816,
+          "name": "late",
+          "source": "561",
+          "visits": "44"
+        },
+        {
+          "donor": "740",
+          "lead": 613,
+          "name": "shadow",
+          "source": "740",
+          "visits": "58"
+        },
+        {
+          "donor": "740",
+          "lead": 613,
+          "name": "child",
+          "source": "740",
+          "visits": "58"
+        },
+        {
+          "donor": "60",
+          "lead": 1293,
+          "name": "inner",
+          "source": "0",
+          "visits": "0"
+        }
+      ],
+      "family": "nested-right",
+      "hi": 11,
+      "high": 7,
+      "increment": 15,
+      "index": 2,
+      "inputs": "aaea0e528ef08faffd52c0ebd12dbd434a0f22eac2b0dd0aecb0a8e816f0a2c5",
+      "lag": 15,
+      "lo": 10,
+      "marker": 2,
+      "offset": 3,
+      "order": [
+        2,
+        10,
+        15,
+        11,
+        3
+      ],
+      "passive": 5,
+      "phase": 13,
+      "rom": "d663ab0f3e4ee6ebd23ed9cc5d86ba38202a5f0090550c4c2260f619e4d3ee15",
+      "shift": 4,
+      "top": 3,
+      "wait": 10
+    },
+    {
+      "answers": "e4ed00b873bbb7694fda60cfb4f83638f7d0c7e1c97ed8d1f1e3724c5796bf00",
+      "cuts": [
+        {
+          "donor": "841",
+          "lead": 225,
+          "name": "early",
+          "source": "815",
+          "visits": "59"
+        },
+        {
+          "donor": "621",
+          "lead": 445,
+          "name": "late",
+          "source": "647",
+          "visits": "47"
+        },
+        {
+          "donor": "401",
+          "lead": 665,
+          "name": "shadow",
+          "source": "401",
+          "visits": "29"
+        },
+        {
+          "donor": "401",
+          "lead": 665,
+          "name": "child",
+          "source": "401",
+          "visits": "29"
+        },
+        {
+          "donor": "65",
+          "lead": 1001,
+          "name": "inner",
+          "source": "0",
+          "visits": "0"
+        }
+      ],
+      "family": "nested-right",
+      "hi": 5,
+      "high": 5,
+      "increment": 15,
+      "index": 3,
+      "inputs": "385db9a5376be568ba02040359d48b68f667fa5728b5caf7a1b3be687bf94028",
+      "lag": 1,
+      "lo": 13,
+      "marker": 10,
+      "offset": 11,
+      "order": [
+        10,
+        13,
+        1,
+        5,
+        6
+      ],
+      "passive": 15,
+      "phase": 13,
+      "rom": "15645f7f34d892eb71ed866a50d8a00e3acd680f61993263042605c2c8349ce6",
+      "shift": 2,
+      "top": 6,
+      "wait": 13
+    },
+    {
+      "answers": "6e729e363aa007f8b74a45f27cecf59c41708106af6b3f260234e6bd671c1335",
+      "cuts": [
+        {
+          "donor": "719",
+          "lead": 568,
+          "name": "early",
+          "source": "697",
+          "visits": "59"
+        },
+        {
+          "donor": "531",
+          "lead": 756,
+          "name": "late",
+          "source": "553",
+          "visits": "47"
+        },
+        {
+          "donor": "531",
+          "lead": 756,
+          "name": "shadow",
+          "source": "531",
+          "visits": "45"
+        },
+        {
+          "donor": "531",
+          "lead": 756,
+          "name": "child",
+          "source": "531",
+          "visits": "45"
+        },
+        {
+          "donor": "55",
+          "lead": 1232,
+          "name": "inner",
+          "source": "0",
+          "visits": "0"
+        }
+      ],
+      "family": "nested-right",
+      "hi": 8,
+      "high": 7,
+      "increment": 1,
+      "index": 4,
+      "inputs": "ba16149e1b7264315de79053b0f320184680cc98bf34cdcb6ec7c1bd1155958a",
+      "lag": 15,
+      "lo": 12,
+      "marker": 1,
+      "offset": 9,
+      "order": [
+        1,
+        12,
+        15,
+        8,
+        9
+      ],
+      "passive": 14,
+      "phase": 8,
+      "rom": "9c1dc47583a9235d38e430075231d1256ec7b9b251d535886d8ac4d5a50bd276",
+      "shift": 3,
+      "top": 9,
+      "wait": 13
+    },
+    {
+      "answers": "933143e851efd59f634d7d87b32737a045b3848c13419c3468605d58f9eeb166",
+      "cuts": [
+        {
+          "donor": "744",
+          "lead": 413,
+          "name": "early",
+          "source": "720",
+          "visits": "56"
+        },
+        {
+          "donor": "540",
+          "lead": 617,
+          "name": "late",
+          "source": "564",
+          "visits": "44"
+        },
+        {
+          "donor": "744",
+          "lead": 413,
+          "name": "shadow",
+          "source": "744",
+          "visits": "58"
+        },
+        {
+          "donor": "744",
+          "lead": 413,
+          "name": "child",
+          "source": "744",
+          "visits": "58"
+        },
+        {
+          "donor": "60",
+          "lead": 1097,
+          "name": "inner",
+          "source": "0",
+          "visits": "0"
+        }
+      ],
+      "family": "nested-right",
+      "hi": 2,
+      "high": 6,
+      "increment": 1,
+      "index": 5,
+      "inputs": "f03125a425aaca688becd2eccd4425ea956e4043effe6cd927025dd95e74d057",
+      "lag": 13,
+      "lo": 0,
+      "marker": 11,
+      "offset": 3,
+      "order": [
+        11,
+        0,
+        13,
+        2,
+        7
+      ],
+      "passive": 6,
+      "phase": 11,
+      "rom": "da154bb9ab4d03ace6608550d3d51f594a302f759afd6c4f8d0ec079fbf0191f",
+      "shift": 4,
+      "top": 7,
+      "wait": 10
+    },
+    {
+      "answers": "6c16c4d75514835ce1d65b47e100a65bc2bb8a3742211873662bc8b5dce6703c",
+      "cuts": [
+        {
+          "donor": "679",
+          "lead": 571,
+          "name": "early",
+          "source": "657",
+          "visits": "55"
+        },
+        {
+          "donor": "490",
+          "lead": 760,
+          "name": "late",
+          "source": "512",
+          "visits": "43"
+        },
+        {
+          "donor": "301",
+          "lead": 949,
+          "name": "shadow",
+          "source": "301",
+          "visits": "25"
+        },
+        {
+          "donor": "301",
+          "lead": 949,
+          "name": "child",
+          "source": "301",
+          "visits": "25"
+        },
+        {
+          "donor": "55",
+          "lead": 1195,
+          "name": "inner",
+          "source": "0",
+          "visits": "0"
+        }
+      ],
+      "family": "nested-right",
+      "hi": 3,
+      "high": 7,
+      "increment": 15,
+      "index": 6,
+      "inputs": "b98966775a93a7b45aa6238776d818fe9d4106930f5327a738be11111bd32de8",
+      "lag": 10,
+      "lo": 13,
+      "marker": 2,
+      "offset": 7,
+      "order": [
+        2,
+        13,
+        10,
+        3,
+        14
+      ],
+      "passive": 0,
+      "phase": 11,
+      "rom": "a5e8c7f06eca46ac87ec27861d2773d8370a6a1ded926c6b776569dd3a867970",
+      "shift": 2,
+      "top": 14,
+      "wait": 9
+    },
+    {
+      "answers": "04ccdd8c69d463184dbb6372a97bbe00cceb8f84d8adfd0e5d7750f5f8b660c3",
+      "cuts": [
+        {
+          "donor": "878",
+          "lead": 478,
+          "name": "early",
+          "source": "850",
+          "visits": "57"
+        },
+        {
+          "donor": "641",
+          "lead": 715,
+          "name": "late",
+          "source": "669",
+          "visits": "45"
+        },
+        {
+          "donor": "641",
+          "lead": 715,
+          "name": "shadow",
+          "source": "641",
+          "visits": "43"
+        },
+        {
+          "donor": "641",
+          "lead": 715,
+          "name": "child",
+          "source": "641",
+          "visits": "43"
+        },
+        {
+          "donor": "70",
+          "lead": 1286,
+          "name": "inner",
+          "source": "0",
+          "visits": "0"
+        }
+      ],
+      "family": "nested-right",
+      "hi": 3,
+      "high": 6,
+      "increment": 15,
+      "index": 7,
+      "inputs": "66a882d71cf6bf219de8f58be7bdbad04efbee3a1a60040b0f28b3b2c0092c9e",
+      "lag": 15,
+      "lo": 9,
+      "marker": 14,
+      "offset": 7,
+      "order": [
+        14,
+        9,
+        15,
+        3,
+        5
+      ],
+      "passive": 12,
+      "phase": 7,
+      "rom": "2792ef992e2a9819955a076d3624e79e1d9e98121c3f7e0437ab6bb14e00a84b",
+      "shift": 3,
+      "top": 5,
+      "wait": 11
+    }
+  ],
+  "seed": "3bd3105ed4fe72bcc9dd1617ea1d1003ac270678b8f2d1ad0cf6563ef8ad1f74",
+  "totals": {
+    "anchors": 64,
+    "arbitrary_precision": 5952,
+    "damaged": 19456,
+    "early_ticks": 411298,
+    "edge_builds": 2128,
+    "edge_shared": 4736,
+    "evicted": 512,
+    "full_builds": 2128,
+    "full_shared": 4992,
+    "interior": 320,
+    "partial": 9536,
+    "plans": 192,
+    "pressure_builds": 9592,
+    "pressure_shared": 0,
+    "profiles": 512,
+    "replies": 19776,
+    "restored": 1152,
+    "scalar": 3493782,
+    "separate": 64,
+    "stops": 4512,
+    "tails": 70558,
+    "two_hops": 768,
+    "two_links": 64
+  }
+}

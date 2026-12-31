@@ -1,0 +1,17 @@
+# Scalar C17 verification of the fresh graph study
+
+The [emitter](emit.py) regenerates the complete [frozen study](../lab/Protocol.md) after the first draw. It verifies all ROMs, request commitments and actual JavaScript answer commitments against the retained [records](../lab/results.json). Run `make check` here with Python 3, Node 24 and GCC with ASan and UBSan.
+
+## Independent crossing search
+
+The [verifier](verify.c) follows each of eight inputs from its own initial state. It uses [id4_step](../../../include/id4_state.h), with watch sampling, simultaneous deliveries and integer arithmetic adapted from [Confluence](../../confluence/native/verify.c). It records full PC, registers, flags, RAM, clock and return totals and every wire count at each return. The opcode of watch 63 identifies a terminal store on these generated ROMs. Each scalar walk continues to the first repeated terminal-return state or delivered public event.
+
+To verify a link, the checker enumerates the new path's returns through its first interaction. For each candidate it checks the older paths in admission order, comparing all 92 bits directly at each eligible position. A completed independent interval can supply every contained return. An interior link in this panel truncates the first interval, leaving its actual stored anchors eligible. The anchor-only protocol also checks stored positions. Every linked input in this study reaches its match by the first interaction. A passive digit separates Apart for the entire history, as checked separately by the [Python scorer](../lab/study.py).
+
+The checker compares every reported common state, the donor identity, both complete prefix vectors and the crossing kind. It derives each requested endpoint directly from that start's own scalar orbit, using the full lap counts for distant positions. This provides an independent check on the translated times and wire histories. The checker also verifies construction, direct and two-link use, restoration, reused clocks, slot totals and evictions. The Python study additionally checks the complete graph order and pin counts. These controls target the declared panel with newly admitted, fully evaluated paths and enough slots for three independent trajectories on the pressure track.
+
+## Numerical checks and results
+
+Each walk has room for 1,023 returns of at most 256 ticks. Local totals fit below 262,144. Forty base-billion limbs give 360 decimal digits of precision. The largest target is below 2^1025 and a return consumes at most 256 ticks. Hence 2^1033 bounds all elapsed totals and wire counts. These fit the allocated width. Products plus carries and long-division numerators stay below 10^18. Final carry or underflow fails the checker.
+
+The release and sanitizer builds agreed on [all counts](checks.txt). Each executed 3,560,142 scalar ticks and verified 19,776 replies with 320 interior links, 64 full-plan anchor links and 384 anchor-only links. The 9,728 shared replies included 768 two-hop queries. Both builds verified 3,513 integer fixtures against Python and rejected seven invalid or deliberately inconsistent arithmetic inputs. The [damage harness](damage.py) also required rejection of 424 individually corrupted fields from Early and Child replies and crossing records on both quiet and public configurations. Untouched copies had to advance to the next query before encountering end-of-input.

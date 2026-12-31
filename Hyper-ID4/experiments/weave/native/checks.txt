@@ -1,0 +1,1 @@
+roms=32 modes=64 plans=192 links=768 separate=64 interior=320 anchor=64 zero=64 edge=384 replies=19776 large=5952 shared=9728 two_hops=768 evictions=512 restored=1152 public=4512 partial=9536 ticks=3560142
