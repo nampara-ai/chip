@@ -1,0 +1,54 @@
+{"transistors": 2626, "cases": 254137, "symbolic": 2535301200456458802993406410752, "bdd_nodes": 111372, "header_match": true, "open_circuit_detected": true}
+{"name": "counter12", "cycles": 56, "min_margin_V": 0.061475704474632, "peak_kcl_A": 4.999862873034e-13, "last_state": [3, 4113, 0, 0]}
+{"name": "ram64", "cycles": 89, "min_margin_V": 0.061608729193145, "peak_kcl_A": 4.9999825711222e-13, "last_state": [4, 4097, 0, 16]}
+{"name": "lfsr32", "cycles": 68, "min_margin_V": 0.057848416391485, "peak_kcl_A": 4.9996149397818e-13, "last_state": [9, 18196, 0, 4]}
+{"name": "fib", "cycles": 38, "min_margin_V": 0.061617227018305, "peak_kcl_A": 4.9972645032453e-13, "last_state": [3, 2141, 4, 13]}
+{"name": "counter32", "cycles": 89, "min_margin_V": 0.061608728817028, "peak_kcl_A": 4.9980494225212e-13, "last_state": [4, 17, 0, 16]}
+{"name": "mix32", "cycles": 56, "min_margin_V": 0.06155113222777, "peak_kcl_A": 4.9996216652912e-13, "last_state": [4, 787, 0, 12884901892]}
+{"name": "gcd(12,9)", "cycles": 30, "last_state": [12, 51, 3, 3]}
+{"name": "add8(0x9B+0x47)", "cycles": 18, "last_state": [16, 334, 4, 226]}
+{"name": "mul(3*5)", "cycles": 30, "last_state": [14, 143, 3, 15]}
+{"name": "popcount(0xB)", "cycles": 35, "last_state": [13, 259, 1, 3]}
+{"name": "sort4([9,2,13,5])", "cycles": 55, "last_state": [53, 3225, 12, 55634]}
+alu ID4-3G repository case passed
+flow ID4-3G repository case passed
+wrap ID4-3G repository case passed
+ram ID4-3G repository case passed
+fibonacci ID4-3G repository case passed
+bank ID4-3G repository case passed
+counter12 60000 consecutive ID4-3G ISA checks passed
+ram64 60000 consecutive ID4-3G ISA checks passed
+lfsr32 60000 consecutive ID4-3G ISA checks passed
+fib 60000 consecutive ID4-3G ISA checks passed
+counter32 60000 consecutive ID4-3G ISA checks passed
+mix32 60000 consecutive ID4-3G ISA checks passed
+Measured energy per opcode {"0": {"vdd_fJ": 86.541894220925, "heat_fJ": 96.679787647864}, "1": {"vdd_fJ": 472.68179750484, "heat_fJ": 491.57943493091}, "2": {"vdd_fJ": 427.12731360513, "heat_fJ": 458.06834240085}, "3": {"vdd_fJ": 350.09106052526, "heat_fJ": 363.55303906482}, "4": {"vdd_fJ": 204.76026446191, "heat_fJ": 224.67563301815}, "5": {"vdd_fJ": 220.9715044322, "heat_fJ": 257.84188127832}, "6": {"vdd_fJ": 498.16093061171, "heat_fJ": 526.92702068856}, "7": {"vdd_fJ": 331.34913931824, "heat_fJ": 336.69043131792}, "8": {"vdd_fJ": 332.16837393292, "heat_fJ": 364.73799668505}, "9": {"vdd_fJ": 385.400001000565, "heat_fJ": 459.28738962673503}, "10": {"vdd_fJ": 567.2354898872, "heat_fJ": 574.6198416283}, "11": {"vdd_fJ": 233.6829402582, "heat_fJ": 257.24206135667}, "12": {"vdd_fJ": 326.238932121, "heat_fJ": 323.53354912815}, "13": {"vdd_fJ": 235.47619561357, "heat_fJ": 261.29854117201}, "14": {"vdd_fJ": 146.9030405722, "heat_fJ": 172.06833872854}, "15": {"vdd_fJ": 154.55578121164, "heat_fJ": 152.08651226155}}
+PASS --jit-only    cycles=5000000000 verifier=0 plain=42 rounds=84745762 region_cycles=4999999958 skipped=0 state=(60, 18200, 6, 3368317562)
+PASS --no-skip    cycles=5000000000 verifier=4131 plain=41 rounds=84745692 region_cycles=4999995828 skipped=0 state=(60, 18200, 6, 3368317562)
+PASS all 59 tail positions from 5,000,000,000 cycles and both sides of the period, including resumes
+PASS instrumented full period plus one cycle, rounds=4294967295 region_cycles=253403070405 plain=10
+PASS 181248 native and instrumented state comparisons at every stop over two rounds, 23040 instrumented calls entered a region, 8 ROMs
+PASS guard hits and misses, changed constants, branches, RAM permutations and aliases
+rounds=536870912 checkpoints=512 state=080848ee
+rounds=1073741824 checkpoints=1024 state=004012c4
+rounds=1610612736 checkpoints=1536 state=04432e92
+rounds=2147483648 checkpoints=2048 state=00021006
+rounds=2684354560 checkpoints=2560 state=003190c4
+rounds=3221225472 checkpoints=3072 state=02121682
+rounds=3758096384 checkpoints=3584 state=2323fe96
+rounds=4294967295 checkpoints=4096 state=00000002
+PASS continuous JIT trajectory, 253403070405 guest cycles plus 9 setup, 4096 state checks
+PASS all 4,294,967,295 successive rounds plus setup, PC=9 regs=4712 flags=0 RAM=0000000000000002
+PASS 851968 data instruction comparisons across all 208 encodings
+PASS 65536 state comparisons across 1024 generated branch graphs
+PASS 29 branch ROMs, 3481088 state checks, 133632 split runs, 25856 fixed-cost returns
+PASS 139264 scalar and JIT round checks including all 4096 counts, all carry depths and LFSR basis vectors
+PASS test_avx512 (AVX-512): 160000 transitions across all 256 opcodes matched scalar 100%
+PASS 33410 cases, 5724418 transitions, 342000 AVX-512 chunks
+PASS 3096576 affine proposals, 1795584 accepted, all matched
+PASS cycle and tail accounting
+PASS test_avx512 (scalar fallback): 160000 transitions across all 256 opcodes matched scalar 100%
+PASS 33410 cases, 5724418 transitions, 0 AVX-512 chunks
+PASS 3096576 affine proposals, 1795584 accepted, all matched
+PASS cycle and tail accounting
+PASSED

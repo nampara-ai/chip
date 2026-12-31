@@ -1,0 +1,20 @@
+{
+  "commit": "cd58ffbe3cddf1823806f69948eed3bc0cc471c9",
+  "inputs": {
+    "include/hyper_id4.h": "96ba1ca01cdd89236638bdaf86aba2ec20b884c41fa464a8295b2579b0f2116b",
+    "include/id4_state.h": "feab703f37caf8b536998dd731979bbb9bf8bb0cdc14f09bcb6a8a52a0b2cb3f",
+    "layer1/oracle.c": "2aebd8824fa13e11539625695a80fbfb905ba7384741eff883ddf53e8961a5ed",
+    "layer1/oracle.h": "2ec72a4deadb2d8cb4d30649921fe9c9ab55d27ac9c204f18ca97322763cd043",
+    "layer2/verifier.c": "429438efde0007e6c08700ad542aa34a2f74b3879f1e407ca38a9e2f4313d22f",
+    "layer2/verifier.h": "a7b82e2a704fc09f05e7b5354bff93f501cf813267f3808d7c4fdc52f071d26d",
+    "layer3/spacetime_cache.c": "b8a4be10e79c37336477adcfbd24d8547444932614284d37bad6a3a0a68a06d4",
+    "layer3/spacetime_cache.h": "781d4d823388c05f5ef10edbfa3750135de8f3d62741d592a3807873ae07cb03",
+    "layer4/carry.h": "7693f072f72a5cba387c11e270c6d49d015c4e767396ef3cc12ca021377eddc0",
+    "layer4/jit_compiler.c": "82413db7e38338c6142bf8c9a76d2c44ec34e6c6dd76d214de3694edf7fdbe9b",
+    "layer4/jit_compiler.h": "a7f2bcff2fb669a8ba929781a791bfdcf138cbb908fb155b21db4005942f03d2",
+    "layer4/linear_exact.h": "95e5d1d29642df183e2dc4682c7c0b2a1c5613f1e30d9c9cb4c174b54a6bbb4d",
+    "layer4/packed_loop.h": "5e88bbb75c9217e62cb7cb17f02aacbce9bcdb914a481fc548d3f02e65ac9245",
+    "src/hyper_cpu.c": "5bbaa30a7b6b57317010e11cc3bba746857ec7823db9296215ff8100371e1115"
+  },
+  "binary": "741aa504fa52544aa93f9d9857fc2a2e34103c6731687be11e5759e81db9e097"
+}

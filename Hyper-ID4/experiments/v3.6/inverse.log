@@ -1,0 +1,53 @@
+gcc (Debian 14.2.0-19) 14.2.0
+Python 3.12.16
+54853f9092e2a30ddf4c18c4c03fb43926ad243a3fd5f601a412c3bed5f55d09  layer4/carry.h
+a182ac90fd2b3dd605897bbdf75de52ad689473b726a5905b8dfd8e2495c72cf  experiments/v3.5/proof.py
+e8a935ebc5d1a10b2f95cbcd4424815d180d0798f9d84e11f45cf025ca7f2581  experiments/v3.6/inverse_proof.py
+9384fa558dde3fd0eb07fa36b6be31319803f874f6465793af8edfad8584a2d7  experiments/v3.6/inverse.py
+
+$ python3 -B experiments/v3.5/proof.py
+6 invalid solver transcripts rejected
+3072 stage ISA comparisons, 6 valid branch forms
+3822 synthetic exact budgets, 78 kernels, 99 narrow-add mismatches
+2184 classifier layouts, 11 rejections, 4 C mutations
+Z3 4.13.3.0
+flags 4 unsat obligations, 4 sat mutations
+ripple 26 unsat obligations, 8 sat mutations
+count 30 unsat obligations, 2 sat mutations
+quotient 30 unsat obligations, 2 sat mutations
+frame 91 unsat obligations, 1 sat mutations
+telescoping 13 unsat obligations, 1 sat mutations
+midpoint 1 unsat obligations, 1 sat mutations
+SMT query SHA-256 0e1f4a4e3469309bf4812209efc68c1410350ba3bec356c5dd5553aed633e678
+
+$ python3 -B experiments/v3.6/inverse_proof.py
+Z3 4.13.3.0
+capacity 1 unsat obligations, 1 sat mutations
+surcharge 1 unsat obligations, 1 sat mutations
+estimate 1 unsat obligations, 1 sat mutations
+residual 1 unsat obligations, 1 sat mutations
+deviation 1 unsat obligations, 1 sat mutations
+edge 2 unsat obligations, 2 sat mutations
+correction 510 unsat obligations, 2 sat mutations
+period 13 unsat obligations, 1 sat mutations
+depth 13 unsat obligations, 1 sat mutations
+residue 15 unsat obligations, 1 sat mutations
+SMT query SHA-256 3970a9e0ca032627ba842901954a8262f3bbe13423470a3d799b67664307389a
+
+$ python3 -B experiments/v3.6/inverse.py
+59136 frequency oracle comparisons with stepwise digit transitions
+8 uniform, 90 direct, 56 fallback tables
+1425950 maximality and debit checks, 3365 trial debits above UINT64_MAX, 8 direction and edge combinations
+8 uniform, 90 direct, 56 fallback tables
+ASan and UBSan emitter and generated C matched release (LeakSanitizer disabled)
+query SHA-256 f9ad10a6219f89914bacefd245ecd8643839c702ab51d6460bed12701378e7cc
+answer SHA-256 0224a12c904ca4b7ea42df0b0f0f1cb9ba3947c92e32cd2a65e44677959b38c1
+quotient 3021 mutant discrepancies
+trial 149 mutant discrepancies
+reverse 5757 mutant discrepancies
+exception 1003 mutant discrepancies
+phase 11487 mutant discrepancies
+distance 1652 mutant discrepancies
+price 2053 mutant discrepancies
+scale 15618 mutant discrepancies
+fallback 4036 mutant discrepancies

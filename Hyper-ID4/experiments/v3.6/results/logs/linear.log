@@ -1,0 +1,7 @@
+release
+PASS linear exact, 105984 scalar comparisons, 1947 basis probes, 25438 power checks, 9053 split calls, 37120 rejections
+audit
+PASS linear exact, 105984 scalar comparisons, 1947 basis probes, 25438 power checks, 9053 split calls, 37120 rejections
+sanitize
+PASS linear exact, 105984 scalar comparisons, 1947 basis probes, 25438 power checks, 9053 split calls, 37120 rejections
+PASSED

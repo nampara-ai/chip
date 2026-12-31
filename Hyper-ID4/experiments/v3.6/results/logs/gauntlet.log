@@ -1,0 +1,85 @@
+native release symbolic
+PASS 1292 compiled and 7 rejected graphs, 523 guarded, 1266 variable, 1168 with returns over 32
+PASS 135104 symbolic states and costs, 14273044 scalar steps, 19 positive and 14417 negative cost terms, 16896 native guard and fallback checks
+native instrumented symbolic
+PASS 1292 compiled and 7 rejected graphs, 523 guarded, 1266 variable, 1168 with returns over 32
+PASS 135104 symbolic states and costs, 14273044 scalar steps, 19 positive and 14417 negative cost terms, 16896 native guard and fallback checks
+native release gauntlet
+ROM 1 nested     head=0 return costs=3 range=4..6
+ROM 2 join       head=252 return costs=3 range=5..7
+ROM 3 alias      head=254 return costs=2 range=5..7
+ROM 4 shift      head=7 return costs=3 range=7..9
+ROM 9 next       head=251 return costs=2 range=7..8
+ROM 10 chain      head=0 return costs=3 range=12..14
+ROM 11 chain      head=248 return costs=4 range=17..20
+ROM 12 chain      head=239 return costs=6 range=22..27
+ROM 13 chain      head=223 return costs=7 range=27..33
+ROM 14 chain      head=4 return costs=4 range=36..39
+ROM 15 chain      head=250 return costs=5 range=41..45
+ROM 16 chain      head=0 return costs=6 range=50..58
+ROM 17 chain      head=152 return costs=9 range=74..84
+ROM 18 chain      head=251 return costs=10 range=116..125
+ROM 19 chain      head=33 return costs=10 range=177..192
+PASS 24 ROMs, 12 wrapping layouts, 15 variable loops, 6 always above 32 in samples
+PASS 122624 starts, 3528960 final states including 209408 split calls, 71004014 scalar steps, 824 outcomes at 412 conditional sites
+native instrumented gauntlet
+ROM 1 nested     head=0 return costs=3 range=4..6
+ROM 2 join       head=252 return costs=3 range=5..7
+ROM 3 alias      head=254 return costs=2 range=5..7
+ROM 4 shift      head=7 return costs=3 range=7..9
+ROM 9 next       head=251 return costs=2 range=7..8
+ROM 10 chain      head=0 return costs=3 range=12..14
+ROM 11 chain      head=248 return costs=4 range=17..20
+ROM 12 chain      head=239 return costs=6 range=22..27
+ROM 13 chain      head=223 return costs=7 range=27..33
+ROM 14 chain      head=4 return costs=4 range=36..39
+ROM 15 chain      head=250 return costs=5 range=41..45
+ROM 16 chain      head=0 return costs=6 range=50..58
+ROM 17 chain      head=152 return costs=9 range=74..84
+ROM 18 chain      head=251 return costs=10 range=116..125
+ROM 19 chain      head=33 return costs=10 range=177..192
+PASS 24 ROMs, 12 wrapping layouts, 15 variable loops, 6 always above 32 in samples
+PASS 122624 starts, 3528960 final states including 209408 split calls, 71004014 scalar steps, 824 outcomes at 412 conditional sites
+exact release symbolic
+PASS 1292 compiled and 7 rejected graphs, 523 guarded, 1266 variable, 1168 with returns over 32
+PASS 135104 symbolic states and costs, 14273044 scalar steps, 19 positive and 14417 negative cost terms, 16896 native guard and fallback checks
+exact instrumented symbolic
+PASS 1292 compiled and 7 rejected graphs, 523 guarded, 1266 variable, 1168 with returns over 32
+PASS 135104 symbolic states and costs, 14273044 scalar steps, 19 positive and 14417 negative cost terms, 16896 native guard and fallback checks
+exact release gauntlet
+ROM 1 nested     head=0 return costs=3 range=4..6
+ROM 2 join       head=252 return costs=3 range=5..7
+ROM 3 alias      head=254 return costs=2 range=5..7
+ROM 4 shift      head=7 return costs=3 range=7..9
+ROM 9 next       head=251 return costs=2 range=7..8
+ROM 10 chain      head=0 return costs=3 range=12..14
+ROM 11 chain      head=248 return costs=4 range=17..20
+ROM 12 chain      head=239 return costs=6 range=22..27
+ROM 13 chain      head=223 return costs=7 range=27..33
+ROM 14 chain      head=4 return costs=4 range=36..39
+ROM 15 chain      head=250 return costs=5 range=41..45
+ROM 16 chain      head=0 return costs=6 range=50..58
+ROM 17 chain      head=152 return costs=9 range=74..84
+ROM 18 chain      head=251 return costs=10 range=116..125
+ROM 19 chain      head=33 return costs=10 range=177..192
+PASS 24 ROMs, 12 wrapping layouts, 15 variable loops, 6 always above 32 in samples
+PASS 122624 starts, 3528960 final states including 209408 split calls, 71004014 scalar steps, 824 outcomes at 412 conditional sites
+exact instrumented gauntlet
+ROM 1 nested     head=0 return costs=3 range=4..6
+ROM 2 join       head=252 return costs=3 range=5..7
+ROM 3 alias      head=254 return costs=2 range=5..7
+ROM 4 shift      head=7 return costs=3 range=7..9
+ROM 9 next       head=251 return costs=2 range=7..8
+ROM 10 chain      head=0 return costs=3 range=12..14
+ROM 11 chain      head=248 return costs=4 range=17..20
+ROM 12 chain      head=239 return costs=6 range=22..27
+ROM 13 chain      head=223 return costs=7 range=27..33
+ROM 14 chain      head=4 return costs=4 range=36..39
+ROM 15 chain      head=250 return costs=5 range=41..45
+ROM 16 chain      head=0 return costs=6 range=50..58
+ROM 17 chain      head=152 return costs=9 range=74..84
+ROM 18 chain      head=251 return costs=10 range=116..125
+ROM 19 chain      head=33 return costs=10 range=177..192
+PASS 24 ROMs, 12 wrapping layouts, 15 variable loops, 6 always above 32 in samples
+PASS 122624 starts, 3528960 final states including 209408 split calls, 71004014 scalar steps, 824 outcomes at 412 conditional sites
+PASSED

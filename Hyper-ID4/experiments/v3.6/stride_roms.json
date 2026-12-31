@@ -1,0 +1,114 @@
+[
+  {
+    "name": "stride_00",
+    "family": "stride",
+    "hex": "000697a498ac99a8b311c3bcf2f9e40111f213ccf2f8b2e313f212c2f2f8bde313f212cdf2f8b8e313f50812f2f8c8b9e313f412f2f8c9b1e60e13f4f2f812c1bee513f5f2f80f12ceb8a8bef2f85231d7b013c0f2f8ffbb21cbfb",
+    "description": "High-digit XOR, guarded mask and additive bins",
+    "head": 6
+  },
+  {
+    "name": "stride_01",
+    "family": "stride",
+    "hex": "0400099dac9ea49fa8b313c3f2fab5e311f412f2f9c5b4e60f11f2f9f212c4bce6f2f90811f212ccf2f9b1e60c11f5f2f90a12c1bee5f2f911f30912cef2f9b6e311f502f2f912c6bde511f2f9f40b0f12cdf2f9b6a8b11270f2f9e7b812c8fbf2f9bb23cbfc",
+    "description": "Summed digits, shift carry and a variable bin increment",
+    "head": 7
+  },
+  {
+    "name": "stride_02",
+    "family": "stride",
+    "hex": "0e95ac96a497a8b213c2b5f2f9e313f211c5b0f2f8e40311f50f12f2f8c0bee60211f6f2f8070e12cebbe5f2f811f212cbb1e6f2f80011f6050c12f2f8c1bde60411f5f2f80112cdbea8bdf2f842a8bb5211e7f2f8bc11ccfcbf23f2f8cffe",
+    "description": "Three inputs with mixed OR and XOR and an arithmetic carry",
+    "head": 5
+  },
+  {
+    "name": "stride_03",
+    "family": "stride",
+    "hex": "040c0f0699ac9aa49ba8b213c2f2fabce313f411f2f9ccb9e513f5f2f90c11c9bbe6f2f90613f50f11f2f9cbbde60b11f2f9f30612cdb6f2f9e313f50e11f2f9c6b9a8bb52f2f921e7b711c7f2f9ffb823c8fb",
+    "description": "Subtractive predicate with two signed bin changes",
+    "head": 8
+  },
+  {
+    "name": "stride_04",
+    "family": "stride",
+    "hex": "9dac9ea89fa4b013c0b2f2f9e312f211c2bdf2f8e312f6070c11f2f8cdb4e312f602f2f80a11c4bce512f2f8f211ccb2a4bcf2f85133d7be11cef2f8ffbb23cbfb",
+    "description": "Driver-selected magnitude for the increment",
+    "head": 4
+  },
+  {
+    "name": "stride_05",
+    "family": "stride",
+    "hex": "0606040c93ac94a895a4b613c6f2fab3e312f60cf2f90e11c3b8e5f2f912f60e0711f2f9c8b6a4b341f2f9a4b841d7b5f2f912c5fdb223f2f9c2fe",
+    "description": "OR of every digit, one exceptional event per period",
+    "head": 8
+  },
+  {
+    "name": "stride_06",
+    "family": "stride",
+    "hex": "0c0a0893a894a495acb412c4f2fab3e60812f6f2f9010711c3b4f2f9acb33332d7f2f9b111c1fcb8f2f922c8fd",
+    "description": "Sparse bit predicate in a short walk",
+    "head": 7
+  },
+  {
+    "name": "stride_07",
+    "family": "stride",
+    "hex": "07039da49ea89facba11cab4f2f9e312f30213c4f2f8bfe40211f412f2f8cfb6e60d11f4f2f812c6b9e512f4f2f813c9b2e60311f2f8f4020212c2bdf2f8e312f213cdb7f2f8e40e11f50312f2f8c7baacb75331f2f8d5b512c5fbbef2f821cefd",
+    "description": "Fine classifier cuts across the memory limit",
+    "head": 6
+  },
+  {
+    "name": "stride_08",
+    "family": "stride",
+    "hex": "0d020f9bac9ca89da4b713c7f2fabbe312f502f2f911cbb0e601f2f913f212c0b2f2f9e312f50812f2f9c2bce513f5f2f90712ccbee6f2f90b13f212cef2f9bca4be5133f2f9d7ba12cafbf2f9bf23cffc",
+    "description": "Wrong arithmetic on one intermediate carry arm",
+    "head": 7
+  },
+  {
+    "name": "stride_09",
+    "family": "stride",
+    "hex": "95a896ac97a4b413c4f2fab8e60912f5f2f90113c8bbe6f2f90912f6050ef2f913cbb2e607f2f913f211c2bdf2f9e40113f50af2f911cdbfe512f2f9f30013cfb7f2f9e313f211c7f2f9bda4b75132f2f9d7b913c9fbf2f9be22cefc",
+    "description": "Even lowest increment",
+    "head": 4
+  },
+  {
+    "name": "stride_10",
+    "family": "stride",
+    "hex": "03040391ab92a493acb412c4f2fab1e60211f6f2f90a0713c1bff2f9e40e11f413f2f9cfb7e60412f2f9f211c7b8e5f2f912f60e0811f2f9c8bce60212f2f9f4090711ccf2f9b7acbc5332f2f9d7b011c0fbf2f9be22cefc",
+    "description": "Stride uses a register with no reset constant",
+    "head": 7
+  },
+  {
+    "name": "stride_11",
+    "family": "stride",
+    "hex": "0c07010395ac96a8e20897a4bd13f2f9cdb0e313f412f2f8c0bbe60812f4f2f811cbbfe60312f2f8f4030511cfbcf2f8e312f211ccb3f2f8e40112f6050af2f811c3bfa4b351f2f833d7b212c2faf2f8b623c6fc",
+    "description": "Entry timing depends on live carry",
+    "head": 8
+  },
+  {
+    "name": "stride_12",
+    "family": "stride",
+    "hex": "06050f95ac96a897a4bc13ccf2fabbe60612f6f2f9040b11cbbdf2f9e312f50111f2f9cdb1e513f6f2f9020612c1b4f2f9e313f212c4f2f9bfe60d13f5f2f90712cfb4a4f2f9bf5133d7b2f2f912c2fdb523f2f9c5b812c8fb",
+    "description": "A path updates two auxiliary cells",
+    "head": 7
+  },
+  {
+    "name": "stride_13",
+    "family": "stride",
+    "hex": "070b010f91a492a893acb311c3b9f2f9e311f30612c9f2f8b5e311f212c5f2f8b4e312f213c4f2f8b0e40012f413f2f8c0b2e311f600f2f80212c2b5acb4f2f85331d7bf12cff2f8ffb751c7fb",
+    "description": "Non-additive XOR update on a bin",
+    "head": 8
+  },
+  {
+    "name": "stride_14",
+    "family": "stride",
+    "hex": "9da49eac9fa8b511c5f2fabfe313f412f2f9cfb0e513f4f2f912c0b1e601f2f913f30d12c1f2f9bee311f413f2f9cebae60611f2f9f213cab1a8f2f9be5231d7b2f2f913c2fdbd21f2f9cda4fd",
+    "description": "Bin data fed back to an increment register",
+    "head": 4
+  },
+  {
+    "name": "stride_15",
+    "family": "stride",
+    "hex": "099bac9ca49da8be13cef2fabde60311f4f2f912cdb6e60ff2f913f30a11c6f2f9b4e60613f4f2f911c4bfe602f2f913f211cfb1f2f9e40911f60df2f90312c1e400f2f9b6a8bf5233f2f9d7ba11cafbf2f9b223c2fc",
+    "description": "Classifier timing depends on the final word carry",
+    "head": 5
+  }
+]

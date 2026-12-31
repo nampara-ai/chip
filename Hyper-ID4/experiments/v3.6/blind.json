@@ -1,0 +1,815 @@
+[
+  {
+    "name": "fractional_ticks",
+    "family": "pulse",
+    "hex": "9da491a89311cfe2f21efb",
+    "description": "Count phase carries in U and publish the phase.",
+    "step": 13,
+    "initial": 3,
+    "port": 15
+  },
+  {
+    "name": "reverse_ticks",
+    "family": "pulse",
+    "hex": "9ba491a89021e22efd",
+    "description": "Count borrow pulses downward in U.",
+    "step": 11
+  },
+  {
+    "name": "triangle",
+    "family": "wave",
+    "hex": "91a497a89011ac5ed2fc21d2fef8",
+    "description": "Walk between zero and the chosen peak, visiting each endpoint once.",
+    "peak": 7
+  },
+  {
+    "name": "gray_encoder",
+    "family": "logic",
+    "hex": "91a49011a88858fc",
+    "description": "Convert a moving phase into reflected Gray code in T.",
+    "step": 1
+  },
+  {
+    "name": "rotating_sum",
+    "family": "wave",
+    "hex": "91a49370e2f2411cfb",
+    "description": "Rotate a four bit word left and integrate each new value in U.",
+    "word": 3
+  },
+  {
+    "name": "stride_scramble",
+    "family": "recurrence",
+    "hex": "99a490a870701211fb",
+    "description": "Iterate five times the old phase plus an odd increment.",
+    "increment": 9
+  },
+  {
+    "name": "double_integral",
+    "family": "recurrence",
+    "hex": "9da49011181efd",
+    "description": "Integrate a modular ramp twice in T and U.",
+    "step": 13
+  },
+  {
+    "name": "fibonacci",
+    "family": "recurrence",
+    "hex": "97a496a811a6ccfc",
+    "description": "Publish successive modular Fibonacci sums.",
+    "initial": [
+      6,
+      7
+    ],
+    "port": 12
+  },
+  {
+    "name": "priority_encoder",
+    "family": "logic",
+    "hex": "91a49211a8681938fb",
+    "description": "Isolate the least significant set bit of each phase in T.",
+    "initial": 2
+  },
+  {
+    "name": "serial_popcount",
+    "family": "logic",
+    "hex": "91a49011a85f88e2f21d4ad8fa",
+    "description": "Count set bits in U by shifting until the working copy reaches zero.",
+    "initial": 0
+  },
+  {
+    "name": "feedback_shift",
+    "family": "logic",
+    "hex": "93a49370e2f251fc",
+    "description": "Shift a test pattern and apply a feedback mask on outgoing ones.",
+    "mask": 3,
+    "initial": 3
+  },
+  {
+    "name": "restoring_divider",
+    "family": "pulse",
+    "hex": "9ba491a89021e41112fc1efa",
+    "description": "Emit a tick in U each time the phase reaches the divisor.",
+    "divisor": 11
+  },
+  {
+    "name": "raster_line",
+    "family": "wave",
+    "hex": "93a49ba8901122e312f2f2facf911cbffb",
+    "description": "Step a digital line with fractional error in R and vertical position in U.",
+    "rise": 3,
+    "run": 11,
+    "scratch": 15
+  },
+  {
+    "name": "pulse_width",
+    "family": "wave",
+    "hex": "91a49cac9019a223e391f290c0f8",
+    "description": "Hold an output high for the first duty phases out of sixteen.",
+    "duty": 12,
+    "port": 0
+  },
+  {
+    "name": "phase_difference",
+    "family": "wave",
+    "hex": "91a493ac9019b613c622e36011f8",
+    "description": "Compute the unsigned distance between two modular ramps.",
+    "rate": 3,
+    "phase": 6
+  },
+  {
+    "name": "square_sequence",
+    "family": "recurrence",
+    "hex": "92a499a89012cd191cfc",
+    "description": "Accumulate odd first differences to publish squares of a stepped ramp.",
+    "step": 11,
+    "port": 13
+  },
+  {
+    "name": "multiplication_table",
+    "family": "tables",
+    "hex": "91a493a890121dd2fd19fb",
+    "description": "Scan rows of a modular multiplication table in R using repeated addition.",
+    "first_row": 3
+  },
+  {
+    "name": "serial_product",
+    "family": "tables",
+    "hex": "91a499ac90bf11cfa890f2fad51329d2fdcdf9",
+    "description": "Multiply each successive input by a fixed odd factor in a countdown loop.",
+    "factor": 9,
+    "phase": 15,
+    "port": 13
+  },
+  {
+    "name": "divmod",
+    "family": "tables",
+    "hex": "91a498a890b111c15ff2fb22e312f31dfbf2f8c9a3ccfc",
+    "description": "Tabulate quotient and remainder by subtracting until a borrow occurs.",
+    "divisor": 8,
+    "phase": 1,
+    "remainder": 9,
+    "quotient": 12
+  },
+  {
+    "name": "common_divisor",
+    "family": "tables",
+    "hex": "91a49fac90b911d2f291c9f2f9abf2fd22d5ee1228fbf2f8a2c2fd",
+    "description": "Use repeated subtraction to tabulate the GCD of a constant and inputs one through fifteen.",
+    "operand": 15,
+    "phase": 9,
+    "port": 2
+  },
+  {
+    "name": "parity_map",
+    "family": "tables",
+    "hex": "91a490b811c8a880f2fae2f5a2701211f2f8c7fe",
+    "description": "Halve even inputs and triple odd inputs plus one modulo sixteen.",
+    "phase": 8,
+    "port": 7
+  },
+  {
+    "name": "saturating_bias",
+    "family": "tables",
+    "hex": "91a494a890bb11cb12e2f29fc3f8",
+    "description": "Add a positive bias to a phase and saturate at fifteen.",
+    "bias": 4,
+    "phase": 11,
+    "port": 3
+  },
+  {
+    "name": "mask_selector",
+    "family": "logic",
+    "hex": "91a493a89cac90b011c032c4f2fab06033acf2fab443c49cacfa",
+    "description": "Merge two opposing ramps by selecting bits with complementary masks.",
+    "mask": 3,
+    "phase": 0,
+    "port": 4
+  },
+  {
+    "name": "reset_on_match",
+    "family": "wave",
+    "hex": "91a49ba890bb11ac5ed2f4f2f990cbacbd13cdf9",
+    "description": "Reset a sawtooth to zero at an equality match and accumulate its area.",
+    "period": 11,
+    "phase": 11,
+    "port": 13
+  },
+  {
+    "name": "packed_add_2",
+    "family": "carry",
+    "hex": "91a49ba890b912c9e2fcb111c1fc",
+    "description": "Add an odd stride to a scattered unsigned word, low digit first.",
+    "digits": [
+      9,
+      1
+    ],
+    "step": 11
+  },
+  {
+    "name": "packed_add_5",
+    "family": "carry",
+    "hex": "91a497a890b312c3e2fcbd11cde2fbbb11cbe2fbb811c8e2fbba11cafc",
+    "description": "Add an odd stride to a scattered unsigned word, low digit first.",
+    "digits": [
+      3,
+      13,
+      11,
+      8,
+      10
+    ],
+    "step": 7
+  },
+  {
+    "name": "packed_add_16",
+    "family": "carry",
+    "hex": "91a499a890b912c9e2fcbd11cde2fbbe11cee2fbb011c0e2fbbb11cbe2fbb511c5e2fbb111c1e2fbb211c2e2fbb611c6e2fbb411c4e2fbb711c7e2fbb311c3e2fbba11cae2fbbf11cfe2fbbc11cce2fbb811c8fc",
+    "description": "Add an odd stride to a scattered unsigned word, low digit first.",
+    "digits": [
+      9,
+      13,
+      14,
+      0,
+      11,
+      5,
+      1,
+      2,
+      6,
+      4,
+      7,
+      3,
+      10,
+      15,
+      12,
+      8
+    ],
+    "step": 9
+  },
+  {
+    "name": "base_10_up",
+    "family": "radix",
+    "hex": "97a49aa890b611e212c6d2fabb11e212cbd2f9bd11e212cdfa",
+    "description": "Increment digits by a biased add and propagate zero results.",
+    "base": 10,
+    "digits": [
+      6,
+      11,
+      13
+    ]
+  },
+  {
+    "name": "base_7_up",
+    "family": "radix",
+    "hex": "9aa497a890b611e212c6d2faba11e212cad2f9bb11e212cbd2f9b711e212c7d2f9bf11e212cfd2f9bc11e212ccd2f9b311e212c3d2f9b111e212c1fa",
+    "description": "Increment digits by a biased add and propagate zero results.",
+    "base": 7,
+    "digits": [
+      6,
+      10,
+      11,
+      7,
+      15,
+      12,
+      3,
+      1
+    ]
+  },
+  {
+    "name": "base_12_up",
+    "family": "radix",
+    "hex": "95a49ca890b611e212c6d2fabf11e212cfd2f9b811e212c8d2f9b711e212c7d2f9b411e212c4d2f9b211e212c2d2f9ba11e212cad2f9bd11e212cdd2f9b911e212c9d2f9bc11e212ccd2f9b011e212c0d2f9b511e212c5fa",
+    "description": "Increment digits by a biased add and propagate zero results.",
+    "base": 12,
+    "digits": [
+      6,
+      15,
+      8,
+      7,
+      4,
+      2,
+      10,
+      13,
+      9,
+      12,
+      0,
+      5
+    ]
+  },
+  {
+    "name": "clock_down",
+    "family": "borrow",
+    "hex": "91a490b921e299c9e2f2f9b621e295c6e2f2f8b421e299c4e2f2f8b521e295c5e2f2f8b821e29bc8fa",
+    "description": "Count down through unequal digit ranges, reloading on borrow.",
+    "bases": [
+      10,
+      6,
+      10,
+      6,
+      12
+    ],
+    "digits": [
+      9,
+      6,
+      4,
+      5,
+      8
+    ]
+  },
+  {
+    "name": "factorial_down",
+    "family": "borrow",
+    "hex": "91a490b021e291c0e2f2f9bb21e292cbe2f2f8b921e293c9e2f2f8b421e294c4e2f2f8ba21e295cae2f2f8b721e296c7e2f2f8b121e297c1e2f2f8b221e298c2e2f2f8b621e299c6e2f2f8bc21e29accfa",
+    "description": "Count down through unequal digit ranges, reloading on borrow.",
+    "bases": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "digits": [
+      0,
+      11,
+      9,
+      4,
+      10,
+      7,
+      1,
+      2,
+      6,
+      12
+    ]
+  },
+  {
+    "name": "irregular_down",
+    "family": "borrow",
+    "hex": "91a490b921e298c9e2f2f9b721e294c7e2f2f8b321e298c3e2f2f8b821e292c8e2f2f8bc21e299cce2f2f8b521e29ac5e2f2f8bd21e29bcde2f2f8ba21e297cae2f2f8be21e294cee2f2f8b621e29ec6e2f2f8b121e298c1e2f2f8bf21e294cfe2f2f8b021e296c0e2f2f8bb21e292cbe2f2f8b221e296c2fa",
+    "description": "Count down through unequal digit ranges, reloading on borrow.",
+    "bases": [
+      9,
+      5,
+      9,
+      3,
+      10,
+      11,
+      12,
+      8,
+      5,
+      15,
+      9,
+      5,
+      7,
+      3,
+      7
+    ],
+    "digits": [
+      9,
+      7,
+      3,
+      8,
+      12,
+      5,
+      13,
+      10,
+      14,
+      6,
+      1,
+      15,
+      0,
+      11,
+      2
+    ]
+  },
+  {
+    "name": "masked_timer",
+    "family": "event",
+    "hex": "91a49cac9019a233d2f2f2fab011c0e2f2f2f9bc11ccfc",
+    "description": "Count phases that match a zero mask and propagate low digit overflow.",
+    "mask": 12,
+    "digits": [
+      0,
+      12
+    ]
+  },
+  {
+    "name": "nested_timer",
+    "family": "event",
+    "hex": "91a49aac90b211c2d2f2f2fa19a253d2f2f2f95ab111c1fb",
+    "description": "Advance a secondary divider on each primary wrap, then count matches.",
+    "divisor": 10,
+    "primary": 2,
+    "port": 1
+  },
+  {
+    "name": "folded_output",
+    "family": "event",
+    "hex": "9ba491ac90b411c4e2f4f2fa1bb452cdfb",
+    "description": "Publish the XOR of the two digits after each update of a byte counter.",
+    "step": 11,
+    "low": 4,
+    "port": 13
+  },
+  {
+    "name": "rolling_sum",
+    "family": "history",
+    "hex": "9da49019a280521cc4f2f9bc2cb6ccbec6f2f8b4cefd",
+    "description": "Keep the sum of the latest three Gray samples modulo sixteen in U.",
+    "step": 13,
+    "oldest_first": [
+      12,
+      6,
+      14
+    ],
+    "scratch": 4
+  },
+  {
+    "name": "delayed_difference",
+    "family": "history",
+    "hex": "9da49019a28052acf2fab623c1f2fbb9c6bfc9b8cff2f8bbc8bccbbeccf2f8b4ceb3c4f2faa3c3fd",
+    "description": "Subtract the current Gray sample from the sample nine rounds earlier.",
+    "step": 13,
+    "newest_first": [
+      3,
+      4,
+      14,
+      12,
+      11,
+      8,
+      15,
+      9,
+      6
+    ],
+    "port": 1
+  },
+  {
+    "name": "lagged_add",
+    "family": "history",
+    "hex": "99ac90bda4bf1113a8f2f9becfb0cebac0f2f8bdcab7cdb6c7f2f8a2c6fd",
+    "description": "Combine two delayed samples, add an odd bias, and shift the complete history.",
+    "newest_first": [
+      6,
+      7,
+      13,
+      10,
+      0,
+      14,
+      15
+    ],
+    "taps": [
+      3,
+      7
+    ],
+    "bias": 9
+  },
+  {
+    "name": "lagged_xor",
+    "family": "history",
+    "hex": "99ac90b7a4ba5113a8f2f9b6cabbc6bdcbf2f8b9cdb5c9b2c5f2f8b3c2b7c3b8c7f2f8bfc8b1cfbec1f2f8b4ceb0c4f2faa2c0fd",
+    "description": "Combine two delayed samples, add an odd bias, and shift the complete history.",
+    "newest_first": [
+      0,
+      4,
+      14,
+      1,
+      15,
+      8,
+      7,
+      3,
+      2,
+      5,
+      9,
+      13,
+      11,
+      6,
+      10
+    ],
+    "taps": [
+      7,
+      15
+    ],
+    "bias": 9
+  },
+  {
+    "name": "ring_rule_90",
+    "family": "cellular",
+    "hex": "94c496cf9fc09dc79cc393c191c5b5a4bf51cdf2fab4a4b051caf2f9bfa4b751c9f2f9b0a4b351c2f2f9b7a4b151c8f2f9b3a4b551cef2f9b1a4b451c6f2f9bdc4f2fcbacff2fcb9c0f2fcb2c7f2fcb8c3f2fcbec1f2fcb6c5fd",
+    "description": "Evolve four binary cellular rings in parallel with a synchronous update.",
+    "rule": 90,
+    "cells": [
+      4,
+      15,
+      0,
+      7,
+      3,
+      1,
+      5
+    ],
+    "buffer": [
+      13,
+      10,
+      9,
+      2,
+      8,
+      14,
+      6
+    ],
+    "initial": [
+      4,
+      6,
+      15,
+      13,
+      12,
+      3,
+      1
+    ]
+  },
+  {
+    "name": "ring_rule_150",
+    "family": "cellular",
+    "hex": "98c99ccf9dcd91c896c59bc192c0b0a4bf51f2fba4b951cef2fab9a4bd51f2faa4bf51c2f2fabfa4b851f2faa4bd51c4f2fabda4b551f2faa4b851ccf2fab8a4b151f2faa4b551c3f2fab5a4b051f2faa4b151c7f2fab1a4b951f2faa4b051caf2fabec9f2fcb2cff2fcb4cdf2fcbcc8f2fcb3c5f2fcb7c1f2fcbac0fd",
+    "description": "Evolve four binary cellular rings in parallel with a synchronous update.",
+    "rule": 150,
+    "cells": [
+      9,
+      15,
+      13,
+      8,
+      5,
+      1,
+      0
+    ],
+    "buffer": [
+      14,
+      2,
+      4,
+      12,
+      3,
+      7,
+      10
+    ],
+    "initial": [
+      8,
+      12,
+      13,
+      1,
+      6,
+      11,
+      2
+    ]
+  },
+  {
+    "name": "smoothing_stages",
+    "family": "history",
+    "hex": "9dac901ba2caf2fcba80a4b48011f2f8c4f2fdb480a4bc8011f2f8ccf2fdbc80a4b68011f2f8c6f2fdb680a4b98011f2f8c9f2fdb980a4b58011f2f8c5f2fdb580a4b38011f2f8c3f2fdb380a4b18011f2f8c1f2fdb180a4b28011f2f8c2f2fdb280a4b88011f2f8c8f2fdb880a4bb8011f2f8cbf2fdbb80a4bf8011f2f8cffe",
+    "description": "Cascade half weight filters with separate truncation of the two inputs.",
+    "cells": [
+      10,
+      4,
+      12,
+      6,
+      9,
+      5,
+      3,
+      1,
+      2,
+      8,
+      11,
+      15
+    ],
+    "step": 13
+  },
+  {
+    "name": "peak_hold",
+    "family": "history",
+    "hex": "91a493ac9019a28052acf2fab5a49324e290f2f8e2f2a123f2fae29013c591a4f9",
+    "description": "Store the larger of the current Gray sample and the decayed previous peak.",
+    "decay": 3,
+    "port": 5
+  },
+  {
+    "name": "weighted_ring",
+    "family": "wrap",
+    "hex": "bba4b311a87812a49711cba484511ca3b4a4bb11a87812a49d11c4a484511ca3b0a4b411a87812a49d11c0a484511ca3bda4b011a87812a49311cda484511ca3b9a4bd11a87812a49711c9a484511ca3b2a4b911a87812a49911c2a484511ca3b5a4b211a87812a49511c5a484511ca3b1a4b511a87812a49b11c1a484511ca3baa4b111a87812a49311caa484511ca3bea4ba11a87812a49b11cea484511ca3b6a4be11a87812a49b11c6a484511ca3b7a4b611a87812a49511c7a484511ca3b8a4b711a87812a49b11c8a484511ca3bca4b811a87812a49d11cca484511ca3bfa4bc11a87812a49b11cfa484511ca3b3a4bf11a87812a49911c3a484511ca3",
+    "description": "Sweep a ring in place with three times the neighbor sum plus bias and integrate Gray outputs.",
+    "cells": [
+      11,
+      4,
+      0,
+      13,
+      9,
+      2,
+      5,
+      1,
+      10,
+      14,
+      6,
+      7,
+      8,
+      12,
+      15,
+      3
+    ],
+    "bias": [
+      7,
+      13,
+      13,
+      3,
+      7,
+      9,
+      5,
+      11,
+      3,
+      11,
+      11,
+      5,
+      11,
+      13,
+      11,
+      9
+    ]
+  },
+  {
+    "name": "overflow_bank",
+    "family": "wrap",
+    "hex": "93a4b511c5e2f21d9aa4bb11cbe2f21d92a4b211c2e2f21d9ea4ba11cae2f21d9ea4b011c0e2f21d91a4b111c1e2f21d96a4b611c6e2f21d9fa4bd11cde2f21d9fa4bc11cce2f21d9ca4b411c4e2f21d93a4be11cee2f21d93a4bf11cfe2f21d9fa4b311c3e2f21d97a4b711c7e2f21d9aa4b911c9e2f21d9fa4b811c8e2f21d9ea4b711c7e2f21d93a4b511c5e2f21d95a4b811c8e2f21d98a4bc11cce2f21d9ca4b411c4e2f21d97a4b011c0e2f21d95a4bf11cfe2f21d99a4b211c2e2f21d93a4ba11cae2f21d95a4bb11cbe2f21d98a4b311c3e2f21d98a4b111c1e2f21d91a4b911c9e2f21d98a4bd11cde2f21d92a4be11cee2f21d9da4b611c6e2f21d",
+    "description": "Visit sixteen phase accumulators twice and sum the strides that overflow in U.",
+    "cells": [
+      5,
+      11,
+      2,
+      10,
+      0,
+      1,
+      6,
+      13,
+      12,
+      4,
+      14,
+      15,
+      3,
+      7,
+      9,
+      8,
+      7,
+      5,
+      8,
+      12,
+      4,
+      0,
+      15,
+      2,
+      10,
+      11,
+      3,
+      1,
+      9,
+      13,
+      14,
+      6
+    ],
+    "steps": [
+      3,
+      10,
+      2,
+      14,
+      14,
+      1,
+      6,
+      15,
+      15,
+      12,
+      3,
+      3,
+      15,
+      7,
+      10,
+      15,
+      14,
+      3,
+      5,
+      8,
+      12,
+      7,
+      5,
+      9,
+      3,
+      5,
+      8,
+      8,
+      1,
+      8,
+      2,
+      13
+    ]
+  },
+  {
+    "name": "pattern_bank",
+    "family": "wrap",
+    "hex": "93a4b170e251c11897a4b470e251c4189da4b070e251c01895a4be70e251ce1897a4b270e251c21893a4bd70e251cd1897a4b870e251c81895a4b570e251c5189ba4b970e251c91893a4bb70e251cb189ba4bc70e251cc189da4b670e251c6189da4b370e251c31899a4b770e251c71895a4bf70e251cf189da4ba70e251ca1895a4b270e251c21899a4b570e251c51899a4be70e251ce189ba4b770e251c71897a4bb70e251cb1893a4b870e251c81895a4bc70e251cc1895a4b070e251c01895a4ba70e251ca1895a4b970e251c9189da4b170e251c11895a4b670e251c6189ba4bd70e251cd1893a4bf70e251cf1893a4b370e251c31895a4b470e251c418",
+    "description": "Inject masks on outgoing zeros while shifting a bank of test patterns and sum the samples.",
+    "cells": [
+      1,
+      4,
+      0,
+      14,
+      2,
+      13,
+      8,
+      5,
+      9,
+      11,
+      12,
+      6,
+      3,
+      7,
+      15,
+      10,
+      2,
+      5,
+      14,
+      7,
+      11,
+      8,
+      12,
+      0,
+      10,
+      9,
+      1,
+      6,
+      13,
+      15,
+      3,
+      4
+    ],
+    "masks": [
+      3,
+      7,
+      13,
+      5,
+      7,
+      3,
+      7,
+      5,
+      11,
+      3,
+      11,
+      13,
+      13,
+      9,
+      5,
+      13,
+      5,
+      9,
+      9,
+      11,
+      7,
+      3,
+      5,
+      5,
+      5,
+      5,
+      13,
+      5,
+      11,
+      3,
+      3,
+      5
+    ]
+  },
+  {
+    "name": "split_prologue",
+    "family": "wrap",
+    "hex": "fcb9a4bb11a8885213c91ebca4b911a8885213cc1eb5a4bc11a8885213c51eb6a4b511a8885213c61eb3a4b611a8885213c31ebfa4b311a8885213cf1eb8a4bf11a8885213c81eb0a4b811a8885213c01eb1a4b011a8885213c11eb4a4b111a8885213c41ebea4b411a8885213ce1ebba4be11a8885213cb1eb7a4bb11a8885213c71eb2a4b711a8885213c21ebaa4b211a8885213ca1ebda4ba11a8885213cd1eb0a4bd11a8885213c01eb7a4b011a8885213c71eb5a4b711a8885213c51eb4a4b511a8885213c41eb8a4b411a8885213c81eb3a4b811a8885213c31ebea4b311a8885213ce1eb9a4be11a8885213c91ebba4b911a8885213cb1ef591a41df2",
+    "description": "Increment U across the program boundary and sweep twenty five coupled Gray updates.",
+    "cells": [
+      9,
+      12,
+      5,
+      6,
+      3,
+      15,
+      8,
+      0,
+      1,
+      4,
+      14,
+      11,
+      7,
+      2,
+      10,
+      13,
+      0,
+      7,
+      5,
+      4,
+      8,
+      3,
+      14,
+      9,
+      11
+    ]
+  }
+]

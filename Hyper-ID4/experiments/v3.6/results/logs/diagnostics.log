@@ -1,0 +1,30 @@
+name head first period targets candidate bits mask min_bits target_min accepted max_clocks controllers carry cascade stride balanced direct lowered affine length inputs claimed
+fractional_ticks 5 5 1280 1 1 8 9 8 8 1 5 1 0 0 0 1 0 1 0 5 8 5
+rotating_sum 3 5 160 1 1 8 9 8 8 1 5 1 0 0 0 1 0 1 0 5 8 5
+saturating_bias 5 8 128 1 1 4 32768 4 4 1 8 1 0 0 0 1 0 1 0 8 4 8
+rolling_sum 3 19 304 3 1 20 328716 20 20 0 0 0 0 0 0 0 1 1 0 19 20 0
+delayed_difference 3 37 592 6 1 40 898436 40 40 0 0 0 0 0 0 0 1 1 0 37 40 0
+lagged_add 3 27 27432 4 1 28 936976 28 28 0 0 0 0 0 0 0 1 1 0 27 28 0
+lagged_xor 3 49 0 7 1 60 983024 60 60 0 0 0 0 0 0 0 1 1 0 49 60 0
+ring_rule_90 14 76 532 14 1 28 527280 28 28 0 0 0 0 0 0 0 1 1 1 76 28 0
+ring_rule_150 14 111 777 21 1 28 668208 28 28 0 0 0 0 0 0 0 1 1 1 111 28 0
+smoothing_stages 3 125 2000 23 1 48 636900 48 48 0 0 0 0 0 0 0 1 1 0 125 37 0
+weighted_ring 0 256 0 0 0 68 1048568 68 85 0 0 0 0 0 0 0 1 1 0 256 68 0
+overflow_bank 0 224 28672 0 0 68 1048568 68 85 0 0 0 0 0 0 1 0 1 0 224 66 0
+pattern_bank 0 249 100152 0 0 68 1048564 68 85 0 0 0 0 0 0 0 0 0 0 0 0 0
+pattern_bank PC 0 witness 0x4044044004004 256
+split_prologue 0 256 0 1 0 68 1048568 68 68 0 0 0 0 0 0 0 1 1 0 256 68 0
+family hits misses
+borrow 3 0
+carry 3 0
+cellular 0 2
+event 3 0
+history 1 5
+logic 5 0
+pulse 2 1
+radix 3 0
+recurrence 4 0
+tables 5 1
+wave 5 1
+wrap 0 4
+plans {'cascade': 11, 'controller': 23, 'affine': 1}

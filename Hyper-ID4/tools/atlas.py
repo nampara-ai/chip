@@ -213,6 +213,23 @@ def programs(hashes):
     return result
 
 
+def weighted_images(hashes):
+    path = "tests/weighted.json"
+    require(path in hashes, "Missing published fixture set")
+    data = json.loads((ROOT / path).read_text())
+    require(len(data) == 16, "Expected sixteen published fixtures")
+    rows = {}
+    for name, raw in data.items():
+        image = bytes.fromhex(raw)
+        require(name.isidentifier() and raw == image.hex() and 1 <= len(image) <= 256,
+                f"Invalid fixture {name}")
+        if name in workloads.ROMS:
+            require(image == workloads.ROMS[name], f"Bundled image differs for {name}")
+        rows[name] = dict(path=path, size=len(image), sha256=digest(image), hex=raw,
+                          bench="weighted", command=f"build/hyper_cpu --hex {raw} --cycles 1000003 --exact")
+    return rows
+
+
 def api_fingerprint(doc):
     fields = ("family", "bench", "builder", "signature")
     contract = {
@@ -236,12 +253,12 @@ def build():
     check_keys(benches, {p["bench"] for p in parts.values()}, "Fixture")
     for record in [*parts.values(), *types.values()]:
         require(record["source"].split("#")[0] in hashes, f"Unlisted file {record['source']}")
-    version = "3.5"
+    version = "3.6"
     marker = (ROOT / "include/hyper_id4.h").read_text(encoding="utf-8")
     require(f'#define HYPER_ID4_VERSION "{version}"' in marker.splitlines(), "Header version mismatch")
     doc = dict(schema="hyper-id4.sdk/1", version=version, guide="sdk/README.md", parts=parts,
                benches=benches, types=types, instructions=instructions(), options=controls(),
-               fields=result_fields(), roms=programs(hashes), source_sha256=hashes)
+               fields=result_fields(), roms=programs(hashes), workloads=weighted_images(hashes), source_sha256=hashes)
     doc["api_sha256"] = api_fingerprint(doc)
     return doc
 
@@ -249,15 +266,15 @@ def build():
 def render(doc):
     parts = doc["parts"]
     page = [f'# Hyper-ID4 v{doc["version"]} component catalog', "",
-            "[Field guide](README.md) · [Machine index](catalog.json) · [Programming](Programming.md) · [Execution](Engine.md)", "",
+            "[Field guide](README.md) · [Machine index](catalog.json) · [Programming](Programming.md) · [Execution](Engine.md) · [Exact queries](Exact.md)", "",
             f"Find any of the {len(parts)} functions by name, follow the implementation link, then run the associated check from the product directory. Each command exercises a whole fixture. "
             "The C library and inline functions are available through [hyper_id4.h](../include/hyper_id4.h). Internal C names locate implementation details. "
             "The Python entries name their defining modules. For local JSON lookup, run the following commands.", "",
             "```sh", "python3 -B -m tools.atlas id4_step", "python3 -B -m tools.atlas --rom lfsr32",
-            "python3 -B -m tools.atlas --opcode E4", "python3 -B -m tools.atlas --option=--no-skip",
+            "python3 -B -m tools.atlas --workload hist32", "python3 -B -m tools.atlas --opcode E4", "python3 -B -m tools.atlas --option=--no-skip",
             "python3 -B -m tools.atlas --option=--exact", "python3 -B -m tools.atlas --field skipped_cycles", "```", ""]
     families = list(dict.fromkeys(p["family"] for p in parts.values()))
-    sections = ["Instructions", "ROMs", "Options", "Types", *families, "Checks"]
+    sections = ["Instructions", "ROMs", "Published workloads", "Options", "Types", *families, "Checks"]
     page += [" · ".join(f"[{f}](#{f.lower().replace(' ', '-')})" for f in sections), "",
              "## Instructions", "",
              "The high nibble selects an instruction family. The flags column lists the bits the instruction can write. A blank group preserves all flags. "
@@ -272,6 +289,13 @@ def render(doc):
              "| ROM | Bytes | Period in cycles | Behavior |", "|---|---:|---:|---|"]
     for name, rom in doc["roms"].items():
         page.append(f'| [{name}](../{rom["path"]}) | {rom["size"]} | {int(rom["period_cycles"]):,} | {rom["note"]} |')
+    page += ["", "## Published workloads", "",
+             "The [fixture set](../tests/weighted.json) contains the sixteen pre-existing benchmark images. "
+             "Use `python3 -B -m tools.atlas --workload NAME` for the bytes, SHA-256 and an exact command. "
+             "The [query guide](Exact.md) maps these images to the selected mathematical methods.", "",
+             "| Workload | Bytes | SHA-256 |", "|---|---:|---|"]
+    for name, item in doc["workloads"].items():
+        page.append(f'| `{name}` | {item["size"]} | `{item["sha256"]}` |')
     page += ["", "## Options", "", "These options belong to the native executable `build/hyper_cpu`. "
              "The [programming guide](Programming.md) describes the Python front end. "
              "The index also maps every [result field](README.md#output-record) to its type, meaning and output statement.", "",
@@ -318,14 +342,15 @@ def outputs(doc):
 
 def lookup(doc, args):
     if args.list:
-        return {k: list(doc[k]) for k in ("parts", "types", "instructions", "options", "fields", "roms", "benches")}
+        return {k: list(doc[k]) for k in ("parts", "types", "instructions", "options", "fields", "roms", "workloads", "benches")}
     if args.opcode:
         value = args.opcode.upper().removeprefix("0X")
         require(re.fullmatch("[A-F0-9]{2}", value), "Expected one byte in hexadecimal, for example E4")
         row = next(r for r in doc["instructions"].values() if value in r["encodings"])
         return dict(byte=value, assembly=row["encodings"][value], **row)
     name = args.name
-    for entry, kind in ((args.rom, "roms"), (args.option, "options"), (args.field, "fields")):
+    for entry, kind in ((args.rom, "roms"), (args.workload, "workloads"),
+                        (args.option, "options"), (args.field, "fields")):
         if entry is not None:
             require(entry in doc[kind], f"Unknown {kind} entry {entry!r}")
             return dict(id=entry, **doc[kind][entry])
@@ -347,6 +372,7 @@ def main(args=None, *, quiet=False):
     choices.add_argument("--option", metavar="FLAG", help="native CLI option, for example --option=--cycles")
     choices.add_argument("--field", metavar="KEY", help="native JSON output field")
     choices.add_argument("--rom", metavar="NAME", help="bundled ROM")
+    choices.add_argument("--workload", metavar="NAME", help="published weighted fixture, including its bytes")
     choices.add_argument("--refresh", action="store_true", help="regenerate the machine index and component guide")
     opts = parser.parse_args(args)
     try:
@@ -359,11 +385,11 @@ def main(args=None, *, quiet=False):
                 raise ValueError(f"Stale {path.name}. Run make sdk-refresh.")
         if quiet:
             return
-        if opts.list or any(v is not None for v in (opts.name, opts.opcode, opts.option, opts.field, opts.rom)):
+        if opts.list or any(v is not None for v in (opts.name, opts.opcode, opts.option, opts.field, opts.rom, opts.workload)):
             print(json.dumps(lookup(doc, opts), ensure_ascii=False, indent=2))
         else:
             print(f'Hyper-ID4 {doc["version"]} checked {len(doc["parts"])} functions, {len(doc["types"])} types, '
-                  f'{len(doc["options"])} options, 256 encodings and {len(doc["roms"])} ROMs')
+                  f'{len(doc["options"])} options, 256 encodings and {len(doc["roms"])} ROMs plus {len(doc["workloads"])} published workloads')
     except (ValueError, OSError) as exc:
         parser.exit(1, f"atlas: {exc}\n")
 

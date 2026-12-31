@@ -1,0 +1,14 @@
+all 48 34 median native Gcycles/s 3.9086033162574347 median exact ns 159.696
+borrow 3 3 median native Gcycles/s 12.094997750330194 median exact ns 1425.996
+carry 3 3 median native Gcycles/s 2.3207833020452844 median exact ns 437.688
+cellular 2 0 median native Gcycles/s 3.406226253721515 median exact ns 2794514.5
+event 3 3 median native Gcycles/s 3.0814929104042985 median exact ns 37.536
+history 6 1 median native Gcycles/s 2.9240801074594165 median exact ns 3088756.0
+logic 5 5 median native Gcycles/s 7.081169978409528 median exact ns 34.732
+pulse 3 2 median native Gcycles/s 1.5711067189949945 median exact ns 574.252
+radix 3 3 median native Gcycles/s 7.924847090075397 median exact ns 595.684
+recurrence 4 4 median native Gcycles/s 4.160219809455554 median exact ns 31.168
+tables 6 5 median native Gcycles/s 4.711436898382308 median exact ns 46.69
+wave 6 5 median native Gcycles/s 3.9209354591962926 median exact ns 36.232
+wrap 4 0 median native Gcycles/s 3.220825028727548 median exact ns 3172965.5
+Replayed all scalar endpoints

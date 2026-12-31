@@ -1,0 +1,8 @@
+v3.1 jit 5,000,000,000 cycles, first 0.8827, warm median 0.9641, process 32.414784 s, zero skips
+v3.6 jit 5,000,000,000 cycles, first 3.8328, warm median 34.4146, process 2.048646 s, zero skips
+v3.6 strict 5,000,000,000 cycles, first 4.3568, warm median 67.6169, process 1.521819 s, zero skips
+v3.1 strict 5,000,000,000 cycles, first 1.0071, warm median 0.6880, process 39.852525 s, zero skips
+v3.6 jit 253,403,070,414 cycles, first 56.8903, single run, process 4.460105 s, zero skips
+v3.6 strict 253,403,070,414 cycles, first 58.4667, single run, process 4.341882 s, zero skips
+PASS v3.1 and v3.6, all timed states and cycle accounts
+PASSED

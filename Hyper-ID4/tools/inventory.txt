@@ -24,10 +24,13 @@ layer2/verifier.h
 layer3/spacetime_cache.c
 layer3/spacetime_cache.h
 layer4/carry.h
+layer4/cascade.h
+layer4/controller.h
 layer4/jit_compiler.c
 layer4/jit_compiler.h
 layer4/linear_exact.h
 layer4/packed_loop.h
+layer4/stride.h
 reference/ID4-3G/Makefile
 reference/ID4-3G/circuits/id4.h
 reference/ID4-3G/cpu_bus.h
@@ -73,6 +76,7 @@ roms/lfsr32.rom
 roms/mix32.rom
 roms/ram64.rom
 sdk/Engine.md
+sdk/Exact.md
 sdk/Programming.md
 sdk/README.md
 sdk/Release.md
@@ -86,6 +90,7 @@ tests/check_affine.c
 tests/check_batch.c
 tests/check_compiler.sh
 tests/check_portable.sh
+tests/check_weighted.c
 tests/fixtures.py
 tests/stress.py
 tests/test_all.py
@@ -109,6 +114,7 @@ tests/test_slices.c
 tests/test_workbench.py
 tests/test_workloads.c
 tests/verify_results.py
+tests/weighted.json
 tools/__init__.py
 tools/atlas.py
 tools/check_source.py

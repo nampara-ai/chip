@@ -141,5 +141,44 @@ class ProgrammerTools(unittest.TestCase):
             self.assertEqual(src.with_suffix(".rom").read_bytes(), b"\x91")
 
 
+class WeightedTests(unittest.TestCase):
+    def test_counter_interfaces(self):
+        import hashlib
+        from sdk.runtime import _check
+
+        source = ROOT / "tests/weighted.json"
+        self.assertEqual(hashlib.sha256(source.read_bytes()).hexdigest(),
+                         "1880501dff0fef2ca5778951abfc47d5b91f629958933e783b36bd3e2f2c845f")
+        cases = json.loads(source.read_bytes())
+        self.assertEqual(len(cases), 16)
+        fallback = {"ripple32", "classify32", "scan32"}
+        self.assertTrue(fallback < set(cases))
+        fields = json.loads((ROOT / "sdk/catalog.json").read_text())["fields"]
+        with tempfile.TemporaryDirectory() as folder:
+            driver = Path(folder) / "counters"
+            subprocess.run(["gcc", "-std=c17", "-O3", "-Wall", "-Wextra", "-Wpedantic", "-Werror",
+                            "-Iinclude", "tests/check_weighted.c", "build/libhyper_id4.a",
+                            "-lpthread", "-ldl", "-lm", "-fopenmp", "-o", driver], cwd=ROOT, check=True)
+            for name, code in cases.items():
+                with self.subTest(name=name):
+                    clocks = 1_000_003
+                    row = run(bytes.fromhex(code), clocks, mode="exact", verify=True)
+                    got = subprocess.check_output([driver, code, str(clocks)], timeout=120, text=True)
+                    self.assertEqual(row.keys(), fields.keys())
+                    state = _check(row, clocks, "exact")
+                    keys = ("skipped_cycles", "l4_exact_rounds", "l4_edge_rounds", "l4_edge_cycles")
+                    counts = tuple(row[key] for key in keys)
+                    self.assertEqual((*state, *counts), tuple(map(int, got.split())))
+                    self.assertEqual(counts[0] + row["l4_jit_cycles"], clocks)
+                    self.assertEqual(counts[1] > 0, name not in fallback)
+                    self.assertEqual(counts[2] > 0, name == "hist32")
+                    if name == "hist32":
+                        self.assertLess(counts[2], counts[1])
+                        for change in ({"l4_edge_cycles": 0}, {"l4_edge_rounds": counts[1]+1},
+                                       {"l4_exact_rounds": counts[2]}, {"l4_edge_rounds": True}):
+                            with self.assertRaises(RuntimeError):
+                                _check(row | change, clocks, "exact")
+
+
 if __name__ == "__main__":
     unittest.main()

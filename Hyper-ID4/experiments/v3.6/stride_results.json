@@ -1,0 +1,1298 @@
+[
+  {
+    "name": "stride_00",
+    "planner": "stride",
+    "scalar": 80,
+    "queries": [
+      {
+        "initial": [
+          6,
+          32888,
+          0,
+          0
+        ],
+        "budget": 281202266623,
+        "final": [
+          13,
+          32880,
+          3,
+          0
+        ],
+        "complete_rounds": 4294967295,
+        "complete_clocks": 281202266562,
+        "exact_rounds": 4294967294,
+        "exact_clocks": 281202266497,
+        "edge_rounds": 8190,
+        "edge_clocks": 533262
+      },
+      {
+        "initial": [
+          6,
+          32891,
+          4,
+          3033769785340106787
+        ],
+        "budget": 281202266624,
+        "final": [
+          6,
+          35699,
+          10,
+          3033769785340106787
+        ],
+        "complete_rounds": 4294967296,
+        "complete_clocks": 281202266624,
+        "exact_rounds": 4294967295,
+        "exact_clocks": 281202266555,
+        "edge_rounds": 4095,
+        "edge_clocks": 268609
+      },
+      {
+        "initial": [
+          6,
+          32891,
+          4,
+          799814139674842002
+        ],
+        "budget": 281202266625,
+        "final": [
+          7,
+          34937,
+          10,
+          799814139674842002
+        ],
+        "complete_rounds": 4294967296,
+        "complete_clocks": 281202266624,
+        "exact_rounds": 4294967294,
+        "exact_clocks": 281202266493,
+        "edge_rounds": 4094,
+        "edge_clocks": 268558
+      },
+      {
+        "initial": [
+          6,
+          32880,
+          4,
+          1258887582837511748
+        ],
+        "budget": 4294967473,
+        "final": [
+          25,
+          35193,
+          4,
+          2100866589223973124
+        ],
+        "complete_rounds": 65599545,
+        "complete_clocks": 4294967457,
+        "exact_rounds": 65599544,
+        "exact_clocks": 4294967394,
+        "edge_rounds": 2104,
+        "edge_clocks": 138018
+      },
+      {
+        "initial": [
+          6,
+          32883,
+          12,
+          6682176960177456456
+        ],
+        "budget": 9223372036854775807,
+        "final": [
+          19,
+          35189,
+          2,
+          6741374803655899520
+        ],
+        "complete_rounds": 140873975635839312,
+        "complete_clocks": 9223372036854775796,
+        "exact_rounds": 140873975635839311,
+        "exact_clocks": 9223372036854775730,
+        "edge_rounds": 2383,
+        "edge_clocks": 156320
+      },
+      {
+        "initial": [
+          6,
+          32888,
+          0,
+          0
+        ],
+        "budget": 18446744073709551614,
+        "final": [
+          83,
+          36472,
+          4,
+          114472552159528304
+        ],
+        "complete_rounds": 281747951271678651,
+        "complete_clocks": 18446744073709551565,
+        "exact_rounds": 281747951271678650,
+        "exact_clocks": 18446744073709551496,
+        "edge_rounds": 4794,
+        "edge_clocks": 312485
+      },
+      {
+        "initial": [
+          6,
+          32891,
+          4,
+          3033769785340106787
+        ],
+        "budget": 18446744073709551615,
+        "final": [
+          29,
+          35187,
+          10,
+          3147978454708976531
+        ],
+        "complete_rounds": 281747951271678681,
+        "complete_clocks": 18446744073709551550,
+        "exact_rounds": 281747951271678680,
+        "exact_clocks": 18446744073709551484,
+        "edge_rounds": 728,
+        "edge_clocks": 47752
+      }
+    ],
+    "probe_exact_clocks": 1941,
+    "driver": [
+      3,
+      12,
+      2,
+      13,
+      8,
+      9,
+      1,
+      14
+    ],
+    "step": 2290649207,
+    "period": 281202266624,
+    "carry_coefficients": [
+      -2,
+      -1,
+      -1,
+      1,
+      0,
+      -2,
+      0
+    ],
+    "intervals": 16381,
+    "period_delta": [
+      0,
+      0
+    ]
+  },
+  {
+    "name": "stride_01",
+    "planner": "stride",
+    "scalar": 80,
+    "queries": [
+      {
+        "initial": [
+          7,
+          53486,
+          0,
+          0
+        ],
+        "budget": 292018134271,
+        "final": [
+          13,
+          53472,
+          1,
+          0
+        ],
+        "complete_rounds": 4294967295,
+        "complete_clocks": 292018134205,
+        "exact_rounds": 4294967294,
+        "exact_clocks": 292018134138,
+        "edge_rounds": 8190,
+        "edge_clocks": 556846
+      },
+      {
+        "initial": [
+          7,
+          53486,
+          6,
+          13899946380847090847
+        ],
+        "budget": 292018134272,
+        "final": [
+          7,
+          56294,
+          10,
+          13899946380847090847
+        ],
+        "complete_rounds": 4294967296,
+        "complete_clocks": 292018134272,
+        "exact_rounds": 4294967294,
+        "exact_clocks": 292018134135,
+        "edge_rounds": 4094,
+        "edge_clocks": 278490
+      },
+      {
+        "initial": [
+          7,
+          53475,
+          2,
+          9175621594953415628
+        ],
+        "budget": 292018134273,
+        "final": [
+          8,
+          53487,
+          0,
+          9175621594953415628
+        ],
+        "complete_rounds": 4294967296,
+        "complete_clocks": 292018134272,
+        "exact_rounds": 4294967294,
+        "exact_clocks": 292018134137,
+        "edge_rounds": 4094,
+        "edge_clocks": 278236
+      },
+      {
+        "initial": [
+          7,
+          53487,
+          7,
+          2992039026363545774
+        ],
+        "budget": 4294967473,
+        "final": [
+          85,
+          57327,
+          6,
+          2547502081616844814
+        ],
+        "complete_rounds": 63169861,
+        "complete_clocks": 4294967428,
+        "exact_rounds": 63169860,
+        "exact_clocks": 4294967361,
+        "edge_rounds": 5444,
+        "edge_clocks": 369962
+      },
+      {
+        "initial": [
+          7,
+          53486,
+          11,
+          10018158907129390626
+        ],
+        "budget": 9223372036854775807,
+        "final": [
+          40,
+          57316,
+          2,
+          9292322933192877778
+        ],
+        "complete_rounds": 135656237089144935,
+        "complete_clocks": 9223372036854775788,
+        "exact_rounds": 135656237089144934,
+        "exact_clocks": 9223372036854775721,
+        "edge_rounds": 4198,
+        "edge_clocks": 285445
+      },
+      {
+        "initial": [
+          7,
+          53486,
+          0,
+          0
+        ],
+        "budget": 18446744073709551614,
+        "final": [
+          101,
+          54499,
+          0,
+          1089923890758033568
+        ],
+        "complete_rounds": 271312474178289625,
+        "complete_clocks": 18446744073709551561,
+        "exact_rounds": 271312474178289624,
+        "exact_clocks": 18446744073709551494,
+        "edge_rounds": 8152,
+        "edge_clocks": 554269
+      },
+      {
+        "initial": [
+          7,
+          53486,
+          6,
+          13899946380847090847
+        ],
+        "budget": 18446744073709551615,
+        "final": [
+          64,
+          57317,
+          2,
+          14153520137502391423
+        ],
+        "complete_rounds": 271312474178289786,
+        "complete_clocks": 18446744073709551583,
+        "exact_rounds": 271312474178289785,
+        "exact_clocks": 18446744073709551515,
+        "edge_rounds": 4217,
+        "edge_clocks": 286857
+      }
+    ],
+    "probe_exact_clocks": 1975,
+    "driver": [
+      3,
+      5,
+      4,
+      12,
+      1,
+      14,
+      6,
+      13
+    ],
+    "step": 4008636141,
+    "period": 292018134272,
+    "carry_coefficients": [
+      0,
+      -3,
+      -3,
+      -1,
+      -1,
+      1,
+      0
+    ],
+    "intervals": 8320,
+    "period_delta": [
+      0,
+      0
+    ]
+  },
+  {
+    "name": "stride_02",
+    "planner": "stride",
+    "scalar": 80,
+    "queries": [
+      {
+        "initial": [
+          5,
+          20582,
+          0,
+          0
+        ],
+        "budget": 17948408495,
+        "final": [
+          12,
+          20576,
+          3,
+          0
+        ],
+        "complete_rounds": 268435455,
+        "complete_clocks": 17948408432,
+        "exact_rounds": 268435454,
+        "exact_clocks": 17948408364,
+        "edge_rounds": 1022,
+        "edge_clocks": 67950
+      },
+      {
+        "initial": [
+          5,
+          20576,
+          6,
+          7486771498286947173
+        ],
+        "budget": 17948408496,
+        "final": [
+          5,
+          24422,
+          10,
+          7486771498286947173
+        ],
+        "complete_rounds": 268435456,
+        "complete_clocks": 17948408496,
+        "exact_rounds": 268435454,
+        "exact_clocks": 17948408362,
+        "edge_rounds": 510,
+        "edge_clocks": 34081
+      },
+      {
+        "initial": [
+          5,
+          20579,
+          12,
+          14355170328114648574
+        ],
+        "budget": 17948408497,
+        "final": [
+          6,
+          22375,
+          4,
+          14355170328114648574
+        ],
+        "complete_rounds": 268435456,
+        "complete_clocks": 17948408496,
+        "exact_rounds": 268435455,
+        "exact_clocks": 17948408427,
+        "edge_rounds": 511,
+        "edge_clocks": 34262
+      },
+      {
+        "initial": [
+          5,
+          20588,
+          4,
+          6815572324251479129
+        ],
+        "budget": 4294967473,
+        "final": [
+          37,
+          22381,
+          6,
+          17078062014180237904
+        ],
+        "complete_rounds": 64235309,
+        "complete_clocks": 4294967454,
+        "exact_rounds": 64235308,
+        "exact_clocks": 4294967386,
+        "edge_rounds": 812,
+        "edge_clocks": 54301
+      },
+      {
+        "initial": [
+          5,
+          20591,
+          14,
+          17032857212638775350
+        ],
+        "budget": 9223372036854775807,
+        "final": [
+          12,
+          22368,
+          3,
+          2544601289532687589
+        ],
+        "complete_rounds": 137944268380259867,
+        "complete_clocks": 9223372036854775743,
+        "exact_rounds": 137944268380259866,
+        "exact_clocks": 9223372036854775675,
+        "edge_rounds": 538,
+        "edge_clocks": 35851
+      },
+      {
+        "initial": [
+          5,
+          20582,
+          0,
+          0
+        ],
+        "budget": 18446744073709551614,
+        "final": [
+          11,
+          22376,
+          4,
+          2318474198801976702
+        ],
+        "complete_rounds": 275888536760519784,
+        "complete_clocks": 18446744073709551608,
+        "exact_rounds": 275888536760519783,
+        "exact_clocks": 18446744073709551541,
+        "edge_rounds": 615,
+        "edge_clocks": 40933
+      },
+      {
+        "initial": [
+          5,
+          20576,
+          6,
+          7486771498286947173
+        ],
+        "budget": 18446744073709551615,
+        "final": [
+          24,
+          22383,
+          4,
+          10956759826803823081
+        ],
+        "complete_rounds": 275888536760519709,
+        "complete_clocks": 18446744073709551600,
+        "exact_rounds": 275888536760519708,
+        "exact_clocks": 18446744073709551531,
+        "edge_rounds": 540,
+        "edge_clocks": 36167
+      }
+    ],
+    "probe_exact_clocks": 1998,
+    "driver": [
+      2,
+      5,
+      0,
+      14,
+      11,
+      1,
+      13
+    ],
+    "step": 107374165,
+    "period": 17948408496,
+    "carry_coefficients": [
+      -1,
+      0,
+      0,
+      -2,
+      0,
+      -1
+    ],
+    "intervals": 7425,
+    "period_delta": [
+      0,
+      0
+    ]
+  },
+  {
+    "name": "stride_03",
+    "planner": "stride",
+    "scalar": 80,
+    "queries": [
+      {
+        "initial": [
+          8,
+          37034,
+          0,
+          0
+        ],
+        "budget": 947705743,
+        "final": [
+          14,
+          37024,
+          3,
+          0
+        ],
+        "complete_rounds": 16777215,
+        "complete_clocks": 947705688,
+        "exact_rounds": 16777214,
+        "exact_clocks": 947705632,
+        "edge_rounds": 510,
+        "edge_clocks": 29002
+      },
+      {
+        "initial": [
+          8,
+          37025,
+          6,
+          16836933809125044648
+        ],
+        "budget": 947705744,
+        "final": [
+          8,
+          37287,
+          0,
+          16836933809125044648
+        ],
+        "complete_rounds": 16777216,
+        "complete_clocks": 947705744,
+        "exact_rounds": 16777214,
+        "exact_clocks": 947705632,
+        "edge_rounds": 254,
+        "edge_clocks": 14290
+      },
+      {
+        "initial": [
+          8,
+          37030,
+          15,
+          6878356594144383601
+        ],
+        "budget": 947705745,
+        "final": [
+          9,
+          40619,
+          2,
+          6878356594144383601
+        ],
+        "complete_rounds": 16777216,
+        "complete_clocks": 947705744,
+        "exact_rounds": 16777215,
+        "exact_clocks": 947705685,
+        "edge_rounds": 255,
+        "edge_clocks": 14479
+      },
+      {
+        "initial": [
+          8,
+          37027,
+          3,
+          13056743191571488389
+        ],
+        "budget": 4294967473,
+        "final": [
+          48,
+          39853,
+          4,
+          13057622222831506821
+        ],
+        "complete_rounds": 76033726,
+        "complete_clocks": 4294967447,
+        "exact_rounds": 76033725,
+        "exact_clocks": 4294967391,
+        "edge_rounds": 189,
+        "edge_clocks": 10697
+      },
+      {
+        "initial": [
+          8,
+          37031,
+          9,
+          2696409207317905107
+        ],
+        "budget": 9223372036854775807,
+        "final": [
+          41,
+          39845,
+          10,
+          2686310695561509587
+        ],
+        "complete_rounds": 163281172336835099,
+        "complete_clocks": 9223372036854775787,
+        "exact_rounds": 163281172336835098,
+        "exact_clocks": 9223372036854775728,
+        "edge_rounds": 282,
+        "edge_clocks": 15946
+      },
+      {
+        "initial": [
+          8,
+          37034,
+          0,
+          0
+        ],
+        "budget": 18446744073709551614,
+        "final": [
+          36,
+          39850,
+          4,
+          23539059687164416
+        ],
+        "complete_rounds": 326562344673670217,
+        "complete_clocks": 18446744073709551595,
+        "exact_rounds": 326562344673670216,
+        "exact_clocks": 18446744073709551538,
+        "edge_rounds": 328,
+        "edge_clocks": 18609
+      },
+      {
+        "initial": [
+          8,
+          37025,
+          6,
+          16836933809125044648
+        ],
+        "budget": 18446744073709551615,
+        "final": [
+          72,
+          40610,
+          2,
+          16820714707884815272
+        ],
+        "complete_rounds": 326562344673670209,
+        "complete_clocks": 18446744073709551574,
+        "exact_rounds": 326562344673670208,
+        "exact_clocks": 18446744073709551520,
+        "edge_rounds": 320,
+        "edge_clocks": 18028
+      }
+    ],
+    "probe_exact_clocks": 1993,
+    "driver": [
+      2,
+      12,
+      9,
+      11,
+      13,
+      6
+    ],
+    "step": 10131865,
+    "period": 947705744,
+    "carry_coefficients": [
+      0,
+      0,
+      -1,
+      -2,
+      1
+    ],
+    "intervals": 12289,
+    "period_delta": [
+      0,
+      0
+    ]
+  },
+  {
+    "name": "stride_04",
+    "planner": "stride",
+    "scalar": 80,
+    "queries": [
+      {
+        "initial": [
+          4,
+          56846,
+          0,
+          0
+        ],
+        "budget": 50240607,
+        "final": [
+          11,
+          56832,
+          3,
+          0
+        ],
+        "complete_rounds": 1048575,
+        "complete_clocks": 50240561,
+        "exact_rounds": 1048574,
+        "exact_clocks": 50240514,
+        "edge_rounds": 30,
+        "edge_clocks": 1426
+      },
+      {
+        "initial": [
+          4,
+          56840,
+          8,
+          8974469571358178881
+        ],
+        "budget": 50240608,
+        "final": [
+          4,
+          57068,
+          6,
+          8974469571358178881
+        ],
+        "complete_rounds": 1048576,
+        "complete_clocks": 50240608,
+        "exact_rounds": 1048574,
+        "exact_clocks": 50240514,
+        "edge_rounds": 14,
+        "edge_clocks": 673
+      },
+      {
+        "initial": [
+          4,
+          56842,
+          0,
+          12833757375791035335
+        ],
+        "budget": 50240609,
+        "final": [
+          5,
+          56895,
+          2,
+          12833757375791035335
+        ],
+        "complete_rounds": 1048576,
+        "complete_clocks": 50240608,
+        "exact_rounds": 1048574,
+        "exact_clocks": 50240512,
+        "edge_rounds": 14,
+        "edge_clocks": 673
+      },
+      {
+        "initial": [
+          4,
+          56845,
+          12,
+          3994122998946107852
+        ],
+        "budget": 4294967473,
+        "final": [
+          15,
+          57080,
+          6,
+          4573380908831119556
+        ],
+        "complete_rounds": 89640631,
+        "complete_clocks": 4294967465,
+        "exact_rounds": 89640630,
+        "exact_clocks": 4294967417,
+        "edge_rounds": 6,
+        "edge_clocks": 288
+      },
+      {
+        "initial": [
+          4,
+          56844,
+          12,
+          8761570415952453212
+        ],
+        "budget": 9223372036854775807,
+        "final": [
+          29,
+          57075,
+          2,
+          9095540475819839830
+        ],
+        "complete_rounds": 192501781764206225,
+        "complete_clocks": 9223372036854775789,
+        "exact_rounds": 192501781764206224,
+        "exact_clocks": 9223372036854775741,
+        "edge_rounds": 16,
+        "edge_clocks": 769
+      },
+      {
+        "initial": [
+          4,
+          56846,
+          0,
+          0
+        ],
+        "budget": 18446744073709551614,
+        "final": [
+          36,
+          57077,
+          2,
+          951508566584657415
+        ],
+        "complete_rounds": 385003563528412450,
+        "complete_clocks": 18446744073709551592,
+        "exact_rounds": 385003563528412449,
+        "exact_clocks": 18446744073709551544,
+        "edge_rounds": 17,
+        "edge_clocks": 809
+      },
+      {
+        "initial": [
+          4,
+          56840,
+          8,
+          8974469571358178881
+        ],
+        "budget": 18446744073709551615,
+        "final": [
+          39,
+          57087,
+          4,
+          8196701434148762696
+        ],
+        "complete_rounds": 385003563528412450,
+        "complete_clocks": 18446744073709551590,
+        "exact_rounds": 385003563528412449,
+        "exact_clocks": 18446744073709551542,
+        "edge_rounds": 17,
+        "edge_clocks": 814
+      }
+    ],
+    "probe_exact_clocks": 2007,
+    "driver": [
+      0,
+      2,
+      13,
+      4,
+      12
+    ],
+    "step": 978669,
+    "period": 50240608,
+    "carry_coefficients": [
+      -1,
+      2,
+      2,
+      -2
+    ],
+    "intervals": 65536,
+    "period_delta": [
+      0,
+      0
+    ]
+  },
+  {
+    "name": "stride_05",
+    "planner": "stride",
+    "scalar": 80,
+    "queries": [
+      {
+        "initial": [
+          8,
+          13316,
+          0,
+          0
+        ],
+        "budget": 154160,
+        "final": [
+          14,
+          13325,
+          4,
+          12586240
+        ],
+        "complete_rounds": 4095,
+        "complete_clocks": 154120,
+        "exact_rounds": 4094,
+        "exact_clocks": 154083,
+        "edge_rounds": 0,
+        "edge_clocks": 0
+      },
+      {
+        "initial": [
+          8,
+          13316,
+          8,
+          17692944355059338907
+        ],
+        "budget": 154161,
+        "final": [
+          8,
+          13485,
+          4,
+          17692944355071921051
+        ],
+        "complete_rounds": 4096,
+        "complete_clocks": 154161,
+        "exact_rounds": 4094,
+        "exact_clocks": 154084,
+        "edge_rounds": 0,
+        "edge_clocks": 0
+      },
+      {
+        "initial": [
+          8,
+          13324,
+          6,
+          7791619955958056373
+        ],
+        "budget": 154162,
+        "final": [
+          9,
+          13493,
+          0,
+          7791619955953861301
+        ],
+        "complete_rounds": 4096,
+        "complete_clocks": 154161,
+        "exact_rounds": 4094,
+        "exact_clocks": 154084,
+        "edge_rounds": 0,
+        "edge_clocks": 0
+      },
+      {
+        "initial": [
+          8,
+          13320,
+          9,
+          5900916015338104242
+        ],
+        "budget": 4294967473,
+        "final": [
+          17,
+          13396,
+          0,
+          5900916032362792626
+        ],
+        "complete_rounds": 114115676,
+        "complete_clocks": 4294967465,
+        "exact_rounds": 114115675,
+        "exact_clocks": 4294967428,
+        "edge_rounds": 0,
+        "edge_clocks": 0
+      },
+      {
+        "initial": [
+          8,
+          13322,
+          6,
+          10939699716362059986
+        ],
+        "budget": 9223372036854775807,
+        "final": [
+          15,
+          13403,
+          4,
+          10939699686372737490
+        ],
+        "complete_rounds": 245061538670332715,
+        "complete_clocks": 9223372036854775801,
+        "exact_rounds": 245061538670332714,
+        "exact_clocks": 9223372036854775763,
+        "edge_rounds": 0,
+        "edge_clocks": 0
+      },
+      {
+        "initial": [
+          8,
+          13316,
+          0,
+          0
+        ],
+        "budget": 18446744073709551614,
+        "final": [
+          30,
+          13396,
+          0,
+          88130816
+        ],
+        "complete_rounds": 490123077340665430,
+        "complete_clocks": 18446744073709551599,
+        "exact_rounds": 490123077340665429,
+        "exact_clocks": 18446744073709551560,
+        "edge_rounds": 0,
+        "edge_clocks": 0
+      },
+      {
+        "initial": [
+          8,
+          13316,
+          8,
+          17692944355059338907
+        ],
+        "budget": 18446744073709551615,
+        "final": [
+          30,
+          13403,
+          12,
+          17692944359442367387
+        ],
+        "complete_rounds": 490123077340665430,
+        "complete_clocks": 18446744073709551600,
+        "exact_rounds": 490123077340665429,
+        "exact_clocks": 18446744073709551562,
+        "edge_rounds": 0,
+        "edge_clocks": 0
+      }
+    ],
+    "probe_exact_clocks": 1992,
+    "driver": [
+      6,
+      3,
+      8
+    ],
+    "step": 1091,
+    "period": 154161,
+    "carry_coefficients": [
+      2,
+      1
+    ],
+    "intervals": 2,
+    "period_delta": [
+      12,
+      13
+    ]
+  },
+  {
+    "name": "stride_06",
+    "planner": "stride",
+    "scalar": 80,
+    "queries": [
+      {
+        "initial": [
+          7,
+          836,
+          0,
+          0
+        ],
+        "budget": 7311,
+        "final": [
+          13,
+          832,
+          3,
+          0
+        ],
+        "complete_rounds": 255,
+        "complete_clocks": 7283,
+        "exact_rounds": 254,
+        "exact_clocks": 7254,
+        "edge_rounds": 0,
+        "edge_clocks": 0
+      },
+      {
+        "initial": [
+          7,
+          845,
+          11,
+          16081683263159829875
+        ],
+        "budget": 7312,
+        "final": [
+          7,
+          49993,
+          6,
+          16081683263159829875
+        ],
+        "complete_rounds": 256,
+        "complete_clocks": 7312,
+        "exact_rounds": 255,
+        "exact_clocks": 7283,
+        "edge_rounds": 0,
+        "edge_clocks": 0
+      },
+      {
+        "initial": [
+          7,
+          842,
+          2,
+          3064151918134524589
+        ],
+        "budget": 7313,
+        "final": [
+          8,
+          54085,
+          12,
+          3064151918134524589
+        ],
+        "complete_rounds": 256,
+        "complete_clocks": 7312,
+        "exact_rounds": 255,
+        "exact_clocks": 7284,
+        "edge_rounds": 0,
+        "edge_clocks": 0
+      },
+      {
+        "initial": [
+          7,
+          847,
+          15,
+          1485511372300583955
+        ],
+        "budget": 4294967473,
+        "final": [
+          24,
+          21326,
+          4,
+          1485511363710596243
+        ],
+        "complete_rounds": 150370852,
+        "complete_clocks": 4294967462,
+        "exact_rounds": 150370851,
+        "exact_clocks": 4294967434,
+        "edge_rounds": 0,
+        "edge_clocks": 0
+      },
+      {
+        "initial": [
+          7,
+          847,
+          1,
+          6253022120049055928
+        ],
+        "budget": 9223372036854775807,
+        "final": [
+          42,
+          13130,
+          12,
+          6253022111458363640
+        ],
+        "complete_rounds": 322918933456622347,
+        "complete_clocks": 9223372036854775786,
+        "exact_rounds": 322918933456622346,
+        "exact_clocks": 9223372036854775757,
+        "edge_rounds": 0,
+        "edge_clocks": 0
+      },
+      {
+        "initial": [
+          7,
+          836,
+          0,
+          0
+        ],
+        "budget": 18446744073709551614,
+        "final": [
+          30,
+          33612,
+          4,
+          8590508096
+        ],
+        "complete_rounds": 645837866913244695,
+        "complete_clocks": 18446744073709551598,
+        "exact_rounds": 645837866913244694,
+        "exact_clocks": 18446744073709551570,
+        "edge_rounds": 0,
+        "edge_clocks": 0
+      },
+      {
+        "initial": [
+          7,
+          845,
+          11,
+          16081683263159829875
+        ],
+        "budget": 18446744073709551615,
+        "final": [
+          30,
+          17221,
+          0,
+          16081683258864326003
+        ],
+        "complete_rounds": 645837866913244695,
+        "complete_clocks": 18446744073709551599,
+        "exact_rounds": 645837866913244694,
+        "exact_clocks": 18446744073709551570,
+        "edge_rounds": 0,
+        "edge_clocks": 0
+      }
+    ],
+    "probe_exact_clocks": 2026,
+    "driver": [
+      4,
+      3
+    ],
+    "step": 51,
+    "period": 7312,
+    "carry_coefficients": [
+      0
+    ],
+    "intervals": 128,
+    "period_delta": [
+      0,
+      0
+    ]
+  },
+  {
+    "name": "stride_07",
+    "planner": "unmarked",
+    "scalar": 80,
+    "queries": [],
+    "probe_exact_clocks": 0
+  },
+  {
+    "name": "stride_08",
+    "planner": "unmarked",
+    "scalar": 80,
+    "queries": [],
+    "probe_exact_clocks": 0
+  },
+  {
+    "name": "stride_09",
+    "planner": "unmarked",
+    "scalar": 80,
+    "queries": [],
+    "probe_exact_clocks": 0
+  },
+  {
+    "name": "stride_10",
+    "planner": "unmarked",
+    "scalar": 80,
+    "queries": [],
+    "probe_exact_clocks": 0
+  },
+  {
+    "name": "stride_11",
+    "planner": "unmarked",
+    "scalar": 80,
+    "queries": [],
+    "probe_exact_clocks": 0
+  },
+  {
+    "name": "stride_12",
+    "planner": "unmarked",
+    "scalar": 80,
+    "queries": [],
+    "probe_exact_clocks": 0
+  },
+  {
+    "name": "stride_13",
+    "planner": "unmarked",
+    "scalar": 80,
+    "queries": [],
+    "probe_exact_clocks": 0
+  },
+  {
+    "name": "stride_14",
+    "planner": "unmarked",
+    "scalar": 80,
+    "queries": [],
+    "probe_exact_clocks": 0
+  },
+  {
+    "name": "stride_15",
+    "planner": "unmarked",
+    "scalar": 80,
+    "queries": [],
+    "probe_exact_clocks": 0
+  }
+]

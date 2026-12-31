@@ -1,0 +1,70 @@
+compiler 12c99b8f0175e0f952f0aa47f86c7fda44f9a1da
+cascade_validation.py 52006216bff3dc399e2f97d0eeb8ac105c3e837ae200517dfc3b7d27c0123984
+cascade_validation.c b2396bf494d58c7ea4181984438e8d88e2001fa1b5605f8eb0f03ddab774538e
+challenge.json 8bb9aecedc442aeb29419201c1059c79eb5663b449cf054e57db18d56ff3ce8d
+reference 6898d7b43029598fd5c2f8d2c3483162039bdd002494512b3e3b7871ebb23603
+gcc (Debian 14.2.0-19) 14.2.0
+Python 3.12.16
+ASan and UBSan on generated helpers, LeakSanitizer disabled
+probe00 exact JIT 228 max 51 interior 25 headers 200 reset 3
+probe01 exact JIT 228 max 51 interior 25 headers 200 reset 3
+probe02 exact JIT 228 max 51 interior 25 headers 200 reset 3
+probe03 exact JIT 228 max 51 interior 25 headers 200 reset 3
+probe04 exact JIT 228 max 51 interior 25 headers 200 reset 3
+probe05 exact JIT 228 max 51 interior 25 headers 200 reset 3
+probe06 exact JIT 228 max 51 interior 25 headers 200 reset 3
+probe07 exact JIT 228 max 51 interior 25 headers 200 reset 3
+probe08 exact JIT 228 max 51 interior 25 headers 200 reset 3
+probe09 exact JIT 228 max 51 interior 25 headers 200 reset 3
+probe10 exact JIT 228 max 51 interior 25 headers 200 reset 3
+probe11 exact JIT 228 max 51 interior 25 headers 200 reset 3
+probe12 exact JIT 228 max 51 interior 25 headers 200 reset 3
+probe13 exact JIT 228 max 51 interior 25 headers 200 reset 3
+probe14 exact JIT 228 max 51 interior 25 headers 200 reset 3
+probe15 exact JIT 228 max 51 interior 25 headers 200 reset 3
+probe16 exact JIT 228 max 51 interior 25 headers 200 reset 3
+probe17 exact JIT 228 max 51 interior 25 headers 200 reset 3
+probe18 exact JIT 228 max 51 interior 25 headers 200 reset 3
+probe19 exact JIT 228 max 51 interior 25 headers 200 reset 3
+probe20 exact JIT 228 max 51 interior 25 headers 200 reset 3
+probe21 exact JIT 228 max 51 interior 25 headers 200 reset 3
+probe22 exact JIT 220 max 43 interior 17 headers 200 reset 3
+probe23 exact JIT 220 max 43 interior 17 headers 200 reset 3
+probe24 exact JIT 220 max 43 interior 17 headers 200 reset 3
+probe25 exact JIT 223 max 46 interior 20 headers 200 reset 3
+probe26 exact JIT 221 max 44 interior 18 headers 200 reset 3
+probe27 exact JIT 222 max 45 interior 19 headers 200 reset 3
+timer exact JIT 228 max 51 interior 25 headers 200 reset 3
+mix32 exact JIT 228 max 51 interior 25 headers 200 reset 3
+counter12 exact JIT 220 max 43 interior 17 headers 200 reset 3
+c12_down exact JIT 221 max 44 interior 18 headers 200 reset 3
+witness exact JIT 232 max 51 interior 25 headers 200 reset 7
+scalar calibrations 3304 JIT comparisons 7471 UINT64_MAX budgets 1626
+JIT corpus SHA-256 d7700e91c2cad76724c9bbef1376db73acfa8a54e3d43e5f83f4afec056519b0
+release and sanitized emitters agree on 33 sources
+stages 229 scalar stage traces 58624 orbit records 3664 with transients 804 stored transitions 45476
+generated source SHA-256 d6e6cad19753c059279898b30ebc803eb37038d4e6cfc73b98c907d3b1d3a26b
+release helper pairs 214500 wide prices 9075 positive region queries 41250
+ASan+UBSan helper pairs 214500 wide prices 9075 positive region queries 41250
+helper corpus SHA-256 a1b1233795be73bdb6f8152ffd9149ceb5d255cd1d6bc5c954340aa8283f8f44
+rejected prefix-events timer word=666 cost=666 state=599 ledger=601
+rejected lap-events probe18 word=921 cost=921 wide=75 state=788 ledger=815 long=27
+rejected preperiod timer word=202 cost=202 state=177 ledger=199
+rejected residue probe20 word=1425 cost=1423 state=646 ledger=1166 long=290
+rejected lap-price probe20 cost=961 state=798 ledger=811
+rejected prefix-price witness cost=1425 state=796 ledger=1150 long=254
+rejected prelude-clocks probe10 cost=1425 wide=75 state=950 ledger=950
+rejected lap-overflow timer cost=75 wide=75 state=50 ledger=50
+rejected total-overflow probe08 cost=75 wide=75 ledger=50 long=50
+rejected inverse-overflow timer ledger=50 long=50
+rejected table-order probe03 word=1200 cost=1404 wide=24 state=1106 ledger=1153
+rejected field-order probe00 word=1082 cost=63 state=1032 ledger=95
+rejected stored-digit witness word=45 state=12
+rejected value-index probe10 word=1425 state=925
+rejected preserve-bit probe25 word=622 state=543
+rejected probe-writes probe01 read=700 state=1025 ledger=311 long=10
+rejected short-history probe10 state=320 ledger=925
+rejected no-replay witness state=615 ledger=1150
+rejected clock-report timer ledger=1150
+rejected round-report probe24 ledger=1150
+verified 12c99b8f0175e0f952f0aa47f86c7fda44f9a1da

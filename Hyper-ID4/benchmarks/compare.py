@@ -20,13 +20,14 @@ HISTORICAL = "b226087b60df399e46ede06f93ff98b081436f91ad52d33c911f813ff70f2e59"
 ROM = ROOT / "roms" / "lfsr32.rom"
 N = 5_000_000_000
 ORBIT = lfsr.ENTRY + lfsr.PERIOD * lfsr.COST
-VERSION = "v3.5"
+VERSION = "v3.6"
 SHARED = ("roms/lfsr32.rom", "benchmarks/lfsr.py", "include/id4_state.h", "tests/test_orbit.c",
           "layer1/oracle.c", "layer1/oracle.h", "layer2/verifier.c", "layer2/verifier.h",
           "layer3/spacetime_cache.h")
 INPUTS = SHARED + ("Makefile", "include/hyper_id4.h", "src/hyper_cpu.c", "layer3/spacetime_cache.c",
                    "layer4/jit_compiler.h", "layer4/jit_compiler.c", "layer4/packed_loop.h",
-                   "layer4/carry.h", "layer4/linear_exact.h")
+                   "layer4/carry.h", "layer4/linear_exact.h", "layer4/cascade.h", "layer4/controller.h",
+                   "layer4/stride.h")
 
 
 def source_hashes(root):
@@ -41,7 +42,10 @@ def check_shared(base, candidate):
     header = "layer4/jit_compiler.h"
     exported = (candidate/header).read_bytes()
     for declaration in (b"bool jit_compile_exact(Id4JitModule *mod, const Id4Rom *rom);\n",
-                        b"uint64_t jit_evaluated_cycles(const Id4JitModule *mod);\n"):
+                        b"uint64_t jit_evaluated_cycles(const Id4JitModule *mod);\n",
+                        b"uint64_t jit_evaluated_rounds(const Id4JitModule *mod);\n",
+                        b"uint64_t jit_edge_rounds(const Id4JitModule *mod);\n",
+                        b"uint64_t jit_edge_cycles(const Id4JitModule *mod);\n"):
         assert exported.count(declaration) == 1
         exported = exported.replace(declaration, b"")
     assert exported == (base/header).read_bytes(), header
@@ -55,7 +59,7 @@ def measure(root, tag, mode, cycles, repeat):
     p = subprocess.run(cmd, cwd=root, capture_output=True, text=True, check=True, timeout=1800)
     elapsed = perf_counter() - t
     samples = [json.loads(line) for line in p.stdout.splitlines()]
-    validate(samples, mode, cycles, repeat)
+    validate(samples, mode, cycles, repeat, tag)
     rates = [cycles/r["wall_s"]/1e9 for r in samples]
     median = statistics.median(rates[1:]) if repeat > 1 else None
     print(tag, mode, f"{cycles:,} cycles, first {rates[0]:.4f},",
@@ -65,7 +69,7 @@ def measure(root, tag, mode, cycles, repeat):
                 cold_gcps=rates[0], warm_gcps=median, samples=samples)
 
 
-def validate(samples, mode, cycles, repeat):
+def validate(samples, mode, cycles, repeat, tag):
     assert len(samples) == repeat
     expected = lfsr.state(cycles)
     for i, row in enumerate(samples, 1):
@@ -81,6 +85,11 @@ def validate(samples, mode, cycles, repeat):
             assert low-half <= row[field] <= high+half
         assert state(row) == expected, (row, expected)
         check_accounting(row)
+        for key in ("l4_exact_rounds", "l4_edge_rounds", "l4_edge_cycles"):
+            if tag == VERSION:
+                assert type(row.get(key)) is int and row[key] == 0
+            else:
+                assert key not in row
         assert not row["cache_loaded"]
         for key in ("skipped_cycles", "l2_affine_jumped", "l2_cycle_jumped", "l3_cycles_skipped",
                     "l2_affine_certs", "l2_cycle_certs", "l2_proof_cycles", "l3_hits", "l3_probe_hits",
@@ -122,7 +131,7 @@ def verify(doc):
         flags = ["--jit-only", "--no-skip"] if rec["mode"] == "jit" else ["--no-skip"]
         assert rec["command"] == ["build/hyper_cpu", "--rom", "roms/lfsr32.rom", "--cycles",
                                    str(n), "--repeat", str(repeat), *flags]
-        validate(rows, rec["mode"], n, repeat)
+        validate(rows, rec["mode"], n, repeat, rec["version"])
         times = [r["wall_s"] for r in rows]
         assert sum(times) - 1e-6 <= rec["process_s"] < math.inf
         assert rec["cold_gcps"] == n/times[0]/1e9

@@ -1,0 +1,27 @@
+blind 48 credited 34 at_least_99_percent 34 full_orbit_references 27 {'comparisons': 1182624, 'splits': 1182624, 'steps': 266197149, 'accelerated_calls': 1104754, 'orbit': 3456, 'continuity': 1224}
+challenge 44 credited 36 at_least_99_percent 36 full_orbit_references 18 {'comparisons': 1084072, 'splits': 1084072, 'steps': 246320157, 'accelerated_calls': 1110579, 'orbit': 2304, 'continuity': 1296}
+stride_roms 16 credited 7 at_least_99_percent 7 full_orbit_references 1 {'comparisons': 394208, 'splits': 394208, 'steps': 90086231, 'accelerated_calls': 171150, 'orbit': 128, 'continuity': 252}
+known 16 credited 13 at_least_99_percent 13 full_orbit_references 5 {'comparisons': 394208, 'splits': 394208, 'steps': 89602336, 'accelerated_calls': 399962, 'orbit': 640, 'continuity': 468}
+unseen 108 credited 77 at_least_99_percent 77 full_orbit_references 46 {'comparisons': 2660904, 'splits': 2660904, 'steps': 602603537, 'accelerated_calls': 2386483, 'orbit': 5888, 'continuity': 2772}
+all 124 credited 90 at_least_99_percent 90 full_orbit_references 51 {'comparisons': 3055112, 'splits': 3055112, 'steps': 692205873, 'accelerated_calls': 2786445, 'orbit': 6528, 'continuity': 3240}
+blind pulse 2 / 3 plans {'cascade': 2}
+blind wave 5 / 6 plans {'controller': 5}
+blind logic 5 / 5 plans {'controller': 4, 'affine': 1}
+blind recurrence 4 / 4 plans {'controller': 4}
+blind tables 5 / 6 plans {'controller': 5}
+blind carry 3 / 3 plans {'cascade': 3, 'controller': 1}
+blind radix 3 / 3 plans {'cascade': 3}
+blind borrow 3 / 3 plans {'cascade': 3}
+blind event 3 / 3 plans {'controller': 3}
+blind history 1 / 6 plans {'controller': 1}
+blind cellular 0 / 2 plans {}
+blind wrap 0 / 4 plans {}
+challenge permuted 8 / 8 plans {'cascade': 8}
+challenge history 8 / 8 plans {'cascade': 8}
+challenge reload 6 / 6 plans {'cascade': 6}
+challenge registers 6 / 6 plans {'cascade': 6}
+challenge dependencies 4 / 12 plans {'controller': 4}
+challenge controller 4 / 4 plans {'controller': 4}
+stride_roms stride 7 / 16 plans {'stride': 7}
+known known 13 / 16 plans {'affine': 1, 'packed': 4, 'controller': 3, 'cascade': 4, 'stride': 1}
+All counts per pass. Release, audited and sanitized builds agree.

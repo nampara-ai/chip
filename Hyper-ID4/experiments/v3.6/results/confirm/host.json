@@ -1,0 +1,19 @@
+{
+  "cpu": 3,
+  "labels": [
+    "3.5",
+    "3.6"
+  ],
+  "batch": 1024,
+  "timer": "CLOCK_MONOTONIC_RAW",
+  "system": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "model": "AMD EPYC 9V74 80-Core Processor",
+  "gcc": "gcc (Debian 14.2.0-19) 14.2.0",
+  "python": "3.12.16",
+  "omp": 1,
+  "timer_sha": "525f79d1343750a6ca9ecc52542d7eda3c5c526a5d8b0c961e073f978f0619a2",
+  "repeats": 6,
+  "samples": 11,
+  "bracket": true,
+  "commit": "12c99b8f0175e0f952f0aa47f86c7fda44f9a1da"
+}

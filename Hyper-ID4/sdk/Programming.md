@@ -1,6 +1,6 @@
-# Hyper-ID4 v3.5 · Programming guide
+# Hyper-ID4 v3.6 · Programming guide
 
-**[Offline workbench](../Hyper-ID4.html) · [Field guide](README.md) · [Instruction card](README.md#instruction-card) · [Component catalog](Parts.md) · [Machine index](catalog.json)**
+**[Offline workbench](../Hyper-ID4.html) · [Field guide](README.md) · [Instruction card](README.md#instruction-card) · [Component catalog](Parts.md) · [Machine index](catalog.json) · [Exact queries](Exact.md)**
 
 Use the SDK to write an assembly program, turn a ROM back into editable source, step a program one instruction at a time, or compare native execution with an independent reference. Run the examples from the Hyper-ID4 directory. Python 3.10 or later supplies the assembler, disassembler, instruction lookup and reference trace. Native execution also requires the [host build](README.md#first-run).
 
@@ -32,7 +32,7 @@ At cycle 49 the new value spans two instructions. At cycle 53 the increment is c
 
 ## Offline ROM workbench
 
-Open [Hyper-ID4.html](../Hyper-ID4.html) from the extracted SDK in a browser with JavaScript enabled. All seven programs, the decoder and the interpreter travel inside the file. The workbench executes locally. It reads a selected ROM only when requested. The native benchmark and the electrical solver have separate execution paths.
+Open [Hyper-ID4.html](../Hyper-ID4.html) from the extracted SDK in a browser with JavaScript enabled. All eighteen programs, the decoder and the interpreter travel inside the file. The workbench executes locally. The examples include the [sixteen published fixture images](../tests/weighted.json), Fibonacci and a three-instruction addition. Step through the branches to see where the first-return costs in [exact mode](Exact.md) arise. It reads a selected ROM only when requested. The native benchmark and the electrical solver have separate execution paths.
 
 1. The workbench opens with the 12-bit counter. Choose **Run** for its preset 53 cycles and compare the recent instructions with the carry table above. PC and raw bytes appear in hexadecimal. Cycle counts and operands in assembly are decimal.
 2. Choose **Step** to execute the highlighted row. The display reports the PC of the following instruction. A colored underline marks values that changed since the preceding display update. The latest eight records show instruction-level results, newest first.
@@ -51,7 +51,7 @@ python3 -B -m tools.workbench
 python3 -B -m unittest -v tests.test_workbench
 ```
 
-The [workbench tests](../tests/test_workbench.py) check that the published HTML matches its inputs. With Node.js 18 or newer they execute the embedded JavaScript for all 256 bytes with 16 incoming flag patterns and compare 5,000 successive steps on each of the seven programs against the independent reference. A simulated document tests control events. To add a browser test, install Python Playwright and set `HYPER_ID4_BROWSER` to the path of a working Chromium executable before running the tests. That check opens the local file with networking disabled and exercises several window widths.
+The [workbench tests](../tests/test_workbench.py) check that the published HTML matches its inputs. With Node.js 18 or newer they execute the embedded JavaScript for all 256 bytes with 16 incoming flag patterns and compare 5,000 successive steps on each of the eighteen programs against the independent reference. A simulated document tests control events. To add a browser test, install Python Playwright and set `HYPER_ID4_BROWSER` to the path of a working Chromium executable before running the tests. That check opens the local file with networking disabled and exercises several window widths.
 
 ## Assembly language
 
@@ -130,6 +130,8 @@ Use `-` for standard input and `-o -` for binary standard output. Cycles range f
 | `verifier` | `--no-jit --no-skip` | Verified speculative batches throughout |
 | `hyper` | Default engine settings | Enables jump certificates, cache reuse and JIT handoff |
 
+For the exact query API, C embedding, observer limits and interpretation of indexed edge work, see [Exact queries](Exact.md).
+
 The SDK passes the image to the native command as hex. Each `run` starts a fresh process and uses the current `OMP_NUM_THREADS` setting, defaulting to one thread. The SDK leaves disk caching off. See [the engine guide](Engine.md) for dispatch order and eligibility and [the native command line](README.md#native-command-line) for repeated in-process samples and cache files.
 
 `--verify` runs a second execution from reset using the [independent ID4-3G interpreter](../reference/ID4-3G/verify/id4.py). This replay takes one Python step for every requested cycle and compares the final PC, all four registers, all four flags and all sixteen RAM cells. Its cost grows linearly with the guest budget. Use short programs or selected checkpoints for interactive work. For long benchmark runs use the [workload oracles](../benchmarks/workloads.py). The JSON timing fields measure the native engine's internal run. The Python replay occurs afterward.
@@ -177,4 +179,4 @@ Image arguments accept `bytes`, `bytearray` or `memoryview`. A Python trace repr
 python3 -B -m unittest -v tests.test_sdk
 ```
 
-The [SDK tests](../tests/test_sdk.py) cover every byte encoding, all supplied ROMs, the three example sources, wraparound branches, malformed inputs and native results, the five original execution modes, and a 510,001-cycle LFSR run that crosses the JIT handoff. [Exact-mode tests](../tests/test_exact.py) check the sixth mode. The SDK tests also exercise standard streams and file output.
+The [SDK tests](../tests/test_sdk.py) cover every byte encoding, all supplied ROMs, the three example sources, wraparound branches, malformed inputs and native results, the five original execution modes, and a 510,001-cycle LFSR run that crosses the JIT handoff. [Exact-mode tests](../tests/test_exact.py) check the sixth mode. The SDK tests also exercise standard streams, file output, exact-mode counters and sixteen weighted fixtures through C and Python.

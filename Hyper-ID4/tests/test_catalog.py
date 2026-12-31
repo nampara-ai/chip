@@ -13,6 +13,7 @@ from tools import atlas
 
 API_V32 = "e99c4a53b098ff8b313d18eb9d629f46ff0dac449df219ea6fc1d28c0e12b83a"
 API_V33 = "82b5512788738ca515ccd18cea2572b060566f3052ebd06d800cd7ea25b415f3"
+API_V36 = "f4ef53fe934d993ac02a9e22c3c8cc945db3f37a3741c88bc42452de157322c6"
 API_V35 = "e2de00b4b4764f921b53badbd4ae1d8bf7f2d55ff16d55f9fae9c7b9f05214bd"
 
 
@@ -29,8 +30,8 @@ class CatalogTests(unittest.TestCase):
         cls.doc = atlas.build()
 
     def test_reproducible(self):
-        self.assertEqual(self.doc["version"], "3.5")
-        self.assertEqual(self.doc["api_sha256"], API_V35)
+        self.assertEqual(self.doc["version"], "3.6")
+        self.assertEqual(self.doc["api_sha256"], API_V36)
         self.assertEqual(self.doc["api_sha256"], atlas.api_fingerprint(self.doc))
         for path, expected in atlas.outputs(self.doc).items():
             self.assertEqual(path.read_bytes(), expected, path)
@@ -39,6 +40,11 @@ class CatalogTests(unittest.TestCase):
 
     def test_previous_contracts(self):
         previous = {key: dict(self.doc[key]) for key in ("parts", "types", "options", "instructions")}
+        for key in ("jit_evaluated_rounds", "jit_edge_rounds", "jit_edge_cycles"):
+            self.assertEqual(previous["parts"].pop(key)["role"], "C library")
+        for key in ("Controller", "Cascade", "Digit", "Stride", "StrideEvent"):
+            previous["types"].pop(key)
+        self.assertEqual(atlas.api_fingerprint(previous), API_V35)
         for key in ("jit_compile_exact", "jit_evaluated_cycles"):
             self.assertEqual(previous["parts"].pop(key)["role"], "C library")
         previous["options"].pop("--exact")
@@ -61,6 +67,18 @@ class CatalogTests(unittest.TestCase):
         self.assertIn("layer4/carry.h#", lookup("Carry")["source"])
         for key in ("return_length", "certify_carry", "emit_carry", "emit_linear_exact", "compile_module"):
             self.assertEqual(self.doc["parts"][key]["role"], "Internal C")
+
+    def test_weighted_contract(self):
+        for key in ("jit_evaluated_rounds", "jit_edge_rounds", "jit_edge_cycles"):
+            self.assertEqual(self.doc["parts"][key]["signature"], f"uint64_t {key}(const Id4JitModule *mod)")
+            self.assertEqual(self.doc["parts"][key]["bench"], "weighted")
+        for key in ("cascade", "controller", "stride"):
+            group = {k for k, v in self.doc["parts"].items() if v["source"].startswith(f"layer4/{key}.h#")}
+            self.assertIn(f"plan_{key}", group)
+            self.assertTrue(all(self.doc["parts"][k]["role"] == "Internal C" for k in group))
+        self.assertIn("emit_carry_inverse", self.doc["parts"])
+        for key in ("l4_exact_rounds", "l4_edge_rounds", "l4_edge_cycles"):
+            self.assertEqual(lookup("--field=" + key)["type"], "integer")
 
     def test_links(self):
         for section in ("parts", "types", "options", "fields", "instructions"):
@@ -91,6 +109,13 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(lookup("--opcode=0xe4")["assembly"], "JC 4")
         self.assertEqual(lookup("JMP")["encodings"]["F8"], "JMP -8")
         self.assertEqual(lookup("--rom=ram64")["period_cycles"], "98382635059784275264")
+        rows = json.loads((atlas.ROOT / "tests/weighted.json").read_bytes())
+        self.assertEqual(set(self.doc["workloads"]), set(rows))
+        self.assertEqual(lookup("--workload=hist32")["hex"], rows["hist32"])
+        for key, raw in rows.items():
+            rec = self.doc["workloads"][key]
+            self.assertEqual(rec["sha256"], atlas.digest(bytes.fromhex(raw)))
+            self.assertIn(raw, rec["command"])
         self.assertEqual(lookup("--field=skipped_cycles")["type"], "integer")
         self.assertEqual(lookup("--option=--no-skip")["purpose"], atlas.OPTIONS["--no-skip"])
         self.assertEqual(set(lookup("--list")["parts"]), set(self.doc["parts"]))
@@ -104,7 +129,8 @@ class CatalogTests(unittest.TestCase):
         measurements = json.loads((atlas.ROOT / "results/comparison.json").read_bytes())
         for run in measurements["runs"]:
             for sample in run["samples"]:
-                self.assertEqual(sample.keys(), self.doc["fields"].keys())
+                current_only = {"l4_exact_rounds", "l4_edge_rounds", "l4_edge_cycles"}
+                self.assertEqual(sample.keys(), self.doc["fields"].keys()-current_only)
                 for key, value in sample.items():
                     kind = self.doc["fields"][key]["type"]
                     self.assertIn(type(value), {"integer": (int,), "number": (int, float),

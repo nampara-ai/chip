@@ -1,0 +1,310 @@
+[
+  {
+    "name": "probe00",
+    "family": "permuted",
+    "hex": "95a49ca8b01100c0d2fbb11102c1d2fab35211c3d2faba2102cad2fab72101c7fb",
+    "description": "Disjoint shuffled digits with an interior XOR transformation",
+    "head": 4
+  },
+  {
+    "name": "probe01",
+    "family": "permuted",
+    "hex": "9ba497a8b32102c3d2fbbe2102ced2fab61100c6d2fabf1102cfd2fab42102c4d2fab91101c9d2faba1100cad2fabd2100cdd2fab12102c1d2fab55221c5d2fab82102c8d2fabc2100ccd2fabb1100cbfb",
+    "description": "Disjoint shuffled digits with an interior XOR transformation",
+    "head": 4
+  },
+  {
+    "name": "probe02",
+    "family": "permuted",
+    "hex": "9fa498a8b01102c0d2fbba1100cad2fabb5221cbd2fab82100c8d2fab52101c5d2fab12100c1d2fab72100c7d2fabc1101ccd2fab31100c3d2fab41100c4d2fabe1101ced2fab62102c6fb",
+    "description": "Disjoint shuffled digits with an interior XOR transformation",
+    "head": 4
+  },
+  {
+    "name": "probe03",
+    "family": "permuted",
+    "hex": "93a493a8b92100c9d2fbb25211c2d2fab32100c3d2fab01101c0d2fab52100c5d2faba1101cad2fabc2102ccd2fab11100c1d2fab71101c7d2fabd2100cdd2fab42102c4fb",
+    "description": "Disjoint shuffled digits with an interior XOR transformation",
+    "head": 4
+  },
+  {
+    "name": "probe04",
+    "family": "permuted",
+    "hex": "91a496a8b71102c7d2fbbc1101ccd2fab25211c2d2fab12102c1d2fabb1100cbfb",
+    "description": "Disjoint shuffled digits with an interior XOR transformation",
+    "head": 4
+  },
+  {
+    "name": "probe05",
+    "family": "permuted",
+    "hex": "93a49ea8b22100c2d2fbbd2102cdd2fabb1101cbd2fab01100c0d2fab52102c5d2fab42102c4d2fab15211c1d2fab82101c8fb",
+    "description": "Disjoint shuffled digits with an interior XOR transformation",
+    "head": 4
+  },
+  {
+    "name": "probe06",
+    "family": "permuted",
+    "hex": "9fa49ca8b92100c9d2fbb35211c3d2fab82100c8d2fabe2100ced2fab51102c5fb",
+    "description": "Disjoint shuffled digits with an interior XOR transformation",
+    "head": 4
+  },
+  {
+    "name": "probe07",
+    "family": "permuted",
+    "hex": "91a49ba8b82101c8d2fbb41101c4d2fabe5221ced2fab51102c5d2faba1102cad2fab12102c1d2fab22101c2d2fabd2100cdfb",
+    "description": "Disjoint shuffled digits with an interior XOR transformation",
+    "head": 4
+  },
+  {
+    "name": "probe08",
+    "family": "history",
+    "hex": "91acbea878b042cef2f9bf13cfd2fbb513c5d2fbb813c8d2fbb013c0d2fbb413c4fc",
+    "description": "Bounded history with a shuffled driver, tap and shift direction",
+    "head": 2
+  },
+  {
+    "name": "probe09",
+    "family": "history",
+    "hex": "91acbda888b332cdf2f9b813c8d2fbbc13ccd2fbb913c9d2fbb613c6d2fbb113c1d2fbb413c4d2fbbb13cbd2fbbf13cfd2fbbe13ced2fbb313c3d2fbba13cafc",
+    "description": "Bounded history with a shuffled driver, tap and shift direction",
+    "head": 2
+  },
+  {
+    "name": "probe10",
+    "family": "history",
+    "hex": "91acbda878bb52cdf2f9b313c3d2fbb013c0d2fbb413c4d2fbbb13cbd2fbb213c2fc",
+    "description": "Bounded history with a shuffled driver, tap and shift direction",
+    "head": 2
+  },
+  {
+    "name": "probe11",
+    "family": "history",
+    "hex": "91acb1a878b442c1f2f9b713c7d2fbbf13cfd2fbb313c3d2fbb013c0d2fbb413c4d2fbb813c8d2fbb213c2fc",
+    "description": "Bounded history with a shuffled driver, tap and shift direction",
+    "head": 2
+  },
+  {
+    "name": "probe12",
+    "family": "history",
+    "hex": "91acb1a888bd32c1f2f9b613c6d2fbba13cad2fbb513c5d2fbbd13cdd2fbb213c2d2fbb013c0d2fbbe13ced2fbb813c8d2fbbb13cbd2fbbf13cfd2fbb713c7d2fbb413c4fc",
+    "description": "Bounded history with a shuffled driver, tap and shift direction",
+    "head": 2
+  },
+  {
+    "name": "probe13",
+    "family": "history",
+    "hex": "91acbea888b032cef2f9bd13cdd2fbb013c0d2fbb413c4d2fbb213c2d2fbb513c5d2fbbf13cffc",
+    "description": "Bounded history with a shuffled driver, tap and shift direction",
+    "head": 2
+  },
+  {
+    "name": "probe14",
+    "family": "history",
+    "hex": "91acb3a878bf52c3f2f9be13ced2fbb013c0d2fbb513c5d2fbbf13cfd2fbba13cafc",
+    "description": "Bounded history with a shuffled driver, tap and shift direction",
+    "head": 2
+  },
+  {
+    "name": "probe15",
+    "family": "history",
+    "hex": "91acb7a878b832c7f2f9b013c0d2fbb913c9d2fbbd13cdd2fbb813c8d2fbbf13cfd2fbb313c3d2fbbb13cbd2fbbc13ccd2fbb513c5fc",
+    "description": "Bounded history with a shuffled driver, tap and shift direction",
+    "head": 2
+  },
+  {
+    "name": "probe16",
+    "family": "reload",
+    "hex": "9da497a896acbd21e4a2cdf3cdf9b521e4a2c5f3c5f8bb21e4a2cbf3cbf8bf21e4a3cff3cff8b921e4a2c9f3c9f8b021e4a3c0f3c0f8b121e4a3c1f3c1f8b221e4a2c2f3c2f8b321e4a2c3f3c3f8b621e4a2c6f3c6f8b821e2a2c8fa",
+    "description": "Locally reloaded subtraction with a nonunit step and permuted storage",
+    "head": 6
+  },
+  {
+    "name": "probe17",
+    "family": "reload",
+    "hex": "98a49ea898acbf21e4a3cff3cff9bb21e4a3cbf3cbf8b921e4a2c9f3c9f8b821e4a2c8f3c8f8ba21e4a2caf3caf8b721e4a2c7f3c7f8b121e4a3c1f3c1f8b021e4a2c0f3c0f8b221e4a3c2f3c2f8b521e2a3c5fa",
+    "description": "Locally reloaded subtraction with a nonunit step and permuted storage",
+    "head": 6
+  },
+  {
+    "name": "probe18",
+    "family": "reload",
+    "hex": "92a49ea893acbc21e4a2ccf3ccf9b621e4a3c6f3c6f8bf21e4a2cff3cff8b921e4a2c9f3c9f8b521e4a2c5f3c5f8b821e4a3c8f3c8f8bd21e4a2cdf3cdf8b321e2a3c3fa",
+    "description": "Locally reloaded subtraction with a nonunit step and permuted storage",
+    "head": 6
+  },
+  {
+    "name": "probe19",
+    "family": "reload",
+    "hex": "94a497a898acb121e4a3c1f3c1f9bf21e4a2cff3cff8b421e4a2c4f3c4f8b521e4a2c5f3c5f8be21e4a3cef3cef8b021e4a3c0f3c0f8bd21e4a3cdf3cdf8ba21e2a3cafa",
+    "description": "Locally reloaded subtraction with a nonunit step and permuted storage",
+    "head": 6
+  },
+  {
+    "name": "probe20",
+    "family": "reload",
+    "hex": "92a497a89bacb221e4a3c2f3c2f9be21e4a3cef3cef8b321e4a2c3f3c3f8b621e4a2c6f3c6f8b521e4a2c5f3c5f8b021e4a2c0f3c0f8bf21e4a3cff3cff8ba21e4a2caf3caf8b121e4a3c1f3c1f8b421e4a3c4f3c4f8bd21e2a2cdfa",
+    "description": "Locally reloaded subtraction with a nonunit step and permuted storage",
+    "head": 6
+  },
+  {
+    "name": "probe21",
+    "family": "reload",
+    "hex": "9fa492a899acb221e4a2c2f3c2f9bf21e4a2cff3cff8b321e4a3c3f3c3f8b821e4a3c8f3c8f8ba21e4a2caf3caf8be21e4a2cef3cef8bb21e4a3cbf3cbf8b721e2a3c7fa",
+    "description": "Locally reloaded subtraction with a nonunit step and permuted storage",
+    "head": 6
+  },
+  {
+    "name": "probe22",
+    "family": "registers",
+    "hex": "93a024d2fe28e2fb2cf9",
+    "description": "Permuted register arithmetic with variable early exits",
+    "head": 2
+  },
+  {
+    "name": "probe23",
+    "family": "registers",
+    "hex": "92a014e2fe18d2fb1cf9",
+    "description": "Permuted register arithmetic with variable early exits",
+    "head": 2
+  },
+  {
+    "name": "probe24",
+    "family": "registers",
+    "hex": "94a49111d2fe1dd2fb19f9",
+    "description": "Permuted register arithmetic with variable early exits",
+    "head": 3
+  },
+  {
+    "name": "probe25",
+    "family": "registers",
+    "hex": "97a4901de2fe11e2fb19f9",
+    "description": "Permuted register arithmetic with variable early exits",
+    "head": 3
+  },
+  {
+    "name": "probe26",
+    "family": "registers",
+    "hex": "91ac9127d2fe2bd2fb23f9",
+    "description": "Permuted register arithmetic with variable early exits",
+    "head": 3
+  },
+  {
+    "name": "probe27",
+    "family": "registers",
+    "hex": "9aa89222e2fe2ed2fb26f9",
+    "description": "Permuted register arithmetic with variable early exits",
+    "head": 3
+  },
+  {
+    "name": "probe28",
+    "family": "dependencies",
+    "hex": "91a4bda868bc52cdf2f9bc11ccd2fbb511c5d2fbb611c6d2fbb011c0d2fbb311c3d2fbb911c9d2fbbe11ced2fbbf11cffc",
+    "description": "Indefinite auxiliary history",
+    "head": 2
+  },
+  {
+    "name": "probe29",
+    "family": "dependencies",
+    "hex": "91a4baa878b952c3f2f9b911c9d2fbbc11ccd2fbb311c3d2fbb711c7d2fbb411c4d2fbbd11cdd2fbb211c2d2fbb511c5fc",
+    "description": "Auxiliary store aliases driver",
+    "head": 2
+  },
+  {
+    "name": "probe30",
+    "family": "dependencies",
+    "hex": "91a4b1a478b752c1f2f9b711c7d2fbbf11cfd2fbba11cad2fbb611c6d2fbb911c9d2fbbb11cbd2fbb811c8d2fbbe11cefc",
+    "description": "Prelude changes unit",
+    "head": 2
+  },
+  {
+    "name": "probe31",
+    "family": "dependencies",
+    "hex": "91a4baa878b552caf2f9b5e211c5d2fab711c7d2fbb411c4d2fbb611c6d2fbbe11ced2fbbf11cfd2fbb811c8d2fbbb11cbfc",
+    "description": "Stage consults prior carry",
+    "head": 2
+  },
+  {
+    "name": "probe32",
+    "family": "dependencies",
+    "hex": "91a4b8a878b152c8f2f9b111c1d2fbbc11ccd2fbb411c4d2fbbb11cbd2fbbc11ccd2fbba11cad2fbb911c9d2fbbf11cffc",
+    "description": "Aliased digits",
+    "head": 2
+  },
+  {
+    "name": "probe33",
+    "family": "dependencies",
+    "hex": "91a4bba878b752cbf2f9b711c7d2fbb611c6d2fbbe11ced2fbb011c0d2fbbd11cdd2fbbc11ccd2fbb2bb11c2d2fab111c1fc",
+    "description": "Hidden auxiliary load",
+    "head": 2
+  },
+  {
+    "name": "probe34",
+    "family": "dependencies",
+    "hex": "91a4bca878b752ccf2f9b711c7d2fbbe11ced2fbbd11cdd2fbb811c8d2fbbb1211cbd2fab011c0d2fbb611c6d2fbba11cafc",
+    "description": "Scratch feedthrough",
+    "head": 2
+  },
+  {
+    "name": "probe35",
+    "family": "dependencies",
+    "hex": "91a4b6a878bb52c6f2f9bb11cbd2fbba11cad2fbb411c4d2fbb811c8d2fbb511c5d2fbb711c7d2fbb2a511c2d2fab311c3fc",
+    "description": "Possible arithmetic guard modification",
+    "head": 2
+  },
+  {
+    "name": "probe36",
+    "family": "dependencies",
+    "hex": "97ac13b9d2fd17d2fa1bf9",
+    "description": "Embedded RAM load replaces a register digit and conditions a branch",
+    "head": 2
+  },
+  {
+    "name": "probe37",
+    "family": "dependencies",
+    "hex": "92ac13bad2fd17d2fa1bf9",
+    "description": "Embedded RAM load replaces a register digit and conditions a branch",
+    "head": 2
+  },
+  {
+    "name": "probe38",
+    "family": "dependencies",
+    "hex": "9dac13b6d2fd17d2fa1bf9",
+    "description": "Embedded RAM load replaces a register digit and conditions a branch",
+    "head": 2
+  },
+  {
+    "name": "probe39",
+    "family": "dependencies",
+    "hex": "9eac13bfd2fd17d2fa1bf9",
+    "description": "Embedded RAM load replaces a register digit and conditions a branch",
+    "head": 2
+  },
+  {
+    "name": "probe40",
+    "family": "controller",
+    "hex": "9aacbc1380ccd2fb17f9",
+    "description": "Mixed RAM and register state with a conditional auxiliary update",
+    "head": 2
+  },
+  {
+    "name": "probe41",
+    "family": "controller",
+    "hex": "9bacb81380c8d2fb17f9",
+    "description": "Mixed RAM and register state with a conditional auxiliary update",
+    "head": 2
+  },
+  {
+    "name": "probe42",
+    "family": "controller",
+    "hex": "9aacb31360c3d2fb17f9",
+    "description": "Mixed RAM and register state with a conditional auxiliary update",
+    "head": 2
+  },
+  {
+    "name": "probe43",
+    "family": "controller",
+    "hex": "9bacb01380c0d2fb17f9",
+    "description": "Mixed RAM and register state with a conditional auxiliary update",
+    "head": 2
+  }
+]

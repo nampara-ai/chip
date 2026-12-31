@@ -25,6 +25,11 @@ def node(script, data=None):
 class Workbench(unittest.TestCase):
     def test_generated(self):
         self.assertEqual(OUTPUT.read_bytes(), render())
+        self.assertIn("<span>v3.6</span>", PAGE)
+        recorded = json.loads((OUTPUT.parent / "tests/weighted.json").read_text())
+        self.assertEqual(set(DEMOS), set(recorded) | {"fib", "add"})
+        for key, image in recorded.items():
+            self.assertEqual(bytes(DEMOS[key]["rom"]), bytes.fromhex(image))
         self.assertNotRegex(PAGE, r'<(?:link|script|img)\b[^>]*(?:href|src)=')
         self.assertNotIn("@@", PAGE)
         names = re.findall(r'\bid="([^"]+)"', PAGE)

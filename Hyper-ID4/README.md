@@ -1,12 +1,12 @@
-# Hyper-ID4 v3.5
+# Hyper-ID4 v3.6
 
-v3.5 extends [frozen v3.3](https://github.com/nampara-ai/chip/tree/ad2af97f830b40411d1b01784ee03451d6c10c92/Hyper-ID4) with guarded RAM carry and borrow compilation and an opt-in exact evaluator. The [engine guide](sdk/Engine.md#exact-state-queries) gives the recognition rules and cycle accounting. The files under `results/` preserve the v3.2 measurements. The separate `experiments/v3.5/` directory in the development tree holds the new proofs, timing data and reproduction tools.
+v3.6 builds on [frozen v3.5](https://github.com/nampara-ai/chip/tree/cd58ffbe3cddf1823806f69948eed3bc0cc471c9/Hyper-ID4). The [exact query guide](sdk/Exact.md) explains weighted controllers, event cascades, bounded history, modular-stride accumulators, affine powers and direct inversion of packed counters. The native JIT remains the control. The development tree contains the proofs, held-out ROMs and raw measurements under `experiments/v3.6/`. The `results/` directory preserves v3.2 measurements.
 
 [Field guide](sdk/README.md) · [Programming](sdk/Programming.md) · [Engine](sdk/Engine.md) · [Parts](sdk/Parts.md) · [Catalog JSON](sdk/catalog.json) · [Release checks](sdk/Release.md)
 
 Hyper-ID4 is a four-bit virtual processor. Supply a ROM of up to 256 bytes and a cycle budget. The result gives the program counter, four registers, four flags and sixteen RAM cells at exactly that stop. You can assemble a program, trace individual steps, compile it to native code, or compare its state with the bundled electrical reference.
 
-Work directly in this directory or extract the v3.5 SDK. The kit includes the C17 processor, a static library build, the Python tools, six ROMs, the test suite and two offline HTML files. The build has no dependency on a sibling checkout.
+Work directly in this directory or extract the v3.6 SDK. The kit includes the C17 processor, a static library build, the Python tools, six standalone ROMs, sixteen test images, the test suite and two offline HTML files. The build has no dependency on a sibling checkout.
 
 ## Run the first three cycles
 
@@ -51,6 +51,8 @@ python3 -B -m sdk run roms/lfsr32.rom --cycles 1000000000000 --mode exact
 ```
 
 For the RAM64 command, expect PC 3, registers `0x1000`, flags 1 and RAM `3000000000000000`. The evaluator accounts for 18,446,744,073,709,551,612 guest cycles analytically. Three instructions run directly. This interface returns the state at a requested instruction boundary. Unsupported paths execute natively and can take time proportional to the budget. Start with a modest budget and check the analytical count. Use a compiled module for repeated queries.
+
+Run `python3 -B -m tools.atlas --workload hist32` for a profile from the sixteen-image test collection. The workload collection is part of the laboratory. The compiler receives raw bytes. For each exact query, `skipped_cycles` includes any weighted edge updates. Use `l4_edge_cycles` to identify that subset and `l4_jit_cycles` to count directly executed instructions. Both `eff_ghz` and `speedup_vs_3ghz` stay zero in exact mode.
 
 ## Check or redistribute the kit
 

@@ -20,9 +20,12 @@ def check_candidate_metadata(archive):
     for run in fixture["runs"]:
         if run["version"] == "v3.2":
             run["version"] = VERSION
+            for row in run["samples"]:
+                row.update(l4_exact_rounds=0, l4_edge_rounds=0, l4_edge_cycles=0)
     with redirect_stdout(StringIO()):
         verify(fixture)
-    for change in ("missing", "version", "hash", "group", "jit time", "rate", "speedup"):
+    for change in ("missing", "version", "hash", "group", "jit time", "rate", "speedup",
+                   "l4_exact_rounds", "l4_edge_rounds", "l4_edge_cycles", "missing edges", "boolean"):
         bad = deepcopy(fixture)
         row = bad["runs"][1]["samples"][0]
         if change == "missing":
@@ -31,6 +34,12 @@ def check_candidate_metadata(archive):
             bad["candidate_version"] = "v3.2"
         elif change == "hash":
             bad["candidate_sha256"]["src/hyper_cpu.c"] = "0" * 64
+        elif change.startswith("l4_"):
+            row[change] = 1
+        elif change == "missing edges":
+            row.pop("l4_edge_cycles")
+        elif change == "boolean":
+            row["l4_edge_rounds"] = False
         elif change == "group":
             bad["runs"][1]["version"] = "v3.2"
         elif change == "jit time":
@@ -73,7 +82,7 @@ def main():
             trials += 1
     print(f"PASS rejected {trials} altered records including a balanced one-cycle skip in each group")
     check_candidate_metadata(doc)
-    print("PASS rejected seven alterations to the v3.5 verification fixture")
+    print("PASS rejected twelve alterations to the v3.6 verification fixture")
 
 
 if __name__ == "__main__":

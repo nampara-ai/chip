@@ -1,0 +1,9 @@
+checked 10 layouts in shard 0
+checked 20 layouts in shard 0
+checked 30 layouts in shard 0
+checked 40 layouts in shard 0
+checked 50 layouts in shard 0
+checked 60 layouts in shard 0
+PASS shard 0/3 self=0 audit=1 layouts=61 malformed=10 guard_miss=14640 words=65536
+native=1477473 native_splits=190402 exact=1486491 exact_splits=196963 large_budgets=2187 calibrated=1048576 reference_steps=45762859
+PASSED

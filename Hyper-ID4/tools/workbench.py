@@ -15,6 +15,17 @@ DEMOS = (
     ("ram64", "64-bit RAM counter", 87, "The low RAM digit wraps after sixteen increments. RAM[1] receives the carry."),
     ("counter32", "32-bit RAM counter", 87, "The low eight RAM cells hold the counter. Look for 10 hex after 87 cycles."),
     ("mix32", "32-bit counter with mix", 215, "RAM[8] holds a four-bit mix. RAM[0] through RAM[7] hold the counter."),
+    ("borrow64", "64-bit RAM countdown", 97, "Inspect a full borrow across all sixteen RAM cells."),
+    ("borrow44", "44-bit RAM countdown", 67, "RAM[3] through RAM[13] form the countdown. Check that adjacent digits survive."),
+    ("c12_down", "12-bit countdown", 9, "The first subtraction from zero propagates through R0, R1 and R2."),
+    ("timer", "Mixed-radix timer", 64, "Check the digits that roll to five and those that roll to nine."),
+    ("shift8", "8-bit shift and feedback", 128, "Two low RAM digits drive the next traversal. Watch how carry changes its cost."),
+    ("slew", "Arithmetic branches", 96, "Follow the zero and carry exits while the first three registers evolve."),
+    ("fork16", "Four-register branch", 100, "All four registers participate in this weighted state graph."),
+    ("hist32", "32-bit histogram", 160, "RAM[0] through RAM[7] advance the word. Watch a selected bin in RAM[8] through RAM[10]."),
+    ("ripple32", "Conditional ripple", 160, "Check which high RAM digits receive stores as bits propagate."),
+    ("classify32", "Bit classification", 160, "Inspect the conditional stores near the end of the loop."),
+    ("scan32", "Variable-length scan", 160, "Inspect the short backward branches at the end of the image."),
 )
 
 
@@ -210,7 +221,7 @@ footer{padding:16px 2px 0}
       <rect x="8" y="8" width="32" height="32" rx="5"/>
       <path d="M14 2v6m10-6v6m10-6v6M14 40v6m10-6v6m10-6v6M2 14h6m-6 10h6m-6 10h6M40 14h6m-6 10h6m-6 10h6M14 29h6V19h9v10h6"/>
     </svg>
-    <div><h1>Hyper-ID4 <span>v3.5</span></h1><small>Offline ROM workbench</small></div>
+    <div><h1>Hyper-ID4 <span>v3.6</span></h1><small>Offline ROM workbench</small></div>
   </div>
   <div id="status" role="status">Ready</div>
 </header>
@@ -276,7 +287,7 @@ footer{padding:16px 2px 0}
     </table>
   </div>
 </section>
-<footer>JavaScript executes one guest instruction per cycle. The native JIT and transistor solver run separately through the SDK. Use the native benchmark suite for timing.</footer>
+<footer>JavaScript executes one guest instruction per cycle. Use the SDK for native execution, exact state queries and electrical simulation. The SDK reports native throughput and query latency separately.</footer>
 <noscript>Enable JavaScript to run this offline workbench.</noscript>
 </main>
 <script id="engine">
@@ -511,13 +522,21 @@ demo('counter12');
 def render():
     examples = ROOT / "examples"
     roms = ROOT / "roms"
+    published = json.loads((ROOT / "tests/weighted.json").read_text())
+    binary = {path.stem: path.read_bytes() for path in roms.glob("*.rom")}
+    images = {key: bytes.fromhex(raw) for key, raw in published.items()}
+    for key, data in binary.items():
+        if key in images and data != images[key]:
+            raise ValueError(f"Disagreement between binary and published image {key}")
+        images[key] = data
+    images["add"] = assemble((examples / "add.asm").read_text(encoding="utf-8"))
     demos = {}
     for key, name, count, tip in DEMOS:
-        data = assemble((examples / "add.asm").read_text(encoding="utf-8")) if key == "add" else (roms / f"{key}.rom").read_bytes()
+        data = images[key]
         if not 1 <= len(data) <= 256:
             raise ValueError(key)
         demos[key] = dict(name=name, count=count, tip=tip, rom=list(data))
-    if set(demos) - {"add"} != {path.stem for path in roms.glob("*.rom")}:
+    if set(demos) != set(images) or len(demos) != len(DEMOS):
         raise ValueError("Workbench ROM inventory")
     page = PAGE.replace("@@CORE@@", CORE)
     for marker, data in (
