@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Context lab · Hyper-ID4</title>
+<style>@@STYLE@@</style>
+</head>
+<body>
+<header><div class="wrap nav"><div class="brand"><svg width="31" height="31" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#c4f67c"/><path d="M9 16V10H24V22H9 M6 13L9 16L12 13" fill="none" stroke="#15201a" stroke-width="2.4"/><circle cx="9" cy="22" r="2.7" fill="#15201a"/></svg>Hyper-ID4</div><span class="label">Context lab</span><button id="reset">Reset</button></div></header>
+<main class="wrap">
+<div class="title"><div><div class="eyebrow">Experiment 02 &nbsp; / &nbsp; A state survives the handoff</div><h1>Follow one bit</h1></div><span id="verified" role="status"></span></div>
+<p class="intro">Watch the last stage read a bit left by the first. Run the same ROM twice with one conditional wire active or muted, then inspect the next carry.</p>
+<section class="panel">
+<form id="controls">
+<label>Stages<select id="width"><option>4</option><option>8</option><option selected>16</option></select></label>
+<label>First step<select id="step"></select></label>
+<label>Last digit<select id="seed"></select></label>
+<label>Unit<select id="unit"><option value="clocks">Guest clocks</option><option value="rounds">Rounds</option></select></label>
+<label>Target<input id="target" type="text" maxlength="171" autocomplete="off" inputmode="numeric"></label>
+<button id="go" type="submit">Evaluate</button>
+</form>
+<div id="presets"><button data-pick="first">First feedback</button><button data-pick="reenter">Next carry</button><button data-pick="large">2⁴⁸ clocks</button><button data-pick="period">Active period</button><button data-pick="wide">10¹⁰⁰ clocks</button><div class="adjust"><button id="prev" aria-label="Previous unit">−1</button><button id="next" aria-label="Next unit">+1</button></div></div>
+</section>
+<div id="error" role="alert" hidden></div>
+<div id="result">
+<section class="panel board">
+<div class="head"><h2>RAM by execution order</h2><span id="difference"></span></div>
+<div class="track active"><div class="key"><strong>Wire active</strong><span><span id="engine"></span></span></div><div class="cells" id="live"></div></div>
+<div class="loop"><div></div><div class="rail"><span id="loopLabel"></span></div></div>
+<div class="track muted"><div class="key"><strong>Wire muted</strong><span><span id="contexts"></span></span></div><div class="cells" id="silent"></div></div>
+<p id="meaning"></p>
+<div id="metrics">
+<div><span>Guest clocks</span><b id="time"></b></div>
+<div><span>Completed rounds</span><b id="rounds"></b></div>
+<div><span>Odd-bit signals</span><b id="fires"></b></div>
+<div><span>Inspections</span><b id="nodes"></b></div>
+</div>
+</section>
+<section class="panel policy">
+<div class="head"><h2>When to compile</h2><button id="clear">New plan</button></div>
+<p>Run repeated queries on the active circuit. Each starts at the same state. The plan remembers earlier requests.</p>
+<div class="buttons"><label>Estimator<select id="estimator"><option value="original">Median</option><option value="revised">Interpolated</option></select></label><label>Expected calls<select id="hint"><option value="0">Unknown</option><option>4</option><option>16</option><option>64</option></select></label>
+<button data-run="64">64 clocks</button><button data-run="8192">8,192 clocks</button><button data-run="32768">32,768 clocks</button><button data-run="4294967296">2³² clocks</button></div>
+<output id="choice" role="status"></output>
+</section>
+<section class="panel readout">
+<div class="head"><h2>Trace a stage</h2><select id="focus" aria-label="Selected stage"></select></div>
+<div id="caption"></div>
+<div class="table" id="details"></div>
+</section>
+</div>
+<details class="notes"><summary>How the cross-check works</summary>
+<p>Stage one adds the chosen step. Each higher digit increments on carry. The final store sends its new value back through XOR. A second wire reads the low bit left in the first digit. When that bit is one it adds eight after the XOR. The muted copy adds zero. Both copies still count the signal.</p>
+<p>Step one gives a single continuing input per gate and uses direct clock decoding. Higher steps produce several distinct residuals. The compiler proves all handoff vectors and decodes a compressed history. Select any cell to inspect a stage, or use the arrows to move by one unit.</p>
+<p>A separate check adds the step to the packed lower digits up to each top carry, tracks the feedback corrections and counts odd signals. It reconstructs the last instructions on the scalar CPU. It checks the entire endpoint and each wire count. A disagreement hides the affected result.</p>
+<p>The active RAM period counts returns per eventual lap. A transient can precede the lap. Inspections count word nodes or decoder weights. The selector prices are predictions in equivalent scalar clocks. Median uses three nearby calibration points. Interpolated gives closer points greater weight and adapts to earlier request sizes. The selector panel uses a separate plan from the arbitrary-precision inspector. Changing the estimator, hint or circuit resets that plan.</p>
+</details>
+<footer>Hyper-ID4 &nbsp; / &nbsp; Context &nbsp; · &nbsp; Offline digital simulation</footer>
+</main>
+@@CODE@@
+</body>
+</html>

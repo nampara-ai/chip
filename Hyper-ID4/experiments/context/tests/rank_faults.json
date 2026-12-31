@@ -1,0 +1,210 @@
+{
+  "clean": {
+    "answers": 2198
+  },
+  "equivalent": {
+    "answers": 2198
+  },
+  "list": [
+    {
+      "label": "row-price",
+      "id": 0,
+      "kind": "measure",
+      "budget": 1,
+      "diff": {
+        "elapsed": {
+          "expected": 12,
+          "actual": 14
+        }
+      }
+    },
+    {
+      "label": "lap-cost",
+      "id": 0,
+      "kind": "measure",
+      "budget": 85,
+      "diff": {
+        "elapsed": {
+          "expected": 467,
+          "actual": 380
+        }
+      }
+    },
+    {
+      "label": "lap-phase",
+      "id": 0,
+      "kind": "measure",
+      "budget": 85,
+      "diff": {
+        "pc": {
+          "expected": 91,
+          "actual": 75
+        }
+      }
+    },
+    {
+      "label": "lap-counts",
+      "id": 0,
+      "kind": "measure",
+      "budget": 85,
+      "diff": {
+        "counts[0]": {
+          "expected": 85,
+          "actual": 69
+        },
+        "counts[1]": {
+          "expected": 6,
+          "actual": 5
+        }
+      }
+    },
+    {
+      "label": "keep-flags",
+      "id": 1,
+      "kind": "measure",
+      "budget": 1,
+      "diff": {
+        "flags": {
+          "expected": 11,
+          "actual": 1
+        }
+      }
+    },
+    {
+      "label": "last-register",
+      "id": 0,
+      "kind": "measure",
+      "budget": 1,
+      "diff": {
+        "regs": {
+          "expected": 21015,
+          "actual": 21008
+        }
+      }
+    },
+    {
+      "label": "ordered-patches",
+      "id": 0,
+      "kind": "measure",
+      "budget": 1,
+      "diff": {
+        "flags": {
+          "expected": 0,
+          "actual": 3
+        }
+      }
+    },
+    {
+      "label": "terminal-basin",
+      "id": 2,
+      "kind": "measure",
+      "budget": 1,
+      "diff": {
+        "regs": {
+          "expected": 21022,
+          "actual": 21008
+        },
+        "flags": {
+          "expected": 6,
+          "actual": 3
+        },
+        "ram[0]": {
+          "expected": 14,
+          "actual": 0
+        },
+        "ram[1]": {
+          "expected": 14,
+          "actual": 0
+        }
+      }
+    },
+    {
+      "label": "lower-markers",
+      "id": 0,
+      "kind": "measure",
+      "budget": 9,
+      "diff": {
+        "ram[0]": {
+          "expected": 15,
+          "actual": 0
+        }
+      }
+    },
+    {
+      "label": "lower-restart",
+      "id": 0,
+      "kind": "measure",
+      "budget": 1,
+      "diff": {
+        "ram[0]": {
+          "expected": 7,
+          "actual": 0
+        }
+      }
+    },
+    {
+      "label": "completed-edge",
+      "id": 0,
+      "kind": "measure",
+      "budget": 1,
+      "diff": {
+        "ram[1]": {
+          "expected": 7,
+          "actual": 14
+        }
+      }
+    },
+    {
+      "label": "tail-patch",
+      "id": 0,
+      "kind": "run",
+      "budget": 1,
+      "diff": {
+        "regs": {
+          "expected": 21023,
+          "actual": 21018
+        },
+        "flags": {
+          "expected": 14,
+          "actual": 15
+        }
+      }
+    },
+    {
+      "label": "tail-counts",
+      "id": 0,
+      "kind": "run",
+      "budget": 3,
+      "diff": {
+        "counts[0]": {
+          "expected": 1,
+          "actual": 0
+        }
+      }
+    },
+    {
+      "label": "tail-cost",
+      "id": 0,
+      "kind": "run",
+      "budget": 1,
+      "diff": {
+        "partial": {
+          "expected": 1,
+          "actual": 0
+        }
+      }
+    },
+    {
+      "label": "public-mask",
+      "id": 3,
+      "kind": "measure",
+      "budget": 1,
+      "diff": {
+        "hits[0]": {
+          "expected": "2",
+          "actual": "1"
+        }
+      }
+    }
+  ]
+}
