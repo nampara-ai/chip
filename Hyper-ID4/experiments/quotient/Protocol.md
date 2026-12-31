@@ -1,0 +1,9 @@
+# Quotient evaluation plan
+
+The parent [Context](https://github.com/nampara-ai/chip/tree/307e3edcb0f516dbb9522926a5c2052d3cc32a90) has tree 063a07924aff297c8d12e0b71137ae9de320d094. Keep it unchanged. Verify its manifests. Freeze the compiler, proofs, model dependencies, study scripts, comparison schedule and controls in a local commit before sampling.
+
+1. Development uses all-zero seeds and earlier programs. Retest eight known refusals under [the interval protocol](lab/Protocol.md). Separately draw one 256-bit operating-system seed for each of that protocol and [the large product study](stress/Protocol.md). Keep the seeds, entire first results and failures. Check full ROM uniqueness across samples and against the previous 164 Context images. Families are disclosed and sampling is internal.
+2. Run the [paired timings](bench/Protocol.md) on a pinned CPU after the other studies have stopped. Those images are known programs. Keep all measured attempts, including reversals and long setups. Report query time separately from any instruction count.
+3. Keep additional source mutations, native checks and interactive demonstrations separate from the frozen studies. Any compiler repair requires a new freeze and new draws with prior outcomes retained. Verify a full replay from the staged Git tree. Digests and interpreter comparisons are reproducibility checks. External attestation is outside this protocol.
+
+The fixed development suite checks all 768 prior small-orbit programs against scalar enumeration and tests budgets near 10^150, earlier deadlines after later ones, parameter validation, publication and index exhaustion. A separate test exhausts 56,000 four-stage terminal cases with an earlier cell changed before the predicate, self-dependent and simultaneous payloads, and checks refusal for a program that requires too many separate observations.

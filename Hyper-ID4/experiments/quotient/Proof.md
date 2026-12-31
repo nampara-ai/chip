@@ -1,0 +1,59 @@
+# Exact projection of RAM handoffs
+
+[Compiler](web/quotient.js) · [Independent streams](web/stream.js) · [Context contract](../context/Proof.md) · [Cascade](../cascade/Proof.md)
+
+## Observation contract
+
+One tick of the digital ID4 executes a ROM instruction, samples every enabled watch on the resulting state, then commits simultaneous deliveries. A public hit stops after that delivery, preserving every tied bit. An answer contains full PC, registers, flags, RAM, elapsed ticks, public mask and every ordered transfer count. Continuation requires a new query from the new input. No intermediate analog observation is in scope.
+
+Use the same power-of-two PC symmetry and positive first return as Context. ROM bytes repeat under translation by the chosen modulus. A PC-sensitive predicate or payload disables reduction. Every taken displacement is invariant under an allowed translation, so storing its full byte difference suffices to restore PC. The upper three registers are fixed at cuts. Each stage has a distinct RAM owner and a fixed entry residue. Trace through the first return or the next load of an unowned digit, checking all exit conditions. Reject unproved dependencies. Undefined R0 and flag reads follow Context's row lemma. Every row defines its outgoing R0 and encodes flags as a keep mask and disjoint constant bits. The worst possible sum of row costs over any return is at most 256. The compiler checks the maximum over the larger set of all combinations permitted by the continuation graph.
+
+## What can share a calculation?
+
+Let c be an incoming vector of earlier digits and u the current owner input. The old representation used a row for (c,u). We want the same executable action for a set of c values. Physical RAM is observable, including at a partial tick. Identifying two different RAM states as interchangeable at every future tick would therefore fail at tick zero.
+
+A leaf for fixed u contains a cost, continuation decision, full PC displacement, scratch patch, wire counts, publication indicator, new owner value and a list of earlier destinations. For every such destination j it contains a unary update gⱼ. Its output is gⱼ(cⱼ). An absent destination has the identity update. The list may include constants. Define equivalence on this stage by equality of leaf actions, including all stored maps. Equality is reflexive, symmetric and transitive. The stage action factors through the class label and the original data vector. Applying the same action to two vectors can give different successor vectors. The evaluator always carries those data forward. Interning identical records is sufficient, with no claim of the coarsest possible partition.
+
+## Conditional symbolic execution
+
+For each earlier owner j keep a 16-bit set Dⱼ of possible values. Their Cartesian product is a cover. The current owner has all sixteen possible values and the compiler fixes one u at a time. Other cells are unowned. The first-stage product is empty with cardinality one.
+
+Within one trace, represent an earlier cell by its original digit transformed by a unary table of sixteen entries. Constants have scalar storage. The initial tables are identities. R0 and flags enter unknown. Maintain the invariant that throughout the current product box every represented cell equals that function of its own original digit. PC, defined register bits, defined flag bits, accumulated counts and branch outcomes are common within the trace.
+
+* A required observation of j composes the current unary table with the read function. A load uses the whole digit. A mask predicate uses a Boolean. A delivery uses its scaled and biased residue. If the result is constant over the current domain, that constant is exact. Otherwise partition Dⱼ by the result and restart the trace once per nonempty part. The parts cover Dⱼ disjointly. Every split strictly shrinks a finite domain. Along any path there are at most fifteen strict reductions per earlier digit. No prediction occurs.
+* Known ALU inputs determine the same exact output and assigned flag bits throughout a part. An unresolved scratch read causes refusal. A store writes a constant. Unowned memory dependencies fail. If an earlier digit affects an instruction through an observed value, the partition has already fixed that value.
+* Sample watch matches and all firing counts first. Of the firing SETs for a destination, only the last payload can influence the committed value. Its predecessors retain their counts. A SET, XOR or ADD payload reading its own destination is a unary function of that digit's old value. Cross-digit payloads are resolved by the partition rule. For fixed initial digit v, let b(v) be the last SET payload or the old value, x(v) the XOR of XOR payloads, and a(v) the sum of ADD payloads. The new table is ((b(v) XOR x(v)) + a(v)) modulo sixteen. All inputs come from the common pre-delivery snapshot. Thus a simultaneous read of a different destination sees its value before any changes. The invariant holds after delivery.
+
+These rules prove the row lemma by induction on instructions. Storing a branch keyed by the original coordinate selects the correct part even after earlier instructions changed that cell. If all parts return the same interned action, remove the branch. Full endpoint equivalence still holds. An action represents hypothetical execution through publication. Its hit flag prevents bulk evaluation across the actual stopping instruction.
+
+For each continuing leaf take the image of each earlier digit's restricted set under its final update. Add these images and the new owner output to the respective sets for the next stage by union. Require a single next PC residue. By induction every real handoff belongs to the next cover. Correlations can make this cover loose. A large product is an upper bound on input combinations. In the independent-gate samples each desired tuple has a preimage by choosing the local inputs independently before a single forced carry. That fact describes their program family, with no assumption about how many tuples a single trajectory reaches.
+
+## Finding interactions
+
+Call a row independent when its decision has collapsed to one leaf, no earlier digit is edited and no public hit occurs. Every other input becomes a stop marker in the independent stream. An artificial marker is an absorbing no-pulse state costing one. Its cost and transitions are excluded from every answer.
+
+From a fixed starting vector, follow each local independent digit map until repetition in at most sixteen distinct inputs. For the first m visits, compute the digit, accumulated cost Cᵢ(m), emitted pulses Hᵢ(m), PC displacement and transfer totals by its tail and a quotient and remainder on its local lap. A pulse means continuation. Define selectᵢ(k) as the visit emitting pulse k, infinity if unavailable. A finite list of pulse positions and the number of pulses per lap give this inverse directly. Let hᵢ be the first local marker visit or infinity. Starting beyond the last owner with infinity and proceeding toward the root, set
+
+    eᵢ = min(hᵢ, selectᵢ(eᵢ₊₁)).
+
+This gives the first visit to i whose suffix encounters an interaction. An earlier local marker wins before any hypothetical step beyond it matters. The first root event is e₀. All n < e₀ complete rounds are independent. The visit counts satisfy v₀ = n and vᵢ₊₁ = Hᵢ(vᵢ). Consequently the total cost is the sum of Cᵢ(vᵢ). The same addition holds for transfer counts and full displacements. Last flag writers are converted from local visit positions to parent positions by select. A deeper writer wins a tie within one round. The first reached stage whose last row terminates supplies the final R0. Each earlier stage on that final route necessarily continued. The zero-length summary preserves its input.
+
+The [stream implementation](web/stream.js) uses the corresponding restricted portion of Cascade. After e₀ − 1 independent returns, evaluate exactly one entire interaction return by routing the actual RAM through the proved diagrams. Apply the selected unary maps and owner updates to that RAM in execution order. A public leaf defers the whole final return to dense execution. This also handles several backward writes during one return, intervening reads, and a stop before a later stage. If e₀ is infinite, independent evaluation remains valid indefinitely.
+
+## Clock inversion
+
+For each local eventual lap of length Lᵢ, total cost Wᵢ and pulse count Fᵢ, let a after the last stage be zero and recurse toward the root by
+
+    aᵢ = (Wᵢ + Fᵢ aᵢ₊₁) / Lᵢ.
+
+For any m define Eᵢ(m) = Cᵢ(m) + aᵢ₊₁ Hᵢ(m) − aᵢ m. Adding a local lap past the transient leaves Eᵢ unchanged. Enumerating the initial positions through the first lap covers every possible residual. Summing Eᵢ(vᵢ) telescopes to total clocks minus a₀ n. The product of all Lᵢ clears denominators. All clock arithmetic uses integers. The sum of local minima and sum of local maxima therefore give certified lower and upper offsets for all independent prefixes, including prefixes that precede a marker. The synthetic continuation after a marker is used solely to bound this arithmetic. Clamp to e₀ − 1 before using a result.
+
+Each cost plus its continuing suffix mean lies between one and the certified maximum for that suffix by backward induction. A synthetic marker also obeys these bounds. The mean lies in the same interval. Each enumerated residual sums at most fifteen deviations of magnitude at most 255. Across at most sixteen stages the bracket has width at most 2 × 16 × 15 × 255 = 122,400 in clocks. Since a₀ is at least one, flooring both endpoints and clipping gives at most 122,401 integer candidates. At most seventeen monotone bisection comparisons suffice per selected independent interval. This bound concerns the final stream inversion. It excludes index construction. The previous direct rank decoder remains available on its own certified subset.
+
+## Arbitrary horizons and limits
+
+Index boundaries immediately after nonpublishing interactions, beginning with the exact input. Every boundary stores all 92 architectural bits, cumulative clocks, completed returns and all wire counts. Index construction stops at a sufficient horizon, the first public return, an independent infinite suffix or an exact repeated boundary state. Both clocks and returns increase strictly. Repetition gives an indefinite lap by determinism. A quotient adds the appropriate multiples of clocks, returns and every count. The stored lap need not be the least period. Binary search finds the preceding index point. At most 4,097 points imply at most thirteen comparisons. From there select the independent prefix, then execute at most one return of at most 256 instructions for a partial or publishing endpoint. Exact equality with a publication deadline includes that publication and all simultaneous deliveries. Shrinking deadlines on an already populated plan still starts from the original state.
+
+This yields exact answers for every accepted request, conditional on the stated ISA and the implementation following these steps. The code limits row occurrences and decision nodes to 4,096 each, row-wire pairs to 524,288, and wires to 512. An index has at most 4,096 extensions and 1,048,576 extension-wire pairs. A structural proof may succeed while a long query exhausts the index. A forced query then refuses. Automatic execution can use Context and its predecessors. A failed compact representation never authorizes dropping bits, counts or ticks.
+
+Worst-case live observations can distinguish the entire Cartesian product. Independent-interval lengths may all equal zero before the next interaction. The proof gives neither a polynomial bound for all ROMs nor a constant wall-time bound as integer widths grow. The cost predictor is inherited from Context and has no correctness role.
