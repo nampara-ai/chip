@@ -1,0 +1,8 @@
+{"name": "alt_00", "width": 16, "price_base": 63, "period_clocks": 4227009, "lap_count": 4364018168333, "center": 18446744073707106014, "endpoints": 1025, "index": 128}
+{"name": "alt_02", "width": 20, "price_base": 82, "period_clocks": 88080302, "lap_count": 209430981216, "center": 18446744073661607252, "endpoints": 1025, "index": 2048}
+{"name": "alt_04", "width": 24, "price_base": 98, "period_clocks": 1686110110, "lap_count": 10940414842, "center": 18446744072690252643, "endpoints": 1025, "index": 32768}
+{"name": "alt_05", "width": 24, "price_base": 105, "period_clocks": 1803550615, "lap_count": 10228015737, "center": 18446744072696028275, "endpoints": 1025, "index": 32768}
+{"name": "alt_06", "width": 28, "price_base": 103, "period_clocks": 28454158233, "lap_count": 648296952, "center": 18446744054179605838, "endpoints": 1025, "index": 524288}
+{"name": "alt_07", "width": 28, "price_base": 103, "period_clocks": 28454158233, "lap_count": 648296952, "center": 18446744054179605839, "endpoints": 1025, "index": 524288}
+{"name": "alt_08", "width": 32, "price_base": 139, "period_clocks": 612032839541, "lap_count": 30140121, "center": 18446743839739324487, "endpoints": 1025, "index": 8388608}
+{"name": "alt_09", "width": 32, "price_base": 133, "period_clocks": 586263035771, "lap_count": 31464961, "center": 18446743556276119955, "endpoints": 1025, "index": 8388608}

@@ -1,4 +1,4 @@
-# Hyper-ID4 v3.6 · SDK field guide
+# Hyper-ID4 v3.7 · SDK field guide
 
 **[Product](../README.md) · [Offline workbench](../Hyper-ID4.html) · [Component catalog](Parts.md) · [Machine index](catalog.json) · [Exact queries](Exact.md) · [Programming](Programming.md) · [Engine](Engine.md) · [Release checks](Release.md)**
 
@@ -9,7 +9,7 @@ Hyper-ID4 executes one byte of ROM per architectural cycle. A program supplies t
 | Run a program and read its answer | [First run](#first-run) | [State layout](#state-layout) |
 | Write a ROM, inspect a branch or single-step | [Instruction card](#instruction-card) | [Assembler, disassembler and Python interface](Programming.md) |
 | Choose what the engine may accelerate | [Native command line](#native-command-line) | [Dispatch order](Engine.md#dispatch-order) |
-| Query an arbitrary clock | [Exact evaluation](Exact.md) | [Five mathematical representations](Exact.md#what-the-compiler-can-prove) |
+| Query an arbitrary clock | [Exact evaluation](Exact.md) | [Six mathematical representations](Exact.md#what-the-compiler-can-prove) |
 | Decode a benchmark record | [Output record](#output-record) | [Cycle accounting](#cycle-accounting) |
 | Add Hyper-ID4 to a C program | [Embedding in C](#embedding-in-c) | [Component signatures](Parts.md) |
 | Check a transistor-level observation | [Electrical reference](Engine.md#electrical-reference) | [Reference solver](../reference/ID4-3G/cpu_mna.c) |
@@ -203,16 +203,22 @@ cycles = scalar_cycles + spec_committed + l4_jit_cycles + skipped_cycles
 |---|---|
 | `scalar_cycles` | All steps under `--baseline`, or the residual steps after a certified recurrence |
 | `spec_committed` | Guest transitions committed through the speculative verifier, including the corrected transition on each miss |
-| `l4_exact_rounds` | Complete first returns evaluated by the exact module, including individually evaluated stride edges. Zero in other modes |
-| `l4_edge_rounds` | Subset of exact rounds evaluated individually at the boundaries of the modular-stride index |
+| `l4_exact_rounds` | Complete first returns evaluated by the exact module, including individually evaluated stride and stream edges. Zero in other modes |
+| `l4_edge_rounds` | Subset of exact rounds evaluated individually by modular-stride and stream queries, including queries entirely resolved by individual edges |
 | `l4_edge_cycles` | Guest clocks charged for those edges. Already included in `skipped_cycles` in exact mode |
+| `l4_stream_bytes` | Published stream index payload in bytes for the loaded module. Excludes compiler, code, loader and process overhead |
+| `l4_stream_build_ns` | Nanoseconds charged to the module's stream index construction. This value persists on warm calls |
+| `l4_stream_probes` | Projected steps used to locate an incoming phase in the stream index, per call |
+| `l4_stream_history` | Earlier positions inspected for historical field reconstruction, per call |
 | `l4_jit_cycles` | Generated execution including its per-instruction tail, excluding cycles evaluated analytically |
 | `l2_cycle_jumped` | Complete periods covered by accepted recurrence certificates |
 | `l2_affine_jumped` | Guest steps covered by accepted increment certificates |
 | `l3_cycles_skipped` | Total guest steps covered by full-state and sliced dispatches |
 | `skipped_cycles` | Sum of jumps and reuse, or analytical cycles in `exact_state` |
 
-These three extra counters belong to the v3.6 output record. In `exact_state`, subtract `l4_edge_cycles` from `skipped_cycles` to get the cost of all remaining exact work. Subtract `l4_edge_rounds` from `l4_exact_rounds` for the corresponding traversal count. Each nonempty group has at least one guest clock per traversal. [Worked example](Exact.md#reading-the-clock-ledger).
+The three round and edge counters first appeared in v3.6. In `exact_state`, subtract `l4_edge_cycles` from `skipped_cycles` to get the cost of all remaining exact work. Subtract `l4_edge_rounds` from `l4_exact_rounds` for the corresponding traversal count. Each nonempty group has at least one guest clock per traversal. [Worked example](Exact.md#reading-the-clock-ledger).
+
+The four `l4_stream_*` fields first appeared in v3.7. Each is an unsigned diagnostic value separate from the guest-clock totals. A fresh module builds the index on demand. Its build time and size persist until the module is released. Read [the indexed example](Exact.md#variable-cost-linear-recurrences) to distinguish a cold call, a warm lookup and a query priced one traversal at a time.
 
 For a strict, one-million-cycle run of `lfsr32.rom` with the default batch size, the tested build committed 4,131 verified steps and 995,869 JIT steps. All jump and reuse counts were zero. A native-only run charges the entire million to `l4_jit_cycles`. Both runs finish with PC 9, registers `0x471D`, flags 6 and RAM `0000000081da7dfd`.
 
@@ -254,6 +260,8 @@ for index, row in enumerate(rows, 1):
     assert row["cycles"] == 1_000_000
     assert row["spec_committed"] + row["l4_jit_cycles"] == row["cycles"]
     assert all(row[k] == 0 for k in ("skipped_cycles", "l2_cycle_jumped", "l2_affine_jumped", "l3_cycles_skipped"))
+    assert all(row[k] == 0 for k in ("l4_exact_rounds", "l4_edge_rounds", "l4_edge_cycles",
+                                     "l4_stream_bytes", "l4_stream_build_ns", "l4_stream_probes", "l4_stream_history"))
     state = row["pc"], row["registers"], row["flags"], int(row["ram"], 16)
     assert state == (9, 0x471D, 6, 0x81DA7DFD)
     print(index, row["wall_s"], row["compile_s"], row["jit_s"])
@@ -317,7 +325,7 @@ Expected output is `PC 3  registers 007E  flags C`. The second call receives a *
 | `VerifierStats` | Zero-initialize the counters | The verifier accumulates into a caller-supplied object. Pass a null stats pointer if the measurements are unnecessary |
 | `SpacetimeCache` | `stcache_init` with a power-of-two capacity of at least 64 | Insert only verified transitions. [One cache per ROM](Engine.md#sliced-records) can improve slice hit rates. Use separate instances for concurrent writers. `stcache_free` releases both tables |
 
-Use `jit_compile_rom` for native execution or `jit_compile_exact` for [exact state queries](Engine.md#exact-state-queries). A successful compilation makes the function callable. The caller reads `jit_evaluated_cycles`, `jit_evaluated_rounds`, `jit_edge_rounds` and `jit_edge_cycles` with `&module` on the invoking thread after a query. The CLI adds live equivalence checks to every JIT handoff. In an embedded application, the caller decides when to compare results with the scalar model. Use a separate state for comparisons so a test call cannot consume the application's budget. The generated code lives until module release. Its temporary pathname has already been unlinked when compilation returns.
+Use `jit_compile_rom` for native execution or `jit_compile_exact` for [exact state queries](Engine.md#exact-state-queries). A successful compilation makes the function callable. Read the [query counters](Exact.md#reading-the-clock-ledger) with `&module` on the invoking thread after a query. The two module getters `jit_stream_bytes` and `jit_stream_build_ns` describe index ownership and initialization cost across calls. The CLI adds live equivalence checks to every JIT handoff. In an embedded application, the caller decides when to compare results with the scalar model. Use a separate state for comparisons so a test call cannot consume the application's budget. The generated code lives until module release. Its temporary pathname has already been unlinked when compilation returns.
 
 The [component tests](../tests/test_components.c) show how to handle a prediction miss, retrain the affected instruction and reset a predictor.
 
@@ -333,6 +341,7 @@ The structs holding allocation pointers and dynamic library handles each require
 | A strict run shows no JIT cycles | Check the 4,096-cycle handoff threshold and the remaining budget of at least 500,000. Use `--jit-only` to exercise compilation on short inputs |
 | JIT compilation fails | Check `gcc` on PATH, free space and executable mappings under `/tmp`, plus dynamic loader support. Isolate the issue with `--no-skip --no-jit` |
 | The cache always loads cold | Check the path, file format, permissions and integrity. The engine can replace a rejected cache on a subsequent successful save |
+| A short exact run reports only edge work | A stream query can price individual returns before a long job first builds the index. Inspect `l4_stream_bytes` and subtract `l4_edge_cycles` from `skipped_cycles` |
 | Small jobs take unexpectedly long | Compare `compile_s`, `verify_s` and `jit_s`. Start with one OpenMP thread. The first JIT run includes code generation |
 | An AVX-512 build fails on a second machine | Rebuild locally with `make clean` and `make`. Both the executable and the generated module target the build host |
 
@@ -349,6 +358,8 @@ python3 -B -m tools.atlas --rom lfsr32
 python3 -B -m tools.atlas --option=--no-skip
 python3 -B -m tools.atlas --field skipped_cycles
 python3 -B -m tools.atlas --field l4_edge_cycles
+python3 -B -m tools.atlas --field l4_stream_history
+python3 -B -m tools.atlas jit_stream_bytes
 python3 -B -m tools.atlas plan_controller
 python3 -B -m tools.atlas certify_stride
 make sdk-check
@@ -358,7 +369,7 @@ A change to instruction semantics can affect all of the following. Use this list
 
 1. [Scalar transition](../include/id4_state.h), [assembly metadata](isa.py) and [independent reference](../reference/ID4-3G/verify/id4.py).
 2. [Prediction rules](../layer1/oracle.c), [SIMD verifier and certificates](../layer2/verifier.c) and [read/write masks](../layer3/spacetime_cache.c).
-3. [Event cascades](../layer4/cascade.h), [finite controllers](../layer4/controller.h), [modular strides](../layer4/stride.h), [packed carries](../layer4/carry.h) and [affine powers](../layer4/linear_exact.h).
+3. [Event cascades](../layer4/cascade.h), [finite controllers](../layer4/controller.h), [modular strides](../layer4/stride.h), [stream certification](../layer4/stream.h), [stream emission](../layer4/stream_emit.h), [packed carries](../layer4/carry.h) and [affine powers](../layer4/linear_exact.h).
 4. [Generated instruction bodies](../layer4/jit_compiler.c), [symbolic lowering](../layer4/packed_loop.h) and the state layout shared across the dynamic library boundary.
 5. [Test programs](../tests/test_all.py), [workload oracles](../benchmarks/workloads.py), the switch contract and electrical reference for the affected ROMs.
 

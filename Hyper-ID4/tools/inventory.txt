@@ -30,6 +30,8 @@ layer4/jit_compiler.c
 layer4/jit_compiler.h
 layer4/linear_exact.h
 layer4/packed_loop.h
+layer4/stream.h
+layer4/stream_emit.h
 layer4/stride.h
 reference/ID4-3G/Makefile
 reference/ID4-3G/circuits/id4.h

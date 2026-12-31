@@ -1,0 +1,16 @@
+{"name": "lfsr32", "cycles": 138, "source": "archived", "charged": 12, "sha256": "d18f8a5d100309517299eb0cbbf5e92d89cf6dbe29f559f3666c4d1dbc7e7e09", "peak_kcl": 4.9996149397818e-13}
+{"name": "ram64", "cycles": 92, "source": "archived", "charged": 12, "sha256": "64b68062616251475c4e3ae0a702ae0119bb2c752a42725187ed855ccd87da21", "peak_kcl": 4.9999825711222e-13}
+{"name": "ripple32", "cycles": 120, "source": "new", "charged": 0, "sha256": "56d1c58adc03aa78e88f9ff6dc9b57ad37601bbb4e9be35517f0c23e4aa71ccb", "peak_kcl": 4.9996149397818e-13}
+{"name": "scan32", "cycles": 120, "source": "new", "charged": 0, "sha256": "811b0581a9a4222c98d96755188e8f845c833a4c1f1bc6d16ffdb659e142c440", "peak_kcl": 4.9996149397818e-13}
+{"name": "shift8", "cycles": 50, "source": "archived", "charged": 12, "sha256": "448c70390bc7c4dd374b4c0067974143c98dc019238e9b207cef6c09a9eb7905", "peak_kcl": 4.9999448401412e-13}
+{"name": "timer", "cycles": 114, "source": "archived", "charged": 12, "sha256": "a50d3cfdbb23674f29172f613ad05b4c4ff70a22553ff409151009f41ee72766", "peak_kcl": 4.9996818608057e-13}
+{"name": "classify32", "cycles": 120, "source": "new", "charged": 0, "sha256": "bd5006aa03631edb7234a7e1d8a4b4ec1b9a74476fe12274a13a66e1f4c3c39b", "peak_kcl": 4.9996149397818e-13}
+{"name": "hist32", "cycles": 156, "source": "archived", "charged": 12, "sha256": "8fc3f9c3efdb954e080212f0ba1a97647d0ed809d9dc0852c50cb97e636b464c", "peak_kcl": 4.9999452637255e-13}
+{"name": "slew", "cycles": 48, "source": "archived", "charged": 12, "sha256": "34bb35cf238ec4520fbc9588c08d5588789ae63a46a5743db61976cb8708e5d3", "peak_kcl": 4.9988559190466e-13}
+{"name": "counter12", "cycles": 47, "source": "archived", "charged": 12, "sha256": "71c42d439627f980e396968dd36d484d7615d6d6f7987c66c0eabb3cb79a2bf4", "peak_kcl": 4.999862873034e-13}
+{"name": "fork16", "cycles": 49, "source": "archived", "charged": 12, "sha256": "6e14a14fa99fc002ff781eec50d183f5e5ee42c40eb45c6d05b4f08e00d9bcaf", "peak_kcl": 4.9986803525625e-13}
+{"name": "c12_down", "cycles": 47, "source": "archived", "charged": 12, "sha256": "cd4299309377cd4438fca7c793c8583a33cf308adac6fadb82f89a90316836ea", "peak_kcl": 4.998311070592e-13}
+{"name": "counter32", "cycles": 52, "source": "archived", "charged": 12, "sha256": "72b9435b8892fdb2ffd7ae2931ec084a6cda52dc09fbe4a1e9ac2fd3487068e8", "peak_kcl": 4.9980368417102e-13}
+{"name": "mix32", "cycles": 95, "source": "archived", "charged": 12, "sha256": "801d98f144ae2889b491caf03e0e7779aa2046170d0f4dce761cd0a66e61d669", "peak_kcl": 4.9997395112911e-13}
+{"name": "borrow64", "cycles": 108, "source": "archived", "charged": 12, "sha256": "e9d56159f30cef933b0a1a6e88a631f09c4413d3ebeea8a4d94d1a92463eaaec", "peak_kcl": 4.9980739685873e-13}
+{"name": "borrow44", "cycles": 78, "source": "archived", "charged": 12, "sha256": "1c236c0267c72f1d3585563b799bfff3c890a29550dffeb79bd36d15d711d01e", "peak_kcl": 4.9973917988803e-13}

@@ -20,14 +20,14 @@ HISTORICAL = "b226087b60df399e46ede06f93ff98b081436f91ad52d33c911f813ff70f2e59"
 ROM = ROOT / "roms" / "lfsr32.rom"
 N = 5_000_000_000
 ORBIT = lfsr.ENTRY + lfsr.PERIOD * lfsr.COST
-VERSION = "v3.6"
+VERSION = "v3.7"
 SHARED = ("roms/lfsr32.rom", "benchmarks/lfsr.py", "include/id4_state.h", "tests/test_orbit.c",
           "layer1/oracle.c", "layer1/oracle.h", "layer2/verifier.c", "layer2/verifier.h",
           "layer3/spacetime_cache.h")
 INPUTS = SHARED + ("Makefile", "include/hyper_id4.h", "src/hyper_cpu.c", "layer3/spacetime_cache.c",
                    "layer4/jit_compiler.h", "layer4/jit_compiler.c", "layer4/packed_loop.h",
                    "layer4/carry.h", "layer4/linear_exact.h", "layer4/cascade.h", "layer4/controller.h",
-                   "layer4/stride.h")
+                   "layer4/stride.h", "layer4/stream.h", "layer4/stream_emit.h")
 
 
 def source_hashes(root):
@@ -45,7 +45,11 @@ def check_shared(base, candidate):
                         b"uint64_t jit_evaluated_cycles(const Id4JitModule *mod);\n",
                         b"uint64_t jit_evaluated_rounds(const Id4JitModule *mod);\n",
                         b"uint64_t jit_edge_rounds(const Id4JitModule *mod);\n",
-                        b"uint64_t jit_edge_cycles(const Id4JitModule *mod);\n"):
+                        b"uint64_t jit_edge_cycles(const Id4JitModule *mod);\n",
+                        b"uint64_t jit_stream_bytes(const Id4JitModule *mod);\n",
+                        b"uint64_t jit_stream_build_ns(const Id4JitModule *mod);\n",
+                        b"uint64_t jit_stream_probes(const Id4JitModule *mod);\n",
+                        b"uint64_t jit_stream_history(const Id4JitModule *mod);\n"):
         assert exported.count(declaration) == 1
         exported = exported.replace(declaration, b"")
     assert exported == (base/header).read_bytes(), header
@@ -85,7 +89,8 @@ def validate(samples, mode, cycles, repeat, tag):
             assert low-half <= row[field] <= high+half
         assert state(row) == expected, (row, expected)
         check_accounting(row)
-        for key in ("l4_exact_rounds", "l4_edge_rounds", "l4_edge_cycles"):
+        for key in ("l4_exact_rounds", "l4_edge_rounds", "l4_edge_cycles", "l4_stream_bytes",
+                    "l4_stream_build_ns", "l4_stream_probes", "l4_stream_history"):
             if tag == VERSION:
                 assert type(row.get(key)) is int and row[key] == 0
             else:

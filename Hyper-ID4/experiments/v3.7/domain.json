@@ -1,0 +1,931 @@
+[
+  {
+    "name": "dom_01",
+    "family": "GaloisConditional",
+    "hex": "9cc8901091a4b031a4705470547054b080a8b570707052c035d5a89a52c0b580a8b870707052c535d5a89752c5b880a8b970707052c835d5a89652c8b980c935d5a89e52c990a4a8ac10f500000000f4000000f500000000f60000000000f500000000f4000000f500000000f7000000000000f500000000f4000000f500000000f7000000000000f500000000f7000000000000f4000000f4000000f7000000000000f500000000f60000000000f7000000000000f7000000000000f60000000000f4000000f4000000f500000000f500000000f60000000000f4000000f60000000000f500000000f4000000f500000000f7000000000000f4000000f200f5",
+    "head": 4,
+    "width": 16,
+    "cells": [
+      0,
+      5,
+      8,
+      9
+    ],
+    "direction": "right",
+    "mask": 59002,
+    "initial": 3072,
+    "period": 65535,
+    "witnesses": {
+      "3": 49818,
+      "5": 13642,
+      "17": 27745,
+      "257": 41970
+    },
+    "mask_draws": 8,
+    "routing": "wrap",
+    "input_bits": [
+      0
+    ],
+    "base": 90,
+    "terms": [
+      [
+        1,
+        false,
+        4
+      ],
+      [
+        1,
+        false,
+        4
+      ],
+      [
+        1,
+        false,
+        4
+      ],
+      [
+        1,
+        false,
+        4
+      ]
+    ],
+    "prices": [
+      90,
+      106
+    ],
+    "scalar_returns": 130
+  },
+  {
+    "name": "dom_02",
+    "family": "GaloisMasked",
+    "hex": "9bce9cc1901091a8b232d3a8ac94a8b332f4a8acf3ddacbe8080e4a8ac8894a8b132d5a8ac887c98a4b131a4805480548054b170a8be80808052a8953152c1be70a8b380808052a89a3152ceb370a8b780808052c3b770a8b280808052a8923152c7b270a8913152c290a4a8ac10f500000000f500000000f500000000f4000000f60000000000f500000000f500000000f500000000f60000000000f7000000000000f7000000000000f500000000f500000000f500000000f4000000f60000000000f60000000000f60000000000f4000000f60000000000f500000000f7000000000000f500000000f4000000f7000000000000f4000000f4000000f200f7",
+    "head": 6,
+    "width": 20,
+    "cells": [
+      2,
+      7,
+      3,
+      14,
+      1
+    ],
+    "direction": "left",
+    "mask": 368673,
+    "initial": 831488,
+    "period": 1048575,
+    "witnesses": {
+      "3": 134156,
+      "5": 39943,
+      "11": 818447,
+      "31": 105070,
+      "41": 732223
+    },
+    "mask_draws": 8,
+    "routing": "wrap",
+    "input_bits": [
+      0,
+      10,
+      13,
+      18
+    ],
+    "base": 121,
+    "terms": [
+      [
+        1,
+        false,
+        2
+      ],
+      [
+        1024,
+        true,
+        2
+      ],
+      [
+        8192,
+        true,
+        3
+      ],
+      [
+        262144,
+        false,
+        4
+      ]
+    ],
+    "prices": [
+      121,
+      123,
+      124,
+      125,
+      126,
+      127,
+      128,
+      129,
+      130,
+      132
+    ],
+    "scalar_returns": 148
+  },
+  {
+    "name": "dom_03",
+    "family": "GaloisConditional",
+    "hex": "99cb9010b47070f2fce4a8ac88f2fa98a8b032f2faf4a8acf3ddacf2f899a8bb32f2fad5a8ac887cf2f9b270f2fcf4a8acf3edacf2f895a8b732f2fad5a8ac887cf2f991a4b431a4f2f9705470547054f2f8b480f2fca8b070707052f2f8c435f2fcd5a89352c4f2f9b080f2fca8b970707052f2f8c035f2fcd5a89a52c0f2f9b980f2fca8bb70707052f2f8c935f2fcd5a89752c9f2f9bb80f2fca8b270707052f2f8cb35f2fcd5a89e52cbf2f9b280f2fca8b770707052f2f8c235f2fcd5a89e52c2f2f9b780f2fcc735f2fcd5a89e52c7f2f990a4a8ac10fa",
+    "head": 4,
+    "width": 24,
+    "cells": [
+      4,
+      0,
+      9,
+      11,
+      2,
+      7
+    ],
+    "direction": "right",
+    "mask": 15656867,
+    "initial": 36864,
+    "period": 16777215,
+    "witnesses": {
+      "3": 4647987,
+      "5": 6471436,
+      "7": 12895177,
+      "13": 2314945,
+      "17": 2462226,
+      "241": 8055999
+    },
+    "mask_draws": 1,
+    "routing": "reverse",
+    "input_bits": [
+      0,
+      2,
+      7,
+      12,
+      15,
+      19,
+      20,
+      22
+    ],
+    "base": 173,
+    "terms": [
+      [
+        4,
+        true,
+        3
+      ],
+      [
+        128,
+        true,
+        2
+      ],
+      [
+        36864,
+        false,
+        4
+      ],
+      [
+        524288,
+        false,
+        2
+      ],
+      [
+        5242880,
+        false,
+        4
+      ],
+      [
+        1,
+        false,
+        4
+      ],
+      [
+        1,
+        false,
+        4
+      ],
+      [
+        1,
+        false,
+        4
+      ],
+      [
+        1,
+        false,
+        4
+      ],
+      [
+        1,
+        false,
+        4
+      ],
+      [
+        1,
+        false,
+        4
+      ]
+    ],
+    "prices": [
+      173,
+      175,
+      176,
+      177,
+      178,
+      179,
+      180,
+      181,
+      182,
+      183,
+      184,
+      185,
+      186,
+      188,
+      197,
+      199,
+      200,
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210,
+      212
+    ],
+    "scalar_returns": 392
+  },
+  {
+    "name": "dom_04",
+    "family": "GaloisMasked",
+    "hex": "99c990109aa8b032f2fbf4a8acf3ddacf2f8b97070f2fbe2a8f2fc9ea8b732f2fad5a8ac887cf2f998a4b831a4f2f9805480548054f2f8b870f2fca8b780808052f2f8a89a3152f2fac8f2fdb770f2fca8b980808052f2f8a8933152f2fac7f2fdb970f2fca8b080808052f2f8a8923152f2fac9f2fdb070f2fca8913152f2fac0f2fd90a4a8ac10fa",
+    "head": 4,
+    "width": 16,
+    "cells": [
+      0,
+      9,
+      7,
+      8
+    ],
+    "direction": "left",
+    "mask": 41761,
+    "initial": 144,
+    "period": 65535,
+    "witnesses": {
+      "3": 61929,
+      "5": 16854,
+      "17": 18394,
+      "257": 38086
+    },
+    "mask_draws": 53,
+    "routing": "reverse",
+    "input_bits": [
+      1,
+      3,
+      6,
+      9,
+      10,
+      11
+    ],
+    "base": 125,
+    "terms": [
+      [
+        10,
+        true,
+        2
+      ],
+      [
+        64,
+        true,
+        1
+      ],
+      [
+        3584,
+        false,
+        4
+      ]
+    ],
+    "prices": [
+      125,
+      126,
+      127,
+      128,
+      129,
+      130,
+      131,
+      132
+    ],
+    "scalar_returns": 192
+  },
+  {
+    "name": "dom_05",
+    "family": "GaloisConditional",
+    "hex": "96c898cc9010bc8080e4a8ac8891a8b632d4a8ac8893a8b832d4a8ac8891a4bc31a4705470547054bc80a8b370707052cc35d5a89252ccb380a8b470707052c335d5a89452c3b480a8b670707052c435d5a89f52c4b680a8b870707052c635d5a89352c6b880c835d5a89a52c890a4a8ac10f60000000000f500000000f500000000f4000000f500000000f4000000f60000000000f4000000f7000000000000f500000000f7000000000000f60000000000f4000000f4000000f4000000f500000000f60000000000f4000000f500000000f500000000f60000000000f7000000000000f4000000f4000000f60000000000f7000000000000f60000000000f7",
+    "head": 6,
+    "width": 20,
+    "cells": [
+      12,
+      3,
+      4,
+      6,
+      8
+    ],
+    "direction": "right",
+    "mask": 671554,
+    "initial": 393224,
+    "period": 1048575,
+    "witnesses": {
+      "3": 191432,
+      "5": 615114,
+      "11": 21231,
+      "31": 316394,
+      "41": 668031
+    },
+    "mask_draws": 5,
+    "routing": "wrap",
+    "input_bits": [
+      0,
+      1,
+      12,
+      16,
+      17
+    ],
+    "base": 107,
+    "terms": [
+      [
+        2,
+        true,
+        3
+      ],
+      [
+        4096,
+        false,
+        3
+      ],
+      [
+        196608,
+        false,
+        3
+      ],
+      [
+        1,
+        false,
+        4
+      ],
+      [
+        1,
+        false,
+        4
+      ],
+      [
+        1,
+        false,
+        4
+      ],
+      [
+        1,
+        false,
+        4
+      ],
+      [
+        1,
+        false,
+        4
+      ]
+    ],
+    "prices": [
+      107,
+      110,
+      113,
+      116,
+      127,
+      130,
+      133,
+      136
+    ],
+    "scalar_returns": 164
+  },
+  {
+    "name": "dom_06",
+    "family": "GaloisMasked",
+    "hex": "9fc096c4901091a8b332d5a8ac887c98a8ba32f4a8acf3ddacbf8080e3a8ac98a4bf31a4805480548054bf70a8ba80808052a8953152cfba70a8b980808052a8923152cab970a8b380808052a89c3152c9b370a8b480808052a8933152c3b470a8b080808052a8913152c4b070a8933152c090a4a8ac10f60000000000f60000000000f60000000000f500000000f500000000f4000000f4000000f60000000000f7000000000000f500000000f7000000000000f500000000f7000000000000f500000000f4000000f500000000f4000000f4000000f4000000f7000000000000f4000000f7000000000000f4000000f60000000000f60000000000f30000f7",
+    "head": 6,
+    "width": 24,
+    "cells": [
+      0,
+      4,
+      3,
+      9,
+      10,
+      15
+    ],
+    "direction": "left",
+    "mask": 5423891,
+    "initial": 111,
+    "period": 16777215,
+    "witnesses": {
+      "3": 10198386,
+      "5": 16374625,
+      "7": 8563443,
+      "13": 8376996,
+      "17": 11329777,
+      "241": 11461750
+    },
+    "mask_draws": 3,
+    "routing": "wrap",
+    "input_bits": [
+      8,
+      19,
+      21
+    ],
+    "base": 131,
+    "terms": [
+      [
+        256,
+        false,
+        4
+      ],
+      [
+        524288,
+        true,
+        2
+      ],
+      [
+        2097152,
+        true,
+        2
+      ]
+    ],
+    "prices": [
+      131,
+      133,
+      135,
+      137,
+      139
+    ],
+    "scalar_returns": 144
+  },
+  {
+    "name": "dom_07",
+    "family": "GaloisConditional",
+    "hex": "93cb9010bf8080f2fcf4a8acf3edacf2f892a8b532f2fad2a8f2fc9ca8bb32f2fad2a8f2fc9ca8b832f2faf4a8acf3ddacf2f891a4bf31a4f2f9705470547054f2f8bf80f2fca8b570707052f2f8cff2fdb580f2fca8bb70707052f2f8c535f2fcd5a89d52c5f2f9bb80f2fca8b870707052f2f8cb35f2fcd5a89a52cbf2f9b880f2fcc835f2fcd5a89852c8f2f990a4a8ac10fa",
+    "head": 4,
+    "width": 16,
+    "cells": [
+      15,
+      5,
+      11,
+      8
+    ],
+    "direction": "right",
+    "mask": 35536,
+    "initial": 768,
+    "period": 65535,
+    "witnesses": {
+      "3": 17647,
+      "5": 12866,
+      "17": 36631,
+      "257": 40115
+    },
+    "mask_draws": 18,
+    "routing": "reverse",
+    "input_bits": [
+      0,
+      1,
+      5,
+      10,
+      11,
+      14,
+      15
+    ],
+    "base": 124,
+    "terms": [
+      [
+        2,
+        false,
+        2
+      ],
+      [
+        32,
+        false,
+        1
+      ],
+      [
+        3072,
+        false,
+        1
+      ],
+      [
+        49152,
+        true,
+        2
+      ],
+      [
+        1,
+        false,
+        4
+      ],
+      [
+        1,
+        false,
+        4
+      ],
+      [
+        1,
+        false,
+        4
+      ]
+    ],
+    "prices": [
+      124,
+      125,
+      126,
+      127,
+      128,
+      129,
+      130,
+      136,
+      137,
+      138,
+      139,
+      140,
+      141,
+      142
+    ],
+    "scalar_returns": 256
+  },
+  {
+    "name": "dom_08",
+    "family": "GaloisMasked",
+    "hex": "96c195c0901091a8ba32f2fbd4a8ac88f2fa92a8b032f2faf4a8acf3ddacf2f898a4b531a4f2f9805480548054f2f8b570f2fca8b880808052f2f8a89a3152f2fac5f2fdb870f2fca8b080808052f2f8a89f3152f2fac8f2fdb070f2fca8b180808052f2f8a8923152f2fac0f2fdb170f2fca8ba80808052f2f8a89e3152f2fac1f2fdba70f2fca8933152f2facaf2fd90a4a8ac10fa",
+    "head": 6,
+    "width": 20,
+    "cells": [
+      10,
+      1,
+      0,
+      8,
+      5
+    ],
+    "direction": "left",
+    "mask": 717539,
+    "initial": 1376,
+    "period": 1048575,
+    "witnesses": {
+      "3": 384046,
+      "5": 863690,
+      "11": 825444,
+      "31": 246951,
+      "41": 585725
+    },
+    "mask_draws": 36,
+    "routing": "reverse",
+    "input_bits": [
+      0,
+      9
+    ],
+    "base": 138,
+    "terms": [
+      [
+        1,
+        false,
+        3
+      ],
+      [
+        512,
+        true,
+        2
+      ]
+    ],
+    "prices": [
+      138,
+      140,
+      141,
+      143
+    ],
+    "scalar_returns": 136
+  },
+  {
+    "name": "dom_09",
+    "family": "GaloisConditional",
+    "hex": "91c9901096a8b232f4a8acf3ddac94a8ba32d3a8ac91a4b931a4705470547054b980a8bf70707052c935d5a89252c9bf80a8b170707052cf35d5a89352cfb180a8bc70707052c135d5a89352c1bc80a8b270707052cc35d5a89152ccb280a8ba70707052c235d5a89452c2ba80ca35d5a89b52ca90a4a8ac10f60000000000f7000000000000f4000000f4000000f500000000f500000000f4000000f4000000f4000000f500000000f4000000f7000000000000f7000000000000f7000000000000f7000000000000f4000000f4000000f4000000f500000000f4000000f7000000000000f7000000000000f500000000f500000000f60000000000f30000f5",
+    "head": 4,
+    "width": 24,
+    "cells": [
+      9,
+      15,
+      1,
+      12,
+      2,
+      10
+    ],
+    "direction": "right",
+    "mask": 11801394,
+    "initial": 1,
+    "period": 16777215,
+    "witnesses": {
+      "3": 4852960,
+      "5": 14076577,
+      "7": 3460860,
+      "13": 12482947,
+      "17": 11396868,
+      "241": 11512646
+    },
+    "mask_draws": 12,
+    "routing": "wrap",
+    "input_bits": [
+      0,
+      17,
+      18,
+      22
+    ],
+    "base": 115,
+    "terms": [
+      [
+        393216,
+        true,
+        2
+      ],
+      [
+        4194304,
+        false,
+        2
+      ],
+      [
+        1,
+        false,
+        4
+      ],
+      [
+        1,
+        false,
+        4
+      ],
+      [
+        1,
+        false,
+        4
+      ],
+      [
+        1,
+        false,
+        4
+      ],
+      [
+        1,
+        false,
+        4
+      ],
+      [
+        1,
+        false,
+        4
+      ]
+    ],
+    "prices": [
+      115,
+      117,
+      119,
+      139,
+      141,
+      143
+    ],
+    "scalar_returns": 152
+  },
+  {
+    "name": "dom_10",
+    "family": "GaloisMasked",
+    "hex": "92c9901095a8ba32f4a8acf3ddac9aa8b932d4a8ac889ba8b332d4a8ac88bd8080f4a8acf3edac98a4bd31a4805480548054bd70a8b380808052a8973152cdb370a8b980808052a8993152c3b970a8ba80808052a8993152c9ba70a8973152ca90a4a8ac10f4000000f500000000f500000000f60000000000f4000000f500000000f4000000f60000000000f4000000f500000000f500000000f60000000000f4000000f60000000000f60000000000f60000000000f7000000000000f500000000f60000000000f500000000f7000000000000f60000000000f4000000f60000000000f500000000f7000000000000f500000000f500000000f500000000f5",
+    "head": 4,
+    "width": 16,
+    "cells": [
+      10,
+      9,
+      3,
+      13
+    ],
+    "direction": "left",
+    "mask": 31127,
+    "initial": 32,
+    "period": 65535,
+    "witnesses": {
+      "3": 55765,
+      "5": 33481,
+      "17": 54440,
+      "257": 4846
+    },
+    "mask_draws": 14,
+    "routing": "wrap",
+    "input_bits": [
+      0,
+      2,
+      5,
+      7,
+      8,
+      9,
+      11,
+      13
+    ],
+    "base": 115,
+    "terms": [
+      [
+        5,
+        true,
+        2
+      ],
+      [
+        160,
+        false,
+        3
+      ],
+      [
+        2816,
+        false,
+        3
+      ],
+      [
+        8192,
+        false,
+        2
+      ]
+    ],
+    "prices": [
+      115,
+      117,
+      118,
+      119,
+      120,
+      121,
+      122,
+      123,
+      125
+    ],
+    "scalar_returns": 384
+  },
+  {
+    "name": "dom_11",
+    "family": "GaloisConditional",
+    "hex": "9ace96c09010b17070f2fce2a8f2fc92a8bb32f2fad5a8ac887cf2f999a8bc32f2faf4a8acf3ddacf2f8b070f2fce3a8acf2fb91a4b131a4f2f9705470547054f2f8b180f2fca8bb70707052f2f8c135f2fcd5a89952c1f2f9bb80f2fca8bc70707052f2f8cb35f2fcd5a89a52cbf2f9bc80f2fca8be70707052f2f8cc35f2fcd5a89a52ccf2f9be80f2fca8b070707052f2f8cef2fdb080f2fcc035f2fcd5a89a52c0f2f990a4a8ac10fa",
+    "head": 6,
+    "width": 20,
+    "cells": [
+      1,
+      11,
+      12,
+      14,
+      0
+    ],
+    "direction": "right",
+    "mask": 658089,
+    "initial": 434176,
+    "period": 1048575,
+    "witnesses": {
+      "3": 21126,
+      "5": 745951,
+      "11": 307385,
+      "31": 186847,
+      "41": 562650
+    },
+    "mask_draws": 13,
+    "routing": "reverse",
+    "input_bits": [
+      0,
+      2,
+      5,
+      8,
+      11,
+      19
+    ],
+    "base": 139,
+    "terms": [
+      [
+        4,
+        true,
+        1
+      ],
+      [
+        32,
+        false,
+        4
+      ],
+      [
+        2304,
+        true,
+        2
+      ],
+      [
+        524288,
+        true,
+        2
+      ],
+      [
+        1,
+        false,
+        4
+      ],
+      [
+        1,
+        false,
+        4
+      ],
+      [
+        1,
+        false,
+        4
+      ],
+      [
+        1,
+        false,
+        4
+      ]
+    ],
+    "prices": [
+      139,
+      140,
+      141,
+      142,
+      143,
+      144,
+      145,
+      146,
+      147,
+      148,
+      155,
+      156,
+      157,
+      158,
+      159,
+      160,
+      161,
+      162,
+      163,
+      164
+    ],
+    "scalar_returns": 196
+  },
+  {
+    "name": "dom_12",
+    "family": "GaloisMasked",
+    "hex": "97ca9acd9010bc70f2fdf4a8acf3edacf2f898a8be32f2fad3a8acf2fb95a8b932f2fad5a8ac887cf2f992a8b432f2faf4a8acf3ddacf2f898a4ba31a4f2f9805480548054f2f8ba70f2fca8b480808052f2f8a89f3152f2facaf2fdb470f2fca8b980808052f2f8a8993152f2fac4f2fdb970f2fca8be80808052f2f8a89a3152f2fac9f2fdbe70f2fca8bc80808052f2f8a8983152f2facef2fdbc70f2fca8bd80808052f2f8a89a3152f2faccf2fdbd70f2fca8973152f2facdf2fd90a4a8ac10fa",
+    "head": 6,
+    "width": 24,
+    "cells": [
+      13,
+      12,
+      14,
+      9,
+      4,
+      10
+    ],
+    "direction": "left",
+    "mask": 16361639,
+    "initial": 7340042,
+    "period": 16777215,
+    "witnesses": {
+      "3": 14768365,
+      "5": 10893728,
+      "7": 6299996,
+      "13": 15517125,
+      "17": 5487928,
+      "241": 2225036
+    },
+    "mask_draws": 10,
+    "routing": "reverse",
+    "input_bits": [
+      7,
+      11,
+      12,
+      14,
+      17
+    ],
+    "base": 177,
+    "terms": [
+      [
+        128,
+        false,
+        2
+      ],
+      [
+        2048,
+        false,
+        2
+      ],
+      [
+        20480,
+        false,
+        4
+      ],
+      [
+        131072,
+        true,
+        2
+      ]
+    ],
+    "prices": [
+      177,
+      179,
+      181,
+      183,
+      185,
+      187
+    ],
+    "scalar_returns": 168
+  }
+]

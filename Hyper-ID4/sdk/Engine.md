@@ -1,4 +1,4 @@
-# Hyper-ID4 v3.6 · Execution engine
+# Hyper-ID4 v3.7 · Execution engine
 
 **[Field guide](README.md) · [Component catalog](Parts.md) · [Machine index](catalog.json) · [Exact queries](Exact.md) · [Programming](Programming.md) · [Release checks](Release.md)**
 
@@ -298,7 +298,7 @@ The emitter groups RAM bits moving the same distance into one shift and a mask. 
 
 ### Experimental v3.3 paths
 
-The frozen v3.3 experiment introduced the variable-path planner. The v3.6 build retains these paths. The original balanced compiler still has first choice. For short loops with one conditional exit, the compiler holds touched RAM digits in locals, evaluates the branch, commits each dirty digit and debits the number of instructions through the exit. It can reconstruct the flags at the exit when an ADD or SUB is the last flag writer and precedes that branch.
+The frozen v3.3 experiment introduced the variable-path planner. The v3.7 build retains these paths. The original balanced compiler still has first choice. For short loops with one conditional exit, the compiler holds touched RAM digits in locals, evaluates the branch, commits each dirty digit and debits the number of instructions through the exit. It can reconstruct the flags at the exit when an ADD or SUB is the last flag writer and precedes that branch.
 
 For more complex paths, a new planner starts at a backward target. It replaces every return to that header with a terminal node. It finds the first instruction common to both arms of a branch by computing postdominators. Each arm receives a copy of the incoming state. At the join, the compiler selects all 84 state bits under the original predicate. A nested branch contributes to the cost only on paths that reach it. The debit equals the all-fall-through base plus the weighted predicates selected on this trip. An upper bound controls entry and reentry. The exact debit controls the remaining budget. Partial paths use the ordinary single-step code.
 
@@ -349,7 +349,7 @@ Native mode performs one unsigned word update per trip. Counting trailing zero b
 
 ## Exact state queries
 
-Call `jit_compile_exact(&module, &rom)` on an empty module, check success, then call `module.fn(&state, cycles)`. Read [the four query counters](Exact.md#reading-the-clock-ledger) on the same thread before the next call. Each counter resets on each call, including a zero budget. A native module reports zero. Finish with `jit_free(&module)`. The SDK and CLI return the analytical debit as `skipped_cycles` in `exact_state` mode. The CLI sets both throughput fields to zero. Dispatch, preflight and compilation can dominate individual requests.
+Call `jit_compile_exact(&module, &rom)` on an empty module, check success, then call `module.fn(&state, cycles)`. Read [the six per-call counters and two module diagnostics](Exact.md#reading-the-clock-ledger) on the same thread before the next call. Each callback resets per-call counters, including a zero budget. Stream index size and construction time remain associated with the module. A native module reports zero. Finish with `jit_free(&module)`. The SDK and CLI return the analytical debit as `skipped_cycles` in `exact_state` mode. The CLI sets both throughput fields to zero. Dispatch, preflight and compilation can dominate individual requests.
 
 For a packed field of width $w$ digits let $t_i$ denote the total cost when the highest digit touched is $i$, numbered from zero. Set $b=x$ for addition and $b$ to the bitwise complement of $x$ for subtraction. Each threshold of $16^i$ is crossed once in a full block of that many updates. The low digits of $b$ give the initial phase. Summing the cost differences that apply to each update gives
 
@@ -361,7 +361,7 @@ Every additional round costs at least one cycle. Even with decreasing table entr
 
 For a fixed-cost region the [affine planner](../layer4/linear_exact.h) traces the inputs of changed outputs through the Boolean circuit. The live input set must fit in 64 bits and its next values must each be an XOR of input bits and a constant. Guarded registers must remain invariant. With live input $u$, the reduced transformation is $Au+b$ over binary arithmetic. Composition squares it to $A^2u+Ab+b$. The compiler builds 64 powers by squaring. The evaluator selects powers using the bits of the requested whole-round count, reserving a full final round to regenerate other outputs, including nonlinear flags. The tail executes normally. A resumed call can enter at any instruction. A short-loop trace crossing a planned entry yields to that entry in exact mode.
 
-The weighted planner in [jit_compiler.c](../layer4/jit_compiler.c) scans backward targets after balanced regions. It reserves certified packed chains and considers three further representations in order. [Cascades](../layer4/cascade.h) propagate event counts through independently verified nibble machines. [Strides](../layer4/stride.h) combine an odd modular word update with an additive observer. [Controllers](../layer4/controller.h) enumerate every projected first return and compose weighted powers. The [exact query guide](Exact.md) gives selection rules, budgets, memory bounds, state reconstruction and example commands. General variable-cost native planning follows these passes.
+The weighted planner in [jit_compiler.c](../layer4/jit_compiler.c) scans backward targets after balanced regions. It reserves certified packed chains and considers three further representations in order. [Cascades](../layer4/cascade.h) propagate event counts through independently verified nibble machines. [Strides](../layer4/stride.h) combine an odd modular word update with an additive observer. [Controllers](../layer4/controller.h) enumerate every projected first return and compose weighted powers. The [exact query guide](Exact.md) gives selection rules, budgets, memory bounds, state reconstruction and example commands. When the general flow pass lowers a variable-cost loop, exact mode can install one [stream certificate](../layer4/stream.h) per module before native arithmetic or packed loop emission. The [emitter](../layer4/stream_emit.h) retains a native path. See [clock inversion and recovery](Exact.md#variable-cost-linear-recurrences).
 
 The observation boundary is the architectural state at an integer cycle. Analog trajectories, I/O events, instruction traces, energy, external interrupts and changing ROM contents lie outside these substitutions. Use a trace or the electrical solver when the observation requires it.
 

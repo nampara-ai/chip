@@ -13,6 +13,7 @@ from tools import atlas
 
 API_V32 = "e99c4a53b098ff8b313d18eb9d629f46ff0dac449df219ea6fc1d28c0e12b83a"
 API_V33 = "82b5512788738ca515ccd18cea2572b060566f3052ebd06d800cd7ea25b415f3"
+API_V37 = "cc7c4566f1807c5d14e4dc08662ab9b88096a2f9f41801fae9203281517b4e4e"
 API_V36 = "f4ef53fe934d993ac02a9e22c3c8cc945db3f37a3741c88bc42452de157322c6"
 API_V35 = "e2de00b4b4764f921b53badbd4ae1d8bf7f2d55ff16d55f9fae9c7b9f05214bd"
 
@@ -30,8 +31,8 @@ class CatalogTests(unittest.TestCase):
         cls.doc = atlas.build()
 
     def test_reproducible(self):
-        self.assertEqual(self.doc["version"], "3.6")
-        self.assertEqual(self.doc["api_sha256"], API_V36)
+        self.assertEqual(self.doc["version"], "3.7")
+        self.assertEqual(self.doc["api_sha256"], API_V37)
         self.assertEqual(self.doc["api_sha256"], atlas.api_fingerprint(self.doc))
         for path, expected in atlas.outputs(self.doc).items():
             self.assertEqual(path.read_bytes(), expected, path)
@@ -40,6 +41,12 @@ class CatalogTests(unittest.TestCase):
 
     def test_previous_contracts(self):
         previous = {key: dict(self.doc[key]) for key in ("parts", "types", "options", "instructions")}
+        for key in ("jit_stream_bytes", "jit_stream_build_ns", "jit_stream_probes", "jit_stream_history"):
+            self.assertEqual(previous["parts"].pop(key)["role"], "C library")
+        for key, item in self.doc["types"].items():
+            if item["source"].split("#")[0] in ("layer4/stream.h", "layer4/stream_emit.h"):
+                previous["types"].pop(key)
+        self.assertEqual(atlas.api_fingerprint(previous), API_V36)
         for key in ("jit_evaluated_rounds", "jit_edge_rounds", "jit_edge_cycles"):
             self.assertEqual(previous["parts"].pop(key)["role"], "C library")
         for key in ("Controller", "Cascade", "Digit", "Stride", "StrideEvent"):
@@ -69,7 +76,8 @@ class CatalogTests(unittest.TestCase):
             self.assertEqual(self.doc["parts"][key]["role"], "Internal C")
 
     def test_weighted_contract(self):
-        for key in ("jit_evaluated_rounds", "jit_edge_rounds", "jit_edge_cycles"):
+        for key in ("jit_evaluated_rounds", "jit_edge_rounds", "jit_edge_cycles", "jit_stream_bytes",
+                    "jit_stream_build_ns", "jit_stream_probes", "jit_stream_history"):
             self.assertEqual(self.doc["parts"][key]["signature"], f"uint64_t {key}(const Id4JitModule *mod)")
             self.assertEqual(self.doc["parts"][key]["bench"], "weighted")
         for key in ("cascade", "controller", "stride"):
@@ -77,7 +85,13 @@ class CatalogTests(unittest.TestCase):
             self.assertIn(f"plan_{key}", group)
             self.assertTrue(all(self.doc["parts"][k]["role"] == "Internal C" for k in group))
         self.assertIn("emit_carry_inverse", self.doc["parts"])
-        for key in ("l4_exact_rounds", "l4_edge_rounds", "l4_edge_cycles"):
+        for name, header in (("stream_certify", "stream"), ("emit_stream", "stream_emit")):
+            item = self.doc["parts"][name]
+            self.assertTrue(item["source"].startswith(f"layer4/{header}.h#"))
+            self.assertEqual(item["role"], "Internal C")
+            self.assertEqual(item["bench"], "weighted")
+        for key in ("l4_exact_rounds", "l4_edge_rounds", "l4_edge_cycles", "l4_stream_bytes",
+                    "l4_stream_build_ns", "l4_stream_probes", "l4_stream_history"):
             self.assertEqual(lookup("--field=" + key)["type"], "integer")
 
     def test_links(self):
@@ -129,7 +143,8 @@ class CatalogTests(unittest.TestCase):
         measurements = json.loads((atlas.ROOT / "results/comparison.json").read_bytes())
         for run in measurements["runs"]:
             for sample in run["samples"]:
-                current_only = {"l4_exact_rounds", "l4_edge_rounds", "l4_edge_cycles"}
+                current_only = {"l4_exact_rounds", "l4_edge_rounds", "l4_edge_cycles", "l4_stream_bytes",
+                                "l4_stream_build_ns", "l4_stream_probes", "l4_stream_history"}
                 self.assertEqual(sample.keys(), self.doc["fields"].keys()-current_only)
                 for key, value in sample.items():
                     kind = self.doc["fields"][key]["type"]

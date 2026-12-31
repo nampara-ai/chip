@@ -1,0 +1,62 @@
+{"name": "unt_00serial16", "head": 2, "target": 1, "lower": 1, "certificate": 0, "projected": 16, "line": 82, "detail": "if (stream_advance(s,period) != s->seed) return false;"}
+{"name": "unt_01serial19", "head": 13, "target": 0, "lower": 1, "certificate": 0, "projected": 20, "line": 58, "detail": "if (i == n) return false;"}
+{"name": "unt_02serial23", "head": 10, "target": 1, "lower": 1, "certificate": 0, "projected": 24, "line": 58, "detail": "if (i == n) return false;"}
+{"name": "unt_03serial26", "head": 19, "target": 0, "lower": 1, "certificate": 0, "projected": 28, "line": 58, "detail": "if (i == n) return false;"}
+{"name": "unt_04serial30", "head": 14, "target": 1, "lower": 1, "certificate": 0, "projected": 32, "line": 58, "detail": "if (i == n) return false;"}
+{"name": "unt_05serial32", "head": 3, "target": 0, "lower": 1, "certificate": 0, "projected": 32, "line": 82, "detail": "if (stream_advance(s,period) != s->seed) return false;"}
+{"name": "unt_06serial17", "head": 8, "target": 1, "lower": 1, "certificate": 0, "projected": 20, "line": 58, "detail": "if (i == n) return false;"}
+{"name": "unt_07serial20", "head": 13, "target": 0, "lower": 1, "certificate": 0, "projected": 20, "line": 85, "detail": "if (stream_advance(s,period/p) == s->seed) return false;"}
+{"name": "unt_08serial22", "head": 12, "target": 1, "lower": 1, "certificate": 0, "projected": 24, "line": 58, "detail": "if (i == n) return false;"}
+{"name": "unt_09serial25", "head": 13, "target": 0, "lower": 1, "certificate": 0, "projected": 28, "line": 58, "detail": "if (i == n) return false;"}
+{"name": "unt_10serial28", "head": 2, "target": 1, "lower": 1, "certificate": 0, "projected": 28, "line": 82, "detail": "if (stream_advance(s,period) != s->seed) return false;"}
+{"name": "unt_11serial31", "head": 23, "target": 0, "lower": 1, "certificate": 0, "projected": 32, "line": 58, "detail": "if (i == n) return false;"}
+{"name": "unt_12serial18", "head": 10, "target": 1, "lower": 1, "certificate": 0, "projected": 21, "line": 58, "detail": "if (i == n) return false;"}
+{"name": "unt_13serial21", "head": 17, "target": 0, "lower": 1, "certificate": 0, "projected": 25, "line": 58, "detail": "if (i == n) return false;"}
+{"name": "unt_14serial24", "head": 12, "target": 1, "lower": 1, "certificate": 0, "projected": 25, "line": 58, "detail": "if (i == n) return false;"}
+{"name": "unt_15serial27", "head": 3, "target": 0, "lower": 1, "certificate": 0, "projected": 29, "line": 58, "detail": "if (i == n) return false;"}
+{"name": "unt_16serial29", "head": 16, "target": 1, "lower": 1, "certificate": 0, "projected": 33, "line": 190, "detail": "if (s->width<WS_LOG || s->width>WS_MAX) return false;"}
+{"name": "unt_17serial32", "head": 23, "target": 0, "lower": 1, "certificate": 0, "projected": 33, "line": 190, "detail": "if (s->width<WS_LOG || s->width>WS_MAX) return false;"}
+{"name": "unt_18serial20", "head": 10, "target": 1, "lower": 1, "certificate": 0, "projected": 20, "line": 82, "detail": "if (stream_advance(s,period) != s->seed) return false;"}
+{"name": "unt_19serial25", "head": 17, "target": 0, "lower": 1, "certificate": 0, "projected": 28, "line": 58, "detail": "if (i == n) return false;"}
+{"name": "unt_20serial32", "head": 2, "target": 1, "lower": 1, "certificate": 0, "projected": 32, "line": 82, "detail": "if (stream_advance(s,period) != s->seed) return false;"}
+{"name": "unt_21serial19", "head": 13, "target": 0, "lower": 1, "certificate": 0, "projected": 0, "line": 180, "detail": "if (!bits || bits>WS_INPUTS) return false;"}
+{"name": "unt_22serial30", "head": 14, "target": 1, "lower": 1, "certificate": 0, "projected": 0, "line": 180, "detail": "if (!bits || bits>WS_INPUTS) return false;"}
+{"name": "unt_23paired16", "head": 11, "target": 0, "lower": 1, "certificate": 0, "projected": 16, "line": 82, "detail": "if (stream_advance(s,period) != s->seed) return false;"}
+{"name": "unt_24paired24", "head": 10, "target": 1, "lower": 1, "certificate": 0, "projected": 24, "line": 82, "detail": "if (stream_advance(s,period) != s->seed) return false;"}
+{"name": "unt_25paired32", "head": 3, "target": 0, "lower": 1, "certificate": 0, "projected": 32, "line": 82, "detail": "if (stream_advance(s,period) != s->seed) return false;"}
+{"name": "unt_26coupled21", "head": 10, "target": 1, "lower": 1, "certificate": 0, "projected": 0, "line": 185, "detail": "if (nonlinear[w] || bias[w] || high[w]) return false;"}
+{"name": "unt_27coupled31", "head": 17, "target": 0, "lower": 1, "certificate": 0, "projected": 0, "line": 185, "detail": "if (nonlinear[w] || bias[w] || high[w]) return false;"}
+{"name": "alt_00", "head": 17, "target": 1, "lower": 1, "certificate": 1, "projected": 16, "line": 0, "detail": ""}
+{"name": "alt_01", "head": 19, "target": 1, "lower": 1, "certificate": 0, "projected": 16, "line": 147, "detail": "if (!cube || s->n_hold>=64) return false;"}
+{"name": "alt_02", "head": 20, "target": 1, "lower": 1, "certificate": 1, "projected": 20, "line": 0, "detail": ""}
+{"name": "alt_03", "head": 19, "target": 1, "lower": 1, "certificate": 0, "projected": 20, "line": 147, "detail": "if (!cube || s->n_hold>=64) return false;"}
+{"name": "alt_04", "head": 23, "target": 1, "lower": 1, "certificate": 1, "projected": 24, "line": 0, "detail": ""}
+{"name": "alt_05", "head": 20, "target": 1, "lower": 1, "certificate": 1, "projected": 24, "line": 0, "detail": ""}
+{"name": "alt_06", "head": 22, "target": 1, "lower": 1, "certificate": 1, "projected": 28, "line": 0, "detail": ""}
+{"name": "alt_07", "head": 23, "target": 1, "lower": 1, "certificate": 1, "projected": 28, "line": 0, "detail": ""}
+{"name": "alt_08", "head": 26, "target": 1, "lower": 1, "certificate": 1, "projected": 32, "line": 0, "detail": ""}
+{"name": "alt_09", "head": 24, "target": 1, "lower": 1, "certificate": 1, "projected": 32, "line": 0, "detail": ""}
+{"name": "alt_10", "head": 16, "target": 1, "lower": 1, "certificate": 0, "projected": 0, "line": 185, "detail": "if (nonlinear[w] || bias[w] || high[w]) return false;"}
+{"name": "alt_11", "head": 15, "target": 1, "lower": 1, "certificate": 0, "projected": 0, "line": 185, "detail": "if (nonlinear[w] || bias[w] || high[w]) return false;"}
+{"name": "alt_12", "head": 17, "target": 1, "lower": 1, "certificate": 0, "projected": 16, "line": 131, "detail": "if (a > b) return false;"}
+{"name": "alt_13", "head": 17, "target": 1, "lower": 1, "certificate": 0, "projected": 16, "line": 82, "detail": "if (stream_advance(s,period) != s->seed) return false;"}
+{"name": "alt_14", "head": 19, "target": 1, "lower": 1, "certificate": 0, "projected": 0, "line": 185, "detail": "if (nonlinear[w] || bias[w] || high[w]) return false;"}
+{"name": "alt_15", "head": 20, "target": 1, "lower": 1, "certificate": 0, "projected": 0, "line": 185, "detail": "if (nonlinear[w] || bias[w] || high[w]) return false;"}
+{"name": "alt_16", "head": 19, "target": 1, "lower": 1, "certificate": 0, "projected": 24, "line": 131, "detail": "if (a > b) return false;"}
+{"name": "alt_17", "head": 20, "target": 1, "lower": 1, "certificate": 0, "projected": 24, "line": 82, "detail": "if (stream_advance(s,period) != s->seed) return false;"}
+{"name": "alt_18", "head": 24, "target": 1, "lower": 1, "certificate": 0, "projected": 0, "line": 185, "detail": "if (nonlinear[w] || bias[w] || high[w]) return false;"}
+{"name": "alt_19", "head": 23, "target": 1, "lower": 1, "certificate": 0, "projected": 0, "line": 185, "detail": "if (nonlinear[w] || bias[w] || high[w]) return false;"}
+{"name": "alt_20", "head": 24, "target": 1, "lower": 1, "certificate": 0, "projected": 32, "line": 131, "detail": "if (a > b) return false;"}
+{"name": "alt_21", "head": 24, "target": 1, "lower": 1, "certificate": 0, "projected": 32, "line": 82, "detail": "if (stream_advance(s,period) != s->seed) return false;"}
+{"name": "dom_01", "head": 4, "target": 0, "lower": 1, "certificate": 1, "projected": 16, "line": 0, "detail": ""}
+{"name": "dom_02", "head": 6, "target": 0, "lower": 1, "certificate": 1, "projected": 20, "line": 0, "detail": ""}
+{"name": "dom_03", "head": 4, "target": 1, "lower": 1, "certificate": 1, "projected": 24, "line": 0, "detail": ""}
+{"name": "dom_04", "head": 4, "target": 1, "lower": 1, "certificate": 1, "projected": 16, "line": 0, "detail": ""}
+{"name": "dom_05", "head": 6, "target": 0, "lower": 1, "certificate": 1, "projected": 20, "line": 0, "detail": ""}
+{"name": "dom_06", "head": 6, "target": 0, "lower": 1, "certificate": 1, "projected": 24, "line": 0, "detail": ""}
+{"name": "dom_07", "head": 4, "target": 1, "lower": 1, "certificate": 1, "projected": 16, "line": 0, "detail": ""}
+{"name": "dom_08", "head": 6, "target": 1, "lower": 1, "certificate": 1, "projected": 20, "line": 0, "detail": ""}
+{"name": "dom_09", "head": 4, "target": 0, "lower": 1, "certificate": 1, "projected": 24, "line": 0, "detail": ""}
+{"name": "dom_10", "head": 4, "target": 0, "lower": 1, "certificate": 1, "projected": 16, "line": 0, "detail": ""}
+{"name": "dom_11", "head": 6, "target": 1, "lower": 1, "certificate": 1, "projected": 20, "line": 0, "detail": ""}
+{"name": "dom_12", "head": 6, "target": 1, "lower": 1, "certificate": 1, "projected": 24, "line": 0, "detail": ""}

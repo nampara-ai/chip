@@ -1,4 +1,4 @@
-# Hyper-ID4 v3.6 · Exact state queries
+# Hyper-ID4 v3.7 · Exact state queries
 
 [Field guide](README.md) · [C and Python catalog](Parts.md) · [Engine](Engine.md) · [Measurement guide](Release.md)
 
@@ -26,10 +26,14 @@ The CLI and Python accept $1$ through $2^{64}-1$. C accepts zero as well. Preser
 |---|---|---|
 | `jit_evaluated_cycles` | `skipped_cycles` | Total guest clocks covered by mathematical evaluation |
 | `jit_evaluated_rounds` | `l4_exact_rounds` | Complete returns to a certified header covered by that evaluation |
-| `jit_edge_rounds` | `l4_edge_rounds` | Evaluated returns processed individually at the two ends of a modular-stride query |
+| `jit_edge_rounds` | `l4_edge_rounds` | Individually evaluated returns in a modular-stride or stream query |
 | `jit_edge_cycles` | `l4_edge_cycles` | Total guest cost of those edge returns |
+| `jit_stream_probes` | `l4_stream_probes` | Projected steps examined to locate the calling state in the index |
+| `jit_stream_history` | `l4_stream_history` | Backward positions visited to restore historical state |
+| `jit_stream_bytes` | `l4_stream_bytes` | Module's stream index allocation in bytes |
+| `jit_stream_build_ns` | `l4_stream_build_ns` | Module's stream construction time in nanoseconds |
 
-All getters return `uint64_t`. Read them on the invoking thread after the call and before the next call on that module. Each call resets all four counters, including a zero-clock call. A native module, null argument or released module reports zero. The three new round and edge fields appear as integer zero in other CLI modes. Outside exact mode, `skipped_cycles` has the separate meaning defined in [cycle accounting](README.md#cycle-accounting).
+All getters return `uint64_t`. Read them on the invoking thread after the call and before the next call on that module. Each callback resets the first six counters for the invoking thread, including a zero-clock call. The final two values belong to the loaded module and survive a zero-clock call. A native module, null argument or released module reports zero. The round, edge and stream fields appear as integer zero in other CLI modes. Outside exact mode, `skipped_cycles` has the separate meaning defined in [cycle accounting](README.md#cycle-accounting).
 
 For an exact query define $D$ as the evaluated clocks, $m$ as the evaluated rounds, $e$ as the edge rounds and $E$ as the edge clocks. The budget and consistency conditions are
 
@@ -105,7 +109,7 @@ $$
 
 Function composition and addition give associativity by substitution. Iterating gives a cumulative cost $C_x(k)=\sum_{j=0}^{k-1}c(T^jx)$, strictly increasing in $k$. That makes the largest affordable complete traversal count unique. The evaluator may reserve some affordable work for reconstruction. The dispatcher checks the entry PC, budget, flag range and any proposed register constants. A failed guard leaves ordinary execution available.
 
-Balanced regions have first choice. The weighted pass protects certified packed carry chains, then visits the other backward targets in address order. At each target it tries event cascades, modular strides and finite controllers in that order. At most one plan of each of those three kinds is emitted per module. The ordinary flow planner installs packed chains and suitable native paths. These limits bound preprocessing and may leave mathematically tractable programs unaccelerated. All choices depend on instructions and proved structure.
+Balanced regions have first choice. The weighted pass protects certified packed carry chains, then visits the other backward targets in address order. At each target it tries event cascades, modular strides and finite controllers in that order. At most one plan of each of those three kinds is emitted per module. The flow planner installs packed chains and tries at most one accepted stream certificate per exact module after lowering eligible variable-cost control flow. Remaining cases use suitable native paths. These limits bound preprocessing and may leave mathematically tractable programs unaccelerated. All choices depend on instructions and proved structure.
 
 ### Binary affine powers
 
@@ -141,6 +145,63 @@ The index summarizes equal-sized phase blocks. A block stores a guest clock sum 
 
 A query aligns its starting phase by evaluating individual edge rounds, uses full-period division and binary search over positive-cost indexed blocks, then evaluates the ending edge. The start and end prefix differences plus whole-period contributions recover each bin independently. One full traversal bound is reserved to reconstruct scratch outputs. The edge counters expose the individually evaluated work even for a query too short to reach a complete indexed block.
 
+### Variable-cost linear recurrences
+
+A [stream certificate](../layer4/stream.h) proves that a RAM projection $x$ advances by a fixed binary matrix $A$ on every return. The number of guest clocks can vary with the input. A [generated stream evaluator](../layer4/stream_emit.h) counts complete traversals, restores historical bits and hands the remaining budget back for ordinary execution. The CLI receives the original bytes in either mode.
+
+Try two independent reset calls in a single process on the same compiled module. Run from the product root after `make all`.
+
+```sh
+image=$(python3 -B -c 'import json; print(json.load(open("tests/weighted.json"))["scan32"])')
+build/hyper_cpu --hex "$image" --cycles 100000003 --exact --repeat 2
+build/hyper_cpu --hex "$image" --cycles 100000003 --jit-only --no-skip
+```
+
+Compare the PC, registers, flags and RAM across all three records. The first exact call pays for the stream index. The repeat retains the index and its recorded build time. The native command executes the guest budget with analytical evaluation disabled. `l4_stream_build_ns` reports an interval inside the cold invocation. Adding it to the elapsed time would count the build twice.
+
+#### Admission
+
+1. Collect the input dependencies of the first-return clock expression. It must depend on one through ten RAM bits after constant propagation. Enumerate every assignment and check that its price lies between one and the first-return bound.
+2. Start the projection with these bits. Include the inputs of their next-value expressions until that set closes. Only linear XOR forms with zero constant term qualify. The resulting RAM mask must select 13 through 32 bits. Selected bits can occupy nonadjacent positions.
+3. Check the return values of guarded registers. Outputs outside the projection may be unchanged, fully determined by the projection, or conditionally assigned from it. A conditional assignment can inspect its own previous bit and up to six projected inputs. For every key, evaluate this output with the old bit zero and one. Equal results specify an overwrite. The pair (0,1) preserves the bit. Toggling the old bit or reading a second mutable bit outside the projection rejects the certificate. Each genuine hold needs a sufficient overwrite condition on one or two projected bits. At most 64 held bits are admitted.
+4. Require invertible $A$. Check a nonzero seed at $P=2^w-1$ updates and at $P/p$ for each distinct prime factor $p$ of $P$, where $w$ is the projected width. A return at $P$ and none at the proper candidates proves least period $P$. This covers every nonzero word in a single orbit. The origin selected during planning supplies an index coordinate. Incoming calls can start elsewhere on the orbit.
+
+#### Why a single stream suffices
+
+For a row $u$, form the matrix of observations $u,uA,\ldots,uA^{w-1}$. An invertible observation matrix recovers the projected word from $w$ consecutive bits. Its inverse also expresses every clock input as an XOR of observations. The compiler examines coordinate rows and selects a basis with a low total number of XOR terms across the price inputs. The next observation row $uA^w$ in this basis supplies the recurrence taps.
+
+Let $E$ denote a shift by one position and let $p(E)b=0$ express the recurrence for the binary sequence $b$. For any power of two $L$, repeated squaring over the binary field gives $p(E)^L=p(E^L)$. Thus $L$ consecutive observations packed into a word obey the same recurrence at word spacing. The clock sum uses ordinary integer arithmetic. Bitwise parity is sufficient for the recurrence alone.
+
+#### Index construction and inversion
+
+For an accepted header the decision uses the remaining budget at entry, after startup or any earlier instructions.
+
+| Situation | Action |
+|---|---|
+| Fewer than 4,096 clocks | Use the ordinary native kernel or instruction tail |
+| Zero projected word with at least 4,096 clocks | Divide by the constant return price, reserving the final traversal |
+| Nonzero word, 4,096 through 67,108,863 clocks, fresh module | Accumulate complete groups and short edges directly. Every analytically charged traversal counts as edge work |
+| Nonzero word with at least 67,108,864 clocks | Request the module’s shared index once. Use native execution on construction failure |
+| Nonzero word, at least 4,096 clocks, index ready | Recover the starting phase, take full laps and blocks where affordable, and price the remaining edge |
+
+Write K = 8,192 for the checkpoint spacing. The index has M = 2^w / K points. Each point stores a 32-bit projected word and a signed 32-bit correction to the nominal clock. A reverse table with twice as many 32-bit slots maps checkpoint words back to point numbers. The two arrays occupy 16M bytes, or 8 MiB for a 32-bit projection. Each compiled module owns its own arrays. They have static storage in the loaded object. A zero byte diagnostic means that construction has yet to publish the index. It gives no measure of virtual address space or physical residency. Additional byte lookup tables, executable code, loading costs, stack and process overhead are outside the count.
+
+Let S be K times the mean cost across all projected inputs, including zero. It is integral because the cost function observes at most ten independent bits and K is a multiple of every possible truth-table size. With C(n) the accumulated charge from the chosen origin, the stored correction at point j is D(j) = C(jK) − jS. A full sweep covers 2^w positions, including the initial nonzero word a second time. Subtract its repeated charge to get the lap price. Confirm that this equals MS minus the zero-word price. The constructor also checks the origin, terminal successor, distinct checkpoint words and correction range before publishing the index.
+
+To resume at a supplied nonzero word, look it up or advance until the next checkpoint. The greatest distance to a checkpoint is K−1. The probe count measures projected steps examined during this search. Successful forward alignment debits those steps as edges. If the budget cannot cover alignment and a final traversal, pricing resumes from the original word. A probe contributes no independent guest-clock debit.
+
+Divide the available charge into complete laps and a remainder. Add the starting checkpoint’s clock to the remainder, carrying one more lap if necessary. For a target t inside a lap, let L and U be the minimum and maximum stored corrections. When U−L is smaller than S, the estimate min(M−1, floor((t−L)/S)) selects the desired point or its immediate successor. The true block starts at or before t, and its successor starts after t. Substituting both inequalities into C(jK) = jS+D(j) gives this one-point bound. Compare against the actual checkpoint clock and step back once if needed. For a wider spread, search the increasing checkpoint times by bisection.
+
+The evaluator may back up one additional block, wrapping if necessary, to reserve a complete final traversal for scratch state. It prices the remaining edge in groups of 64 and then individual updates. The ordinary final traversal restores scratch outputs and the partial tail can stop at any instruction. A single call can therefore combine indexed work, edge work, historical recovery and native execution.
+
+#### Recovery and observation
+
+Incoming fields survive until an actual write replaces them. For each held output the evaluator examines preceding projected positions from newest to oldest within the evaluated segment. A first qualifying write fixes its value. A field without a qualifying write keeps its incoming value. Reverse lookup uses the certified inverse. An uninterrupted run and a split call can examine different numbers of historical positions while returning the same state. Use `l4_stream_history` to see how many positions were inspected.
+
+The sufficient write predicate has degree at most two over the binary field. Its successive observations lie in the space spanned by one, the projected bits and their distinct pairwise products. This space has dimension at most $1+w+w(w-1)/2$. Substitution of a linear transition preserves it. By linear dependence the sequence obeys a recurrence of at most that order. An entire window of that many zeros would force all future values to be zero. The certified nonzero orbit visits a satisfying word, so at most 529 positions suffice at width 32. The evaluator can stop sooner at a write or at the start of the credited interval.
+
+For the published images a nonzero trajectory overwrites all seven conditional Ripple destinations in at most 32 complete returns. Classify can miss one destination for 95 returns. Scan refreshes its count on every return, and its overflow flag can survive 28 successive zero digits. These bounds describe the supplied images. The compiler derives the conditions and actions from the first-return graph. The zero projection has its own fixed transition and constant charge. Preserve its conditionally held fields across calls.
+
 ## Reproduce the published fixture check
 
 Run this from the product directory.
@@ -153,15 +214,15 @@ python3 -B -m tools.atlas jit_edge_cycles
 python3 -B -m tools.atlas --field l4_exact_rounds
 ```
 
-The [Python driver](../tests/test_sdk.py) loads the [sixteen published images](../tests/weighted.json). It checks the fixture digest, the current JSON field set and independent instruction replay at 1,000,003 clocks. The [C client](../tests/check_weighted.c) checks native and exact endpoints against scalar execution, callback splits, counter isolation on a second thread, zero-length calls and module release. The Python driver compares its state and all four exact counts to the CLI record. Corrupted accounting examples must be rejected by the Python wrapper.
+The [Python driver](../tests/test_sdk.py) loads the [sixteen published images](../tests/weighted.json). It checks the fixture digest, the current JSON field set and independent instruction replay at 1,000,003 clocks. The [C client](../tests/check_weighted.c) checks native and exact endpoints against scalar execution, callback splits, counter isolation on a second thread, zero-length calls and module release. For the three variable-cost linear recurrence fixtures the suite also tests 100,000,003 clocks, using the C scalar model for the long reference. The Python driver compares the complete state, all six per-call counts and published stream bytes to the CLI record. The C test synchronizes two callers at first use on a fresh module, checks adjacent long-budget endpoints against scalar execution, and confirms that module metadata remains stable across threads and zero-budget calls. Build times can differ between module instances. Corrupted accounting examples must be rejected by the Python wrapper.
 
-| Published image family | Selected method at reset |
+| Published image family | Method from reset |
 |---|---|
 | `lfsr32` | Binary affine powers |
 | `ram64`, `counter32`, `borrow64`, `borrow44` | Packed carry or borrow |
 | `counter12`, `c12_down`, `timer`, `mix32` | Independent event cascades |
 | `shift8`, `slew`, `fork16` | Weighted finite controller |
 | `hist32` | Modular stride with an additive observer |
-| `ripple32`, `classify32`, `scan32` | Ordinary execution with zero analytical debit |
+| `ripple32`, `classify32`, `scan32` | Weighted linear recurrence with history reconstruction |
 
-These observations apply to this fixture set and budget. Arbitrary programs can require ordinary execution. Instruction-by-instruction replay is available through `sdk.trace` and the [offline workbench](../Hyper-ID4.html).
+These observations apply to the published images under the tested budgets. Arbitrary programs can require ordinary execution. Instruction-by-instruction replay is available through `sdk.trace` and the [offline workbench](../Hyper-ID4.html).

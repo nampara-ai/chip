@@ -32,7 +32,11 @@ class ExactTests(unittest.TestCase):
         row = run(rom, 100003, mode="exact", verify=True)
         self.assertGreater(row["skipped_cycles"], 99900)
         for change in (dict(mode="jit_native"), dict(l2_affine_jumped=1),
-                       dict(skipped_cycles=0), dict(eff_ghz=1), dict(speedup_vs_3ghz=1),
+                       dict(skipped_cycles=0), dict(eff_ghz=1), dict(speedup_vs_3ghz=1), dict(eff_ghz=False),
+                       dict(l4_stream_bytes=-1), dict(l4_stream_build_ns=1<<64),
+                       dict(l4_stream_probes=True), dict(l4_stream_history=1.0),
+                       dict(l4_stream_probes=1), dict(l4_stream_build_ns=1),
+                       dict(l4_stream_history=row["l4_exact_rounds"]+1),
                        dict(spec_committed=1, l4_jit_cycles=row["l4_jit_cycles"]-1)):
             with self.subTest(change=change), self.assertRaises(RuntimeError):
                 _check(row | change, 100003, "exact")

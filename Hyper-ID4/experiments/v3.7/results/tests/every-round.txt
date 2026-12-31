@@ -1,0 +1,1 @@
+PASS all 4,294,967,295 successive rounds plus setup, PC=9 regs=4712 flags=0 RAM=0000000000000002

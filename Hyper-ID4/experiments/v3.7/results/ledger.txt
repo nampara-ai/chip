@@ -1,0 +1,33 @@
+Three matching modes at 40bc7cc2ee42a656d1884f6aa08fc7cf0f9b83fb
+Per mode, native and exact combined
+known 16 credit 16 stream 3 comparisons=394208 splits=394208 steps=89826596 continuity=576 orbit=640
+blind 48 credit 34 stream 0 comparisons=1182624 splits=1182624 steps=266197149 continuity=1224 orbit=3456
+challenge 44 credit 36 stream 0 comparisons=1084072 splits=1084072 steps=246320157 continuity=1296 orbit=2304
+stride_roms 16 credit 7 stream 0 comparisons=394208 splits=394208 steps=90086231 continuity=252 orbit=128
+unseen 28 credit 2 stream 0 comparisons=689864 splits=689864 steps=156670394 continuity=72 orbit=128
+  unt_00serial16 serial_bit 999925 0 {'2': 'controller'}
+  unt_22serial30 serial_fixed 999768 0 {'14': 'affine'}
+variants 22 credit 8 stream 8 comparisons=542036 splits=542036 steps=122750545 continuity=288 orbit=0
+  alt_00 carry 999889 999889 {'17': 'stream'}
+  alt_02 carry 999888 999888 {'20': 'stream'}
+  alt_04 carry 999826 999826 {'23': 'stream'}
+  alt_05 zero 999802 999802 {'20': 'stream'}
+  alt_06 carry 999814 999814 {'22': 'stream'}
+  alt_07 zero 999785 999785 {'23': 'stream'}
+  alt_08 carry 999815 999815 {'26': 'stream'}
+  alt_09 zero 999808 999808 {'24': 'stream'}
+domain 12 credit 6 stream 4 comparisons=295656 splits=295656 steps=67413976 continuity=216 orbit=0
+  dom_03 GaloisConditional 999700 999700 {'4': 'stream'}
+  dom_04 GaloisMasked 999805 0 {'4': 'controller'}
+  dom_07 GaloisConditional 999834 0 {'4': 'controller'}
+  dom_08 GaloisMasked 999845 999845 {'6': 'stream'}
+  dom_11 GaloisConditional 999819 999819 {'6': 'stream'}
+  dom_12 GaloisMasked 999677 999677 {'6': 'stream'}
+all 186 credit 109 stream 15 comparisons=4582668 splits=4582668 steps=1039265048 continuity=3924 orbit=6656
+release reverse oracle calls=163915 splits=17187 scalar_endpoints=54465 scalar_steps=368330249 guard_checks=6144
+audit reverse oracle calls=163915 splits=17187 scalar_endpoints=54465 scalar_steps=368330249 guard_checks=6144
+sanitize reverse oracle calls=163915 splits=17187 scalar_endpoints=54465 scalar_steps=368330249 guard_checks=6144
+Deliberate faults 12 {'exact': 9, 'scalar calibration': 2, 'clock inversion': 1}
+Variant long stops 8200
+Domain long stops 24 at header 1
+MNA stops 1434 credited 156 new 360

@@ -1,0 +1,12 @@
+PASS 851968 data instruction comparisons across all 208 encodings
+PASS 65536 state comparisons across 1024 generated branch graphs
+PASS 29 branch ROMs, 3481088 state checks, 133632 split runs, 25856 fixed-cost returns
+PASS 139264 scalar and JIT round checks including all 4096 counts, all carry depths and LFSR basis vectors
+PASS test_avx512 (AVX-512): 160000 transitions across all 256 opcodes matched scalar 100%
+PASS 33410 cases, 5724418 transitions, 342000 AVX-512 chunks
+PASS 3096576 affine proposals, 1795584 accepted, all matched
+PASS cycle and tail accounting
+PASS test_avx512 (scalar fallback): 160000 transitions across all 256 opcodes matched scalar 100%
+PASS 33410 cases, 5724418 transitions, 0 AVX-512 chunks
+PASS 3096576 affine proposals, 1795584 accepted, all matched
+PASS cycle and tail accounting

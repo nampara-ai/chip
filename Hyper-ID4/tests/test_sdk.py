@@ -104,11 +104,21 @@ class ProgrammerTools(unittest.TestCase):
             {"spec_committed": 2, "l2_cycle_jumped": 1, "skipped_cycles": 1},
             {"l3_probe_hits": 1}, {"registers": 65536}, {"flags": 16}, {"ram": "0"}, {"pc": -1},
             {"pc": 2}, {"registers": 125}, {"flags": 0}, {"ram": "1" * 16},
+            {"l4_exact_rounds": 1}, {"l4_edge_rounds": True}, {"l4_edge_cycles": 2},
+            {"l4_stream_bytes": 1}, {"l4_stream_build_ns": 1}, {"l4_stream_probes": 1},
+            {"l4_stream_history": True},
         ):
             response = subprocess.CompletedProcess([], 0, json.dumps(base | patch_row), "")
             with self.subTest(patch=patch_row), patch("sdk.runtime.subprocess.run", return_value=response):
                 with self.assertRaises(RuntimeError):
                     run(ADD, 3, verify=True)
+        stream = {k for k in base if k.startswith("l4_stream_")}
+        self.assertEqual(len(stream), 4)
+        for remove in (stream, {min(stream)}):
+            short = {k: v for k, v in base.items() if k not in remove}
+            response = subprocess.CompletedProcess([], 0, json.dumps(short), "")
+            with patch("sdk.runtime.subprocess.run", return_value=response), self.assertRaises(RuntimeError):
+                run(ADD, 3)
         with self.assertRaisesRegex(RuntimeError, "Missing engine"):
             run(ADD, 3, executable=ROOT / "build" / "absent-engine")
 
@@ -151,8 +161,8 @@ class WeightedTests(unittest.TestCase):
                          "1880501dff0fef2ca5778951abfc47d5b91f629958933e783b36bd3e2f2c845f")
         cases = json.loads(source.read_bytes())
         self.assertEqual(len(cases), 16)
-        fallback = {"ripple32", "classify32", "scan32"}
-        self.assertTrue(fallback < set(cases))
+        streams = {"ripple32", "classify32", "scan32"}
+        self.assertTrue(streams < set(cases))
         fields = json.loads((ROOT / "sdk/catalog.json").read_text())["fields"]
         with tempfile.TemporaryDirectory() as folder:
             driver = Path(folder) / "counters"
@@ -160,24 +170,34 @@ class WeightedTests(unittest.TestCase):
                             "-Iinclude", "tests/check_weighted.c", "build/libhyper_id4.a",
                             "-lpthread", "-ldl", "-lm", "-fopenmp", "-o", driver], cwd=ROOT, check=True)
             for name, code in cases.items():
-                with self.subTest(name=name):
-                    clocks = 1_000_003
-                    row = run(bytes.fromhex(code), clocks, mode="exact", verify=True)
-                    got = subprocess.check_output([driver, code, str(clocks)], timeout=120, text=True)
-                    self.assertEqual(row.keys(), fields.keys())
-                    state = _check(row, clocks, "exact")
-                    keys = ("skipped_cycles", "l4_exact_rounds", "l4_edge_rounds", "l4_edge_cycles")
-                    counts = tuple(row[key] for key in keys)
-                    self.assertEqual((*state, *counts), tuple(map(int, got.split())))
-                    self.assertEqual(counts[0] + row["l4_jit_cycles"], clocks)
-                    self.assertEqual(counts[1] > 0, name not in fallback)
-                    self.assertEqual(counts[2] > 0, name == "hist32")
-                    if name == "hist32":
-                        self.assertLess(counts[2], counts[1])
-                        for change in ({"l4_edge_cycles": 0}, {"l4_edge_rounds": counts[1]+1},
-                                       {"l4_exact_rounds": counts[2]}, {"l4_edge_rounds": True}):
-                            with self.assertRaises(RuntimeError):
-                                _check(row | change, clocks, "exact")
+                budgets = (1_000_003, 100_000_003) if name in streams else (1_000_003,)
+                for clocks in budgets:
+                    with self.subTest(name=name, clocks=clocks):
+                        row = run(bytes.fromhex(code), clocks, mode="exact", verify=clocks == budgets[0])
+                        got = subprocess.check_output([driver, code, str(clocks)], timeout=180, text=True)
+                        self.assertEqual(row.keys(), fields.keys())
+                        state = _check(row, clocks, "exact", require_stream=True)
+                        keys = ("skipped_cycles", "l4_exact_rounds", "l4_edge_rounds", "l4_edge_cycles",
+                                "l4_stream_bytes", "l4_stream_probes", "l4_stream_history")
+                        counts = tuple(row[key] for key in keys)
+                        self.assertEqual((*state, *counts), tuple(map(int, got.split())))
+                        debit, rounds, edges, cost, size, probes, history = counts
+                        self.assertEqual(debit + row["l4_jit_cycles"], clocks)
+                        self.assertGreater(rounds, 0)
+                        self.assertEqual(edges > 0, name == "hist32" or name in streams)
+                        self.assertEqual(probes, 0)
+                        self.assertEqual(size, 8*1024*1024 if clocks != budgets[0] else 0)
+                        if not size:
+                            self.assertEqual(row["l4_stream_build_ns"], 0)
+                        self.assertEqual(history > 0, name in streams)
+                        if name in streams and not size:
+                            self.assertEqual((edges, cost), (rounds, debit))
+                        if name == "hist32" or size:
+                            self.assertLess(edges, rounds)
+                            for change in ({"l4_edge_cycles": 0}, {"l4_edge_rounds": rounds+1},
+                                           {"l4_exact_rounds": edges}, {"l4_edge_rounds": True}):
+                                with self.assertRaises(RuntimeError):
+                                    _check(row | change, clocks, "exact", require_stream=True)
 
 
 if __name__ == "__main__":

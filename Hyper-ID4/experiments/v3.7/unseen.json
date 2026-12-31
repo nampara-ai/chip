@@ -1,0 +1,1140 @@
+[
+  {
+    "name": "unt_00serial16",
+    "family": "serial_bit",
+    "hex": "94cdb48080f2fce60000000000f2f8b6a4b4707070f2f8a8b68052c6bdf2f8707070a8b480f2f852c4b0707070f2f8a8bd8052cdb0f2f880c0849bacb0f2f8e2f253c0fb",
+    "head": 2,
+    "width": 16,
+    "direction": "right",
+    "layout": "relay",
+    "lanes": [
+      6,
+      4,
+      13,
+      0
+    ],
+    "initial": 1024,
+    "feedback_mask": 45056,
+    "probes": [
+      [
+        "bit",
+        [
+          1
+        ],
+        2,
+        -5
+      ]
+    ],
+    "reset_cost": 2,
+    "states_sampled": 512,
+    "prices": [
+      60,
+      65
+    ],
+    "price_base": 65
+  },
+  {
+    "name": "unt_01serial19",
+    "family": "serial_bit",
+    "hex": "d796cb98ce9ef2d6cc94cf9bcdbc707070e2f500000000bc70e4000000bfa8be808080a4bf7051cfbd808080a4be7051cebc808080a4bd7051cdbb808080a4bc7051ccbb70cb7890e2f292acbf53cf90e2f298acbe53ce90e2f292acbd53cd90e2f292acbb53cbf500000000f60000000000f4000000f4000000f7000000000000f60000000000f60000000000f7000000000000f500000000f7000000000000f60000000000f7000000000000f500000000f60000000000f500000000f60000000000f7000000000000f4000000f4000000f30000f500000000f30000f30000f7000000000000f4000000f500000000f7000000000000f7000000000000f12f",
+    "head": 13,
+    "width": 19,
+    "direction": "left",
+    "layout": "wrap",
+    "lanes": [
+      15,
+      14,
+      13,
+      12,
+      11
+    ],
+    "initial": 425234,
+    "feedback_mask": 263188,
+    "probes": [
+      [
+        "bit",
+        [
+          3
+        ],
+        4,
+        3
+      ],
+      [
+        "bit",
+        [
+          3
+        ],
+        1,
+        -3
+      ]
+    ],
+    "reset_cost": 12,
+    "states_sampled": 512,
+    "prices": [
+      111,
+      114,
+      117
+    ],
+    "price_base": 114
+  },
+  {
+    "name": "unt_02serial23",
+    "family": "serial_bit",
+    "hex": "9fc49bc398c592c791c6b37070e2f30000f2f8b2acb3808080f2f8a4b27051c2b4f2f8808080a4b370f2f851c3b5808080f2f8a4b47051c4b6f2f8808080a4b570f2f851c5b7808080f2f8a4b67051c6b7f2f870c77c90f2fae2f291a8b352f2f8c390e2f29aa8f2f8b452c490f2fae2f291a8b652f2f8c690e2f292a8f2f8b752c7fc",
+    "head": 10,
+    "width": 23,
+    "direction": "left",
+    "layout": "relay",
+    "lanes": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "initial": 4726736,
+    "feedback_mask": 4720000,
+    "probes": [
+      [
+        "bit",
+        [
+          1
+        ],
+        2,
+        1
+      ]
+    ],
+    "reset_cost": 10,
+    "states_sampled": 512,
+    "prices": [
+      115,
+      116
+    ],
+    "price_base": 115
+  },
+  {
+    "name": "unt_03serial26",
+    "family": "serial_bit",
+    "hex": "d797c698c093f2d7c293cd96c4f2d591c596cebe80e30000be808080e2f4000000b2acb6707070a8b28052c2b0707070a8b68052c6be707070a8b08052c0b5707070a8be8052ceb4707070a8b58052c5bd707070a8b48052c4bd80cd8c91a4b2e2f251c291a4b6e2f251c694a4b0e2f251c091a4b5e2f251c593a4bde2f251cdf7000000000000f7000000000000f30000f500000000f60000000000f500000000f30000f60000000000f30000f4000000f4000000f4000000f7000000000000f7000000000000f7000000000000f7000000000000f7000000000000f500000000f60000000000f60000000000f30000f500000000f30000f4000000f300002f",
+    "head": 19,
+    "width": 26,
+    "direction": "right",
+    "layout": "wrap",
+    "lanes": [
+      2,
+      6,
+      0,
+      14,
+      5,
+      4,
+      13
+    ],
+    "initial": 56715379,
+    "feedback_mask": 50398225,
+    "probes": [
+      [
+        "bit",
+        [
+          3
+        ],
+        1,
+        -2
+      ],
+      [
+        "bit",
+        [
+          3
+        ],
+        4,
+        2
+      ]
+    ],
+    "reset_cost": 17,
+    "states_sampled": 512,
+    "prices": [
+      128,
+      130,
+      132
+    ],
+    "price_base": 130
+  },
+  {
+    "name": "unt_04serial30",
+    "family": "serial_bit",
+    "hex": "92c899cc98ce94c99bcf92cd97cbbc808080f2fbe60000000000f2f8bfacbe707070f2f8a8bf8052cfbdf2f8707070a8be80f2f852cebc707070f2f8a8bd8052cdbbf2f8707070a8bc80f2f852ccba707070f2f8a8bb8052cbb9f2f8707070a8ba80f2f852cab8707070f2f8a8b98052c9b8f2f880c88c90f2fae2f299a4bf51f2f8cf90e2f291a4f2f8be51ce90f2fae2f294a4bc51f2f8cc90e2f298a4f2f8ba51ca90f2fae2f293a4b851f2f8c8fe",
+    "head": 14,
+    "width": 30,
+    "direction": "right",
+    "layout": "relay",
+    "lanes": [
+      15,
+      14,
+      13,
+      12,
+      11,
+      10,
+      9,
+      8
+    ],
+    "initial": 604476043,
+    "feedback_mask": 813711385,
+    "probes": [
+      [
+        "bit",
+        [
+          3
+        ],
+        4,
+        -5
+      ]
+    ],
+    "reset_cost": 14,
+    "states_sampled": 512,
+    "prices": [
+      152,
+      157
+    ],
+    "price_base": 157
+  },
+  {
+    "name": "unt_05serial32",
+    "family": "serial_bit",
+    "hex": "d394c2bd70e2f30000bb7070e2f30000bba8bc808080acbb7053cbbd808080acbc7053ccbe808080acbd7053cdbf808080acbe7053ceb0808080acbf7053cfb1808080acb07053c0b2808080acb17053c1b270c27890e2f291a4bb51cb90e2f292a4bd51cd90e2f291a4b251c2f60000000000f30000f60000000000f60000000000f4000000f7000000000000f7000000000000f60000000000f500000000f4000000f4000000f500000000f500000000f60000000000f500000000f30000f7000000000000f500000000f7000000000000f7000000000000f30000f500000000f60000000000f30000f60000000000f4000000f4000000f60000000000f12f",
+    "head": 3,
+    "width": 32,
+    "direction": "left",
+    "layout": "wrap",
+    "lanes": [
+      11,
+      12,
+      13,
+      14,
+      15,
+      0,
+      1,
+      2
+    ],
+    "initial": 536870912,
+    "feedback_mask": 2147484680,
+    "probes": [
+      [
+        "bit",
+        [
+          2
+        ],
+        1,
+        1
+      ],
+      [
+        "bit",
+        [
+          0
+        ],
+        2,
+        1
+      ]
+    ],
+    "reset_cost": 3,
+    "states_sampled": 512,
+    "prices": [
+      130,
+      131,
+      132
+    ],
+    "price_base": 130
+  },
+  {
+    "name": "unt_06serial17",
+    "family": "serial_parity",
+    "hex": "9bcc98c69ac893c9b0a4bc5170f2fae30000b8acb0f2f8808080a8b870f2f852c8b9808080f2f8a8b07052c0bcf2f8808080a8b970f2f852c9b6808080f2f8a8bc7052ccb6f2f870c67c91a4b0f2f8e2f251c09aa4f2f8bce2f251cc98f2f8a4b6e2f251c6f9",
+    "head": 8,
+    "width": 17,
+    "direction": "left",
+    "layout": "relay",
+    "lanes": [
+      8,
+      0,
+      9,
+      12,
+      6
+    ],
+    "initial": 121861,
+    "feedback_mask": 86144,
+    "probes": [
+      [
+        "parity",
+        [
+          1,
+          3
+        ],
+        1,
+        -2
+      ]
+    ],
+    "reset_cost": 8,
+    "states_sampled": 512,
+    "prices": [
+      89,
+      91
+    ],
+    "price_base": 91
+  },
+  {
+    "name": "unt_07serial20",
+    "family": "serial_parity",
+    "hex": "d794cf9bce9cf2d6cb97cc94cdbea4bd51a4bc51808080e30000be80e60000000000bfacbe707070a8bf8052cfbd707070a8be8052cebc707070a8bd8052cdbb707070a8bc8052ccbb80cb8c90e2f292a4be51ce90e2f295a4bd51cd90e2f29ca4bb51cbf30000f30000f30000f7000000000000f500000000f4000000f30000f7000000000000f500000000f7000000000000f7000000000000f4000000f4000000f7000000000000f4000000f4000000f4000000f7000000000000f500000000f500000000f30000f30000f7000000000000f500000000f60000000000f500000000f7000000000000f7000000000000f60000000000f500000000f300002f",
+    "head": 13,
+    "width": 20,
+    "direction": "right",
+    "layout": "wrap",
+    "lanes": [
+      15,
+      14,
+      13,
+      12,
+      11
+    ],
+    "initial": 816308,
+    "feedback_mask": 787744,
+    "probes": [
+      [
+        "parity",
+        [
+          1,
+          2,
+          3
+        ],
+        4,
+        -2
+      ],
+      [
+        "bit",
+        [
+          1
+        ],
+        1,
+        -5
+      ]
+    ],
+    "reset_cost": 12,
+    "states_sampled": 512,
+    "prices": [
+      111,
+      113,
+      116,
+      118
+    ],
+    "price_base": 118
+  },
+  {
+    "name": "unt_08serial22",
+    "family": "serial_parity",
+    "hex": "94c795c897c692cb91ca95c9b7a4b651808080f2f8e2f500000000f2f8b6a8b7707070f2f8acb68053c6b8f2f8707070acb780f2f853c7b9707070f2f8acb88053c8baf2f8707070acb980f2f853c9bb707070f2f8acba8053cabbf2f880cb8890f2fae2f296a4b751f2f8c790e2f298a4f2f8b851c890f2fae2f298a4b951f2f8c990e2f291a4f2f8ba51ca90f2fae2f292a4bb51f2f8cbfe",
+    "head": 12,
+    "width": 22,
+    "direction": "right",
+    "layout": "relay",
+    "lanes": [
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "initial": 2184519,
+    "feedback_mask": 2197600,
+    "probes": [
+      [
+        "parity",
+        [
+          1,
+          0
+        ],
+        4,
+        3
+      ]
+    ],
+    "reset_cost": 12,
+    "states_sampled": 512,
+    "prices": [
+      132,
+      135
+    ],
+    "price_base": 132
+  },
+  {
+    "name": "unt_09serial25",
+    "family": "serial_parity",
+    "hex": "d795c396c191f2d6cd9fc098cab1a8b352a8b25270707070e2f4000000b2707070e60000000000bda4b0808080acbd7053cdb3808080acb07053c0ba808080acb37053c3b1808080acba7053cab2808080acb17053c1b6808080acb27053c2b670c67498a8bde2f252cd91a8b3e2f252c398a8bae2f252ca92a8b1e2f252c196a8b2e2f252c298a8b6e2f252c6f4000000f7000000000000f7000000000000f30000f60000000000f4000000f4000000f4000000f4000000f4000000f60000000000f7000000000000f30000f30000f500000000f60000000000f500000000f7000000000000f4000000f30000f7000000000000f4000000f30000f40000002f",
+    "head": 13,
+    "width": 25,
+    "direction": "left",
+    "layout": "wrap",
+    "lanes": [
+      13,
+      0,
+      3,
+      10,
+      1,
+      2,
+      6
+    ],
+    "initial": 400120,
+    "feedback_mask": 23336961,
+    "probes": [
+      [
+        "parity",
+        [
+          4,
+          2,
+          5
+        ],
+        8,
+        2
+      ],
+      [
+        "bit",
+        [
+          5
+        ],
+        4,
+        -5
+      ]
+    ],
+    "reset_cost": 12,
+    "states_sampled": 512,
+    "prices": [
+      141,
+      143,
+      146,
+      148
+    ],
+    "price_base": 146
+  },
+  {
+    "name": "unt_10serial28",
+    "family": "serial_parity",
+    "hex": "98cdbdacbe53707070f2f8e2f4000000bff2f8a8be808080a4f2f8bf7051cfbd80f2f88080a4be7051f2f8cebc808080a4f2f8bd7051cdbb80f2f88080a4bc7051f2f8ccba808080a4f2f8bb7051cbb980f2f88080a4ba7051f2f8cab970c97890f2f8e2f298acbf53f2f8cf90e2f294acf2f8ba53ca90f2fae2f291acb953f2f8c9fe",
+    "head": 2,
+    "width": 28,
+    "direction": "left",
+    "layout": "relay",
+    "lanes": [
+      15,
+      14,
+      13,
+      12,
+      11,
+      10,
+      9
+    ],
+    "initial": 256,
+    "feedback_mask": 136314881,
+    "probes": [
+      [
+        "parity",
+        [
+          2,
+          1
+        ],
+        4,
+        2
+      ]
+    ],
+    "reset_cost": 2,
+    "states_sampled": 512,
+    "prices": [
+      123,
+      125
+    ],
+    "price_base": 123
+  },
+  {
+    "name": "unt_11serial31",
+    "family": "serial_parity",
+    "hex": "d791c995c59bf2d7c394c296c7f2d79dc499c891f2d2c6b2a4b751a4b351808080e2f30000b380e2f4000000b2a8b3707070acb28053c2b4707070acb38053c3b5707070acb48053c4b6707070acb58053c5b7707070acb68053c6b8707070acb78053c7b9707070acb88053c8b980c98890e2f292a4b751c790e2f291a4b851c890e2f295a4b951c9f30000f4000000f500000000f4000000f7000000000000f7000000000000f30000f500000000f7000000000000f500000000f7000000000000f7000000000000f30000f7000000000000f7000000000000f4000000f4000000f30000f60000000000f30000f60000000000f500000000f4000000f2002f",
+    "head": 23,
+    "width": 31,
+    "direction": "right",
+    "layout": "wrap",
+    "lanes": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "initial": 425811380,
+    "feedback_mask": 1361051648,
+    "probes": [
+      [
+        "parity",
+        [
+          0,
+          5,
+          1
+        ],
+        4,
+        1
+      ],
+      [
+        "bit",
+        [
+          1
+        ],
+        1,
+        2
+      ]
+    ],
+    "reset_cost": 20,
+    "states_sampled": 512,
+    "prices": [
+      135,
+      136,
+      137,
+      138
+    ],
+    "price_base": 135
+  },
+  {
+    "name": "unt_12serial18",
+    "family": "serial_lag",
+    "hex": "92c598c197cf91cd97cbbfacb9a4a3c951f2f8808080f2fbe60000000000f2f8bba8bf707070f2f8a4bb8051cbb1f2f8707070a4bf80f2f851cfbd707070f2f8a4b18051c1b5f2f8707070a4bd80f2f851cdb580c588f2f892acbbe2f253f2f8cb9cacb1f2fae2f253c191acf2f8bde2f253cd92f2f8acb5e2f253c5f9",
+    "head": 10,
+    "width": 18,
+    "direction": "right",
+    "layout": "relay",
+    "lanes": [
+      11,
+      15,
+      1,
+      13,
+      5
+    ],
+    "initial": 137335,
+    "feedback_mask": 138242,
+    "probes": [
+      [
+        "lag",
+        [
+          1
+        ],
+        4,
+        -5
+      ]
+    ],
+    "reset_cost": 10,
+    "states_sampled": 512,
+    "prices": [
+      106,
+      111
+    ],
+    "price_base": 111
+  },
+  {
+    "name": "unt_13serial21",
+    "family": "serial_lag",
+    "hex": "d796cb98cc99f2d7ce96cf93cdf2d398cabfa4b0a8a1c05270707070e2f30000bd70707070e2f4000000bfacbe808080a8bf7052cfbd808080a8be7052cebc808080a8bd7052cdbb808080a8bc7052ccba808080a8bb7052cbba70ca7c90e2f291a4bf51cf90e2f298a4be51ce90e2f294a4bd51cd90e2f292a4bc51cc90e2f298a4bb51cb90e2f298a4ba51caf30000f4000000f4000000f30000f4000000f4000000f30000f60000000000f60000000000f60000000000f500000000f500000000f60000000000f4000000f500000000f7000000000000f60000000000f7000000000000f4000000f7000000000000f30000f60000000000f500000000f12f",
+    "head": 17,
+    "width": 21,
+    "direction": "left",
+    "layout": "wrap",
+    "lanes": [
+      15,
+      14,
+      13,
+      12,
+      11,
+      10
+    ],
+    "initial": 1449110,
+    "feedback_mask": 1131032,
+    "probes": [
+      [
+        "lag",
+        [
+          0
+        ],
+        8,
+        1
+      ],
+      [
+        "bit",
+        [
+          2
+        ],
+        8,
+        2
+      ]
+    ],
+    "reset_cost": 15,
+    "states_sampled": 512,
+    "prices": [
+      141,
+      142,
+      143,
+      144
+    ],
+    "price_base": 141
+  },
+  {
+    "name": "unt_14serial24",
+    "family": "serial_lag",
+    "hex": "9fc591c293c091c498c392c1b4a4bfaca1cf53f2f87070e2f30000f2f8b0a8b1808080f2f8acb07053c0b2f2f8808080acb170f2f853c1b3808080f2f8acb27053c2b4f2f8808080acb370f2f853c3b5808080f2f8acb47053c4b5f2f870c57890f2fae2f292a4b051f2f8c090e2f291a4f2f8b151c190f2fae2f293a4b251f2f8c290e2f295a4f2f8b451c490f2fae2f291a4b551f2f8c5fe",
+    "head": 12,
+    "width": 24,
+    "direction": "left",
+    "layout": "relay",
+    "lanes": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "initial": 16259148,
+    "feedback_mask": 9047172,
+    "probes": [
+      [
+        "lag",
+        [
+          4
+        ],
+        2,
+        1
+      ]
+    ],
+    "reset_cost": 12,
+    "states_sampled": 512,
+    "prices": [
+      134,
+      135
+    ],
+    "price_base": 134
+  },
+  {
+    "name": "unt_15serial27",
+    "family": "serial_lag",
+    "hex": "d394c9beacb4a4a3c45180e2f4000000be8080e4000000baa8be707070a4ba8051cab8707070a4be8051ceb9707070a4b88051c8bd707070a4b98051c9b3707070a4bd8051cdbb707070a4b38051c3bb80cb8895acbee2f253ce94acbbe2f253cbf4000000f60000000000f60000000000f7000000000000f4000000f4000000f500000000f500000000f7000000000000f4000000f30000f4000000f30000f7000000000000f500000000f7000000000000f500000000f60000000000f30000f60000000000f7000000000000f60000000000f30000f4000000f7000000000000f500000000f4000000f30000f7000000000000f500000000f30000f300002f",
+    "head": 3,
+    "width": 27,
+    "direction": "right",
+    "layout": "wrap",
+    "lanes": [
+      10,
+      14,
+      8,
+      9,
+      13,
+      3,
+      11
+    ],
+    "initial": 16384,
+    "feedback_mask": 67108944,
+    "probes": [
+      [
+        "lag",
+        [
+          1
+        ],
+        1,
+        2
+      ],
+      [
+        "bit",
+        [
+          1
+        ],
+        2,
+        -3
+      ]
+    ],
+    "reset_cost": 3,
+    "states_sampled": 512,
+    "prices": [
+      120,
+      122,
+      123,
+      125
+    ],
+    "price_base": 123
+  },
+  {
+    "name": "unt_16serial29",
+    "family": "serial_lag",
+    "hex": "93cd9fcb97ce9dcc91c893ca96c997cfbaa8b0aca2c053f2f88080e2f30000f2f8bfa4be707070f2f8acbf8053cfbdf2f8707070acbe80f2f853cebc707070f2f8acbd8053cdbbf2f8707070acbc80f2f853ccba707070f2f8acbb8053cbb9f2f8707070acba80f2f853cab8707070f2f8acb98053c9b8f2f880c88490f2fae2f291a8bd52f2f8cd90e2f296a8f2f8bc52cc90f2fae2f291a8b852f2f8c8fe",
+    "head": 16,
+    "width": 29,
+    "direction": "right",
+    "layout": "relay",
+    "lanes": [
+      15,
+      14,
+      13,
+      12,
+      11,
+      10,
+      9,
+      8
+    ],
+    "initial": 373281655,
+    "feedback_mask": 268460288,
+    "probes": [
+      [
+        "lag",
+        [
+          5
+        ],
+        2,
+        1
+      ]
+    ],
+    "reset_cost": 16,
+    "states_sampled": 512,
+    "prices": [
+      138,
+      139
+    ],
+    "price_base": 138
+  },
+  {
+    "name": "unt_17serial32",
+    "family": "serial_lag",
+    "hex": "d79bc997c89af2d7c79acc9bcdf2d796ca9ccb97f2d2cebdacb6a4a3c6517070e2f30000b8707070e60000000000b7a8b8808080a4b77051c7b9808080a4b87051c8ba808080a4b97051c9bb808080a4ba7051cabc808080a4bb7051cbbd808080a4bc7051ccbe808080a4bd7051cdbe70ce7890e2f29cacb753c790e2f299acb853c890e2f291acbe53cef30000f7000000000000f30000f30000f60000000000f7000000000000f60000000000f30000f30000f7000000000000f60000000000f7000000000000f500000000f7000000000000f30000f7000000000000f60000000000f7000000000000f30000f7000000000000f4000000f600000000002f",
+    "head": 23,
+    "width": 32,
+    "direction": "left",
+    "layout": "wrap",
+    "lanes": [
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14
+    ],
+    "initial": 3981667813,
+    "feedback_mask": 2147483795,
+    "probes": [
+      [
+        "lag",
+        [
+          6
+        ],
+        2,
+        1
+      ],
+      [
+        "bit",
+        [
+          1
+        ],
+        4,
+        -5
+      ]
+    ],
+    "reset_cost": 20,
+    "states_sampled": 512,
+    "prices": [
+      133,
+      134,
+      138,
+      139
+    ],
+    "price_base": 138
+  },
+  {
+    "name": "unt_18serial20",
+    "family": "serial_zero",
+    "hex": "96c29fc093c39dcf9dc5b3a49c31f2fbd60000000000f2f8b0a8b3808080f2f8acb07053c0bff2f8808080acb370f2f853c3b5808080f2f8acbf7053cfb2f2f8808080acb570f2f853c5b270c278f2f895a4b0e2f251f2f8c096a4b3f2fae2f251c395a4f2f8b2e2f251c2fa",
+    "head": 10,
+    "width": 20,
+    "direction": "left",
+    "layout": "relay",
+    "lanes": [
+      0,
+      3,
+      15,
+      5,
+      2
+    ],
+    "initial": 441295,
+    "feedback_mask": 655466,
+    "probes": [
+      [
+        "zero",
+        [
+          1
+        ],
+        3,
+        -5
+      ]
+    ],
+    "reset_cost": 10,
+    "states_sampled": 512,
+    "prices": [
+      90,
+      95
+    ],
+    "price_base": 95
+  },
+  {
+    "name": "unt_19serial25",
+    "family": "serial_zero",
+    "hex": "d793ca9bce9cf2d7cc94cd98cff2d394cbbaa49531d2f500000000bd80808080e30000bfa8be707070acbf8053cfbd707070acbe8053cebc707070acbd8053cdbb707070acbc8053ccba707070acbb8053cbb9707070acba8053cab980c98890e2f29ca4bf51cf90e2f292a4be51ce90e2f294a4bc51cc90e2f292a4bb51cb90e2f292a4ba51ca90e2f291a4b951c9f7000000000000f500000000f7000000000000f500000000f60000000000f7000000000000f4000000f4000000f7000000000000f60000000000f60000000000f60000000000f30000f500000000f4000000f7000000000000f60000000000f30000f60000000000f4000000f40000002f",
+    "head": 17,
+    "width": 25,
+    "direction": "right",
+    "layout": "wrap",
+    "lanes": [
+      15,
+      14,
+      13,
+      12,
+      11,
+      10,
+      9
+    ],
+    "initial": 3458232,
+    "feedback_mask": 19021868,
+    "probes": [
+      [
+        "zero",
+        [
+          5
+        ],
+        5,
+        3
+      ],
+      [
+        "bit",
+        [
+          2
+        ],
+        8,
+        -2
+      ]
+    ],
+    "reset_cost": 15,
+    "states_sampled": 512,
+    "prices": [
+      139,
+      141,
+      142,
+      144
+    ],
+    "price_base": 141
+  },
+  {
+    "name": "unt_20serial32",
+    "family": "serial_zero",
+    "hex": "92cfbea49531d30000f2f8bda8be707070f2f8acbd8053cdbff2f8707070acbe80f2f853ceb0707070f2f8acbf8053cfb1f2f8707070acb080f2f853c0b2707070f2f8acb18053c1b3f2f8707070acb280f2f853c2b4707070f2f8acb38053c3b4f2f880c48890f2fae2f294a4b151f2f8c190e2f292a4f2f8b351c390f2fae2f298a4b451f2f8c4fe",
+    "head": 2,
+    "width": 32,
+    "direction": "right",
+    "layout": "relay",
+    "lanes": [
+      13,
+      14,
+      15,
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "initial": 512,
+    "feedback_mask": 2181300224,
+    "probes": [
+      [
+        "zero",
+        [
+          1
+        ],
+        5,
+        -2
+      ]
+    ],
+    "reset_cost": 2,
+    "states_sampled": 512,
+    "prices": [
+      130,
+      132
+    ],
+    "price_base": 132
+  },
+  {
+    "name": "unt_21serial19",
+    "family": "serial_fixed",
+    "hex": "d79ec79ec69bf2d6c29dcb93c1b1a8b6808080a4b17051c1b2808080a4b67051c6bb808080a4b27051c2b7808080a4bb7051cbb770c77890e2f29aacb153c190e2f298acb653c690e2f292acb753c7f60000000000f7000000000000f7000000000000f4000000f500000000f60000000000f4000000f7000000000000f4000000f4000000f30000f60000000000f7000000000000f30000f500000000f4000000f30000f7000000000000f30000f30000f4000000f60000000000f4000000f4000000f60000000000f500000000f4000000f500000000f4000000f60000000000f30000f4000000f30000f60000000000f30000f30000f4000000f40000002f",
+    "head": 13,
+    "width": 19,
+    "direction": "left",
+    "layout": "wrap",
+    "lanes": [
+      1,
+      6,
+      2,
+      11,
+      7
+    ],
+    "initial": 507260,
+    "feedback_mask": 262165,
+    "probes": [],
+    "reset_cost": 12,
+    "states_sampled": 512,
+    "prices": [
+      104
+    ],
+    "price_base": 104
+  },
+  {
+    "name": "unt_22serial30",
+    "family": "serial_fixed",
+    "hex": "94c89bcf9ecb92c99fcd99cc9acebfacbe808080a4f2f8bf7051cfbd80f2f88080a4be7051f2f8cebc808080a4f2f8bd7051cdbb80f2f88080a4bc7051f2f8ccba808080a4f2f8bb7051cbb980f2f88080a4ba7051f2f8cab8808080a4f2f8b97051c9b870f2f8c87c90e2f298f2f8a8bd52cd90f2f9e2f298a8ba52f2f8ca90e2f29ca8f2f8b952c990f2fae2f294a8b852f2f8c8fe",
+    "head": 14,
+    "width": 30,
+    "direction": "left",
+    "layout": "relay",
+    "lanes": [
+      15,
+      14,
+      13,
+      12,
+      11,
+      10,
+      9,
+      8
+    ],
+    "initial": 604479325,
+    "feedback_mask": 588251392,
+    "probes": [],
+    "reset_cost": 14,
+    "states_sampled": 512,
+    "prices": [
+      132
+    ],
+    "price_base": 132
+  },
+  {
+    "name": "unt_23paired16",
+    "family": "paired_bit",
+    "hex": "d797cf97c192f2d4ce94c0bf808080e30000bf8080e2f4000000bea4bf7070acbe808053ceb07070acbf808053cfb17070acb0808053c0b18080c18490e2f298a8be52ce90e2f298a8bf52cf90e2f298a8b052c090e2f297a8b152c18490e2f291a8be52ce90e2f291a8bf52cf90e2f291a8b052c090e2f29fa8b152c1f30000f60000000000f60000000000f30000f7000000000000f7000000000000f500000000f500000000f60000000000f4000000f500000000f500000000f500000000f60000000000f500000000f30000f4000000f30000f7000000000000f60000000000f500000000f60000000000f60000000000f60000000000f4000000f2002f",
+    "head": 11,
+    "width": 16,
+    "direction": "right",
+    "layout": "wrap",
+    "lanes": [
+      14,
+      15,
+      0,
+      1
+    ],
+    "initial": 29810,
+    "feedback_mask": 61713,
+    "probes": [
+      [
+        "bit",
+        [
+          1
+        ],
+        4,
+        -2
+      ],
+      [
+        "bit",
+        [
+          1
+        ],
+        2,
+        2
+      ]
+    ],
+    "reset_cost": 10,
+    "states_sampled": 512,
+    "prices": [
+      130,
+      132,
+      134
+    ],
+    "price_base": 132
+  },
+  {
+    "name": "unt_24paired24",
+    "family": "paired_bit",
+    "hex": "95c79bc89dcd9acb99ceb7808080f2fbe60000000000f2f8bea4bd7070a8f2f8be808052cebaf2f87070a8bd8080f2f852cdb77070a8f2f8ba808052cab8f2f87070a8b78080f2f852c7bb7070a8f2f8b8808052c8bbf2f88080cb849cacf2f8bee2f253ce94f2f8acbde2f253cdf2f892acbae2f253f2f8ca92acb7f2fae2f253c796acf2f8bbe2f253cb84f2f898acbee2f253f2f8ce99acbdf2fae2f253cd94acf2f8bae2f253ca94f2f8acb7e2f253c7f2f89cacbbe2f253f2f8cbfe",
+    "head": 10,
+    "width": 24,
+    "direction": "right",
+    "layout": "relay",
+    "lanes": [
+      14,
+      13,
+      10,
+      7,
+      8,
+      11
+    ],
+    "initial": 11227353,
+    "feedback_mask": 12600472,
+    "probes": [
+      [
+        "bit",
+        [
+          3
+        ],
+        4,
+        -5
+      ]
+    ],
+    "reset_cost": 10,
+    "states_sampled": 512,
+    "prices": [
+      165,
+      170
+    ],
+    "price_base": 170
+  },
+  {
+    "name": "unt_25paired32",
+    "family": "paired_bit",
+    "hex": "d392cdbc7070e2f4000000bd7070e2f500000000bfacbe8080a4bf707051cfbd8080a4be707051cebc8080a4bd707051cdbb8080a4bc707051ccba8080a4bb707051cbb98080a4ba707051cab88080a4b9707051c9b87070c87c90e2f294a8bd52cd90e2f294a8bc52cc90e2f296a8b852c87c90e2f292a8bd52cd90e2f292a8bc52cc90e2f293a8b852c8f4000000f7000000000000f60000000000f7000000000000f500000000f30000f60000000000f4000000f60000000000f500000000f30000f7000000000000f4000000f7000000000000f60000000000f4000000f7000000000000f30000f4000000f60000000000f60000000000f4000000f2002f",
+    "head": 3,
+    "width": 32,
+    "direction": "left",
+    "layout": "wrap",
+    "lanes": [
+      15,
+      14,
+      13,
+      12,
+      11,
+      10,
+      9,
+      8
+    ],
+    "initial": 1024,
+    "feedback_mask": 3221242880,
+    "probes": [
+      [
+        "bit",
+        [
+          3
+        ],
+        2,
+        2
+      ],
+      [
+        "bit",
+        [
+          2
+        ],
+        2,
+        3
+      ]
+    ],
+    "reset_cost": 3,
+    "states_sampled": 512,
+    "prices": [
+      148,
+      150,
+      151,
+      153
+    ],
+    "price_base": 148
+  },
+  {
+    "name": "unt_26coupled21",
+    "family": "coupled_parity",
+    "hex": "93c19ec098c496cf99c2b0acbf537070f2f9e4000000bfa8f2f8b0a4b13152a8f2f8b0808080a4bff2f87051cfb18080f2f880a4b07051c0f2f8b2808080a4b1f2f87051c1b38080f2f880a4b27051c2f2f8b4808080a4b3f2f87051c3b470c4f2f87890e2f295acf2f8bf53cf90f2fae2f292acb253f2f8c290e2f298acf2f8b453c4fc",
+    "head": 10,
+    "width": 21,
+    "direction": "left",
+    "layout": "relay",
+    "lanes": [
+      15,
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "initial": 1088630,
+    "feedback_mask": 1064970,
+    "probes": [
+      [
+        "parity",
+        [
+          1,
+          0
+        ],
+        2,
+        -3
+      ]
+    ],
+    "reset_cost": 10,
+    "states_sampled": 512,
+    "prices": [
+      116,
+      119
+    ],
+    "price_base": 119
+  },
+  {
+    "name": "unt_27coupled31",
+    "family": "coupled_parity",
+    "hex": "d796c594c39af2d7c29acb91c6f2d393c7b6a8b252a8bb5280808080e2f4000000b380808080e2f4000000b7a4bbacb33351a4bb707070acb78053c7b3707070acbb8053cbb2707070acb38053c3b6707070acb28053c2b5707070acb68053c6b8707070acb58053c5b0707070acb88053c8b080c08491a8b7e2f252c794a8b3e2f252c398a8b2e2f252c291a8b5e2f252c594a8b0e2f252c0f60000000000f7000000000000f4000000f500000000f4000000f30000f60000000000f500000000f7000000000000f500000000f30000f30000f30000f500000000f500000000f60000000000f7000000000000f4000000f500000000f60000000000f300002f",
+    "head": 17,
+    "width": 31,
+    "direction": "right",
+    "layout": "wrap",
+    "lanes": [
+      7,
+      11,
+      3,
+      2,
+      6,
+      5,
+      8,
+      0
+    ],
+    "initial": 6399139,
+    "feedback_mask": 1074824193,
+    "probes": [
+      [
+        "parity",
+        [
+          4,
+          3,
+          1
+        ],
+        8,
+        2
+      ],
+      [
+        "bit",
+        [
+          2
+        ],
+        8,
+        2
+      ]
+    ],
+    "reset_cost": 15,
+    "states_sampled": 512,
+    "prices": [
+      150,
+      152,
+      154
+    ],
+    "price_base": 150
+  }
+]

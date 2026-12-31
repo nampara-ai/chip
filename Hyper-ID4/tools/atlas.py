@@ -253,7 +253,7 @@ def build():
     check_keys(benches, {p["bench"] for p in parts.values()}, "Fixture")
     for record in [*parts.values(), *types.values()]:
         require(record["source"].split("#")[0] in hashes, f"Unlisted file {record['source']}")
-    version = "3.6"
+    version = "3.7"
     marker = (ROOT / "include/hyper_id4.h").read_text(encoding="utf-8")
     require(f'#define HYPER_ID4_VERSION "{version}"' in marker.splitlines(), "Header version mismatch")
     doc = dict(schema="hyper-id4.sdk/1", version=version, guide="sdk/README.md", parts=parts,

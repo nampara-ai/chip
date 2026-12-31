@@ -1,0 +1,31 @@
+{
+  "commit": "40bc7cc2ee42a656d1884f6aa08fc7cf0f9b83fb",
+  "base": "8cc4a73431d510ac86a4a8d9ff13f079e522d036",
+  "tree": "6a84f8ba995e253bc7aa1a184086daa805672b52",
+  "sources": {
+    "Makefile": "45b41acfa5de5920ca89ebcd0f3cef3b6835bc907cc5988b5ce7077e08ec66bb",
+    "experiments/v3.5/roms.json": "1880501dff0fef2ca5778951abfc47d5b91f629958933e783b36bd3e2f2c845f",
+    "experiments/v3.7/Protocol.md": "2ebda32508ee64bb64ea2b27dad619ffd23e393244cffae5787aa1fd76729dbf",
+    "experiments/v3.7/freeze.py": "4d0cf663d9726a47b0d13f1b232ace7a42f437825cf7a42480e3bdb9b7fca104",
+    "include/hyper_id4.h": "8c9c5fe86bab75fdf5dbb071cae4ddb39867d92617aeee5e94315240f1c17807",
+    "include/id4_state.h": "feab703f37caf8b536998dd731979bbb9bf8bb0cdc14f09bcb6a8a52a0b2cb3f",
+    "layer1/oracle.c": "2aebd8824fa13e11539625695a80fbfb905ba7384741eff883ddf53e8961a5ed",
+    "layer1/oracle.h": "2ec72a4deadb2d8cb4d30649921fe9c9ab55d27ac9c204f18ca97322763cd043",
+    "layer2/verifier.c": "429438efde0007e6c08700ad542aa34a2f74b3879f1e407ca38a9e2f4313d22f",
+    "layer2/verifier.h": "a7b82e2a704fc09f05e7b5354bff93f501cf813267f3808d7c4fdc52f071d26d",
+    "layer3/spacetime_cache.c": "b8a4be10e79c37336477adcfbd24d8547444932614284d37bad6a3a0a68a06d4",
+    "layer3/spacetime_cache.h": "781d4d823388c05f5ef10edbfa3750135de8f3d62741d592a3807873ae07cb03",
+    "layer4/carry.h": "54853f9092e2a30ddf4c18c4c03fb43926ad243a3fd5f601a412c3bed5f55d09",
+    "layer4/cascade.h": "862d6d3faae7a572e48ddb1ee3d12216fd21c7723ab8d0e4a97b99076928fc37",
+    "layer4/controller.h": "dd3e0f871a01991899dd0a7078905f06f61a530133a2a3890aa2d7640a2eef9d",
+    "layer4/jit_compiler.c": "fcae5ad6b39222c26a196e498fe708cd5f913b9142abfcd35bb134d1853aa694",
+    "layer4/jit_compiler.h": "37302cde9b6ded97a75f32fb4e514a35bcedf4f283d3e97254be0a33e62e9d1b",
+    "layer4/linear_exact.h": "95e5d1d29642df183e2dc4682c7c0b2a1c5613f1e30d9c9cb4c174b54a6bbb4d",
+    "layer4/packed_loop.h": "962466c34f19a9bda9c10eacc25e9fe7b5c8df5ee5fe80a392b62a7822f3d5a1",
+    "layer4/stream.h": "c25aa0ca2f747ca649ac325fa7cd65f1ff368d013de69d6574e94ce1c51ceb2a",
+    "layer4/stream_emit.h": "b3be69e70e93aa84bc4461359ec677593bba1703a8f94ba2c3c799a9ca52efb0",
+    "layer4/stride.h": "b9949fcf8dc2db6593a1157e411085eb66c38f12e09c4f5503bbec2e8d7172b1",
+    "src/hyper_cpu.c": "05a6a62304eafff2cdfec04c26bef2b2fc8f4e9df49c31c6707c1a0325da3872"
+  },
+  "binary": "347754bbaea2c21fc2d493a97ad2d95528e68734c717901e433216bce31248f0"
+}

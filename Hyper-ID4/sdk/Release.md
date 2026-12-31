@@ -1,4 +1,4 @@
-# Hyper-ID4 v3.6 · Release and measurement guide
+# Hyper-ID4 v3.7 · Release and measurement guide
 
 [Field guide](README.md) · [Parts](Parts.md) · [Programming](Programming.md) · [Execution](Engine.md) · [Machine index](catalog.json) · [Exact queries](Exact.md)
 
@@ -34,9 +34,9 @@ Use `make clean` before changing compilers, CPUs or build flags. The native comp
 
 The long checks can take several minutes. Run timed benchmarks separately on an idle host. A failed command should stop a release. Record the input ROM, starting state, exact stop count, compiler and flags before investigating. The [troubleshooting guide](README.md) and the [execution contracts](Engine.md) identify the responsible path.
 
-## v3.6 measurements
+## v3.7 measurements
 
-Use `--jit-only --no-skip` for native rate. Use `--exact` for state latency. For the latter, report the budget distribution, analytical coverage, compilation time, query count and wall time per query. Keep this mode out of throughput comparisons. The development experiment directory includes paired measurements against the frozen v3.5 compiler and separate tests of the generated counters, scalar references and proof obligations. The SDK includes the [short regression suite](../tests/test_exact.py) and a [cross-interface check](../tests/check_weighted.c) for the [sixteen published fixtures](../tests/weighted.json). Run `make all && python3 -B -m unittest tests.test_sdk.WeightedTests` for the latter. The [query guide](Exact.md) covers interpretation of clocks and edge work. The development experiment and raw research logs live in the repository separately from this standalone package.
+Use `--jit-only --no-skip` for native rate. Use `--exact` for state latency. For the latter, report the budget distribution, analytical coverage, compilation time, query count and wall time per query. Keep this mode out of throughput comparisons. Use the frozen v3.6 branch as the control for the v3.7 development study. The v3.6 study used v3.5. Compare both builds on the same host with the same ROM bytes and startup states. For indexed evaluations report the construction and memory costs, first query and warm repeats separately. Keep unsupported cases in the report and state how much work used the index, individual edge updates and the native tail. The SDK includes the [short regression suite](../tests/test_exact.py) and a [cross-interface check](../tests/check_weighted.c) for the [sixteen published fixtures](../tests/weighted.json). Run `make all && python3 -B -m unittest tests.test_sdk.WeightedTests` for the latter. The [query guide](Exact.md) covers interpretation of clocks and edge work. The development experiment and raw research logs live in the repository separately from this standalone package.
 
 ## Measurements
 
@@ -73,14 +73,14 @@ make compare
 python3 -B -m benchmarks.compare --verify build/comparison.json
 ```
 
-The runner uses one OpenMP thread. To pin it, replace `make compare` with `python3 -B -m benchmarks.compare --cpu 3` after building. Choose a CPU permitted by the host. The runner checks the control archive digest before extraction. It checks the shared ISA, the earlier declarations of the JIT interface, ROM bytes, independent LFSR state code, orbit test, predictor, verifier and cache header against that archive. It builds each version in a fresh directory. New records include the v3.6 candidate version and hashes for all 21 build and verification inputs. The verifier checks that all three new exact counters are integer zeros on the v3.6 side. Earlier comparison records use the original 34-key schema. The verifier also accepts the archived v3.2 comparisons. The four five-billion-cycle groups run in this order.
+The runner uses one OpenMP thread. To pin it, replace `make compare` with `python3 -B -m benchmarks.compare --cpu 3` after building. Choose a CPU permitted by the host. The runner checks the control archive digest before extraction. It checks the shared ISA, the earlier declarations of the JIT interface, ROM bytes, independent LFSR state code, orbit test, predictor, verifier and cache header against that archive. It builds each version in a fresh directory. New records include the v3.7 candidate version and hashes for all 23 build and verification inputs. The verifier checks that all seven exact and stream counters are integer zeros on the v3.7 side. Earlier comparison records use the original 34-key schema. The verifier also accepts the archived v3.2 comparisons. The four five-billion-cycle groups run in this order.
 
 1. v3.1 native JIT
-2. v3.6 native JIT
-3. v3.6 strict Hyper
+2. v3.7 native JIT
+3. v3.7 strict Hyper
 4. v3.1 strict Hyper
 
-Each group has one cold run and five warm runs. Every run starts at reset. Cold time includes code generation, compilation and loading. The median excludes the cold sample. A separate process clock includes invocation, input, all samples, output and teardown. Two more cold processes execute one full LFSR period plus the nine setup clocks from reset on v3.6.
+Each group has one cold run and five warm runs. Every run starts at reset. Cold time includes code generation, compilation and loading. The median excludes the cold sample. A separate process clock includes invocation, input, all samples, output and teardown. Two more cold processes execute one full LFSR period plus the nine setup clocks from reset on v3.7.
 
 For each record, check the requested budget, expected PC, registers, flags and every RAM bit. Require the requested execution mode, empty disk-cache state, zero cycle jumps, zero affine jumps and zero Layer 3 reuse. The total of scalar, committed verifier, native and skipped cycles must equal the requested budget. The host spends additional time on live checks. Those checks do not advance the program. The [negative tests](../tests/test_measurements.py) mutate the comparison, including substituting one skipped cycle for one native cycle while keeping the total balanced.
 
@@ -132,7 +132,7 @@ python3 -B -m tests.verify_results build/bench.jsonl build/control.jsonl build/c
 
 **Mixer.** Before incrementing, apply `x = ((x << 1) XOR (n & 15)) & 15` to RAM[8], where n is the pre-increment count. Add eight instructions per iteration to the eight-digit formula. Only the four most recent low digits can affect x. Its recurring sequence repeats after 16 increments. The 32-bit count supplies the long period. The two 32-bit images match the supplied counter programs byte for byte. [The tests](../tests/test_counters.py) cover every carry depth, full wrap, transient states and long stops.
 
-**Shift register.** The seed is 2. Each round shifts left once at 32 bits and applies XOR mask `0x00400007` if bit 31 was set. The period check confirms a return after P = 4,294,967,295 rounds and excludes each shorter candidate P divided by a prime divisor of P. The factors are 3, 5, 17, 257 and 65,537. The Python test oracle can advance by repeated squaring. The compiled processor consumes each successive round. Multiply P by 59 and add nine for a run from reset through the first seed return.
+**Shift register.** The seed is 2. Each round shifts left once at 32 bits and applies XOR mask `0x00400007` if bit 31 was set. The period check confirms a return after P = 4,294,967,295 rounds and excludes each shorter candidate P divided by a prime divisor of P. The factors are 3, 5, 17, 257 and 65,537. The Python test oracle can advance by repeated squaring. The no-skip native control consumes each successive round. Multiply P by 59 and add nine for a run from reset through the first seed return.
 
 **Fibonacci.** The pair repeats every 24 updates modulo 16. Five guest instructions per update yield 120 cycles. Use this positive control for whole-state certificates and persistence.
 

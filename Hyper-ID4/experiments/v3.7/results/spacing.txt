@@ -1,0 +1,15 @@
+ripple32 fallback median ns 59025164.0 range 39408940.0 101446366.0
+ripple32 first median ns 20150.0 range 18227.0 67240.0
+ripple32 next median ns 2143.0 range 2033.0 2314.0
+ripple32 repeated median ns 1367.1474609375 range 1212.5126953125 3232.40625
+ripple32 empty median ns 2.748046875 range 1.408203125 2.7685546875
+scan32 fallback median ns 44453970.0 range 42726796.0 69933540.0
+scan32 first median ns 14191.0 range 13720.0 16124.0
+scan32 next median ns 1342.0 range 1292.0 3555.0
+scan32 repeated median ns 784.3193359375 range 752.0439453125 1112.90234375
+scan32 empty median ns 2.73828125 range 1.3984375 3.3642578125
+classify32 fallback median ns 142630477.0 range 124050707.0 192039130.0
+classify32 first median ns 19419.0 range 18227.0 20691.0
+classify32 next median ns 1292.0 range 1222.0 4677.0
+classify32 repeated median ns 572.578125 range 538.40625 738.4697265625
+classify32 empty median ns 2.4931640625 range 1.408203125 2.77734375

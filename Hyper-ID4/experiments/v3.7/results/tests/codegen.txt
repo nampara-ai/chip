@@ -1,0 +1,6 @@
+PASS --jit-only    cycles=5000000000 verifier=0 plain=42 rounds=84745762 region_cycles=4999999958 skipped=0 state=(60, 18200, 6, 3368317562)
+PASS --no-skip    cycles=5000000000 verifier=4131 plain=41 rounds=84745692 region_cycles=4999995828 skipped=0 state=(60, 18200, 6, 3368317562)
+PASS all 59 tail positions from 5,000,000,000 cycles and both sides of the period, including resumes
+PASS instrumented full period plus one cycle, rounds=4294967295 region_cycles=253403070405 plain=10
+PASS 181248 native and instrumented state comparisons at every stop over two rounds, 23040 instrumented calls entered a region, 8 ROMs
+PASS guard hits and misses, changed constants, branches, RAM permutations and aliases

@@ -1,0 +1,40 @@
+Hyper-ID4.html checked, 18 programs, 29,333 bytes
+PASS base-lfsr32.jsonl    3 configurations    18 runs    90,000,000,000 guest cycles
+PASS carry.jsonl    3 configurations    6 runs    137,438,953,512 guest cycles
+PASS control.jsonl    16 configurations    64 runs    4,000,004,812,000,000 guest cycles
+PASS counter-repeat.jsonl    3 configurations    18 runs    90,000,000,000 guest cycles
+PASS main.jsonl    9 configurations    54 runs    270,000,000,000 guest cycles
+PASS release-variable.jsonl    8 configurations    48 runs    48,000,000,000 guest cycles
+PASS v3.1 and v3.2, all timed states and cycle accounts
+Hyper-ID4 3.7 checked 161 functions, 35 types, 14 options, 256 encodings and 6 ROMs plus 16 published workloads
+PASS v3.1 and v3.2, all timed states and cycle accounts
+Checked 104 source files including the v3.1 control
+Hyper-ID4 3.7  PC=3  registers=007e  flags=c  RAM=0000000000000000
+PASS test_avx512 (AVX-512): 160000 transitions across all 256 opcodes matched scalar 100%
+PASS test_jit: 2490720 states, 11 ROMs, all 256 instruction encodings
+PASS 29 branch ROMs, 3481088 state checks, 133632 split runs, 25856 fixed-cost returns
+PASS 851968 data instruction comparisons across all 208 encodings
+PASS 65536 state comparisons across 1024 generated branch graphs
+PASS 139264 scalar and JIT round checks including all 4096 counts, all carry depths and LFSR basis vectors
+PASS five application ROMs, two false-jump regressions, one valid affine jump
+PASS Fibonacci controls, cold and warm cache, invalid cache recovery
+PASS counter12 21 stops plus 1,000,003 cycles in four modes
+PASS ram64 23 stops plus 1,000,003 cycles in four modes
+PASS lfsr32 15 stops plus 1,000,003 cycles in four modes
+PASS fib 15 stops plus 1,000,003 cycles in four modes
+PASS counter32 15 stops plus 1,000,003 cycles in four modes
+PASS mix32 15 stops plus 1,000,003 cycles in four modes
+PASS v3.1 and v3.2, all timed states and cycle accounts
+PASS rejected 42 altered records including a balanced one-cycle skip in each group
+PASS rejected seventeen alterations to the v3.7 verification fixture
+........
+----------------------------------------------------------------------
+Ran 8 tests in 3.637s
+
+OK
+PASS public C helpers, nibble layout, predictor reset and transition correction
+..........................s...
+----------------------------------------------------------------------
+Ran 30 tests in 125.546s
+
+OK (skipped=1)

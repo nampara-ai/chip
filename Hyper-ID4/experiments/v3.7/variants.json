@@ -1,0 +1,473 @@
+[
+  {
+    "name": "alt_00",
+    "family": "carry",
+    "hex": "00000091a49da893ac9ec993c393c49fc0b970c9f2fcb3f2fde370f47041cff2f8c3f2fdb4f2fde370f4704140f2f8c4f2fdb0f2fde370f47041c5f2f8c0f2fdb9e2f252c9f2f9b4e2f251c4f2f9b0e2f253c0f2f9b370f2fce2f2c8fc",
+    "width": 16,
+    "head": 17,
+    "cells": [
+      9,
+      3,
+      4,
+      0
+    ],
+    "seed": 62270,
+    "taps": 12557,
+    "history": [
+      1,
+      3
+    ]
+  },
+  {
+    "name": "alt_01",
+    "family": "zero",
+    "hex": "000000000091a499a89cac96c190c39dc691c7b170c1f2fcb3f2fde370f47041c0f2f8c3f2fdb6f2fde370f47041cbf2f8c6f2fdb7f2fde370f47041cff2f8c7f2fdb1e2f252c1f2f9b3e2f253c3f2f9b6e2f251c6f2f9b7e2f251c7f2f9b680f2fcd2f2c2fc",
+    "width": 16,
+    "head": 19,
+    "cells": [
+      1,
+      3,
+      6,
+      7
+    ],
+    "seed": 7430,
+    "taps": 4553,
+    "history": [
+      3,
+      2,
+      1
+    ]
+  },
+  {
+    "name": "alt_02",
+    "family": "carry",
+    "hex": "0000000091a493a89eac98c993c89bc29bcb9cceb970c9f2fcb8f2fde370f4704140f2f8c8f2fdb2f2fde370f47041c4f2f8c2f2fdbbf2fde370f47041c7f2f8cbf2fdbef2fde370f4704140f2f8cef2fdb9e2f252c9f2f9b2e2f253c2f2f9bbe2f252cbf2f9bee2f253cef2f9b9707070f2fae2f2ccfc",
+    "width": 20,
+    "head": 20,
+    "cells": [
+      9,
+      8,
+      2,
+      11,
+      14
+    ],
+    "seed": 834360,
+    "taps": 933379,
+    "history": [
+      3,
+      2
+    ]
+  },
+  {
+    "name": "alt_03",
+    "family": "zero",
+    "hex": "00000091a494a89eac92c498c893c095cb9ecab470c4f2fcb8f2fde370f4704140f2f8c8f2fdb0f2fde370f4704140f2f8c0f2fdbbf2fde370f47041c2f2f8cbf2fdbaf2fde370f47041c7f2f8caf2fdb4e2f251c4f2f9b8e2f251c8f2f9b0e2f253c0f2f9bbe2f252cbf2f9b080f2fcd2f2cdfc",
+    "width": 20,
+    "head": 19,
+    "cells": [
+      4,
+      8,
+      0,
+      11,
+      10
+    ],
+    "seed": 938882,
+    "taps": 19985,
+    "history": [
+      4,
+      3
+    ]
+  },
+  {
+    "name": "alt_04",
+    "family": "carry",
+    "hex": "000000000091a495a892ac94c19dc795cd91c499ce9acbb170c1f2fcb7f2fde370f4704140f2f8c7f2fdbdf2fde370f4704140f2f8cdf2fdb4f2fde370f4704140f2f8c4f2fdbef2fde370f4704140f2f8cef2fdbbf2fde370f47041c8f2f8cbf2fdb1e2f252c1f2f9b7e2f251c7f2f9b4e2f253c4f2f9bee2f253cef2f9bbe2f253cbf2f9b77070f2fbe2f2c5fc",
+    "width": 24,
+    "head": 23,
+    "cells": [
+      1,
+      7,
+      13,
+      4,
+      14,
+      11
+    ],
+    "seed": 11081172,
+    "taps": 2236437,
+    "history": [
+      5
+    ]
+  },
+  {
+    "name": "alt_05",
+    "family": "zero",
+    "hex": "000091a49ba897ac94c795cb9fc897cc9bc096c1b770c7f2fcbbf2fde370f47041c5f2f8cbf2fdb8f2fde370f4704140f2f8c8f2fdbcf2fde370f4704140f2f8ccf2fdb0f2fde370f4704140f2f8c0f2fdb1f2fde370f4704140f2f8c1f2fdb7e2f251c7f2f9bbe2f251cbf2f9b8e2f251c8f2f9bce2f251ccf2f9b0e2f251c0f2f9b1e2f253c1f2f9b7808080f2fad2f2c4fc",
+    "width": 24,
+    "head": 20,
+    "cells": [
+      7,
+      11,
+      8,
+      12,
+      0,
+      1
+    ],
+    "seed": 7044948,
+    "taps": 7409937,
+    "history": [
+      1
+    ]
+  },
+  {
+    "name": "alt_06",
+    "family": "carry",
+    "hex": "000091a499a893ac99cc94cd91c79ecb97c09fc896c9bc70ccf2fcbdf2fde370f4704140f2f8cdf2fdb7f2fde370f47041c1f2f8c7f2fdbbf2fde370f47041c5f2f8cbf2fdb0f2fde370f4704140f2f8c0f2fdb8f2fde370f47041caf2f8c8f2fdb9f2fde370f47041c4f2f8c9f2fdbce2f252ccf2f9bbe2f252cbf2f9b0e2f251c0f2f9b9e2f251c9f2f9b07070f2fbe2f2cffc",
+    "width": 28,
+    "head": 22,
+    "cells": [
+      12,
+      13,
+      7,
+      11,
+      0,
+      8,
+      9
+    ],
+    "seed": 116908361,
+    "taps": 16879625,
+    "history": [
+      5,
+      6,
+      2,
+      3
+    ]
+  },
+  {
+    "name": "alt_07",
+    "family": "zero",
+    "hex": "00000091a494a89eac96ce9fcf91c496c29fcd9ac691c0be70cef2fcbff2fde370f47041cbf2f8cff2fdb4f2fde370f47041c7f2f8c4f2fdb2f2fde370f4704140f2f8c2f2fdbdf2fde370f47041caf2f8cdf2fdb6f2fde370f4704140f2f8c6f2fdb0f2fde370f47041c9f2f8c0f2fdbee2f251cef2f9b2e2f252c2f2f9b6e2f252c6f2f9b0e2f253c0f2f9b27070f2fbd2f2c1fc",
+    "width": 28,
+    "head": 23,
+    "cells": [
+      14,
+      15,
+      4,
+      2,
+      13,
+      6,
+      0
+    ],
+    "seed": 28271094,
+    "taps": 239091713,
+    "history": [
+      2,
+      6,
+      4,
+      1
+    ]
+  },
+  {
+    "name": "alt_08",
+    "family": "carry",
+    "hex": "0000000091a497a898ac94c299ce91cd95cf9acc91c993c391c1b270c2f2fcbef2fde370f47041c8f2f8cef2fdbdf2fde370f47041c5f2f8cdf2fdbff2fde370f4704140f2f8cff2fdbcf2fde370f4704140f2f8ccf2fdb9f2fde370f4704140f2f8c9f2fdb3f2fde370f4704140f2f8c3f2fdb1f2fde370f47041c4f2f8c1f2fdb2e2f251c2f2f9bee2f252cef2f9bde2f252cdf2f9bfe2f253cff2f9bce2f252ccf2f9b9e2f251c9f2f9b3e2f253c3f2f9b1e2f252c1f2f9be707070f2fae2f2cafc",
+    "width": 32,
+    "head": 26,
+    "cells": [
+      2,
+      14,
+      13,
+      15,
+      12,
+      9,
+      3,
+      1
+    ],
+    "seed": 320491924,
+    "taps": 2014807921,
+    "history": [
+      7,
+      1,
+      2
+    ]
+  },
+  {
+    "name": "alt_09",
+    "family": "zero",
+    "hex": "000091a499a89eac9ccc9ec29dc896ce91c59dc492cf91c0bc70ccf2fcb2f2fde370f4704140f2f8c2f2fdb8f2fde370f4704140f2f8c8f2fdbef2fde370f47041c3f2f8cef2fdb5f2fde370f4704140f2f8c5f2fdb4f2fde370f47041caf2f8c4f2fdbff2fde370f47041cbf2f8cff2fdb0f2fde370f47041c1f2f8c0f2fdbce2f252ccf2f9b2e2f252c2f2f9b8e2f252c8f2f9bee2f251cef2f9b4e2f252c4f2f9bfe2f252cff2f9b0e2f253c0f2f9b8707070f2fad2f2cdfc",
+    "width": 32,
+    "head": 24,
+    "cells": [
+      12,
+      2,
+      8,
+      14,
+      5,
+      4,
+      15,
+      0
+    ],
+    "seed": 315715052,
+    "taps": 3918535065,
+    "history": [
+      7,
+      3,
+      6,
+      5
+    ]
+  },
+  {
+    "name": "alt_10",
+    "family": "coupled",
+    "hex": "000091a497a899ac9cc391ca9dc894c7b370c3f2fcbaf2fde370f47041cbf2f8caf2fdb8f2fde370f47041c4f2f8c8f2fdb7f2fde370f47041cef2f8c7f2fdb3e2f252c3f2f9bae2f253caf2f9b8e2f251c8f2f9b88080f2fbb452cef2fbbec8fd",
+    "width": 16,
+    "head": 16,
+    "cells": [
+      3,
+      10,
+      8,
+      7
+    ],
+    "seed": 19740,
+    "taps": 407,
+    "history": [
+      2,
+      3,
+      1
+    ]
+  },
+  {
+    "name": "alt_11",
+    "family": "bias",
+    "hex": "0091a49da893ac96cb92c598cc9ac4bb70cbf2fcb5f2fde370f47041c6f2f8c5f2fdbcf2fde370f4704140f2f8ccf2fdb4f2fde370f47041cdf2f8c4f2fdbbe2f251cbf2f9b5e2f252c5f2f9bce2f253ccf2f9b4e2f253c4f2f9bc808080f2fabc51ccfc",
+    "width": 16,
+    "head": 15,
+    "cells": [
+      11,
+      5,
+      12,
+      4
+    ],
+    "seed": 43046,
+    "taps": 13265,
+    "history": [
+      3,
+      1
+    ]
+  },
+  {
+    "name": "alt_12",
+    "family": "toggle",
+    "hex": "00000091a497a89dac95c891cb9cc796cdb870c8f2fcbbf2fde370f4704140f2f8cbf2fdb7f2fde370f47041c4f2f8c7f2fdbdf2fde370f4704140f2f8cdf2fdb8e2f252c8f2f9bbe2f253cbf2f9b7e2f253c7f2f9bde2f252cdf2f9b88080f2fbb560c5fc",
+    "width": 16,
+    "head": 17,
+    "cells": [
+      8,
+      11,
+      7,
+      13
+    ],
+    "seed": 27669,
+    "taps": 32215,
+    "history": [
+      2
+    ]
+  },
+  {
+    "name": "alt_13",
+    "family": "reducible",
+    "hex": "00000091a49ba898ac9dc199cc98c596c7b170c1f2fcbcf2fde370f4704140f2f8ccf2fdb5f2fde370f47041c4f2f8c5f2fdb7f2fde370f4704140f2f8c7f2fdb1e2f251c1f2f9bc80f2fce2f2c2fc",
+    "width": 16,
+    "head": 17,
+    "cells": [
+      1,
+      12,
+      5,
+      7
+    ],
+    "seed": 26781,
+    "taps": 1,
+    "history": [
+      2
+    ]
+  },
+  {
+    "name": "alt_14",
+    "family": "coupled",
+    "hex": "0091a497a896ac92c492c095cb9cc79cc599c6b470c4f2fcb0f2fde370f4704140f2f8c0f2fdbbf2fde370f4704140f2f8cbf2fdb7f2fde370f4704140f2f8c7f2fdb5f2fde370f4704140f2f8c5f2fdb6f2fde370f47041cef2f8c6f2fdb4e2f251c4f2f9b7e2f253c7f2f9b5e2f252c5f2f9b6e2f253c6f2f9b67070f2fbbe52caf2fbbac6fd",
+    "width": 24,
+    "head": 19,
+    "cells": [
+      4,
+      0,
+      11,
+      7,
+      5,
+      6
+    ],
+    "seed": 10274082,
+    "taps": 6774785,
+    "history": [
+      5
+    ]
+  },
+  {
+    "name": "alt_15",
+    "family": "bias",
+    "hex": "000091a493a898ac96c293c09aca94c69dcd96c7b270c2f2fcb0f2fde370f47041c1f2f8c0f2fdbaf2fde370f47041c9f2f8caf2fdb6f2fde370f47041c4f2f8c6f2fdbdf2fde370f4704140f2f8cdf2fdb7f2fde370f47041ccf2f8c7f2fdb2e2f252c2f2f9b0e2f251c0f2f9bae2f253caf2f9b7e2f252c7f2f9b280f2fcb251c2fc",
+    "width": 24,
+    "head": 20,
+    "cells": [
+      2,
+      0,
+      10,
+      6,
+      13,
+      7
+    ],
+    "seed": 7162422,
+    "taps": 3147795,
+    "history": [
+      1,
+      2,
+      3,
+      5
+    ]
+  },
+  {
+    "name": "alt_16",
+    "family": "toggle",
+    "hex": "0091a497a896ac91c29bcd96ce90c396cb9ccfb270c2f2fcbdf2fde370f4704140f2f8cdf2fdbef2fde370f47041c0f2f8cef2fdb3f2fde370f47041c5f2f8c3f2fdbbf2fde370f4704140f2f8cbf2fdbff2fde370f4704140f2f8cff2fdb2e2f251c2f2f9bde2f253cdf2f9bee2f252cef2f9bfe2f253cff2f9b2808080f2fab960c9fc",
+    "width": 24,
+    "head": 19,
+    "cells": [
+      2,
+      13,
+      14,
+      3,
+      11,
+      15
+    ],
+    "seed": 12977841,
+    "taps": 6293345,
+    "history": [
+      3,
+      2
+    ]
+  },
+  {
+    "name": "alt_17",
+    "family": "reducible",
+    "hex": "000091a497a892ac92c89bce91c59ac193cb9cc0b870c8f2fcbef2fde370f47041c3f2f8cef2fdb5f2fde370f47041c7f2f8c5f2fdb1f2fde370f47041c4f2f8c1f2fdbbf2fde370f4704140f2f8cbf2fdb0f2fde370f47041cdf2f8c0f2fdb8e2f251c8f2f9b570f2fce2f2cafc",
+    "width": 24,
+    "head": 20,
+    "cells": [
+      8,
+      14,
+      5,
+      1,
+      11,
+      0
+    ],
+    "seed": 12820914,
+    "taps": 1,
+    "history": [
+      3,
+      2,
+      1,
+      5
+    ]
+  },
+  {
+    "name": "alt_18",
+    "family": "coupled",
+    "hex": "000091a497a89cac95cf9cc79dcd9bc590c196c997ce9bcbbf70cff2fcb7f2fde370f4704140f2f8c7f2fdbdf2fde370f4704140f2f8cdf2fdb5f2fde370f4704140f2f8c5f2fdb1f2fde370f47041ccf2f8c1f2fdb9f2fde370f47041c0f2f8c9f2fdbef2fde370f4704140f2f8cef2fdbbf2fde370f4704140f2f8cbf2fdbfe2f251cff2f9bde2f251cdf2f9b5e2f253c5f2f9b1e2f252c1f2f9bee2f253cef2f9bbe2f252cbf2f9be80f2fcbc52c0f2fbb0cefd",
+    "width": 32,
+    "head": 24,
+    "cells": [
+      15,
+      7,
+      13,
+      5,
+      1,
+      9,
+      14,
+      11
+    ],
+    "seed": 3076570565,
+    "taps": 2080882945,
+    "history": [
+      4,
+      5
+    ]
+  },
+  {
+    "name": "alt_19",
+    "family": "bias",
+    "hex": "0091a497a898ac92c296cd92ca92ce9cc79bc59bc39ec8b270c2f2fcbdf2fde370f4704140f2f8cdf2fdbaf2fde370f47041c6f2f8caf2fdbef2fde370f4704140f2f8cef2fdb7f2fde370f47041cff2f8c7f2fdb5f2fde370f4704140f2f8c5f2fdb3f2fde370f4704140f2f8c3f2fdb8f2fde370f4704140f2f8c8f2fdb2e2f251c2f2f9bde2f252cdf2f9bae2f251caf2f9bee2f252cef2f9b7e2f251c7f2f9b5e2f251c5f2f9b3e2f251c3f2f9b8e2f252c8f2f9b780f2fcb751c7fc",
+    "width": 32,
+    "head": 23,
+    "cells": [
+      2,
+      13,
+      10,
+      14,
+      7,
+      5,
+      3,
+      8
+    ],
+    "seed": 3954975330,
+    "taps": 1896968561,
+    "history": [
+      4,
+      2
+    ]
+  },
+  {
+    "name": "alt_20",
+    "family": "toggle",
+    "hex": "000091a49ba897ac9fc39ecf91ca95c79ac895c19fc29ac6b370c3f2fcbff2fde370f4704140f2f8cff2fdbaf2fde370f4704140f2f8caf2fdb7f2fde370f4704140f2f8c7f2fdb8f2fde370f47041cbf2f8c8f2fdb1f2fde370f4704140f2f8c1f2fdb2f2fde370f4704140f2f8c2f2fdb6f2fde370f4704140f2f8c6f2fdb3e2f252c3f2f9bfe2f252cff2f9bae2f252caf2f9b7e2f253c7f2f9b8e2f252c8f2f9b1e2f251c1f2f9b2e2f252c2f2f9b6e2f253c6f2f9ba70f2fcbe60cefc",
+    "width": 32,
+    "head": 24,
+    "cells": [
+      3,
+      15,
+      10,
+      7,
+      8,
+      1,
+      2,
+      6
+    ],
+    "seed": 2941932015,
+    "taps": 2065398715,
+    "history": [
+      4
+    ]
+  },
+  {
+    "name": "alt_21",
+    "family": "reducible",
+    "hex": "000091a49ba89fac9ac490c199cd9cc692cb98c090c894cab470c4f2fcb1f2fde370f47041c2f2f8c1f2fdbdf2fde370f4704140f2f8cdf2fdb6f2fde370f47041c9f2f8c6f2fdbbf2fde370f4704140f2f8cbf2fdb0f2fde370f4704140f2f8c0f2fdb8f2fde370f47041ccf2f8c8f2fdbaf2fde370f47041cef2f8caf2fdb4e2f251c4f2f9bd70f2fce2f2c3fc",
+    "width": 32,
+    "head": 24,
+    "cells": [
+      4,
+      1,
+      13,
+      6,
+      11,
+      0,
+      8,
+      10
+    ],
+    "seed": 1082312970,
+    "taps": 1,
+    "history": [
+      1,
+      3,
+      7,
+      6
+    ]
+  }
+]

@@ -1,0 +1,12 @@
+ripple32 median ns 1993910 range 1902916 3105891 edge clocks 999997560
+classify32 median ns 1093714 range 1029388 1167063 edge clocks 999997896
+scan32 median ns 2589445 range 2402527 3237596 edge clocks 999997320
+rejected total identity
+rejected rounds chunk
+rejected clocks chunk
+rejected fields chunk
+rejected history chunk
+rejected wall timed
+rejected bracket timed
+rejected state timed
+rejected median_ns median

@@ -1,0 +1,31 @@
+PASS test_avx512 (AVX-512): 160000 transitions across all 256 opcodes matched scalar 100%
+PASS test_jit: 2490720 states, 11 ROMs, all 256 instruction encodings
+PASS 29 branch ROMs, 3481088 state checks, 133632 split runs, 25856 fixed-cost returns
+PASS 851968 data instruction comparisons across all 208 encodings
+PASS 65536 state comparisons across 1024 generated branch graphs
+PASS 139264 scalar and JIT round checks including all 4096 counts, all carry depths and LFSR basis vectors
+PASS five application ROMs, two false-jump regressions, one valid affine jump
+PASS Fibonacci controls, cold and warm cache, invalid cache recovery
+PASS counter12 21 stops plus 1,000,003 cycles in four modes
+PASS ram64 23 stops plus 1,000,003 cycles in four modes
+PASS lfsr32 15 stops plus 1,000,003 cycles in four modes
+PASS fib 15 stops plus 1,000,003 cycles in four modes
+PASS counter32 15 stops plus 1,000,003 cycles in four modes
+PASS mix32 15 stops plus 1,000,003 cycles in four modes
+PASS v3.1 and v3.2, all timed states and cycle accounts
+PASS rejected 42 altered records including a balanced one-cycle skip in each group
+PASS rejected seventeen alterations to the v3.7 verification fixture
+........
+----------------------------------------------------------------------
+Ran 8 tests in 3.207s
+
+OK
+PASS 3096576 affine proposals, 1795584 accepted, all matched
+PASS cycle and tail accounting
+PASS 33410 cases, 5724418 transitions, 342000 AVX-512 chunks
+PASS cross-ROM zero and carry dependencies
+probes=2621440 hits=2115452 reference_steps=151131328 mismatch=0
+PASS cache integrity, 992 bit flips, 124 truncations, dispatch accounting
+PASS 384 differential runs on 128 seeded ROMs
+PASS 42 cross-ROM cache runs
+PASS 54 verifier runs across 1, 2 and 4 OpenMP threads
