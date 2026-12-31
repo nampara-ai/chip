@@ -1,0 +1,53 @@
+lfsr32 3.3 {'plain': 42, 'rounds': 84745762, 'region_cycles': 4999999958, 'dynamic_rounds': 0, 'dynamic_cycles': 0}
+lfsr32 3.5 {'plain': 42, 'rounds': 84745762, 'region_cycles': 4999999958, 'dynamic_rounds': 0, 'dynamic_cycles': 0}
+lfsr32 exact {'plain': 101, 'rounds': 0, 'region_cycles': 0, 'dynamic_rounds': 0, 'dynamic_cycles': 0, 'exact_rounds': 84745761, 'exact_cycles': 4999999899}
+lfsr32 3.45 {'plain': 42, 'rounds': 84745762, 'region_cycles': 4999999958, 'dynamic_rounds': 0, 'dynamic_cycles': 0}
+ram64 3.3 {'plain': 1000000000, 'rounds': 0, 'region_cycles': 0, 'dynamic_rounds': 0, 'dynamic_cycles': 0}
+ram64 3.5 {'plain': 80, 'rounds': 0, 'region_cycles': 0, 'dynamic_rounds': 187499988, 'dynamic_cycles': 999999920}
+ram64 exact {'plain': 5, 'rounds': 0, 'region_cycles': 0, 'dynamic_rounds': 0, 'dynamic_cycles': 0, 'exact_rounds': 187500002, 'exact_cycles': 999999995}
+ram64 3.45 {'plain': 80, 'rounds': 0, 'region_cycles': 0, 'dynamic_rounds': 187499988, 'dynamic_cycles': 999999920}
+ripple32 3.3 {'plain': 66, 'rounds': 0, 'region_cycles': 0, 'dynamic_rounds': 13071982, 'dynamic_cycles': 999999934}
+ripple32 3.5 {'plain': 66, 'rounds': 0, 'region_cycles': 0, 'dynamic_rounds': 13071982, 'dynamic_cycles': 999999934}
+ripple32 3.45 {'plain': 66, 'rounds': 0, 'region_cycles': 0, 'dynamic_rounds': 13071982, 'dynamic_cycles': 999999934}
+scan32 3.3 {'plain': 79, 'rounds': 0, 'region_cycles': 0, 'dynamic_rounds': 12012219, 'dynamic_cycles': 999999921}
+scan32 3.5 {'plain': 79, 'rounds': 0, 'region_cycles': 0, 'dynamic_rounds': 12012219, 'dynamic_cycles': 999999921}
+scan32 3.45 {'plain': 79, 'rounds': 0, 'region_cycles': 0, 'dynamic_rounds': 12012219, 'dynamic_cycles': 999999921}
+shift8 3.3 {'plain': 21, 'rounds': 0, 'region_cycles': 0, 'dynamic_rounds': 66631827, 'dynamic_cycles': 999999979}
+shift8 3.5 {'plain': 21, 'rounds': 0, 'region_cycles': 0, 'dynamic_rounds': 66631827, 'dynamic_cycles': 999999979}
+shift8 3.45 {'plain': 21, 'rounds': 0, 'region_cycles': 0, 'dynamic_rounds': 66631827, 'dynamic_cycles': 999999979}
+timer 3.3 {'plain': 72, 'rounds': 0, 'region_cycles': 0, 'dynamic_rounds': 173061114, 'dynamic_cycles': 999999928}
+timer 3.5 {'plain': 72, 'rounds': 0, 'region_cycles': 0, 'dynamic_rounds': 173061114, 'dynamic_cycles': 999999928}
+timer 3.45 {'plain': 72, 'rounds': 0, 'region_cycles': 0, 'dynamic_rounds': 173061114, 'dynamic_cycles': 999999928}
+classify32 3.3 {'plain': 37, 'rounds': 0, 'region_cycles': 0, 'dynamic_rounds': 14981441, 'dynamic_cycles': 999999963}
+classify32 3.5 {'plain': 37, 'rounds': 0, 'region_cycles': 0, 'dynamic_rounds': 14981441, 'dynamic_cycles': 999999963}
+classify32 3.45 {'plain': 37, 'rounds': 0, 'region_cycles': 0, 'dynamic_rounds': 14981441, 'dynamic_cycles': 999999963}
+hist32 3.3 {'plain': 22, 'rounds': 0, 'region_cycles': 0, 'dynamic_rounds': 14267774, 'dynamic_cycles': 999999978}
+hist32 3.5 {'plain': 22, 'rounds': 0, 'region_cycles': 0, 'dynamic_rounds': 14267774, 'dynamic_cycles': 999999978}
+hist32 3.45 {'plain': 22, 'rounds': 0, 'region_cycles': 0, 'dynamic_rounds': 14267774, 'dynamic_cycles': 999999978}
+slew 3.3 {'plain': 10, 'rounds': 0, 'region_cycles': 0, 'dynamic_rounds': 118959107, 'dynamic_cycles': 999999990}
+slew 3.5 {'plain': 10, 'rounds': 0, 'region_cycles': 0, 'dynamic_rounds': 118959107, 'dynamic_cycles': 999999990}
+slew 3.45 {'plain': 10, 'rounds': 0, 'region_cycles': 0, 'dynamic_rounds': 118959107, 'dynamic_cycles': 999999990}
+counter12 3.3 {'plain': 1000000000, 'rounds': 0, 'region_cycles': 0, 'dynamic_rounds': 0, 'dynamic_cycles': 0}
+counter12 3.5 {'plain': 1000000000, 'rounds': 0, 'region_cycles': 0, 'dynamic_rounds': 0, 'dynamic_cycles': 0}
+counter12 3.45 {'plain': 1000000000, 'rounds': 0, 'region_cycles': 0, 'dynamic_rounds': 0, 'dynamic_cycles': 0}
+fork16 3.3 {'plain': 8, 'rounds': 0, 'region_cycles': 0, 'dynamic_rounds': 221859704, 'dynamic_cycles': 999999992}
+fork16 3.5 {'plain': 8, 'rounds': 0, 'region_cycles': 0, 'dynamic_rounds': 221859704, 'dynamic_cycles': 999999992}
+fork16 3.45 {'plain': 8, 'rounds': 0, 'region_cycles': 0, 'dynamic_rounds': 221859704, 'dynamic_cycles': 999999992}
+c12_down 3.3 {'plain': 6, 'rounds': 0, 'region_cycles': 0, 'dynamic_rounds': 468864465, 'dynamic_cycles': 999999994}
+c12_down 3.5 {'plain': 6, 'rounds': 0, 'region_cycles': 0, 'dynamic_rounds': 468864465, 'dynamic_cycles': 999999994}
+c12_down 3.45 {'plain': 6, 'rounds': 0, 'region_cycles': 0, 'dynamic_rounds': 468864465, 'dynamic_cycles': 999999994}
+counter32 3.3 {'plain': 1000000000, 'rounds': 0, 'region_cycles': 0, 'dynamic_rounds': 0, 'dynamic_cycles': 0}
+counter32 3.5 {'plain': 40, 'rounds': 0, 'region_cycles': 0, 'dynamic_rounds': 187499996, 'dynamic_cycles': 999999960}
+counter32 exact {'plain': 5, 'rounds': 0, 'region_cycles': 0, 'dynamic_rounds': 0, 'dynamic_cycles': 0, 'exact_rounds': 187500002, 'exact_cycles': 999999995}
+counter32 3.45 {'plain': 40, 'rounds': 0, 'region_cycles': 0, 'dynamic_rounds': 187499996, 'dynamic_cycles': 999999960}
+mix32 3.3 {'plain': 1000000000, 'rounds': 0, 'region_cycles': 0, 'dynamic_rounds': 0, 'dynamic_cycles': 0}
+mix32 3.5 {'plain': 1000000000, 'rounds': 0, 'region_cycles': 0, 'dynamic_rounds': 0, 'dynamic_cycles': 0}
+mix32 3.45 {'plain': 1000000000, 'rounds': 0, 'region_cycles': 0, 'dynamic_rounds': 0, 'dynamic_cycles': 0}
+borrow64 3.3 {'plain': 1000000000, 'rounds': 0, 'region_cycles': 0, 'dynamic_rounds': 0, 'dynamic_cycles': 0}
+borrow64 3.5 {'plain': 95, 'rounds': 0, 'region_cycles': 0, 'dynamic_rounds': 156249974, 'dynamic_cycles': 999999905}
+borrow64 exact {'plain': 5, 'rounds': 0, 'region_cycles': 0, 'dynamic_rounds': 0, 'dynamic_cycles': 0, 'exact_rounds': 156249988, 'exact_cycles': 999999995}
+borrow64 3.45 {'plain': 95, 'rounds': 0, 'region_cycles': 0, 'dynamic_rounds': 156249974, 'dynamic_cycles': 999999905}
+borrow44 3.3 {'plain': 1000000000, 'rounds': 0, 'region_cycles': 0, 'dynamic_rounds': 0, 'dynamic_cycles': 0}
+borrow44 3.5 {'plain': 65, 'rounds': 0, 'region_cycles': 0, 'dynamic_rounds': 156249984, 'dynamic_cycles': 999999935}
+borrow44 exact {'plain': 5, 'rounds': 0, 'region_cycles': 0, 'dynamic_rounds': 0, 'dynamic_cycles': 0, 'exact_rounds': 156249993, 'exact_cycles': 999999995}
+borrow44 3.45 {'plain': 65, 'rounds': 0, 'region_cycles': 0, 'dynamic_rounds': 156249984, 'dynamic_cycles': 999999935}

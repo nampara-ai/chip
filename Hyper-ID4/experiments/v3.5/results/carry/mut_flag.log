@@ -1,0 +1,6 @@
+mode=exact n=36 split=0 cut=0
+start PC=2 R=15b0 F=0 RAM=bb135d2b28421ee3
+want PC=2 R=15b1 F=2 RAM=bb135d2b28421ede
+got PC=2 R=15b1 F=10 RAM=bb135d2b28421ede
+FAIL carry case=2 state mismatch
+91acb023c060d2fbb123c160d2fab223c260d2fab323c360fb

@@ -9,6 +9,7 @@ BENCHES = {
     "cache": ("tests/test_cache.c", "make stress", "File integrity, composition and accounting"),
     "slices": ("tests/test_slices.c", "make build/test_slices && ./build/test_slices", "Trace reuse with changed input bits"),
     "jit": ("tests/test_jit.c", "make build/test_jit && ./build/test_jit", "Generated code against the scalar evaluator"),
+    "exact": ("tests/test_exact.py", "make all && python3 -B -m unittest tests.test_exact", "Exact state queries, entry guards and accounting for evaluated clocks"),
     "logic": ("tests/test_logic.c", "make build/test_logic && ./build/test_logic", "Boolean operators, arithmetic and branch joins"),
     "regions": ("tests/test_regions.c", "make build/test_regions && ./build/test_regions", "Branch shapes, register guards and resuming at arbitrary stops"),
     "codegen": ("tests/test_codegen.py", "make codegen", "Native and counted kernels with altered ROMs and exact cycle budgets"),
@@ -148,6 +149,8 @@ GROUPS = [
     ("Compiler", "layer4/jit_compiler.c", "jit", [
         ("jit_compile_rom", "Compile the padded ROM and load its native entry point.", "256 fast labels + 256 single-step labels",
          "Pass unused module storage. Check for success before invoking fn. The compiler creates a private directory in /tmp, calls GCC and loads the shared object before removing its files."),
+        ("compile_module", "Generate and load one module for the requested execution policy.", "exact = false for native runs, true for state queries",
+         "Both modes share the guarded dispatch and instruction tail. Exact modules also expose thread-local round and cycle counters. Each invocation resets these counters, including a zero-cycle call."),
         ("jit_free", "Unload native code after all calls have finished.", "dl_handle = NULL, fn = NULL, ready = false",
          "All copies of the function pointer expire when the module unloads."),
         ("emit_op_body", "Translate the data effects of one ROM byte to C statements.", "destination = (instruction >> 2) & 3",
@@ -159,7 +162,7 @@ GROUPS = [
         ("emit_arithmetic", "Keep nibbles in local integers and count visited instructions.", "cycles remaining >= twice the bound for the main body",
          "The final complete trips use a second copy of the loop. This lets the host discard intermediate flag calculations that later trips overwrite."),
         ("plan_flows", "Select variable-cost loops with disjoint footprints.", "one plan per candidate header",
-         "Earlier fixed plans have priority. The short single-exit emitter retains its fall-through loops. Allocation failure leaves the ordinary path available."),
+         "After fixed regions, try a certified RAM carry or borrow chain, then the short-loop and general flow paths. Allocation failure leaves the ordinary path available."),
         ("short_loop", "Follow fall-through control flow to one conditional exit and a backedge.", "3 <= cost <= 32, exactly one conditional",
          "Reject internal repeats and loops outside the budget. Existing packed plans retain priority at their entries."),
         ("write_back", "Commit RAM digits that a compiled loop can write.", "shift = 4 * address",
@@ -170,6 +173,24 @@ GROUPS = [
          "Every entry has at least 33 cycles available. The tail handles stops inside the last iteration. Delay flags only if ADD or SUB is the final flag writer and precedes the branch."),
         ("jit_time", "Read elapsed host time during native compilation.", "seconds = tv_sec + tv_nsec * 1e-9",
          "This clock uses CLOCK_MONOTONIC. Subtract two readings to measure compilation and loading.")
+    ]),
+    ("Exact evaluation", "layer4/jit_compiler.c", "exact", [
+        ("jit_compile_exact", "Compile a module for state queries at arbitrary clock budgets.", "state after C clocks = C applications of the guest transition",
+         "Pass unused module storage. On success call fn with the input state and budget, then inspect jit_evaluated_cycles before the next query. Unrecognized regions use native execution. Release the loaded module with jit_free."),
+        ("jit_evaluated_cycles", "Read the guest clocks covered by mathematical evaluation in the last call on this thread.", "0 <= evaluated <= requested clocks",
+         "The count excludes ordinary execution and partial instruction tails. Read it on the calling thread while the exact module is loaded. A native module, null argument or inactive module returns zero.")
+    ]),
+    ("Exact evaluation", "layer4/linear_exact.h", "exact", [
+        ("emit_linear_exact", "Derive a recurrence over GF(2) from one balanced round.", "T(x) = A x XOR b, T²(x) = A² x XOR A b XOR b",
+         "Every changed output contributes its input dependencies. Accept 1 through 64 recurrent bits with affine next values and invariant guards. For q complete rounds with q >= 2, apply q - 1 rounds by binary powers. The final ordinary round reconstructs all other outputs before any partial tail.")
+    ]),
+    ("RAM carry and borrow", "layer4/carry.h", "exact", [
+        ("return_length", "Count a side exit back to a RAM loop header.", "cost = number of NOP and JMP instructions before the header",
+         "Mark the visited addresses. A data operation, conditional branch or path exceeding 255 instructions returns the rejection sentinel 256."),
+        ("certify_carry", "Check a chain of adjacent RAM digits with one guarded unit operand.", "4 <= digits <= 16, Rsrc = 1, outgoing digit = (incoming digit ± 1) mod 16",
+         "Restrict each stage to a load, ADD or SUB, store, optional NOT and branch. Evaluate all 16 incoming digits with the scalar ISA to check the store and branch, and record the exit flags and R0. The complete-round cost includes the return path."),
+        ("emit_carry", "Emit packed RAM updates, guest costs and final state recovery.", "word after k rounds = (word ± k) mod 16^digits",
+         "Native execution takes one unit step and charges its observed propagation depth. Exact evaluation counts boundary crossings and searches for the largest affordable k. Both modes use the previous word to recover R0 and flags, preserve other RAM digits and return unused clocks to the instruction tail.")
     ]),
     ("Loop analysis", "layer4/packed_loop.h", "regions", [
         ("branch_to", "Compute a relative branch target from the current address.", "target = (pc + signed low nibble) mod 256",
@@ -213,7 +234,7 @@ GROUPS = [
         ("emit_kernel", "Emit a native loop that advances one complete guest round per pass.", "cycles' = cycles - actual cost",
          "The 32-bit form preserves upper RAM on exit. The function returns a residual cycle count. Compiling with ID4_AUDIT adds per-round counters."),
         ("plan_regions", "Find candidates from backward jump and branch targets.", "candidate = branch target with signed displacement below zero",
-         "Candidates are visited in address order. A header already covered by a previously accepted region is skipped."),
+         "Candidates are visited in address order. A header already covered by a previously accepted region is skipped. Exact mode tries an affine recurrence after lowering a balanced region."),
         ("emit_entry", "Guard the fast path and return an exact partial-round state.", "cycles >= length, flags <= 15, all register guards match",
          "An exact round boundary returns at the loop header. A residual budget enters single-step code. A failed guard keeps the ordinary block path.")
     ]),
@@ -221,7 +242,7 @@ GROUPS = [
         ("main", "Load a single ROM and execute one or more reset runs.", "one JSON line per successful run",
          "Exit codes are 0 for success, 1 for an execution failure and 2 for invalid arguments or ROM input. Repeats can reuse the compiled module."),
         ("engine_run", "Dispatch one execution and reconcile its cycle counts.", "cycles = scalar_cycles + spec_committed + l4_jit_cycles + skipped_cycles",
-         "Hyper tries cache dispatch and cycle checks before the JIT handoff, then considers affine jumps and speculative batches. The automatic JIT threshold is 4,096 completed cycles with at least 500,000 left."),
+         "Hyper tries cache dispatch and cycle checks before the JIT handoff. The automatic JIT threshold is 4,096 completed cycles with at least 500,000 left. In exact_state mode, skipped_cycles records mathematical evaluation and l4_jit_cycles records the remaining execution. eff_ghz and speedup_vs_3ghz both report zero."),
         ("engine_time", "Read the host clock for one execution.", "seconds = tv_sec + tv_nsec * 1e-9",
          "The wall interval includes cache load and save, verification and compilation when needed. Argument parsing and printing occur outside this interval."),
         ("number", "Validate a positive decimal command-line quantity.", "accepted values = 1 through max",
@@ -251,7 +272,7 @@ GROUPS = [
         ("trace", "Yield independent instruction records starting from reset.", "one TraceStep per guest cycle",
          "The address and instruction describe the fetch. PC, registers, flags and RAM describe the state after the instruction. Use short traces for debugging."),
         ("run", "Launch the native engine with a checked ROM and cycle count.", "default mode = strict",
-         "The wrapper checks state ranges and accounts for all cycles. Request verify=True for an independent instruction-by-instruction replay and final-state comparison.")
+         "Choose mode='exact' for a state query. The wrapper checks state ranges and accounts for all cycles. Request verify=True for an independent instruction-by-instruction replay and final-state comparison.")
     ])
 ]
 
@@ -272,6 +293,7 @@ OPTIONS = {
     "--no-skip": "Disable cycle, cache and affine jumps together. Automatic native compilation remains available.",
     "--no-jit": "Disable automatic native compilation. Combine with --no-skip to exercise the verifier alone.",
     "--jit-only": "Compile and run from reset with cycle skipping and cache reuse disabled.",
+    "--exact": "Query the state at the requested clock from reset. The exact_state record counts evaluated clocks in skipped_cycles. Use wall_s or jit_s for timing. Select this mode alone, with all skip and cache controls at their defaults.",
     "--baseline": "Execute the scalar transition function once per requested cycle."
 }
 
@@ -309,6 +331,7 @@ TYPES = {
     "Logic": "Shared expression table, next free identifier and overflow indicator.",
     "Level": "The taken and fallthrough addresses at one execution depth, with a possible branch predicate.",
     "Entry": "A proven upper bound on round length and four optional guard digits. A zero length disables the entry.",
+    "Carry": "Private certificate with the RAM interval, operation, guarded source, address footprint, costs by propagation depth and exit digits with flags.",
     "Flow": "Private compiler state for the postdominators, Boolean gates, region footprint and signed cost weights.",
     "Region": "One candidate loop with its paired paths, used addresses, guard and write footprint.",
     "Config": "Parsed run options for the native command line.",

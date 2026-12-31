@@ -1,4 +1,4 @@
-# Hyper-ID4 v3.2 · Release and measurement guide
+# Hyper-ID4 v3.5 · Release and measurement guide
 
 [Field guide](README.md) · [Parts](Parts.md) · [Programming](Programming.md) · [Execution](Engine.md) · [Machine index](catalog.json)
 
@@ -34,6 +34,10 @@ Use `make clean` before changing compilers, CPUs or build flags. The native comp
 
 The long checks can take several minutes. Run timed benchmarks separately on an idle host. A failed command should stop a release. Record the input ROM, starting state, exact stop count, compiler and flags before investigating. The [troubleshooting guide](README.md) and the [execution contracts](Engine.md) identify the responsible path.
 
+## v3.5 measurements
+
+Use `--jit-only --no-skip` for native rate. Use `--exact` for state latency. For the latter, report the budget distribution, analytical coverage, compilation time, query count and wall time per query. Keep this mode out of throughput comparisons. The development experiment directory includes paired measurements against the frozen v3.3 compiler and separate tests of the generated counters, scalar references and proof obligations. The SDK includes the [short regression suite](../tests/test_exact.py).
+
 ## Measurements
 
 The historical [offline report](../Hyper-ID4-v3.2-Benchmarks.html) and [raw paired records](../results/comparison.json) describe the original v3.2 measurements. On a Xeon Platinum 8573C, GCC 14.2.0, one thread on CPU 3, the warm native JIT median was **59.31 billion guest cycles per second** on LFSR32. The v3.1 control measured 1.064. Hyper with every jump disabled reached 59.60 on v3.2. Run-to-run variation covers the difference between the two v3.2 modes.
@@ -42,7 +46,7 @@ A guest cycle is one instruction in the architectural model. Wall throughput dep
 
 ### Release measurements
 
-The [release comparison](../results/release-comparison.json) and [variable-path samples](../results/release-variable.jsonl) use the packaged source after the cache correction. Both runs used one thread pinned to CPU 3 on an AMD EPYC 9V74 with GCC 14.2.0. Each cell gives the median of five warm samples in billions of guest cycles per second. Each group also contains a cold sample in the raw records. All 74 timed samples across the two files passed full stop-state and cycle accounting checks with zero skipped cycles.
+The [release comparison](../results/release-comparison.json) and [variable-path samples](../results/release-variable.jsonl) use the v3.2 release source after the cache correction. Both runs used one thread pinned to CPU 3 on an AMD EPYC 9V74 with GCC 14.2.0. Each cell gives the median of five warm samples in billions of guest cycles per second. Each group also contains a cold sample in the raw records. All 74 timed samples across the two files passed full stop-state and cycle accounting checks with zero skipped cycles.
 
 | Program | Budget per sample | Native JIT | Strict Hyper |
 |---|---:|---:|---:|
@@ -69,14 +73,14 @@ make compare
 python3 -B -m benchmarks.compare --verify build/comparison.json
 ```
 
-The runner uses one OpenMP thread. To pin it, replace `make compare` with `python3 -B -m benchmarks.compare --cpu 3` after building. Choose a CPU permitted by the host. The runner checks the control archive digest before extraction. It checks the shared CLI, state header, JIT interface, ROM bytes, independent LFSR state code and orbit test against that archive. The four five-billion-cycle groups run in this order.
+The runner uses one OpenMP thread. To pin it, replace `make compare` with `python3 -B -m benchmarks.compare --cpu 3` after building. Choose a CPU permitted by the host. The runner checks the control archive digest before extraction. It checks the shared ISA, the earlier declarations of the JIT interface, ROM bytes, independent LFSR state code, orbit test, predictor, verifier and cache header against that archive. It builds each version in a fresh directory. New records include the v3.5 candidate version and hashes for all 18 build and verification inputs. The verifier also accepts the archived v3.2 comparisons. The four five-billion-cycle groups run in this order.
 
 1. v3.1 native JIT
-2. v3.2 native JIT
-3. v3.2 strict Hyper
+2. v3.5 native JIT
+3. v3.5 strict Hyper
 4. v3.1 strict Hyper
 
-Each group has one cold run and five warm runs. Every run starts at reset. Cold time includes code generation, compilation and loading. The median excludes the cold sample. A separate process clock includes invocation, input, all samples, output and teardown. Two more cold processes execute one full LFSR period from reset on v3.2.
+Each group has one cold run and five warm runs. Every run starts at reset. Cold time includes code generation, compilation and loading. The median excludes the cold sample. A separate process clock includes invocation, input, all samples, output and teardown. Two more cold processes execute one full LFSR period plus the nine setup clocks from reset on v3.5.
 
 For each record, check the requested budget, expected PC, registers, flags and every RAM bit. Require the requested execution mode, empty disk-cache state, zero cycle jumps, zero affine jumps and zero Layer 3 reuse. The total of scalar, committed verifier, native and skipped cycles must equal the requested budget. The host spends additional time on live checks. Those checks do not advance the program. The [negative tests](../tests/test_measurements.py) mutate the comparison, including substituting one skipped cycle for one native cycle while keeping the total balanced.
 

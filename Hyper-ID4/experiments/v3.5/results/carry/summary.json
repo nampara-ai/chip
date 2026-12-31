@@ -1,0 +1,133 @@
+{
+  "sources": {
+    "v35/Hyper-ID4/experiments/v3.5/checks.c": "0da4341d3976e8e2070b68eebcefc50a18a6b18ad16496569a572bc562e036c4",
+    "v35/Hyper-ID4/layer4/carry.h": "7693f072f72a5cba387c11e270c6d49d015c4e767396ef3cc12ca021377eddc0",
+    "v35/Hyper-ID4/layer4/jit_compiler.h": "a7f2bcff2fb669a8ba929781a791bfdcf138cbb908fb155b21db4005942f03d2",
+    "v35/Hyper-ID4/layer4/linear_exact.h": "95e5d1d29642df183e2dc4682c7c0b2a1c5613f1e30d9c9cb4c174b54a6bbb4d",
+    "v35/Hyper-ID4/layer4/packed_loop.h": "5e88bbb75c9217e62cb7cb17f02aacbce9bcdb914a481fc548d3f02e65ac9245",
+    "v35/Hyper-ID4/layer4/jit_compiler.c": "82413db7e38338c6142bf8c9a76d2c44ec34e6c6dd76d214de3694edf7fdbe9b",
+    "v35/Hyper-ID4/include/id4_state.h": "feab703f37caf8b536998dd731979bbb9bf8bb0cdc14f09bcb6a8a52a0b2cb3f"
+  },
+  "measurements": {
+    "full0": {
+      "self": 0,
+      "audit": 1,
+      "layouts": 91,
+      "malformed": 10,
+      "guard_miss": 21840,
+      "words": 65536,
+      "native": 2003343,
+      "native_splits": 240402,
+      "exact": 2016681,
+      "exact_splits": 250203,
+      "large_budgets": 3267,
+      "calibrated": 1048576,
+      "reference_steps": 58806509
+    },
+    "full1": {
+      "self": 0,
+      "audit": 1,
+      "layouts": 91,
+      "malformed": 0,
+      "guard_miss": 21840,
+      "words": 65536,
+      "native": 2230939,
+      "native_splits": 240480,
+      "exact": 2244007,
+      "exact_splits": 250281,
+      "large_budgets": 3267,
+      "calibrated": 1048576,
+      "reference_steps": 56989017
+    },
+    "release_final": {
+      "self": 0,
+      "audit": 0,
+      "layouts": 8,
+      "malformed": 10,
+      "guard_miss": 1920,
+      "words": 131072,
+      "native": 478700,
+      "native_splits": 157922,
+      "exact": 480050,
+      "exact_splits": 158732,
+      "large_budgets": 270,
+      "calibrated": 1048576,
+      "reference_steps": 28347785
+    },
+    "asan": {
+      "self": 0,
+      "audit": 1,
+      "layouts": 8,
+      "malformed": 10,
+      "guard_miss": 1920,
+      "words": 131072,
+      "native": 478700,
+      "native_splits": 157922,
+      "exact": 480050,
+      "exact_splits": 158732,
+      "large_budgets": 270,
+      "calibrated": 1048576,
+      "reference_steps": 28347785
+    },
+    "legacy_v33": {
+      "self": 0,
+      "audit": 0,
+      "layouts": 8,
+      "malformed": 10,
+      "guard_miss": 1920,
+      "words": 131072,
+      "native": 478700,
+      "native_splits": 157922,
+      "exact": 0,
+      "exact_splits": 0,
+      "large_budgets": 0,
+      "calibrated": 1048576,
+      "reference_steps": 28340714
+    }
+  },
+  "mutations": {
+    "mut_rounds": {
+      "expected": "native debit",
+      "stop": null
+    },
+    "mut_debit": {
+      "expected": "exact debit",
+      "stop": null
+    },
+    "mut_bias": {
+      "expected": "state mismatch",
+      "stop": 33
+    },
+    "mut_flag": {
+      "expected": "state mismatch",
+      "stop": 36
+    }
+  },
+  "isolated_run_log_matches": [
+    "full0",
+    "full1",
+    "release_final",
+    "asan",
+    "legacy_v33",
+    "mut_rounds",
+    "mut_debit",
+    "mut_bias",
+    "mut_flag",
+    "legacy_v34",
+    "legacy_v345",
+    "self_final"
+  ],
+  "full_totals": {
+    "layouts": 182,
+    "malformed": 10,
+    "guard_miss": 43680,
+    "words": 131072,
+    "native": 4234282,
+    "native_splits": 480882,
+    "exact": 4260688,
+    "exact_splits": 500484,
+    "large_budgets": 6534,
+    "calibrated": 2097152,
+    "reference_steps": 115795526
+  }
+}

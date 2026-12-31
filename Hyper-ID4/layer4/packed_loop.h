@@ -558,7 +558,9 @@ static void emit_kernel(FILE *fp, unsigned pc, const Region *r, const Logic *l, 
     fprintf(fp, "  st->regs=r0|(r1<<4)|(r2<<8)|(r3<<12); st->flags=f0|(f1<<1)|(f2<<2)|(f3<<3);\n  return cycles;\n}\n");
 }
 
-static void plan_regions(FILE *fp, const Id4Rom *rom, Entry *plans) {
+#include "linear_exact.h"
+
+static void plan_regions(FILE *fp, const Id4Rom *rom, Entry *plans, bool exact) {
     bool member[256] = {false}, candidate[256] = {false};
     for (int i = 0; i < 256; ++i) {
         uint8_t ins = rom->bytes[i];
@@ -573,6 +575,7 @@ static void plan_regions(FILE *fp, const Id4Rom *rom, Entry *plans) {
         if (!lower_region(&r, rom, &l, &s)) continue;
         for (int j = 0; j < 256; ++j) member[j] |= r.used[j];
         plans[pc] = r.entry;
+        if (exact && emit_linear_exact(fp, (unsigned)pc, &r, &l, &s)) continue;
         emit_kernel(fp, (unsigned)pc, &r, &l, &s, NULL);
     }
 }

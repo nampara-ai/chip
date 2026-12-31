@@ -1,4 +1,4 @@
-# Hyper-ID4 v3.2 · Programming guide
+# Hyper-ID4 v3.5 · Programming guide
 
 **[Offline workbench](../Hyper-ID4.html) · [Field guide](README.md) · [Instruction card](README.md#instruction-card) · [Component catalog](Parts.md) · [Machine index](catalog.json)**
 
@@ -124,6 +124,7 @@ Use `-` for standard input and `-o -` for binary standard output. Cycles range f
 | Mode | Native switches | Dispatch |
 |---|---|---|
 | `strict` (default) | `--no-skip` | Verified prefix and optional JIT handoff. All cycle skipping disabled |
+| `exact` | `--exact` | Evaluate supported complete rounds analytically and execute residual instructions. Unsupported paths use the native JIT. |
 | `jit` | `--jit-only --no-skip` | Generated native code from reset |
 | `scalar` | `--baseline` | C interpreter from reset |
 | `verifier` | `--no-jit --no-skip` | Verified speculative batches throughout |
@@ -168,7 +169,7 @@ assert result["skipped_cycles"] == 0
 
 Image arguments accept `bytes`, `bytearray` or `memoryview`. A Python trace represents RAM as a 64-bit unsigned integer. The trace CLI and native JSON represent the same word as a 16-digit hex string. RAM[0] occupies the lowest four bits.
 
-`run` validates the execution mode, requested cycle count, state ranges, RAM encoding and the sum of the scalar, speculative, JIT and skipped cycle counts. It also checks the sum of the three skip counters and mode-specific restrictions. A malformed native result, unexpected jump, failed engine process or failed reference comparison raises `RuntimeError`. A missing default binary usually means the build step remains outstanding. Rebuild locally after changing hosts.
+`run` validates the execution mode, requested cycle count, state ranges, RAM encoding and the sum of the scalar, speculative, JIT and skipped cycle counts. It also checks the mode-specific jump counts, analytical debit and execution restrictions. A malformed native result, unexpected jump, failed engine process or failed reference comparison raises `RuntimeError`. A missing default binary usually means the build step remains outstanding. Rebuild locally after changing hosts.
 
 ## Check the tools
 
@@ -176,4 +177,4 @@ Image arguments accept `bytes`, `bytearray` or `memoryview`. A Python trace repr
 python3 -B -m unittest -v tests.test_sdk
 ```
 
-The [SDK tests](../tests/test_sdk.py) cover every byte encoding, all supplied ROMs, the three example sources, wraparound branches, malformed inputs and native results, the five execution modes, and a 510,001-cycle LFSR run that crosses the JIT handoff. They also exercise standard streams and file output.
+The [SDK tests](../tests/test_sdk.py) cover every byte encoding, all supplied ROMs, the three example sources, wraparound branches, malformed inputs and native results, the five original execution modes, and a 510,001-cycle LFSR run that crosses the JIT handoff. [Exact-mode tests](../tests/test_exact.py) check the sixth mode. The SDK tests also exercise standard streams and file output.

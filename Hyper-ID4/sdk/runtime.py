@@ -11,6 +11,7 @@ from .isa import _image
 
 _ROOT = Path(__file__).resolve().parent.parent
 _FLAGS = {
+    "exact": ["--exact"],
     "strict": ["--no-skip"],
     "jit": ["--jit-only", "--no-skip"],
     "scalar": ["--baseline"],
@@ -58,7 +59,7 @@ def _check(row, cycles, mode):
             raise RuntimeError(f"Invalid {key} in engine result")
         return value
 
-    expected = {"scalar": "baseline", "jit": "jit_native"}.get(mode, "hyper_v3")
+    expected = {"scalar": "baseline", "jit": "jit_native", "exact": "exact_state"}.get(mode, "hyper_v3")
     if not isinstance(row, dict) or row.get("mode") != expected or integer("run") != 1:
         raise RuntimeError("Unexpected engine mode or run number")
     if integer("cycles") != cycles:
@@ -67,7 +68,8 @@ def _check(row, cycles, mode):
         raise RuntimeError("Invalid RAM image in engine result")
     state = integer("pc", 255), integer("registers", 65535), integer("flags", 15), int(row["ram"], 16)
     skipped = integer("skipped_cycles")
-    if sum(integer(k) for k in ("l2_affine_jumped", "l2_cycle_jumped", "l3_cycles_skipped")) != skipped:
+    jumps = sum(integer(k) for k in ("l2_affine_jumped", "l2_cycle_jumped", "l3_cycles_skipped"))
+    if jumps != (0 if mode == "exact" else skipped):
         raise RuntimeError("Skip accounting mismatch")
     scalar = integer("scalar_cycles")
     jit = integer("l4_jit_cycles")
@@ -79,10 +81,12 @@ def _check(row, cycles, mode):
     if mode != "hyper":
         silent = ("l2_cycle_certs", "l2_proof_cycles", "l2_affine_certs", "l3_hits",
                   "l3_probe_hits", "l3_slice_hits", "l3_compositions", "l3_max_k")
-        if skipped or any(integer(k) for k in silent):
+        if (skipped and mode != "exact") or any(integer(k) for k in silent):
             raise RuntimeError("Unexpected skip activity")
         if scalar and mode != "scalar":
             raise RuntimeError("Unexpected scalar tail")
+    if mode == "exact" and (spec or row.get("eff_ghz") != 0 or row.get("speedup_vs_3ghz") != 0):
+        raise RuntimeError("Unexpected throughput or speculation in exact mode")
     if {"jit": jit, "scalar": scalar, "verifier": spec}.get(mode, cycles) != cycles:
         raise RuntimeError("Unexpected execution path")
     return state

@@ -8,6 +8,7 @@
 #include <time.h>
 #include <unistd.h>
 #include "packed_loop.h"
+#include "carry.h"
 
 static double now_sec(void) {
     struct timespec ts;
@@ -221,7 +222,7 @@ static void emit_arithmetic(FILE *fp, const Flow *g, const Id4Rom *rom, unsigned
     fputs("  st->ram=ram; st->regs=r0|(r1<<4)|(r2<<8)|(r3<<12); st->flags=z|(c<<1)|n|v;\n  return cycles;\n}\n",fp);
 }
 
-static void plan_flows(FILE *fp, const Id4Rom *rom, Entry *plans) {
+static void plan_flows(FILE *fp, const Id4Rom *rom, Entry *plans, bool exact) {
     bool seen[256] = {false}, target[256] = {false}, first = true;
     for (unsigned pc = 0; pc < 256; ++pc) {
         uint8_t ins = rom->bytes[pc];
@@ -231,6 +232,22 @@ static void plan_flows(FILE *fp, const Id4Rom *rom, Entry *plans) {
     if (!g) return;
     for (unsigned pc = 0; pc < 256; ++pc) {
         if (!target[pc] || plans[pc].length || seen[pc]) continue;
+        Carry pack;
+        if (certify_carry(&pack,rom,pc)) {
+            bool overlap = false;
+            for (unsigned i = 0; i < 256; ++i)
+                if (pack.used[i] && (plans[i].length || seen[i])) overlap = true;
+            if (!overlap) {
+                if (first) {
+                    fputs("#ifdef ID4_AUDIT\nvolatile uint64_t id4_dynamic_rounds, id4_dynamic_cycles;\n#endif\n",fp);
+                    first = false;
+                }
+                for (unsigned i = 0; i < 256; ++i) seen[i] |= pack.used[i];
+                plans[pc] = pack.entry;
+                emit_carry(fp,pc,&pack,exact);
+                continue;
+            }
+        }
         uint8_t path[32];
         if (short_loop(rom, (uint8_t)pc, path)) continue;
         Wiring s;
@@ -254,7 +271,7 @@ static void plan_flows(FILE *fp, const Id4Rom *rom, Entry *plans) {
     free(g);
 }
 
-bool jit_compile_rom(Id4JitModule *mod, const Id4Rom *rom) {
+static bool compile_module(Id4JitModule *mod, const Id4Rom *rom, bool exact) {
     if (!mod || !rom) return false;
     memset(mod, 0, sizeof(*mod));
     double t0 = now_sec();
@@ -287,16 +304,18 @@ bool jit_compile_rom(Id4JitModule *mod, const Id4Rom *rom) {
         "typedef struct { uint64_t ram; uint16_t regs; uint8_t pc; uint8_t flags; } Id4State;\n"
         "#ifdef ID4_AUDIT\nvolatile uint64_t id4_rounds, id4_region_cycles, id4_plain;\n"
         "#define ID4_STEP() (++id4_plain)\n#else\n#define ID4_STEP() ((void)0)\n#endif\n");
+    if (exact) fputs("_Thread_local uint64_t id4_exact_rounds, id4_exact_cycles;\n",fp);
     Entry *plans = calloc(256, sizeof *plans);
-    if (plans) plan_regions(fp, rom, plans);
-    if (plans) plan_flows(fp, rom, plans);
+    if (plans) plan_regions(fp, rom, plans, exact);
+    if (plans) plan_flows(fp, rom, plans, exact);
     bool candidates[256] = {false}, members[256] = {false};
     for (int pc = 0; pc < 256; ++pc) {
         uint8_t ins = rom->bytes[pc];
         if (ins >= 0xf8) candidates[branch_to((uint8_t)pc, ins)] = true;
     }
+    fputs("void id4_jit_exec(Id4State *st, uint64_t cycles) {\n",fp);
+    if (exact) fputs("  id4_exact_rounds=id4_exact_cycles=0;\n",fp);
     fprintf(fp,
-        "void id4_jit_exec(Id4State *st, uint64_t cycles) {\n"
         "  if (cycles == 0) return;\n"
         "  uint64_t ram = st->ram;\n"
         "  uint32_t r0 = st->regs & 15U;\n"
@@ -317,6 +336,11 @@ bool jit_compile_rom(Id4JitModule *mod, const Id4Rom *rom) {
         if (plans && !plans[pc].length && candidates[pc] && !members[pc]) {
             uint8_t path[32];
             unsigned length = short_loop(rom, (uint8_t)pc, path);
+            if (exact) {
+                for (unsigned i = 1; i < length; ++i) {
+                    if (plans[path[i]].length) length = 0;
+                }
+            }
             if (length) {
                 for (unsigned i = 0; i < length; ++i) members[path[i]] = true;
                 emit_short_loop(fp, rom, (uint8_t)pc, path, length);
@@ -417,6 +441,20 @@ bool jit_compile_rom(Id4JitModule *mod, const Id4Rom *rom) {
     mod->compile_s = now_sec() - t0;
     mod->ready = true;
     return true;
+}
+
+bool jit_compile_rom(Id4JitModule *mod, const Id4Rom *rom) {
+    return compile_module(mod,rom,false);
+}
+
+bool jit_compile_exact(Id4JitModule *mod, const Id4Rom *rom) {
+    return compile_module(mod,rom,true);
+}
+
+uint64_t jit_evaluated_cycles(const Id4JitModule *mod) {
+    if (!mod || !mod->ready) return 0;
+    uint64_t *value = dlsym(mod->dl_handle,"id4_exact_cycles");
+    return value ? *value : 0;
 }
 
 void jit_free(Id4JitModule *mod) {

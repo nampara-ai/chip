@@ -1,0 +1,25 @@
+detected native elapsed timer
+detected native entry affinity
+detected native n native endpoint
+detected native state native endpoint
+detected native calls calls
+detected native run order
+detected native outer_stop outer
+detected exact cap query order
+detected exact actual query endpoint
+detected exact calls calls
+detected exact budgets_sha query inputs or debit
+detected exact debit_sha query inputs or debit
+detected exact rounds_sha query inputs or debit
+detected exact kind query order
+detected modules hex module identity
+detected modules label module identity
+detected cold process_ns cold time
+detected balanced skip Unexpected skip activity
+detected altered audit exact coverage
+detected false native round count fixed rounds
+detected lost row zip() argument 2 is shorter than argument 1
+detected duplicate chronology
+detected wrong reference reference
+detected previous word oracle fault after wraps (3, 25, 4, 2816406329) expected (3, 18, 0, 2816406450)
+PASS 24 deliberate faults

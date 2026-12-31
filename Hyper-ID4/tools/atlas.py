@@ -172,7 +172,7 @@ def result_fields():
     fields = {m[1]: span(path, text, m) for m in matches}
     require(len(matches) == len(fields), "Duplicate native output key")
     meanings = {
-        "mode": "Selected execution mode, baseline, jit_native or hyper_v3",
+        "mode": "Selected execution mode, baseline, jit_native, hyper_v3 or exact_state",
         "run": "One-based index in the current repeat series",
         "cycles": "Requested architectural cycles in this reset run",
         "pc": "Next instruction address, 0 through 255",
@@ -236,7 +236,7 @@ def build():
     check_keys(benches, {p["bench"] for p in parts.values()}, "Fixture")
     for record in [*parts.values(), *types.values()]:
         require(record["source"].split("#")[0] in hashes, f"Unlisted file {record['source']}")
-    version = "3.2"
+    version = "3.5"
     marker = (ROOT / "include/hyper_id4.h").read_text(encoding="utf-8")
     require(f'#define HYPER_ID4_VERSION "{version}"' in marker.splitlines(), "Header version mismatch")
     doc = dict(schema="hyper-id4.sdk/1", version=version, guide="sdk/README.md", parts=parts,
@@ -248,14 +248,14 @@ def build():
 
 def render(doc):
     parts = doc["parts"]
-    page = ["# Hyper-ID4 v3.2 component catalog", "",
+    page = [f'# Hyper-ID4 v{doc["version"]} component catalog', "",
             "[Field guide](README.md) · [Machine index](catalog.json) · [Programming](Programming.md) · [Execution](Engine.md)", "",
             f"Find any of the {len(parts)} functions by name, follow the implementation link, then run the associated check from the product directory. Each command exercises a whole fixture. "
             "The C library and inline functions are available through [hyper_id4.h](../include/hyper_id4.h). Internal C names locate implementation details. "
             "The Python entries name their defining modules. For local JSON lookup, run the following commands.", "",
             "```sh", "python3 -B -m tools.atlas id4_step", "python3 -B -m tools.atlas --rom lfsr32",
             "python3 -B -m tools.atlas --opcode E4", "python3 -B -m tools.atlas --option=--no-skip",
-            "python3 -B -m tools.atlas --field skipped_cycles", "```", ""]
+            "python3 -B -m tools.atlas --option=--exact", "python3 -B -m tools.atlas --field skipped_cycles", "```", ""]
     families = list(dict.fromkeys(p["family"] for p in parts.values()))
     sections = ["Instructions", "ROMs", "Options", "Types", *families, "Checks"]
     page += [" · ".join(f"[{f}](#{f.lower().replace(' ', '-')})" for f in sections), "",

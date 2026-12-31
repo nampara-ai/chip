@@ -1,4 +1,4 @@
-# Hyper-ID4 v3.2 · SDK field guide
+# Hyper-ID4 v3.5 · SDK field guide
 
 **[Product](../README.md) · [Offline workbench](../Hyper-ID4.html) · [Component catalog](Parts.md) · [Machine index](catalog.json) · [Programming](Programming.md) · [Engine](Engine.md) · [Release checks](Release.md)**
 
@@ -151,11 +151,12 @@ printf '\227\244\021' | build/hyper_cpu --rom - --cycles 3 --baseline
 | `--no-skip` | Apply all three disable switches above together. The JIT remains eligible |
 | `--cache FILE` | Load and save a trusted full-state transition cache. Use a dedicated writable file separate from ROMs and source files |
 
-Choose exactly one of `--hex` and `--rom`. `--jit-only` conflicts with `--baseline` and `--no-jit`. A cache path requires Hyper mode with caching enabled, so it conflicts with `--baseline`, `--jit-only`, `--no-cache` and `--no-skip`. Standalone `--no-cycle` and `--no-affine` still permit cache dispatch. Without a disk path, ordinary Hyper runs still build in-memory caches.
+Use `--exact` on its own with a ROM, a cycle count and optional repeats. It conflicts with other execution modes, skip switches and disk caching. Choose exactly one of `--hex` and `--rom`. `--jit-only` conflicts with `--baseline` and `--no-jit`. A cache path requires Hyper mode with caching enabled, so it conflicts with `--baseline`, `--jit-only`, `--no-cache` and `--no-skip`. Standalone `--no-cycle` and `--no-affine` still permit cache dispatch. Without a disk path, ordinary Hyper runs still build in-memory caches.
 
 | Desired path | Arguments after the ROM and cycle count | Output mode |
 |---|---|---|
 | Scalar reference | `--baseline` | `baseline` |
+| Exact state query | `--exact` | `exact_state` |
 | Native JIT from reset | `--jit-only` | `jit_native` |
 | Strict Hyper with optional JIT handoff | `--no-skip` | `hyper_v3` |
 | Speculative verifier alone | `--no-skip --no-jit` | `hyper_v3` |
@@ -182,15 +183,15 @@ The engine prints newline-delimited JSON. Preserve unsigned integers exactly, es
 | `wall_s` | Elapsed seconds from entry to the run through optional disk cache saving. Includes setup, prediction, verification, compilation when needed, and execution |
 | `compile_s` | Time to emit, compile, load and resolve a new module. Zero when a module already exists or the JIT stays idle |
 | `verify_s` | Live JIT equivalence checks from the handoff state. General Layer 2 work is part of `wall_s` |
-| `jit_s` | Native execution of the requested JIT portion, following live checks |
-| `eff_ghz` | `cycles / wall_s / 1e9`, measured in billions of architectural cycles per second. The engine returns zero for a nonpositive interval |
-| `speedup_vs_3ghz` | `eff_ghz / 3`, relative to a model retiring one instruction per cycle at 3 GHz |
+| `jit_s` | Generated function time after live checks, including analytical evaluation in `exact_state` |
+| `eff_ghz` | `cycles / wall_s / 1e9`, measured in billions of architectural cycles per second. The engine returns zero in `exact_state` or for a nonpositive interval |
+| `speedup_vs_3ghz` | `eff_ghz / 3`, relative to a model retiring one instruction per cycle at 3 GHz. Zero in `exact_state` |
 
 The monotonic wall timer excludes process launch, ROM input, output formatting and cleanup. The three narrower timers cover portions of the total. For a repeat series report compilation separately and take warm samples from later runs. A disk cache can also warm between repeats. State explicitly whether you used one. A throughput record describes this ROM, path, compiler and host. Use the [electrical solver](Engine.md#electrical-reference) for electrical quantities.
 
 ### Cycle accounting
 
-Use these identities to reconcile each record. Every term on the right counts guest cycles.
+Use these identities to reconcile each record. Every term on the right counts guest cycles. The first equation applies to scalar, native and Hyper runs. In `exact_state` all three jump counters are zero and `skipped_cycles` holds the analytical debit. The second equation holds in every mode.
 
 ```text
 skipped_cycles = l2_cycle_jumped + l2_affine_jumped + l3_cycles_skipped
@@ -201,11 +202,11 @@ cycles = scalar_cycles + spec_committed + l4_jit_cycles + skipped_cycles
 |---|---|
 | `scalar_cycles` | All steps under `--baseline`, or the residual steps after a certified recurrence |
 | `spec_committed` | Guest transitions committed through the speculative verifier, including the corrected transition on each miss |
-| `l4_jit_cycles` | Entire budget handed to the generated function, including its per-instruction tail |
+| `l4_jit_cycles` | Generated execution including its per-instruction tail, excluding cycles evaluated analytically |
 | `l2_cycle_jumped` | Complete periods covered by accepted recurrence certificates |
 | `l2_affine_jumped` | Guest steps covered by accepted increment certificates |
 | `l3_cycles_skipped` | Total guest steps covered by full-state and sliced dispatches |
-| `skipped_cycles` | Sum of the three jump and reuse counters above |
+| `skipped_cycles` | Sum of jumps and reuse, or analytical cycles in `exact_state` |
 
 For a strict, one-million-cycle run of `lfsr32.rom` with the default batch size, the tested build committed 4,131 verified steps and 995,869 JIT steps. All jump and reuse counts were zero. A native-only run charges the entire million to `l4_jit_cycles`. Both runs finish with PC 9, registers `0x471D`, flags 6 and RAM `0000000081da7dfd`.
 
@@ -310,7 +311,7 @@ Expected output is `PC 3  registers 007E  flags C`. The second call receives a *
 | `VerifierStats` | Zero-initialize the counters | The verifier accumulates into a caller-supplied object. Pass a null stats pointer if the measurements are unnecessary |
 | `SpacetimeCache` | `stcache_init` with a power-of-two capacity of at least 64 | Insert only verified transitions. [One cache per ROM](Engine.md#sliced-records) can improve slice hit rates. Use separate instances for concurrent writers. `stcache_free` releases both tables |
 
-A successful `jit_compile_rom` makes the function callable. The CLI adds live equivalence checks to every JIT handoff. In an embedded application, the caller decides when to compare results with the scalar model. Use a separate state for comparisons so a test call cannot consume the application's budget. The generated code lives until module release. Its temporary pathname has already been unlinked when compilation returns.
+Use `jit_compile_rom` for native execution or `jit_compile_exact` for [exact state queries](Engine.md#exact-state-queries). A successful compilation makes the function callable. The caller reads `jit_evaluated_cycles(&module)` on the invoking thread after a query. The CLI adds live equivalence checks to every JIT handoff. In an embedded application, the caller decides when to compare results with the scalar model. Use a separate state for comparisons so a test call cannot consume the application's budget. The generated code lives until module release. Its temporary pathname has already been unlinked when compilation returns.
 
 The [component tests](../tests/test_components.c) show how to handle a prediction miss, retrain the affected instruction and reset a predictor.
 

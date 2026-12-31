@@ -8,7 +8,7 @@ export OMP_NUM_THREADS ?= 1
 
 ENGINE = layer1/oracle.c layer2/verifier.c layer3/spacetime_cache.c layer4/jit_compiler.c
 SRCS = src/hyper_cpu.c $(ENGINE)
-HDRS = include/hyper_id4.h include/id4_state.h layer1/oracle.h layer2/verifier.h layer3/spacetime_cache.h layer4/jit_compiler.h layer4/packed_loop.h
+HDRS = include/hyper_id4.h include/id4_state.h layer1/oracle.h layer2/verifier.h layer3/spacetime_cache.h layer4/jit_compiler.h layer4/packed_loop.h layer4/carry.h layer4/linear_exact.h
 OBJECTS = $(patsubst %.c,build/%.o,$(ENGINE))
 CHECKS = build/check_affine build/check_batch build/test_slices build/test_cache
 LIB = build/libhyper_id4.a
@@ -57,7 +57,7 @@ engine-test: all build/test_jit build/test_regions build/test_workloads build/te
 	./build/test_workloads
 	$(PY) -m tests.test_all
 	$(PY) -m tests.test_measurements
-	$(PY) -m unittest tests.test_counters
+	$(PY) -m unittest tests.test_counters tests.test_exact
 
 test: sdk-test
 

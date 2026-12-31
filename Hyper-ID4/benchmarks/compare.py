@@ -20,6 +20,31 @@ HISTORICAL = "b226087b60df399e46ede06f93ff98b081436f91ad52d33c911f813ff70f2e59"
 ROM = ROOT / "roms" / "lfsr32.rom"
 N = 5_000_000_000
 ORBIT = lfsr.ENTRY + lfsr.PERIOD * lfsr.COST
+VERSION = "v3.5"
+SHARED = ("roms/lfsr32.rom", "benchmarks/lfsr.py", "include/id4_state.h", "tests/test_orbit.c",
+          "layer1/oracle.c", "layer1/oracle.h", "layer2/verifier.c", "layer2/verifier.h",
+          "layer3/spacetime_cache.h")
+INPUTS = SHARED + ("Makefile", "include/hyper_id4.h", "src/hyper_cpu.c", "layer3/spacetime_cache.c",
+                   "layer4/jit_compiler.h", "layer4/jit_compiler.c", "layer4/packed_loop.h",
+                   "layer4/carry.h", "layer4/linear_exact.h")
+
+
+def source_hashes(root):
+    marker = f'#define HYPER_ID4_VERSION "{VERSION[1:]}"'
+    assert marker in (root/"include/hyper_id4.h").read_text().splitlines()
+    return {rel: hashlib.sha256((root/rel).read_bytes()).hexdigest() for rel in INPUTS}
+
+
+def check_shared(base, candidate):
+    for rel in SHARED:
+        assert (base/rel).read_bytes() == (candidate/rel).read_bytes(), rel
+    header = "layer4/jit_compiler.h"
+    exported = (candidate/header).read_bytes()
+    for declaration in (b"bool jit_compile_exact(Id4JitModule *mod, const Id4Rom *rom);\n",
+                        b"uint64_t jit_evaluated_cycles(const Id4JitModule *mod);\n"):
+        assert exported.count(declaration) == 1
+        exported = exported.replace(declaration, b"")
+    assert exported == (base/header).read_bytes(), header
 
 
 def measure(root, tag, mode, cycles, repeat):
@@ -47,6 +72,13 @@ def validate(samples, mode, cycles, repeat):
         assert row["run"] == i and row["cycles"] == cycles
         assert 0 < row["wall_s"] < math.inf and 0 <= row["compile_s"] <= row["wall_s"]
         assert (row["compile_s"] > 0) == (i == 1)
+        assert row["jit_s"] > 0 and row["verify_s"] >= 0
+        assert row["jit_s"] + row["verify_s"] + row["compile_s"] <= row["wall_s"] + 2.1e-9
+        half = 0.501e-9
+        for field, scale in (("eff_ghz", 1), ("speedup_vs_3ghz", 3)):
+            low = cycles/(row["wall_s"]+half)/1e9/scale
+            high = cycles/(row["wall_s"]-half)/1e9/scale
+            assert low-half <= row[field] <= high+half
         assert state(row) == expected, (row, expected)
         check_accounting(row)
         assert not row["cache_loaded"]
@@ -62,16 +94,25 @@ def validate(samples, mode, cycles, repeat):
 
 
 def verify(doc):
+    if not __debug__:
+        raise RuntimeError("Enable assertions")
     assert hashlib.sha256(ARCHIVE.read_bytes()).hexdigest() == DIGEST
     if doc["base_zip_sha256"] == HISTORICAL:
         assert hashlib.sha256(json.dumps(doc, sort_keys=True).encode()).hexdigest() == "eaaaedb3cdb3cfeb734d354dfdab75a618e9518d84136595b9d803389c4a0b06"
     else:
         assert doc["base_zip_sha256"] == DIGEST
+    if "candidate_version" in doc or "candidate_sha256" in doc:
+        assert doc["base_zip_sha256"] == DIGEST
+        assert doc.get("candidate_version") == VERSION
+        assert doc.get("candidate_sha256") == source_hashes(ROOT)
+        tag = VERSION
+    else:
+        tag = "v3.2"
     assert doc["omp_threads"] == 1
     assert doc["rom_sha256"] == hashlib.sha256(ROM.read_bytes()).hexdigest()
     assert ROM.read_bytes() == ROMS["lfsr32"]
-    expected = [("v3.1","jit",N), ("v3.2","jit",N), ("v3.2","strict",N), ("v3.1","strict",N),
-                ("v3.2","jit",ORBIT), ("v3.2","strict",ORBIT)]
+    expected = [("v3.1","jit",N), (tag,"jit",N), (tag,"strict",N), ("v3.1","strict",N),
+                (tag,"jit",ORBIT), (tag,"strict",ORBIT)]
     assert len(doc["runs"]) == len(expected)
     for rec, triple in zip(doc["runs"], expected):
         assert (rec["version"], rec["mode"], rec["cycles"]) == triple
@@ -89,7 +130,7 @@ def verify(doc):
             assert rec["warm_gcps"] == statistics.median(n/t/1e9 for t in times[1:])
         else:
             assert rec["warm_gcps"] is None
-    print("PASS both versions, all timed states and cycle accounts", flush=True)
+    print(f"PASS v3.1 and {tag}, all timed states and cycle accounts", flush=True)
 
 
 def main():
@@ -112,21 +153,27 @@ def main():
         with ZipFile(ARCHIVE) as z:
             z.extractall(tmp)
         base = Path(tmp)/"hyper_id4"
-        for folder in (base, ROOT):
-            subprocess.run(["make", "-s", "build/hyper_cpu"], cwd=folder, check=True)
-        for rel in ("roms/lfsr32.rom", "benchmarks/lfsr.py", "include/id4_state.h",
-                    "src/hyper_cpu.c", "layer4/jit_compiler.h", "tests/test_orbit.c"):
-            assert (base/rel).read_bytes() == (ROOT/rel).read_bytes(), rel
+        candidate = Path(tmp)/"candidate"
+        for rel in INPUTS:
+            path = candidate/rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes((ROOT/rel).read_bytes())
+        check_shared(base, candidate)
+        hashes = source_hashes(candidate)
+        for folder in (base, candidate):
+            subprocess.run(["make", "-s", "CC=gcc", "build/hyper_cpu"], cwd=folder, check=True)
         doc = dict(base_zip_sha256=DIGEST, rom_sha256=hashlib.sha256(ROM.read_bytes()).hexdigest(),
+                   candidate_version=VERSION, candidate_sha256=hashes,
                    cpu=opts.cpu, omp_threads=1, platform=platform.platform(),
                    gcc=subprocess.check_output(["gcc","--version"],text=True).splitlines()[0],
                    runs=[])
-        for tag, path, mode in (("v3.1",base,"jit"), ("v3.2",ROOT,"jit"),
-                                ("v3.2",ROOT,"strict"), ("v3.1",base,"strict")):
+        for tag, path, mode in (("v3.1",base,"jit"), (VERSION,candidate,"jit"),
+                                (VERSION,candidate,"strict"), ("v3.1",base,"strict")):
             doc["runs"].append(measure(path, tag, mode, N, 6))
         for mode in ("jit", "strict"):
-            doc["runs"].append(measure(ROOT, "v3.2", mode, ORBIT, 1))
+            doc["runs"].append(measure(candidate, VERSION, mode, ORBIT, 1))
         verify(doc)
+        opts.output.parent.mkdir(parents=True, exist_ok=True)
         opts.output.write_text(json.dumps(doc, indent=2)+"\n")
 
 

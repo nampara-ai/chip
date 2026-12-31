@@ -1,0 +1,13 @@
+6 invalid solver transcripts rejected
+3072 stage ISA comparisons, 6 valid branch forms
+3822 synthetic exact budgets, 78 kernels, 108 narrow-add mismatches
+2184 classifier layouts, 11 rejections, 4 C mutations
+Z3 4.13.3.0
+flags 4 unsat obligations, 4 sat mutations
+ripple 26 unsat obligations, 8 sat mutations
+count 30 unsat obligations, 2 sat mutations
+quotient 30 unsat obligations, 2 sat mutations
+frame 91 unsat obligations, 1 sat mutations
+telescoping 13 unsat obligations, 1 sat mutations
+midpoint 1 unsat obligations, 1 sat mutations
+SMT query SHA-256 0e1f4a4e3469309bf4812209efc68c1410350ba3bec356c5dd5553aed633e678

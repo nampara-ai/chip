@@ -104,7 +104,7 @@ typedef struct {
     uint64_t cycles;
     uint32_t spec_k;
     const char *cache_path;
-    bool baseline, jit_only, disable_cycle, disable_cache, disable_affine, enable_jit;
+    bool baseline, jit_only, exact, disable_cycle, disable_cache, disable_affine, enable_jit;
 } Config;
 
 static int run(const Id4Rom *image, const Config *cfg, Id4JitModule *module, unsigned run_id) {
@@ -120,7 +120,7 @@ static int run(const Id4Rom *image, const Config *cfg, Id4JitModule *module, uns
     VerifierStats vstats = {0};
     Id4State pred[257];
     Id4State cur = id4_state_zero();
-    uint64_t done = 0, jit_cycles = 0, spec_cycles = 0;
+    uint64_t done = 0, evaluated = 0, jit_cycles = 0, spec_cycles = 0;
     double compile_s = 0, verify_s = 0, jit_s = 0;
     bool loaded = false;
     if (hyper) {
@@ -173,7 +173,8 @@ static int run(const Id4Rom *image, const Config *cfg, Id4JitModule *module, uns
 
         if (cfg->jit_only || (cfg->enable_jit && done >= 4096 && rem >= 500000)) {
             if (!module->ready) {
-                if (!jit_compile_rom(module, &rom)) {
+                bool ready = cfg->exact ? jit_compile_exact(module, &rom) : jit_compile_rom(module, &rom);
+                if (!ready) {
                     fprintf(stderr, "JIT compilation failed\n");
                     goto failed;
                 }
@@ -188,7 +189,11 @@ static int run(const Id4Rom *image, const Config *cfg, Id4JitModule *module, uns
             t = now_sec();
             module->fn(&cur, rem);
             jit_s = now_sec() - t;
-            jit_cycles = rem;
+            if (cfg->exact) {
+                evaluated = jit_evaluated_cycles(module);
+                if (evaluated > rem) goto failed;
+            }
+            jit_cycles = rem - evaluated;
             done += rem;
             continue;
         }
@@ -245,10 +250,10 @@ static int run(const Id4Rom *image, const Config *cfg, Id4JitModule *module, uns
         goto failed;
     }
     double dt = now_sec() - start_time;
-    double eff = dt > 0 ? (double)target_cycles / dt / 1e9 : 0;
+    double eff = !cfg->exact && dt > 0 ? (double)target_cycles / dt / 1e9 : 0;
     double hit_rate = vstats.path_b_predictions_total ?
         100.0 * (double)vstats.path_b_predictions_hit / (double)vstats.path_b_predictions_total : 0;
-    uint64_t skipped = vstats.path_a_cycles_jumped + vstats.path_a_affine_cycles_jumped + cache.cycles_skipped;
+    uint64_t skipped = evaluated + vstats.path_a_cycles_jumped + vstats.path_a_affine_cycles_jumped + cache.cycles_skipped;
     uint64_t scalar = cfg->baseline ? done : vstats.path_a_tail_cycles;
     if (target_cycles != scalar + jit_cycles + spec_cycles + skipped) {
         fprintf(stderr, "Cycle accounting mismatch\n");
@@ -265,7 +270,7 @@ static int run(const Id4Rom *image, const Config *cfg, Id4JitModule *module, uns
            "\"l2_avx512_chunks\":%" PRIu64 ",\"l2_spec_batches\":%" PRIu64 ","
            "\"l2_spec_hit_pct\":%.2f,\"l2_rollbacks\":%" PRIu64 ",\"l1_online_updates\":%" PRIu64 ","
            "\"l4_jit_cycles\":%" PRIu64 "}\n",
-           cfg->baseline ? "baseline" : cfg->jit_only ? "jit_native" : "hyper_v3",
+           cfg->baseline ? "baseline" : cfg->exact ? "exact_state" : cfg->jit_only ? "jit_native" : "hyper_v3",
            run_id, target_cycles, cur.pc, cur.regs, cur.flags, cur.ram, dt, compile_s, verify_s, jit_s,
            eff, eff/3, loaded ? "true" : "false", skipped, scalar, spec_cycles,
            cache.dispatch_hits, cache.hits, cache.slice_hits, cache.compositions, cache.cycles_skipped, cache.max_k_seen,
@@ -308,12 +313,18 @@ int main(int argc, char **argv) {
         else if (!strcmp(arg, "--no-skip")) cfg.disable_cache = cfg.disable_cycle = cfg.disable_affine = true;
         else if (!strcmp(arg, "--no-jit")) cfg.enable_jit = false;
         else if (!strcmp(arg, "--jit-only")) cfg.jit_only = true;
+        else if (!strcmp(arg, "--exact")) cfg.exact = true;
         else if (!strcmp(arg, "--baseline")) cfg.baseline = true;
         else goto usage;
     }
     if ((!file == !hex) || !cfg.cycles || !runs || !cfg.spec_k ||
         (cfg.jit_only && (!cfg.enable_jit || cfg.baseline)) ||
         (cfg.cache_path && (cfg.disable_cache || cfg.jit_only || cfg.baseline))) goto usage;
+    if (cfg.exact) {
+        if (cfg.jit_only || !cfg.enable_jit || cfg.baseline || cfg.cache_path ||
+            cfg.disable_cycle || cfg.disable_affine || cfg.disable_cache) goto usage;
+        cfg.jit_only = true;
+    }
     if (cfg.jit_only) cfg.disable_cycle = cfg.disable_cache = cfg.disable_affine = true;
     uint8_t raw[256];
     size_t len = hex ? parse_hex(hex, raw, sizeof raw) : read_rom_file(file, raw, sizeof raw);
@@ -330,7 +341,7 @@ int main(int argc, char **argv) {
     return status;
 usage:
     fprintf(stderr, "Usage: hyper_cpu (--rom FILE | --hex HEX) --cycles N [--repeat R] "
-            "[--baseline|--jit-only|--no-jit] [--cache FILE] [--spec-k 1..256] "
+            "[--baseline|--jit-only|--exact|--no-jit] [--cache FILE] [--spec-k 1..256] "
             "[--no-skip|--no-cycle|--no-affine|--no-cache]\n");
     return 2;
 }

@@ -1,7 +1,45 @@
 from copy import deepcopy
+from contextlib import redirect_stdout
+from io import StringIO
 import json
 
-from benchmarks.compare import ROOT, verify
+from benchmarks.compare import ROOT, VERSION, source_hashes, verify
+
+
+def reject(doc, change):
+    try:
+        verify(doc)
+    except (AssertionError, RuntimeError):
+        return
+    raise AssertionError(change)
+
+
+def check_candidate_metadata(archive):
+    fixture = deepcopy(archive)
+    fixture.update(candidate_version=VERSION, candidate_sha256=source_hashes(ROOT))
+    for run in fixture["runs"]:
+        if run["version"] == "v3.2":
+            run["version"] = VERSION
+    with redirect_stdout(StringIO()):
+        verify(fixture)
+    for change in ("missing", "version", "hash", "group", "jit time", "rate", "speedup"):
+        bad = deepcopy(fixture)
+        row = bad["runs"][1]["samples"][0]
+        if change == "missing":
+            bad.pop("candidate_sha256")
+        elif change == "version":
+            bad["candidate_version"] = "v3.2"
+        elif change == "hash":
+            bad["candidate_sha256"]["src/hyper_cpu.c"] = "0" * 64
+        elif change == "group":
+            bad["runs"][1]["version"] = "v3.2"
+        elif change == "jit time":
+            row["jit_s"] = row["wall_s"] + 1
+        elif change == "rate":
+            row["eff_ghz"] *= 1.01
+        else:
+            row["speedup_vs_3ghz"] *= 1.01
+        reject(bad, change)
 
 
 def main():
@@ -31,13 +69,11 @@ def main():
                 rec["cold_gcps"] *= 1.01
             else:
                 rec["samples"].pop()
-            try:
-                verify(bad)
-            except (AssertionError, RuntimeError):
-                trials += 1
-            else:
-                raise AssertionError((i, change))
+            reject(bad, (i, change))
+            trials += 1
     print(f"PASS rejected {trials} altered records including a balanced one-cycle skip in each group")
+    check_candidate_metadata(doc)
+    print("PASS rejected seven alterations to the v3.5 verification fixture")
 
 
 if __name__ == "__main__":

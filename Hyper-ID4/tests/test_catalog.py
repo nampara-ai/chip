@@ -12,6 +12,8 @@ from tools import atlas
 
 
 API_V32 = "e99c4a53b098ff8b313d18eb9d629f46ff0dac449df219ea6fc1d28c0e12b83a"
+API_V33 = "82b5512788738ca515ccd18cea2572b060566f3052ebd06d800cd7ea25b415f3"
+API_V35 = "e2de00b4b4764f921b53badbd4ae1d8bf7f2d55ff16d55f9fae9c7b9f05214bd"
 
 
 def lookup(argument):
@@ -27,16 +29,38 @@ class CatalogTests(unittest.TestCase):
         cls.doc = atlas.build()
 
     def test_reproducible(self):
-        self.assertEqual(self.doc["version"], "3.2")
-        previous = dict(self.doc, types=dict(self.doc["types"]))
-        previous["types"].pop("Flow")
-        self.assertEqual(atlas.api_fingerprint(previous), API_V32)
-        self.assertEqual(self.doc["api_sha256"], "82b5512788738ca515ccd18cea2572b060566f3052ebd06d800cd7ea25b415f3")
+        self.assertEqual(self.doc["version"], "3.5")
+        self.assertEqual(self.doc["api_sha256"], API_V35)
         self.assertEqual(self.doc["api_sha256"], atlas.api_fingerprint(self.doc))
         for path, expected in atlas.outputs(self.doc).items():
             self.assertEqual(path.read_bytes(), expected, path)
         self.assertEqual(set(self.doc["source_sha256"]), set(atlas.inventory()))
         self.assertTrue(atlas.GENERATED.isdisjoint(self.doc["source_sha256"]))
+
+    def test_previous_contracts(self):
+        previous = {key: dict(self.doc[key]) for key in ("parts", "types", "options", "instructions")}
+        for key in ("jit_compile_exact", "jit_evaluated_cycles"):
+            self.assertEqual(previous["parts"].pop(key)["role"], "C library")
+        previous["options"].pop("--exact")
+        previous["types"].pop("Carry")
+        config = previous["types"]["Config"]["declaration"]
+        self.assertEqual(config.count("jit_only, exact,"), 1)
+        previous["types"]["Config"] = dict(declaration=config.replace("jit_only, exact,", "jit_only,"))
+        self.assertEqual(atlas.api_fingerprint(previous), API_V33)
+        previous["types"].pop("Flow")
+        self.assertEqual(atlas.api_fingerprint(previous), API_V32)
+
+    def test_exact_contract(self):
+        self.assertIn("exact_state", lookup("--option=--exact")["purpose"])
+        self.assertIn("exact_state", lookup("--field=mode")["purpose"])
+        for key in ("eff_ghz", "speedup_vs_3ghz"):
+            self.assertEqual(self.doc["fields"][key]["type"], "number")
+        self.assertEqual(self.doc["fields"]["l4_jit_cycles"]["type"], "integer")
+        self.assertEqual(lookup("jit_compile_exact")["fixture"]["source"], "tests/test_exact.py")
+        self.assertEqual(lookup("jit_evaluated_cycles")["role"], "C library")
+        self.assertIn("layer4/carry.h#", lookup("Carry")["source"])
+        for key in ("return_length", "certify_carry", "emit_carry", "emit_linear_exact", "compile_module"):
+            self.assertEqual(self.doc["parts"][key]["role"], "Internal C")
 
     def test_links(self):
         for section in ("parts", "types", "options", "fields", "instructions"):

@@ -1,4 +1,4 @@
-# Hyper-ID4 v3.2 · Execution engine
+# Hyper-ID4 v3.5 · Execution engine
 
 **[Field guide](README.md) · [Component catalog](Parts.md) · [Machine index](catalog.json) · [Programming](Programming.md) · [Release checks](Release.md)**
 
@@ -16,7 +16,7 @@ A ROM stays fixed throughout a run. The instruction stream has no external input
 
 ## Dispatch order
 
-[The runner](../src/hyper_cpu.c) owns the state, the count of committed cycles and the remaining budget. `--baseline` runs the scalar transition for the whole budget. `--jit-only` hands the entire budget to a checked module from reset. Ordinary Hyper mode considers the following paths in order. Each successful path replaces the current state, advances the committed count and starts the next decision with a fresh remaining budget.
+[The runner](../src/hyper_cpu.c) owns the state, the count of committed cycles and the remaining budget. `--baseline` runs the scalar transition for the whole budget. `--jit-only` hands the entire budget to a checked module from reset. `--exact` hands the budget to a separately compiled module with analytical evaluation enabled. Ordinary Hyper mode considers the following paths in order. Each successful path replaces the current state, advances the committed count and starts the next decision with a fresh remaining budget.
 
 1. **Full-state reuse.** With caching enabled and at least two cycles remaining, look for the largest cached power of two that fits. After a hit, try composing another entry at the same size.
 2. **Sliced reuse.** The same budget check permits a cache lookup using the current PC's recorded dependencies.
@@ -246,7 +246,7 @@ The reader checks magic, count against capacity, exact size, checksum, index ord
 
 ## Native compilation
 
-The [JIT interface](../layer4/jit_compiler.h) exposes a compile function, a module containing a callable native function and a release function. Its entry point has the type `void (*)(Id4State *, uint64_t)`. The module captures one padded ROM image at compile time. Each invocation reads the caller's actual PC, registers, flags and RAM.
+The [JIT interface](../layer4/jit_compiler.h) exposes two compile functions, a module containing a callable native function and a release function. Its entry point has the type `void (*)(Id4State *, uint64_t)`. The module captures one padded ROM image at compile time. Each invocation reads the caller's actual PC, registers, flags and RAM.
 
 ### Compiler requirements
 
@@ -298,7 +298,7 @@ The emitter groups RAM bits moving the same distance into one shift and a mask. 
 
 ### Experimental v3.3 paths
 
-The variable-path patch keeps the v3.2 public interface and its version string. Check the compiler source digests to identify the experimental build. The original balanced compiler still has first choice. For short loops with one conditional exit, the compiler holds touched RAM digits in locals, evaluates the branch, commits each dirty digit and debits the number of instructions through the exit. It can reconstruct the flags at the exit when an ADD or SUB is the last flag writer and precedes that branch.
+The frozen v3.3 experiment introduced the variable-path planner. The v3.5 build retains these paths. The original balanced compiler still has first choice. For short loops with one conditional exit, the compiler holds touched RAM digits in locals, evaluates the branch, commits each dirty digit and debits the number of instructions through the exit. It can reconstruct the flags at the exit when an ADD or SUB is the last flag writer and precedes that branch.
 
 For more complex paths, a new planner starts at a backward target. It replaces every return to that header with a terminal node. It finds the first instruction common to both arms of a branch by computing postdominators. Each arm receives a copy of the incoming state. At the join, the compiler selects all 84 state bits under the original predicate. A nested branch contributes to the cost only on paths that reach it. The debit equals the all-fall-through base plus the weighted predicates selected on this trip. An upper bound controls entry and reentry. The exact debit controls the remaining budget. Partial paths use the ordinary single-step code.
 
@@ -338,6 +338,30 @@ The ordinary CLI exposes the total budget handed to the JIT. For an internal cou
 | `id4_plain` | Instructions in ordinary fast blocks and per-instruction tails |
 
 Check that the last two counters sum to the native budget for the invocation. Reset counters between trials. The counters are module-level diagnostic state, so run instrumented calls serially. The timing path uses the normal build. Compare the [native assembly](../results/codegen/native.asm), [counted assembly](../results/codegen/counted.asm) and [audit results](../results/codegen.txt) from the recorded run. Compiler versions and target features can change the native instructions.
+
+## Packed increment and decrement
+
+The [carry planner](../layer4/carry.h) accepts 4 to 16 consecutive RAM nibbles in increasing order. Each stage loads R0, adds or subtracts an invariant unit register, stores R0 to the same cell and may complement R0 before the branch. A continuing edge must reach the next stage. Return paths consist of NOPs and unconditional jumps to the head. Each path has a positive bounded cost. The unit register is guarded on entry. Its identity, the operation, the width, the first RAM cell, the return costs and final register and flag values come from the ROM.
+
+The instruction grammar restricts the data read at each stage. Given the guard, a stage depends on one digit. The compiler runs that stage on every possible digit and checks the write and outgoing edge. Propagation must occur exactly on 15 for addition or zero for subtraction. This rule excludes extra dependencies, including cancellation between two registers that happened to have equal values in test inputs. A failed recognition leaves the ordinary compiler available.
+
+Native mode performs one unsigned word update per trip. Counting trailing zero bits in the old value (borrow) or its complement (carry), divided by four, gives the final stage index. A set bit at the start of the highest digit caps the index and makes the count defined on full wrap. The cost table debits this trip. Recover the last pre-update word by reversing one update modulo the field size, then use the final stage table to recover R0 and flags. Masked insertion preserves adjacent cells. A partial trip runs instruction by instruction.
+
+## Exact state queries
+
+Call `jit_compile_exact(&module, &rom)` on an empty module, check success, then call `module.fn(&state, cycles)`. Read `jit_evaluated_cycles(&module)` on the same thread before the next call. The counter resets on each call, including a zero budget. A native module reports zero. Finish with `jit_free(&module)`. The SDK and CLI return the analytical debit as `skipped_cycles` in `exact_state` mode. The CLI sets both throughput fields to zero. Dispatch, preflight and compilation can dominate individual requests.
+
+For a packed field of width $w$ digits let $t_i$ denote the total cost when the highest digit touched is $i$, numbered from zero. Set $b=x$ for addition and $b$ to the bitwise complement of $x$ for subtraction. Each threshold of $16^i$ is crossed once in a full block of that many updates. The low digits of $b$ give the initial phase. Summing the cost differences that apply to each update gives
+
+$$
+C(k)=k t_0+\sum_{i=1}^{w-1}(t_i-t_{i-1})\left\lfloor\frac{k+(b\bmod 16^i)}{16^i}\right\rfloor.
+$$
+
+Every additional round costs at least one cycle. Even with decreasing table entries, the sum strictly increases. Binary search finds the greatest affordable $k$. The generated code widens each numerator before addition and uses signed 128-bit cost arithmetic. Native and exact paths share the final-state reconstruction. The residual budget is smaller than the cost of the next round.
+
+For a fixed-cost region the [affine planner](../layer4/linear_exact.h) traces the inputs of changed outputs through the Boolean circuit. The live input set must fit in 64 bits and its next values must each be an XOR of input bits and a constant. Guarded registers must remain invariant. With live input $u$, the reduced transformation is $Au+b$ over binary arithmetic. Composition squares it to $A^2u+Ab+b$. The compiler builds 64 powers by squaring. The evaluator selects powers using the bits of the requested whole-round count, reserving a full final round to regenerate other outputs, including nonlinear flags. The tail executes normally. A resumed call can enter at any instruction. A short-loop trace crossing a planned entry yields to that entry in exact mode.
+
+The observation boundary is the architectural state at an integer cycle. Analog trajectories, I/O events, instruction traces, energy, external interrupts and changing ROM contents lie outside these substitutions. Use a trace or the electrical solver when the observation requires it.
 
 ## Change checklist
 

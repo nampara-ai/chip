@@ -15,12 +15,24 @@ class ReleaseTests(unittest.TestCase):
     def test_distribution(self):
         paths = sdk.members()
         self.assertEqual(len(paths), len(set(paths)))
-        self.assertIn("LICENSE", paths)
+        for name in ("LICENSE", "include/hyper_id4.h", "layer4/jit_compiler.h", "layer4/carry.h",
+                     "layer4/linear_exact.h", "tests/test_exact.py", "sdk/catalog.json", "sdk/Parts.md"):
+            self.assertIn(name, paths)
         self.assertEqual((ROOT / "SHA256SUMS").read_bytes(), sdk.manifest())
         for name in paths:
             self.assertNotIn("build", Path(name).parts)
             self.assertNotIn(Path(name).suffix, (".pyc", ".o", ".so", ".a"))
-        self.assertIn('#define HYPER_ID4_VERSION "3.2"', (ROOT / "include/hyper_id4.h").read_text())
+        self.assertIn('#define HYPER_ID4_VERSION "3.5"', (ROOT / "include/hyper_id4.h").read_text().splitlines())
+
+    def test_inventory_integrity(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            edited = Path(tmp) / "inventory.txt"
+            inventory = sdk.atlas.INVENTORY.read_text().splitlines()
+            inventory.remove("layer4/carry.h")
+            edited.write_text("\n".join(inventory) + "\n")
+            with patch.object(sdk.atlas, "INVENTORY", edited):
+                with self.assertRaisesRegex(ValueError, "inventory"):
+                    sdk.members()
 
     def test_links(self):
         files = set(sdk.members()) | {"SHA256SUMS"}

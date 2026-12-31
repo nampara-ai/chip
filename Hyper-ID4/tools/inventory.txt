@@ -23,8 +23,10 @@ layer2/verifier.c
 layer2/verifier.h
 layer3/spacetime_cache.c
 layer3/spacetime_cache.h
+layer4/carry.h
 layer4/jit_compiler.c
 layer4/jit_compiler.h
+layer4/linear_exact.h
 layer4/packed_loop.h
 reference/ID4-3G/Makefile
 reference/ID4-3G/circuits/id4.h
@@ -95,6 +97,7 @@ tests/test_codegen.py
 tests/test_components.c
 tests/test_counters.py
 tests/test_every_round.c
+tests/test_exact.py
 tests/test_jit.c
 tests/test_logic.c
 tests/test_measurements.py

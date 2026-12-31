@@ -1,0 +1,6 @@
+mode=native n=21849 split=0 cut=0
+start PC=0 R=0000 F=0 RAM=0000000000000000
+want PC=3 R=1012 F=0 RAM=0000000000002000
+got PC=3 R=1011 F=0 RAM=0000000000001000
+FAIL witness case=0 state mismatch
+91ac17b013c0e2fcb113c1e2fbb213c2e2fbb3515213c3fa

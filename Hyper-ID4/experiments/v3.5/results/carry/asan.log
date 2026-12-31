@@ -1,0 +1,2 @@
+PASS shard 0/1 self=0 audit=1 layouts=8 malformed=10 guard_miss=1920 words=131072
+native=478700 native_splits=157922 exact=480050 exact_splits=158732 large_budgets=270 calibrated=1048576 reference_steps=28347785

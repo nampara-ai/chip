@@ -1,0 +1,6 @@
+layer4/linear_exact.h columns[j]); Mismatch at 18446744073709551615 cycles, actual 312656679215416128 rounds and 18446744073709551552 exact cycles, expected 312656679215416128 rounds of 59
+layer4/linear_exact.h next[n] = columns[n]; Mismatch at 63 cycles, actual 8 rounds and 56 exact cycles, expected 8 rounds of 7
+layer4/linear_exact.h id4_exact_cycles+=spent; Mismatch at 118 cycles, actual 1 rounds and 60 exact cycles, expected 1 rounds of 59
+layer4/packed_loop.h if (r->guard[i] >= 0) Mismatch at 4097 cycles, actual 68 rounds and 4012 exact cycles, expected 0 rounds of 59
+experiments/v3.5/test_linear.c 0x100400007 Polynomial calibration failed at sample 0 cycle 59
+include/id4_state.h  && a.flags == b.flags State equality missed bit 88
