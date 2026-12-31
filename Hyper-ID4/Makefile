@@ -8,7 +8,7 @@ export OMP_NUM_THREADS ?= 1
 
 ENGINE = layer1/oracle.c layer2/verifier.c layer3/spacetime_cache.c layer4/jit_compiler.c
 SRCS = src/hyper_cpu.c $(ENGINE)
-HDRS = include/hyper_id4.h include/id4_state.h layer1/oracle.h layer2/verifier.h layer3/spacetime_cache.h layer4/jit_compiler.h layer4/packed_loop.h layer4/carry.h layer4/linear_exact.h layer4/cascade.h layer4/controller.h layer4/stride.h
+HDRS = include/hyper_id4.h include/id4_state.h layer1/oracle.h layer2/verifier.h layer3/spacetime_cache.h layer4/jit_compiler.h layer4/packed_loop.h layer4/carry.h layer4/linear_exact.h layer4/cascade.h layer4/controller.h layer4/stride.h layer4/stream.h layer4/stream_emit.h
 OBJECTS = $(patsubst %.c,build/%.o,$(ENGINE))
 CHECKS = build/check_affine build/check_batch build/test_slices build/test_cache
 LIB = build/libhyper_id4.a

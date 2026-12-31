@@ -22,6 +22,10 @@ uint64_t jit_evaluated_cycles(const Id4JitModule *mod);
 uint64_t jit_evaluated_rounds(const Id4JitModule *mod);
 uint64_t jit_edge_rounds(const Id4JitModule *mod);
 uint64_t jit_edge_cycles(const Id4JitModule *mod);
+uint64_t jit_stream_bytes(const Id4JitModule *mod);
+uint64_t jit_stream_build_ns(const Id4JitModule *mod);
+uint64_t jit_stream_probes(const Id4JitModule *mod);
+uint64_t jit_stream_history(const Id4JitModule *mod);
 void jit_free(Id4JitModule *mod);
 
 #endif

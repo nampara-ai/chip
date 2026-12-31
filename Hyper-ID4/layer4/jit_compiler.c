@@ -12,6 +12,8 @@
 #include "cascade.h"
 #include "controller.h"
 #include "stride.h"
+#include <stdatomic.h>
+#include "stream.h"
 
 static double now_sec(void) {
     struct timespec ts;
@@ -260,6 +262,7 @@ static void plan_flows(FILE *fp, const Id4Rom *rom, Entry *plans, bool exact) {
         uint8_t ins = rom->bytes[pc];
         if (ins >= 0xd0 && (ins & 8)) target[branch_to((uint8_t)pc, ins)] = true;
     }
+    bool stream=false;
     Flow *g = malloc(sizeof *g);
     if (!g) return;
     for (unsigned pc = 0; pc < 256; ++pc) {
@@ -295,6 +298,10 @@ static void plan_flows(FILE *fp, const Id4Rom *rom, Entry *plans, bool exact) {
         }
         for (unsigned i = 0; i < 256; ++i) seen[i] |= g->region.used[i];
         plans[pc] = g->region.entry;
+        if (exact && !stream && emit_stream(fp,pc,g,&s,rom)) {
+            stream=true;
+            continue;
+        }
         unsigned limit = arithmetic_bound(g, rom, pc);
         if (limit) {
             plans[pc].length = limit;
@@ -338,7 +345,9 @@ static bool compile_module(Id4JitModule *mod, const Id4Rom *rom, bool exact) {
         "#ifdef ID4_AUDIT\nvolatile uint64_t id4_rounds, id4_region_cycles, id4_plain;\n"
         "#define ID4_STEP() (++id4_plain)\n#else\n#define ID4_STEP() ((void)0)\n#endif\n");
     if (exact) fputs("_Thread_local uint64_t id4_exact_rounds, id4_exact_cycles;\n"
-                     "_Thread_local uint64_t id4_stride_edge_rounds, id4_stride_edge_cycles;\n",fp);
+                     "_Thread_local uint64_t id4_stride_edge_rounds, id4_stride_edge_cycles;\n"
+                     "_Thread_local uint64_t id4_stream_probes,id4_stream_history;\n"
+                     "_Atomic uint64_t id4_stream_bytes,id4_stream_build_ns;\n",fp);
     Entry *plans = calloc(256, sizeof *plans);
     if (plans) plan_regions(fp, rom, plans, exact);
     if (plans && exact) plan_weighted(fp, rom, plans);
@@ -349,7 +358,7 @@ static bool compile_module(Id4JitModule *mod, const Id4Rom *rom, bool exact) {
         if (ins >= 0xf8) candidates[branch_to((uint8_t)pc, ins)] = true;
     }
     fputs("void id4_jit_exec(Id4State *st, uint64_t cycles) {\n",fp);
-    if (exact) fputs("  id4_exact_rounds=id4_exact_cycles=0;\n  id4_stride_edge_rounds=id4_stride_edge_cycles=0;\n",fp);
+    if (exact) fputs("  id4_exact_rounds=id4_exact_cycles=0;\n  id4_stride_edge_rounds=id4_stride_edge_cycles=0;\n  id4_stream_probes=id4_stream_history=0;\n",fp);
     fprintf(fp,
         "  if (cycles == 0) return;\n"
         "  uint64_t ram = st->ram;\n"
@@ -459,7 +468,7 @@ static bool compile_module(Id4JitModule *mod, const Id4Rom *rom, bool exact) {
     if (fclose(fp) != 0) ok = false;
     if (ok) {
         char cmd[768];
-        snprintf(cmd, sizeof(cmd), "gcc -O3 -march=native -shared -fPIC %s -o %s", c_path, mod->so_path);
+        snprintf(cmd, sizeof(cmd), "gcc -O3 -march=native -shared -fPIC %s%s -o %s", exact ? "-pthread " : "", c_path, mod->so_path);
         if (system(cmd) == 0) mod->dl_handle = dlopen(mod->so_path, RTLD_NOW | RTLD_LOCAL);
     }
     unlink(c_path);
@@ -506,6 +515,28 @@ uint64_t jit_edge_rounds(const Id4JitModule *mod) {
 
 uint64_t jit_edge_cycles(const Id4JitModule *mod) {
     return exact_counter(mod,"id4_stride_edge_cycles");
+}
+
+static uint64_t stream_counter(const Id4JitModule *mod, const char *name) {
+    if (!mod || !mod->ready) return 0;
+    _Atomic uint64_t *value = dlsym(mod->dl_handle,name);
+    return value ? atomic_load(value) : 0;
+}
+
+uint64_t jit_stream_bytes(const Id4JitModule *mod) {
+    return stream_counter(mod,"id4_stream_bytes");
+}
+
+uint64_t jit_stream_build_ns(const Id4JitModule *mod) {
+    return stream_counter(mod,"id4_stream_build_ns");
+}
+
+uint64_t jit_stream_probes(const Id4JitModule *mod) {
+    return exact_counter(mod,"id4_stream_probes");
+}
+
+uint64_t jit_stream_history(const Id4JitModule *mod) {
+    return exact_counter(mod,"id4_stream_history");
 }
 
 void jit_free(Id4JitModule *mod) {
