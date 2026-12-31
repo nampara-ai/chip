@@ -1,0 +1,1 @@
+images=6 rows=1536 operand_checks=393216 replies=9990 scalar=768 rejected=168 transient=8224 powers=390

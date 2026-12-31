@@ -1,0 +1,398 @@
+[
+  {
+    "index": 0,
+    "resident_bytes": 411848,
+    "build_ns": 4054864,
+    "deploy_ns": 141537446,
+    "query": [
+      {
+        "unit": "clocks",
+        "bits": 12,
+        "min_ns": 338.65625,
+        "lifted_ns": 383.078125,
+        "max_ns": 435.34375,
+        "scalar_ns": 17463.28125,
+        "scalar_over_lifted": 45.586735734388384,
+        "build_crossover": 238,
+        "deploy_crossover": 8287
+      },
+      {
+        "unit": "clocks",
+        "bits": 16,
+        "min_ns": 469.15625,
+        "lifted_ns": 822.953125,
+        "max_ns": 1265.96875,
+        "scalar_ns": 234856.671875,
+        "scalar_over_lifted": 285.38280582505837,
+        "build_crossover": 18,
+        "deploy_crossover": 605
+      },
+      {
+        "unit": "clocks",
+        "bits": 48,
+        "min_ns": 4326.53125,
+        "lifted_ns": 4504.640625,
+        "max_ns": 5418.5
+      },
+      {
+        "unit": "rounds",
+        "bits": 12,
+        "min_ns": 95.46875,
+        "lifted_ns": 387.625,
+        "max_ns": 921.0625,
+        "scalar_ns": 99533.546875,
+        "scalar_over_lifted": 256.77793453724604,
+        "build_crossover": 41,
+        "deploy_crossover": 1428
+      },
+      {
+        "unit": "rounds",
+        "bits": 16,
+        "min_ns": 171.84375,
+        "lifted_ns": 770.21875,
+        "max_ns": 1481.625,
+        "scalar_ns": 1839137.5625,
+        "scalar_over_lifted": 2387.8119852314685,
+        "build_crossover": 3,
+        "deploy_crossover": 77
+      },
+      {
+        "unit": "rounds",
+        "bits": 40,
+        "min_ns": 733.9375,
+        "lifted_ns": 736.4375,
+        "max_ns": 773.96875
+      }
+    ]
+  },
+  {
+    "index": 1,
+    "resident_bytes": 411848,
+    "build_ns": 3873700,
+    "deploy_ns": 133141827,
+    "query": [
+      {
+        "unit": "clocks",
+        "bits": 12,
+        "min_ns": 177.4375,
+        "lifted_ns": 224.25,
+        "max_ns": 408.75,
+        "scalar_ns": 11644.640625,
+        "scalar_over_lifted": 51.927048494983275,
+        "build_crossover": 340,
+        "deploy_crossover": 11659
+      },
+      {
+        "unit": "clocks",
+        "bits": 16,
+        "min_ns": 343.625,
+        "lifted_ns": 683.84375,
+        "max_ns": 1899.4375,
+        "scalar_ns": 216191.40625,
+        "scalar_over_lifted": 316.14152538500207,
+        "build_crossover": 18,
+        "deploy_crossover": 618
+      },
+      {
+        "unit": "clocks",
+        "bits": 48,
+        "min_ns": 5157.1875,
+        "lifted_ns": 6487.625,
+        "max_ns": 7899.75
+      },
+      {
+        "unit": "rounds",
+        "bits": 12,
+        "min_ns": 120.1875,
+        "lifted_ns": 500.90625,
+        "max_ns": 928.59375,
+        "scalar_ns": 113384.03125,
+        "scalar_over_lifted": 226.35778900742403,
+        "build_crossover": 35,
+        "deploy_crossover": 1180
+      },
+      {
+        "unit": "rounds",
+        "bits": 16,
+        "min_ns": 185.90625,
+        "lifted_ns": 621.890625,
+        "max_ns": 25444.75,
+        "scalar_ns": 1710407.4375,
+        "scalar_over_lifted": 2750.334815708148,
+        "build_crossover": 3,
+        "deploy_crossover": 78
+      },
+      {
+        "unit": "rounds",
+        "bits": 40,
+        "min_ns": 631.90625,
+        "lifted_ns": 677.90625,
+        "max_ns": 1563.625
+      }
+    ]
+  },
+  {
+    "index": 2,
+    "resident_bytes": 411848,
+    "build_ns": 4078570,
+    "deploy_ns": 120594060,
+    "query": [
+      {
+        "unit": "clocks",
+        "bits": 12,
+        "min_ns": 348.96875,
+        "lifted_ns": 380.890625,
+        "max_ns": 453.8125,
+        "scalar_ns": 16517.171875,
+        "scalar_over_lifted": 43.36460598104771,
+        "build_crossover": 253,
+        "deploy_crossover": 7474
+      },
+      {
+        "unit": "clocks",
+        "bits": 16,
+        "min_ns": 481.65625,
+        "lifted_ns": 895.734375,
+        "max_ns": 1859.6875,
+        "scalar_ns": 295542.859375,
+        "scalar_over_lifted": 329.94475552531964,
+        "build_crossover": 14,
+        "deploy_crossover": 410
+      },
+      {
+        "unit": "clocks",
+        "bits": 48,
+        "min_ns": 5426.34375,
+        "lifted_ns": 5925.375,
+        "max_ns": 6266.03125
+      },
+      {
+        "unit": "rounds",
+        "bits": 12,
+        "min_ns": 128.625,
+        "lifted_ns": 272.9375,
+        "max_ns": 462.5625,
+        "scalar_ns": 131637.109375,
+        "scalar_over_lifted": 482.2976299519121,
+        "build_crossover": 32,
+        "deploy_crossover": 919
+      },
+      {
+        "unit": "rounds",
+        "bits": 16,
+        "min_ns": 216.90625,
+        "lifted_ns": 703.734375,
+        "max_ns": 1285.40625,
+        "scalar_ns": 2058169.984375,
+        "scalar_over_lifted": 2924.6404005417526,
+        "build_crossover": 2,
+        "deploy_crossover": 59
+      },
+      {
+        "unit": "rounds",
+        "bits": 40,
+        "min_ns": 714.53125,
+        "lifted_ns": 798.71875,
+        "max_ns": 868.1875
+      }
+    ]
+  },
+  {
+    "index": 3,
+    "resident_bytes": 411848,
+    "build_ns": 4092290,
+    "deploy_ns": 121141420,
+    "query": [
+      {
+        "unit": "clocks",
+        "bits": 12,
+        "min_ns": 312.03125,
+        "lifted_ns": 336.4375,
+        "max_ns": 409.375,
+        "scalar_ns": 16673.03125,
+        "scalar_over_lifted": 49.55758870518299,
+        "build_crossover": 251,
+        "deploy_crossover": 7416
+      },
+      {
+        "unit": "clocks",
+        "bits": 16,
+        "min_ns": 537.375,
+        "lifted_ns": 1266.453125,
+        "max_ns": 4841.6875,
+        "scalar_ns": 271995.828125,
+        "scalar_over_lifted": 214.76975559202003,
+        "build_crossover": 16,
+        "deploy_crossover": 448
+      },
+      {
+        "unit": "clocks",
+        "bits": 48,
+        "min_ns": 5236.6875,
+        "lifted_ns": 5342.625,
+        "max_ns": 6813.125
+      },
+      {
+        "unit": "rounds",
+        "bits": 12,
+        "min_ns": 121.75,
+        "lifted_ns": 347.703125,
+        "max_ns": 1242.84375,
+        "scalar_ns": 119994.03125,
+        "scalar_over_lifted": 345.1048397968813,
+        "build_crossover": 35,
+        "deploy_crossover": 1013
+      },
+      {
+        "unit": "rounds",
+        "bits": 16,
+        "min_ns": 190.0,
+        "lifted_ns": 657.40625,
+        "max_ns": 1113.25,
+        "scalar_ns": 1662701.484375,
+        "scalar_over_lifted": 2529.184175500309,
+        "build_crossover": 3,
+        "deploy_crossover": 73
+      },
+      {
+        "unit": "rounds",
+        "bits": 40,
+        "min_ns": 773.6875,
+        "lifted_ns": 794.953125,
+        "max_ns": 873.21875
+      }
+    ]
+  },
+  {
+    "index": 4,
+    "resident_bytes": 411848,
+    "build_ns": 3780804,
+    "deploy_ns": 138744197,
+    "query": [
+      {
+        "unit": "clocks",
+        "bits": 12,
+        "min_ns": 314.21875,
+        "lifted_ns": 393.5625,
+        "max_ns": 431.28125,
+        "scalar_ns": 16230.34375,
+        "scalar_over_lifted": 41.23955851993013,
+        "build_crossover": 239,
+        "deploy_crossover": 8761
+      },
+      {
+        "unit": "clocks",
+        "bits": 16,
+        "min_ns": 595.90625,
+        "lifted_ns": 1048.921875,
+        "max_ns": 1564.25,
+        "scalar_ns": 263889.5,
+        "scalar_over_lifted": 251.58165378141246,
+        "build_crossover": 15,
+        "deploy_crossover": 528
+      },
+      {
+        "unit": "clocks",
+        "bits": 48,
+        "min_ns": 7724.8125,
+        "lifted_ns": 7935.609375,
+        "max_ns": 8954.5
+      },
+      {
+        "unit": "rounds",
+        "bits": 12,
+        "min_ns": 147.71875,
+        "lifted_ns": 323.921875,
+        "max_ns": 625.96875,
+        "scalar_ns": 129701.03125,
+        "scalar_over_lifted": 400.4083739327577,
+        "build_crossover": 30,
+        "deploy_crossover": 1073
+      },
+      {
+        "unit": "rounds",
+        "bits": 16,
+        "min_ns": 254.125,
+        "lifted_ns": 1229.03125,
+        "max_ns": 1726.03125,
+        "scalar_ns": 2046282.125,
+        "scalar_over_lifted": 1664.9553255867172,
+        "build_crossover": 2,
+        "deploy_crossover": 68
+      },
+      {
+        "unit": "rounds",
+        "bits": 40,
+        "min_ns": 1125.78125,
+        "lifted_ns": 1178.015625,
+        "max_ns": 1855.625
+      }
+    ]
+  },
+  {
+    "index": 5,
+    "resident_bytes": 411848,
+    "build_ns": 3962348,
+    "deploy_ns": 130068754,
+    "query": [
+      {
+        "unit": "clocks",
+        "bits": 12,
+        "min_ns": 316.71875,
+        "lifted_ns": 343.96875,
+        "max_ns": 390.59375,
+        "scalar_ns": 15611.125,
+        "scalar_over_lifted": 45.3853002634687,
+        "build_crossover": 260,
+        "deploy_crossover": 8520
+      },
+      {
+        "unit": "clocks",
+        "bits": 16,
+        "min_ns": 487.3125,
+        "lifted_ns": 730.640625,
+        "max_ns": 1060.65625,
+        "scalar_ns": 256894.53125,
+        "scalar_over_lifted": 351.6017621522209,
+        "build_crossover": 16,
+        "deploy_crossover": 508
+      },
+      {
+        "unit": "clocks",
+        "bits": 48,
+        "min_ns": 4758.75,
+        "lifted_ns": 4812.90625,
+        "max_ns": 5555.90625
+      },
+      {
+        "unit": "rounds",
+        "bits": 12,
+        "min_ns": 116.125,
+        "lifted_ns": 243.171875,
+        "max_ns": 437.21875,
+        "scalar_ns": 102190.484375,
+        "scalar_over_lifted": 420.23973526954956,
+        "build_crossover": 39,
+        "deploy_crossover": 1276
+      },
+      {
+        "unit": "rounds",
+        "bits": 16,
+        "min_ns": 169.65625,
+        "lifted_ns": 573.046875,
+        "max_ns": 11202.875,
+        "scalar_ns": 1720614.75,
+        "scalar_over_lifted": 3002.5724335378322,
+        "build_crossover": 3,
+        "deploy_crossover": 76
+      },
+      {
+        "unit": "rounds",
+        "bits": 40,
+        "min_ns": 622.53125,
+        "lifted_ns": 768.828125,
+        "max_ns": 1317.9375
+      }
+    ]
+  }
+]
