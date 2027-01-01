@@ -1,6 +1,10 @@
 # chip
 
-**Chronicle research branch** · [Results and replay](Hyper-ID4/experiments/chronicle/) · [Compiler SDK](Hyper-ID4/experiments/chronicle/sdk/Compiler.md) · [Factory simulator](Hyper-ID4/experiments/chronicle/sdk/Factory.md) · [Independent billion-clock control](Hyper-ID4/experiments/chronicle/stress/)
+**Foundry research branch** · [Results](Hyper-ID4/experiments/foundry/Results.md) · [Native clock queries](Hyper-ID4/experiments/foundry/sdk/Native.md) · [ROM discovery](Hyper-ID4/experiments/foundry/sdk/Discovery.md) · [Offline factory](Hyper-ID4/experiments/foundry/sdk/Workbench.md)
+
+[Foundry](Hyper-ID4/experiments/foundry/) adds a native exact-state evaluator, checks programs with two interacting control digits and compiles the parcel sorter’s decisions into inspectable ID4 routines. Its SDK includes the proof obligations and replay commands.
+
+**Chronicle baseline** · [Results and replay](Hyper-ID4/experiments/chronicle/) · [Compiler SDK](Hyper-ID4/experiments/chronicle/sdk/Compiler.md) · [Factory simulator](Hyper-ID4/experiments/chronicle/sdk/Factory.md) · [Independent billion-clock control](Hyper-ID4/experiments/chronicle/stress/)
 
 Chronicle builds on frozen Continuity with checked mathematical descriptions of ID4 programs, exact clock decoding, scheduled communication, branching history and an interactive parcel sorter. The existing chips remain in their original directories.
 
