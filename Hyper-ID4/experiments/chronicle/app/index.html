@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Chronicle · Factory laboratory</title>
+<link rel="stylesheet" href="factory.css">
+</head>
+<body>
+<header>
+  <div class="brand"><svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><path d="M2 10 18 1l16 9-16 9zM2 17l16 9 16-9M2 24l16 9 16-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Chronicle<span>Factory laboratory</span></div>
+  <nav><span class="local"><i></i> Offline simulator</span><button id="guide">Field guide <b>?</b></button></nav>
+</header>
+<main>
+  <section class="heading">
+    <div><small>HYPER-ID4 &nbsp; / &nbsp; PROCESS SIMULATION</small><h1>Parcel sorting cell</h1></div>
+    <div class="history"><label for="branch">Timeline</label><select id="branch" aria-label="Select timeline"></select><button id="fork" class="mint-outline"><svg width="17" height="17" viewBox="0 0 20 20"><path d="M5 4v12m10-12v3c0 5-10 2-10 8M11 7l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.75"/></svg>Fork here</button></div>
+  </section>
+  <div class="workspace">
+    <section class="panel cell">
+      <div class="metrics">
+        <div><small>Shipped</small><strong id="shipped"></strong></div>
+        <div><small>In buffers</small><strong id="buffer"></strong></div>
+        <div><small>Rejected</small><strong id="blocked"></strong></div>
+        <div><small>Packer use</small><strong id="util"></strong></div>
+      </div>
+      <div id="diagram"></div>
+      <div class="drawingNotes"><span><i id="statusLight"></i><b id="status">Paused</b> <em>·</em> 100 ticks/s</span><span>Scan starts <b id="turn"></b></span><span>Signal <b id="bus"></b></span></div>
+    </section>
+    <aside class="panel control">
+      <div class="controlHeading"><h2>Operator panel</h2><small id="editCount"></small></div>
+      <div id="gates"></div>
+      <div class="controlBottom">
+        <label for="event">Stop on event</label>
+        <div class="events"><select id="event"><option value="full">Buffer fills</option><option value="blocked">Parcel rejected</option><option value="shipped">Parcel shipped</option></select><button id="seek">Find next</button></div>
+        <div id="message" role="status">Find the next event, step back one tick and fork to test a change.</div>
+      </div>
+    </aside>
+  </div>
+  <section class="panel timeline">
+    <div class="player">
+      <div class="clock"><small>Guest clock</small><strong id="time"></strong></div>
+      <div class="steps">
+        <button id="previous" aria-label="Back one tick" title="Back one tick">−1</button>
+        <button id="play" class="primary"></button>
+        <button id="next" aria-label="Forward one tick" title="Forward one tick">+1</button>
+        <select id="speed" title="Playback speed" aria-label="Playback speed"><option value="1">1×</option><option value="4">4×</option><option value="16">16×</option><option value="100">100×</option></select>
+      </div>
+      <div class="jumps"><button data-jump="1000">+10 s</button><button data-jump="360000">+1 h</button><button data-jump="8640000">+1 day</button><button data-jump="1000000000000">+10¹² ticks</button></div>
+    </div>
+    <div class="ruler">
+      <div id="marks"></div>
+      <input type="range" id="scrub" min="0" max="10000" step="1" aria-label="Scrub active timeline">
+    </div>
+    <div class="rulerEnds"><button id="reset" title="Seek origin">0</button><span id="clockLabel"></span><button id="tip" title="Seek furthest visited tick"></button></div>
+    <div class="navigate">
+      <form id="go"><label for="tick">Exact tick</label><input id="tick" inputmode="numeric" placeholder="Enter tick" autocomplete="off" maxlength="120"><button>Go</button></form>
+      <div id="proof" role="status"></div><button id="verify">Check replay</button>
+    </div>
+  </section>
+  <section class="columns">
+    <div class="panel records"><div class="line"><h2>Branch comparison</h2><small>At current tick</small></div>
+      <div class="scroll"><table><thead><tr><th>Timeline</th><th>Shipped</th><th>Buffered</th><th>Rejected</th></tr></thead><tbody id="comparisons"></tbody></table></div>
+    </div>
+    <div class="panel records"><div class="line"><h2>Operator history</h2><small>Active timeline</small></div><div id="edits"></div></div>
+  </section>
+  <footer>Chronicle &nbsp; / &nbsp; Deterministic process model &nbsp; · &nbsp; All changes stay in this session</footer>
+</main>
+<dialog id="help">
+  <form method="dialog"><button aria-label="Close guide">Close</button></form>
+  <small>OPERATOR GUIDE</small>
+  <h2>Run a counterfactual</h2>
+  <p>The cell opens 28 seconds into a run. Three pulsed feeders compete for a single round-robin packer. A full buffer rejects new arrivals. Each tick dispatches one parcel if the packer pulses, then admits arrivals. Solid parcels show queue occupancy. Translucent parcels and chevrons indicate drive phase. The four-bit signal monitors raw drive clocks even when a gate is held.</p>
+  <ol>
+    <li>Select <b>Buffer fills</b> and press <b>Find next</b>. This searches one simulated day for the first transition from below capacity to full.</li>
+    <li>Step back one tick with <b>−1</b>. Press <b>Fork here</b>. Close the affected feed gate, then advance an hour.</li>
+    <li>Compare both histories below at that same clock. Select either timeline to revisit its state. Editing a past tick creates a new branch automatically. Gate edits take effect after all deliveries at the displayed tick.</li>
+  </ol>
+  <p><b>Check replay</b> compares all state fields over the most recent hour with a separate event scheduler, including any operator edits. The starting checkpoint comes from the active timeline. When the interval begins at zero, the check begins after any initial edits.</p>
+  <p>Time follows the simulator clock at 100 ticks per second. Playback pauses when the page is hidden. A jump computes the requested state directly. Large repeated intervals can reuse verified control cycles. Repeated cell ticks describe work covered by those recurrences.</p>
+</dialog>
+<script src="../web/fabric.js"></script>
+<script src="../web/history.js"></script>
+<script src="factory.js"></script>
+<script src="diagram.js"></script>
+<script src="interface.js"></script>
+</body>
+</html>
