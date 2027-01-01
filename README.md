@@ -1,5 +1,9 @@
 # chip
 
+**Helix research branch** · [Results and replay](Hyper-ID4/experiments/helix/Results.md) · [SDK](Hyper-ID4/experiments/helix/) · [Transient proof](Hyper-ID4/experiments/helix/sdk/Anchor.md) · [Feedback proof](Hyper-ID4/experiments/helix/sdk/Feedback.md) · [Mesh analysis](Hyper-ID4/experiments/helix/review/Phases.md)
+
+Helix builds on frozen Strata. It bounds the start of a repeating state, prices the remaining execution at each deadline and compiles nonlinear payload updates on recurring feedback schedules. The release includes raw timings, an independent relay experiment and the exact reason one mesh exceeded the search budget.
+
 **Strata research branch** · [Results and replay](Hyper-ID4/experiments/strata/Results.md) · [SDK](Hyper-ID4/experiments/strata/) · [Composition proof](Hyper-ID4/experiments/strata/sdk/Hierarchy.md) · [Interactive workbench](Hyper-ID4/experiments/strata/sdk/Workbench.md)
 
 Strata builds on frozen Mosaic. It schedules simultaneous events in C++, selects an execution method per request and compiles networks in layers. Each checked layer can export the exact times and counts of its pulses to the next one. The evidence includes paired measurements, deep cascades and a separately designed test of converging pulse streams.
