@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mosaic · Control room</title>
+<link rel="stylesheet" href="/style.css">
+<script defer src="/desk.js"></script>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <div class="brand"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path fill="#fff" d="M1 1h12v12H1zm0 14h12v12H1zm14 0h12v12H15z"/><path fill="#d5f576" d="M15 1h12v12H15z"/></svg>Mosaic</div>
+    <nav aria-label="Simulation"><button id="factory">Factory</button><button id="grid">Grid</button></nav>
+    <button id="reset">Restart</button>
+  </div>
+</header>
+<main class="wrap">
+  <h1 id="title">Control room</h1>
+  <p id="description">Connecting to Mosaic…</p>
+  <div id="error" role="alert"></div>
+  <div id="console" hidden>
+    <section id="controls" aria-label="Timeline">
+      <div class="toolbar">
+        <div class="time"><small id="line"></small><strong id="tick"></strong></div>
+        <button id="play" class="primary">Play</button>
+        <button id="step">+1</button>
+        <form id="jump">
+          <input id="ticks" type="number" min="1" max="4096" value="120" required aria-label="Ticks to advance">
+          <button>Advance</button>
+        </form>
+        <div class="space"></div>
+        <button id="undo">Undo</button>
+        <button id="fork">Fork</button>
+      </div>
+      <div id="receipt"><output id="status"></output><button id="check">Check replay</button></div>
+    </section>
+    <div class="layout">
+      <section><h2>Network <small>Choose a station</small></h2><div id="network"></div></section>
+      <section class="panel" id="inspector">
+        <h2 id="station"></h2><p id="explain"></p>
+        <div id="tools"></div>
+        <form id="search">
+          <label for="event">Stop at next event</label>
+          <div class="toolbar"><select id="event"></select><button class="primary">Find next</button></div>
+          <small>Search ahead up to 4,096 ticks</small>
+        </form>
+      </section>
+    </div>
+    <section class="panel">
+      <h2>Branches <small>Select a branch to resume</small></h2>
+      <div class="scroll"><table><thead><tr><th>Line</th><th>Tick</th><th id="done"></th><th>Waiting</th><th>Rejected</th></tr></thead><tbody id="branches"></tbody></table></div>
+    </section>
+    <section class="panel">
+      <h2>Connections <small>Applied in table order</small></h2>
+      <div class="scroll"><table><thead><tr><th>Source</th><th>Event</th><th>Receiver</th><th>Action</th><th>Fires</th></tr></thead><tbody id="wires"></tbody></table></div>
+      <p>Gate switches control scheduled arrivals. Wired deliveries arrive independently. A full lane rejects a delivery and counts it. Watches and connections respond to scheduled events.</p>
+    </section>
+    <details class="panel">
+      <summary>Inspect complete state and program</summary>
+      <pre id="raw"></pre>
+    </details>
+    <footer>Hyper-ID4 / Mosaic · Local session · Reloading clears the workspace</footer>
+  </div>
+</main>
+</body>
+</html>
