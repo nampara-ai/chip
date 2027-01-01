@@ -1,5 +1,9 @@
 # chip
 
+**Cadence research branch** · [Results and replay](Hyper-ID4/experiments/cadence/Results.md) · [SDK](Hyper-ID4/experiments/cadence/) · [Scheduling proof](Hyper-ID4/experiments/cadence/sdk/Coordination.md) · [Multi-cell follow-up](Hyper-ID4/experiments/cadence/aligned/Protocol.md)
+
+Cadence builds on frozen Foundry. It coordinates irregular arrival and service clocks, stops at the first observed event and accounts for the exact ID4 routine and instruction totals. The release includes separate comparisons against Chronicle and against the same native kernel with analytical projection disabled.
+
 **Foundry research branch** · [Results](Hyper-ID4/experiments/foundry/Results.md) · [Native clock queries](Hyper-ID4/experiments/foundry/sdk/Native.md) · [ROM discovery](Hyper-ID4/experiments/foundry/sdk/Discovery.md) · [Offline factory](Hyper-ID4/experiments/foundry/sdk/Workbench.md)
 
 [Foundry](Hyper-ID4/experiments/foundry/) adds a native exact-state evaluator, checks programs with two interacting control digits and compiles the parcel sorter’s decisions into inspectable ID4 routines. Its SDK includes the proof obligations and replay commands.
