@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Foundry · Hyper-ID4 workbench</title>
+<link rel="stylesheet" href="../../chronicle/app/factory.css">
+<link rel="stylesheet" href="workbench.css">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true" fill="currentColor">
+      <path d="M3 3h30v7H10v23H3zM14 14h19v7H21v12h-7zM25 25h8v8h-8z"/>
+    </svg>Foundry<span>Hyper-ID4 workbench</span>
+  </div>
+  <nav><button id="inspect" class="mint-outline"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 9h6v6H9zM9 1v4m6-4v4m4 4h4m-4 6h4M9 19v4m6-4v4M1 9h4m-4 6h4"/></svg>Inspect ROM</button><button id="guide">Guide <b>?</b></button></nav>
+</header>
+<main>
+  <section class="heading">
+    <div><small>01 &nbsp; / &nbsp; SORTING CELL</small><h1>Parcel dispatch</h1></div>
+    <div class="history"><label for="branch">Timeline</label><select id="branch" aria-label="Timeline"></select><button id="fork"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20"><path d="M5 4v12m10-12v3c0 5-10 2-10 8M11 7l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.75"/></svg>Fork here</button></div>
+  </section>
+  <div class="workspace">
+    <section class="cell panel" aria-label="Sorting cell">
+      <div class="metrics">
+        <div><small>Shipped</small><strong id="shipped"></strong></div>
+        <div><small>In buffers</small><strong id="buffer"></strong></div>
+        <div><small>Rejected</small><strong id="blocked"></strong></div>
+        <div><small>Packer use</small><strong id="util"></strong></div>
+      </div>
+      <div id="diagram"></div>
+      <div class="drawingNotes"><span><i id="statusLight"></i><b id="status">Paused</b><em>·</em>100 ticks/s</span><span>Scan starts <b id="turn"></b></span><span>Signal <b id="bus"></b></span></div>
+    </section>
+    <aside class="panel control">
+      <div class="controlHeading"><h2>Gate controls</h2><small id="editCount"></small></div>
+      <div id="gates"></div>
+      <div class="controlBottom">
+        <label for="event">Stop on event</label>
+        <div class="events"><select id="event"><option value="full">Buffer fills</option><option value="blocked">Parcel rejected</option><option value="shipped">Parcel shipped</option></select><button id="seek">Find next</button></div>
+        <div id="message" role="status">Find a full buffer, step back one tick and fork to test a gate change.</div>
+      </div>
+    </aside>
+  </div>
+  <section class="panel timeline" aria-label="Playback">
+    <div class="player">
+      <div class="clock"><small>Factory tick</small><strong id="time"></strong></div>
+      <div class="steps">
+        <button id="previous" aria-label="Back one tick">−1</button>
+        <button id="play" class="primary"></button>
+        <button id="next" aria-label="Forward one tick">+1</button>
+        <select id="speed" aria-label="Playback speed"><option value="1">1×</option><option value="4">4×</option><option value="16">16×</option><option value="100">100×</option></select>
+      </div>
+      <div class="jumps"><button data-jump="1000">+10 s</button><button data-jump="360000">+1 h</button><button data-jump="8640000">+1 day</button><button data-jump="1000000000000">+10¹² ticks</button></div>
+    </div>
+    <div class="ruler">
+      <div id="marks"></div>
+      <input type="range" id="scrub" min="0" max="10000" step="1" aria-label="Scrub active timeline">
+    </div>
+    <div class="rulerEnds"><button id="reset" aria-label="Seek origin">0</button><span id="clockLabel"></span><button id="tip" aria-label="Furthest tick"></button></div>
+    <div class="navigate">
+      <form id="go"><label for="tick">Exact tick</label><input id="tick" aria-label="Exact tick" inputmode="numeric" placeholder="Enter tick" autocomplete="off" maxlength="120" required><button>Go</button></form>
+      <div id="receipt"></div>
+    </div>
+  </section>
+  <section class="panel checks">
+    <div class="line">
+      <div><small>02 &nbsp; / &nbsp; EXECUTION</small><h2>Replay check</h2></div>
+      <div class="steps"><select id="window" aria-label="Replay window"><option value="1000">Last 1,000 ticks</option><option value="10000" selected>Last 10,000 ticks</option><option value="50000">Last 50,000 ticks</option></select><button class="primary" id="verify">Check replay</button></div>
+    </div>
+    <div id="proof" role="status"></div>
+    <div id="runs" hidden>
+      <div class="paths">
+        <div><h3>Host simulation</h3><strong id="scalar"></strong><p>Factory ticks stepped</p></div>
+        <div><h3>Direct ID4</h3><strong id="steps"></strong><p>Instructions interpreted</p></div>
+        <div><h3>Analytical</h3><strong id="lookups"></strong><p>ROM table lookups</p></div>
+      </div>
+      <div id="detail"></div>
+      <div class="capture"><div><small>Last ID4 call in replay</small><b id="lastCall"></b></div><button id="trace" class="mint-outline">Step through ROM <span aria-hidden="true">→</span></button></div>
+    </div>
+    <details><summary>What gets checked?</summary>
+      <p>The host schedules pulses, maintains counters and applies edits. ID4 handles the compiled operations listed in the inspector. One factory tick can invoke several routines or none. The analytical path looks up precomputed ROM results, caches lane operations and reuses repeating cell states.</p>
+      <p>Each replay starts from one shared checkpoint. We compare every factory state field at the edit boundaries and endpoint, including the displayed state at the end. We also compare logical call and instruction totals for the two ROM paths. A shorter window checks the suffix of a long jump. These counts measure work in different units.</p>
+    </details>
+  </section>
+  <section class="columns">
+    <div class="panel records"><div class="line"><h2>Branch comparison</h2><small>At current tick</small></div>
+      <div class="scroll"><table><thead><tr><th>Timeline</th><th>Shipped</th><th>Buffered</th><th>Rejected</th></tr></thead><tbody id="comparisons"></tbody></table></div>
+    </div>
+    <div class="panel records"><div class="line"><h2>Gate history</h2><small>Active timeline</small></div><div id="edits"></div></div>
+  </section>
+  <footer>Foundry &nbsp; / &nbsp; Offline simulator &nbsp; · &nbsp; Reloading clears all timelines</footer>
+</main>
+<dialog id="help" aria-labelledby="guideTitle">
+  <form method="dialog"><button aria-label="Close guide">Close</button></form>
+  <small>OPERATOR GUIDE</small>
+  <h2 id="guideTitle">Try a different shift</h2>
+  <p>Three timed feeds compete for a shared packer. The packer scans from the indicated lane and ships one available parcel when it fires. New parcels then enter the buffers. A full lane rejects further arrivals. Solid boxes show inventory. Faded boxes show drive phase. The four signal bits follow raw pulses even at a closed gate.</p>
+  <ol>
+    <li>Press <b>Find next</b> to reach the first full buffer within one simulated day. Use <b>−1</b> and <b>Fork here</b> to keep both futures.</li>
+    <li>Hold the affected feed. Jump <b>+1 h</b> and compare dispatch totals on both timelines. A gate change applies after all events at the displayed tick. Editing earlier history creates a fork automatically.</li>
+    <li>Run <b>Check replay</b> to compare the end of this interval three ways. Open <b>Inspect ROM</b> to single-step the most recent ID4 call in the checked window or select an example from a different routine.</li>
+  </ol>
+  <p>The clock runs at 100 factory ticks per simulated second. The slider scales to the latest visited time. Use the exact tick field to reach any intervening tick. Selecting a history entry restores the state after all edits at that tick.</p>
+</dialog>
+<dialog id="inspector" aria-labelledby="title">
+  <div class="line">
+    <div><small>HYPER-ID4 &nbsp; / &nbsp; 4-BIT CPU</small><h2 id="title">ROM inspector</h2></div>
+    <form method="dialog"><button id="close">Close</button></form>
+  </div>
+  <div class="selectRow"><select id="routine" aria-label="Call or example"></select><span id="origin"></span></div>
+  <div id="metadata"></div>
+  <details id="parameters"><summary>Try different inputs</summary><div id="arguments"></div></details>
+  <div class="stepper">
+    <div class="steps"><button id="rewind">Start</button><button id="back" aria-label="Previous instruction">−1</button><button id="step" class="primary">Step +1</button><button id="end">End</button></div>
+    <input type="range" id="instruction" value="0" min="0" aria-label="Instruction clock">
+    <strong id="progress"></strong>
+  </div>
+  <div id="pcLine"><b id="pc"></b><span id="operation"></span></div>
+  <div id="equation"></div>
+  <div class="machine">
+    <div class="image">
+      <small>ROM &nbsp; · &nbsp; address / byte / assembly</small>
+      <div id="listing" tabindex="0" role="region" aria-label="Disassembly"></div>
+    </div>
+    <div class="chip">
+      <small>Registers &nbsp; / &nbsp; flags</small>
+      <div id="regs" class="digits"></div>
+      <small>RAM &nbsp; / &nbsp; 16 nibbles</small>
+      <div id="ram" class="digits"></div>
+      <div class="abi"><div id="inputs"></div><div id="outputs"></div></div>
+    </div>
+  </div>
+  <p>Addresses, bytes and values use hexadecimal. Assembly operands use decimal. Mint marks the next instruction. Amber marks changed values. Changing the inputs runs a separate experiment. The trace stops on arrival at the terminal jump.</p>
+</dialog>
+<script src="../../continuity/web/scalar.js"></script>
+<script src="../../chronicle/web/fabric.js"></script>
+<script src="../../chronicle/web/history.js"></script>
+<script src="../../chronicle/app/factory.js"></script>
+<script src="../../chronicle/app/diagram.js"></script>
+<script src="../web/cell.js"></script>
+<script src="../web/factory.js"></script>
+<script src="replay.js"></script>
+<script src="inspector.js"></script>
+<script src="workbench.js"></script>
+</body>
+</html>
