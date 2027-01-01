@@ -1,5 +1,9 @@
 # chip
 
+**Lattice research branch** · [Results and replay](Hyper-ID4/experiments/lattice/Results.md) · [SDK](Hyper-ID4/experiments/lattice/) · [Receiver clocks](Hyper-ID4/experiments/lattice/sdk/Clocks.md) · [Nonlinear compilation and rank theorem](Hyper-ID4/experiments/lattice/sdk/Split.md) · [Selector](Hyper-ID4/experiments/lattice/sdk/Policy.md)
+
+Lattice builds on frozen Helix. It schedules each receiver independently, compiles nonlinear payloads through repeating scalar observations and bounds transients by binary rank. The release includes held-out networks, an independent reset experiment and measurements with changing inputs and disabled endpoint reuse.
+
 **Helix research branch** · [Results and replay](Hyper-ID4/experiments/helix/Results.md) · [SDK](Hyper-ID4/experiments/helix/) · [Transient proof](Hyper-ID4/experiments/helix/sdk/Anchor.md) · [Feedback proof](Hyper-ID4/experiments/helix/sdk/Feedback.md) · [Mesh analysis](Hyper-ID4/experiments/helix/review/Phases.md)
 
 Helix builds on frozen Strata. It bounds the start of a repeating state, prices the remaining execution at each deadline and compiles nonlinear payload updates on recurring feedback schedules. The release includes raw timings, an independent relay experiment and the exact reason one mesh exceeded the search budget.
