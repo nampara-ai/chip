@@ -1,5 +1,9 @@
 # chip
 
+**Strata research branch** · [Results and replay](Hyper-ID4/experiments/strata/Results.md) · [SDK](Hyper-ID4/experiments/strata/) · [Composition proof](Hyper-ID4/experiments/strata/sdk/Hierarchy.md) · [Interactive workbench](Hyper-ID4/experiments/strata/sdk/Workbench.md)
+
+Strata builds on frozen Mosaic. It schedules simultaneous events in C++, selects an execution method per request and compiles networks in layers. Each checked layer can export the exact times and counts of its pulses to the next one. The evidence includes paired measurements, deep cascades and a separately designed test of converging pulse streams.
+
 **Mosaic research branch** · [Results and replay](Hyper-ID4/experiments/mosaic/Results.md) · [SDK](Hyper-ID4/experiments/mosaic/) · [Feedback proof](Hyper-ID4/experiments/mosaic/sdk/Composition.md) · [Interactive applications](Hyper-ID4/experiments/mosaic/sdk/Applications.md)
 
 Mosaic composes timed machines and Cadence sorters with feedback. It checks event-rate, commutation and independence claims and can advance changing payloads over recurring control schedules. The release includes a factory and a demand-response simulation, two independent C++ performance controls and a separately designed transfer test.
