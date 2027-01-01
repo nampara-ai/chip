@@ -1,0 +1,9 @@
+boards=64 paths=768 plans=256 replies=59648 clocks=33792 returns=25856 wide=16640 over64=16640 direct=36864 public=13340 partial=33164 ticks=6979116
+boards=64 inputs=768 edited=4608 boundaries=67956 replies=87156 partial=77371 public=2605 ticks=3814385
+release 3566 integer controls and 8 rejections
+release 619 individually damaged endpoint fields rejected
+audit 3566 integer controls and 8 rejections
+audit 619 individually damaged endpoint fields rejected
+release-probe 175 damaged sweep fields rejected
+audit-probe 175 damaged sweep fields rejected
+opcodes=256 traces=4096 returns=1048576 operand_pairs=36416 wraps=1040384 ticks=4087808 damaged=32768
