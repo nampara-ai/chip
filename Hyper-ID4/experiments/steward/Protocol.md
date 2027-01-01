@@ -1,0 +1,9 @@
+# Steward freeze and scoring plan
+
+The base is [Weave](https://github.com/nampara-ai/chip/tree/5ae1af58c8c87422e9f92922885f2187d571412d) at Git tree 5ad7c74dfef12edc59d3da1df772c1140ea6bf5b. All changes are local to this directory. Keep the parent, calibration data, [cost model](train/Protocol.md), engine, [proof](Proof.md), instruments, controls and study designs in the freeze manifest. Before freezing, use known examples, generated development cases, the all-zero seed and synthetic timing readings. Actual calibration uses a separate existing training grid. Commit the freeze before drawing programs or timing the experimental panels. Retain the first complete records and report failures.
+
+1. Check the parent hashes and candidate freeze. Record 32 fresh OS bytes in lab/SEED as lowercase hexadecimal. Run the [new ROM study](lab/Protocol.md). Reconstruct its candidate answers and run the [C17 audit](native/README.md) under both build modes. Both verifiers must agree with every returned endpoint. Account for unhandled requests, broken instruments or corrections explicitly.
+2. With CPU-intensive tests stopped, collect the [timing and memory panels](bench/Protocol.md) on one logical CPU. Compare the same 40 episodes to both automatic and forced Weave, score churn separately, separate projection from policy effects and measure route choice on 80 bursts. Retain raw data. No comparison of wall times gates correctness.
+3. Include the SDK, results and records in the final evidence manifest. Extract the staged tree into a new directory. Run make replay from the extracted candidate, including the frozen parent. Verify the tree after publication.
+
+Experimental units are episodes over known boards, plus generated ROMs in disclosed families for correctness. Variants, repeated calls and paired trials are correlated. No extrapolation to unrelated software or guest oscillator speed follows from these data.
