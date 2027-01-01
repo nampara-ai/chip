@@ -1,0 +1,392 @@
+{
+  "deadlines": [
+    "1000000000",
+    "1208925819614629174706177",
+    "170141183460469231731687303715884118073"
+  ],
+  "rows": [
+    {
+      "name": "lfsr32",
+      "ordinary": [
+        "dense",
+        "bridge"
+      ],
+      "wide": [
+        {
+          "mode": "bridge",
+          "tail": "prism",
+          "split": "bridge"
+        },
+        {
+          "mode": "bridge",
+          "tail": "prism",
+          "split": "bridge"
+        },
+        {
+          "mode": "bridge",
+          "tail": "prism",
+          "split": "bridge"
+        }
+      ]
+    },
+    {
+      "name": "ram64",
+      "ordinary": [
+        "segments",
+        "bridge"
+      ],
+      "wide": [
+        {
+          "mode": "bridge",
+          "tail": "steward",
+          "split": "bridge"
+        },
+        {
+          "mode": "bridge",
+          "tail": "steward",
+          "split": "bridge"
+        },
+        {
+          "mode": "bridge",
+          "tail": "steward",
+          "split": "bridge"
+        }
+      ]
+    },
+    {
+      "name": "ripple32",
+      "ordinary": [
+        "dense",
+        "weighted"
+      ],
+      "wide": [
+        {
+          "mode": "native",
+          "period": "0",
+          "split": "native"
+        },
+        {
+          "mode": "native",
+          "period": "328564998071",
+          "split": "native"
+        },
+        {
+          "mode": "native",
+          "period": "328564998071",
+          "split": "native"
+        }
+      ]
+    },
+    {
+      "name": "scan32",
+      "ordinary": [
+        "dense",
+        "weighted"
+      ],
+      "wide": [
+        {
+          "mode": "native",
+          "period": "0",
+          "split": "native"
+        },
+        {
+          "mode": "native",
+          "period": "357556027321",
+          "split": "native"
+        },
+        {
+          "mode": "native",
+          "period": "357556027321",
+          "split": "native"
+        }
+      ]
+    },
+    {
+      "name": "shift8",
+      "ordinary": [
+        "segments",
+        "bridge"
+      ],
+      "wide": [
+        {
+          "mode": "bridge",
+          "tail": "prism",
+          "split": "bridge"
+        },
+        {
+          "mode": "bridge",
+          "tail": "prism",
+          "split": "bridge"
+        },
+        {
+          "mode": "bridge",
+          "tail": "prism",
+          "split": "bridge"
+        }
+      ]
+    },
+    {
+      "name": "timer",
+      "ordinary": [
+        "dense",
+        "segments"
+      ],
+      "wide": [
+        {
+          "mode": "bridge",
+          "tail": "steward",
+          "split": "bridge"
+        },
+        {
+          "mode": "bridge",
+          "tail": "steward",
+          "split": "bridge"
+        },
+        {
+          "mode": "bridge",
+          "tail": "steward",
+          "split": "bridge"
+        }
+      ]
+    },
+    {
+      "name": "classify32",
+      "ordinary": [
+        "dense",
+        "weighted"
+      ],
+      "wide": [
+        {
+          "mode": "native",
+          "period": "0",
+          "split": "native"
+        },
+        {
+          "mode": "native",
+          "period": "286689066942",
+          "split": "native"
+        },
+        {
+          "mode": "native",
+          "period": "286689066942",
+          "split": "native"
+        }
+      ]
+    },
+    {
+      "name": "hist32",
+      "ordinary": [
+        "dense",
+        "weighted"
+      ],
+      "wide": [
+        {
+          "mode": "native",
+          "period": "0",
+          "split": "native"
+        },
+        {
+          "mode": "native",
+          "period": "301025902064",
+          "split": "native"
+        },
+        {
+          "mode": "native",
+          "period": "301025902064",
+          "split": "native"
+        }
+      ]
+    },
+    {
+      "name": "slew",
+      "ordinary": [
+        "segments",
+        "weighted"
+      ],
+      "wide": [
+        {
+          "mode": "orbit",
+          "period": "269",
+          "split": "orbit"
+        },
+        {
+          "mode": "orbit",
+          "period": "269",
+          "split": "orbit"
+        },
+        {
+          "mode": "orbit",
+          "period": "269",
+          "split": "orbit"
+        }
+      ]
+    },
+    {
+      "name": "counter12",
+      "ordinary": [
+        "weighted",
+        "weighted"
+      ],
+      "wide": [
+        {
+          "mode": "orbit",
+          "period": "12816",
+          "split": "orbit"
+        },
+        {
+          "mode": "orbit",
+          "period": "12816",
+          "split": "orbit"
+        },
+        {
+          "mode": "orbit",
+          "period": "12816",
+          "split": "orbit"
+        }
+      ]
+    },
+    {
+      "name": "fork16",
+      "ordinary": [
+        "weighted",
+        "weighted"
+      ],
+      "wide": [
+        {
+          "mode": "orbit",
+          "period": "1839",
+          "split": "orbit"
+        },
+        {
+          "mode": "orbit",
+          "period": "1839",
+          "split": "orbit"
+        },
+        {
+          "mode": "orbit",
+          "period": "1839",
+          "split": "orbit"
+        }
+      ]
+    },
+    {
+      "name": "c12_down",
+      "ordinary": [
+        "weighted",
+        "weighted"
+      ],
+      "wide": [
+        {
+          "mode": "orbit",
+          "period": "8736",
+          "split": "orbit"
+        },
+        {
+          "mode": "orbit",
+          "period": "8736",
+          "split": "orbit"
+        },
+        {
+          "mode": "orbit",
+          "period": "8736",
+          "split": "orbit"
+        }
+      ]
+    },
+    {
+      "name": "counter32",
+      "ordinary": [
+        "segments",
+        "bridge"
+      ],
+      "wide": [
+        {
+          "mode": "bridge",
+          "tail": "steward",
+          "split": "bridge"
+        },
+        {
+          "mode": "bridge",
+          "tail": "steward",
+          "split": "bridge"
+        },
+        {
+          "mode": "bridge",
+          "tail": "steward",
+          "split": "bridge"
+        }
+      ]
+    },
+    {
+      "name": "mix32",
+      "ordinary": [
+        "segments",
+        "segments"
+      ],
+      "wide": [
+        {
+          "mode": "segments",
+          "split": "segments"
+        },
+        {
+          "mode": "native",
+          "period": "57266230592",
+          "split": "native"
+        },
+        {
+          "mode": "native",
+          "period": "57266230592",
+          "split": "native"
+        }
+      ]
+    },
+    {
+      "name": "borrow64",
+      "ordinary": [
+        "bridge",
+        "bridge"
+      ],
+      "wide": [
+        {
+          "mode": "bridge",
+          "tail": "steward",
+          "split": "bridge"
+        },
+        {
+          "mode": "bridge",
+          "tail": "steward",
+          "split": "bridge"
+        },
+        {
+          "mode": "bridge",
+          "tail": "steward",
+          "split": "bridge"
+        }
+      ]
+    },
+    {
+      "name": "borrow44",
+      "ordinary": [
+        "bridge",
+        "bridge"
+      ],
+      "wide": [
+        {
+          "mode": "bridge",
+          "tail": "steward",
+          "split": "bridge"
+        },
+        {
+          "mode": "bridge",
+          "tail": "steward",
+          "split": "bridge"
+        },
+        {
+          "mode": "bridge",
+          "tail": "steward",
+          "split": "bridge"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1558 @@
+{
+  "control": {
+    "records": [
+      {
+        "answers": "0f5e3be91c0ca49f7963ebc2bd6e401de04287f74ca285912019cb7de7714d36",
+        "family": "plus-forward",
+        "image": "038333030aa1b2bb8c2a1e5d2543133164e23e8977b13de2534b06f94a99c956",
+        "index": 0,
+        "oracle": "93a1bd9734e4fd17c854a7e2aa0cb3ee6ad669ec77107ea96b2d02921d753fd0",
+        "public": false,
+        "queries": "c0656551f64903152f00f4e65b550bb9ed40d9d8c0ca95e47b20314cbe11c853"
+      },
+      {
+        "answers": "0fe3702547c3341831bddb0667f2d0ef4ec2d1e9f5a8f9acba61bae31841c48f",
+        "family": "plus-forward",
+        "image": "156d1cc315bfe5359c08d3cfea89184da6e3537fbe9a7e858c9b4cdaa35cca88",
+        "index": 1,
+        "oracle": "2db156ca3bb65d2ed3b60dc2660ee727809b6bff4bd61649e131d11f912620ac",
+        "public": false,
+        "queries": "66f053077962f1504473bc8abd561504264f26f5bbb78dfbf58c675171f4f24d"
+      },
+      {
+        "answers": "f417f633e6732dc108c490796c5ab74ba913bab32008dfd34e69f9f5a879da3f",
+        "family": "plus-forward",
+        "image": "6f0528f2ec99a4b2b7566c7cd7cb606955bd6aebcb4b5a435a0c9b4bbfd17494",
+        "index": 2,
+        "oracle": "cf46bb4c5fd44c018663af8945b91bea6710b40198ba6784f11b8d83b55f1e24",
+        "public": false,
+        "queries": "c650723034f0cfbf623aca13e7227aa0da2126b6552fae90dbc5be1b482d7fb9"
+      },
+      {
+        "answers": "56e93bd77b154ed55121c349c21f5d9aa1efaefb5bc4e34b06cc0a34b902814d",
+        "family": "plus-forward",
+        "image": "5d9255a7261f9bf042dcce95417a776304d50060c3fceabf53c983ec4a5af0cf",
+        "index": 3,
+        "oracle": "42a0662690434fbce1921e03bfa69f76838454f75beddaa3d8d53ec6d44db42c",
+        "public": false,
+        "queries": "8c2ab6579cb273b2a3c8b3d96f87c74ce9c3856300d38adc44dd37451929903f"
+      },
+      {
+        "answers": "b1314cbc4ed79df8130a25636433cc0fe86280c1a42e11b3f5d15273246b4129",
+        "family": "plus-forward",
+        "image": "802a0004528bdf75c64b8c01bb1ededf10ed33b7a4e4e44d42d8a650e45a888b",
+        "index": 4,
+        "oracle": "a10d40a1f7bd72afeec61380162a97916fbac375811610399b9e1b58f2980f5f",
+        "public": false,
+        "queries": "a9da69e74024d89d3369ea6ae1c41fa9cb4ccd2e069ab49635e01369f2dca4bd"
+      },
+      {
+        "answers": "7201798dc68c4164bf533a7ac57c3108e953ddf5e21344a182bf28f9db70a133",
+        "family": "plus-forward",
+        "image": "35f9883ef713edddc6634eff3d4c3b45b9f2d965b8bb878b1bbbae72ca751001",
+        "index": 5,
+        "oracle": "db1b3b4d5d866dddf22cae79cd464a50d913e87d8f98471ed3bb2da9e07959c5",
+        "public": false,
+        "queries": "defa896d46da9ae7e0025c247397f1f292b4d3e3df96ef81724cce4f86ebd156"
+      },
+      {
+        "answers": "b23351b7ba4952844d250d1d1668199663363e1c3c4bd44f5bfab05dad0ce86a",
+        "family": "plus-forward",
+        "image": "879332fb967aaee0d90f0b94a13266dc23300bd4935e23963614b08cd972fba9",
+        "index": 6,
+        "oracle": "fd7091bbaf3de78477e1c6c94a8b47c971f092587e378c6c065dc47721211c36",
+        "public": false,
+        "queries": "d8d3f92d1feff9e67436264ac411e5ae44b38280fb07136e9d485138c36c1992"
+      },
+      {
+        "answers": "f8ebd1fab8ee32ba89d28719d08ff8340986ce2451739b3ad61e614eebabe90a",
+        "family": "plus-forward",
+        "image": "1e8893fa767281bddbf7e1e4f266731789bb24c07020a7777aad4f9c15979090",
+        "index": 7,
+        "oracle": "bbdb78828fdcc7dfff1e66ed457c0f9785102006e272fd139043f2722370637c",
+        "public": false,
+        "queries": "c79ecd876b0dd7582d7138e79761790d8dadb0eb94a4e00b211256299ab3130f"
+      },
+      {
+        "answers": "ca1c405c3db1df86929b980692766f90ad26a2e999d4a3cf268a70af0293f0c1",
+        "family": "minus-forward",
+        "image": "b6824051bc9e3012e8b185f6acea1e88c5adcb701c09ed24a1c871168faf4816",
+        "index": 0,
+        "oracle": "60540e6c3ff866ffbee7a7ffb5b77cc427301a7c2e90fb10d0707003325a9e5b",
+        "public": false,
+        "queries": "7c77db1f19ef328603ca58957264c140e17846c70947f87c5f259995cdb640a5"
+      },
+      {
+        "answers": "4311e64d3c84e7f286cd64f4be811488c6311bcf7d1876a5a36b3323619cb210",
+        "family": "minus-forward",
+        "image": "ea234bff7eff6257facd3f917d7488ff51f97fcc168acc3d4e8044d3ae3cb376",
+        "index": 1,
+        "oracle": "d664d9f81cd095feecc6da5d9c735ce44cf2f22a1fca5a64b4fa6eabf862b1c5",
+        "public": false,
+        "queries": "342eae5303ec5e14d61753dcb2522d449145c025c4b7e033ffa5c4170dfc54bb"
+      },
+      {
+        "answers": "913a07b05ef2a22b0dff093c647ef8ea79dec8505474306401ddbbfb81a8c219",
+        "family": "minus-forward",
+        "image": "6ed523469c6b4c86b89e6160ecd4f17f66929a549590cc56164c0f9eae46e751",
+        "index": 2,
+        "oracle": "c197bcc1305ac3d0f045fdca7238f2edc257df9178a9b765e38b3fceaaa4a0d7",
+        "public": false,
+        "queries": "b3ca50eabc9280b648f700cc238296645fea487ad4f78dd9623ea91d24fc1964"
+      },
+      {
+        "answers": "ace52a19bb76dbb00f29439856dbcccd5e53b878659e872a55510e9c03d71177",
+        "family": "minus-forward",
+        "image": "62a8fe9475f99753f519db285adf7da5b589cec426eb01337e2ff249956be2b4",
+        "index": 3,
+        "oracle": "73df47250effc96a7f43d622b267a8889e6237830c9646599e5da8c6a9883c34",
+        "public": false,
+        "queries": "72e468bcd80e72724261a6fbeae16be793bc13e1b8fb333bcce743f7de733078"
+      },
+      {
+        "answers": "32574c1ee237d30ad4197ce081217fb26d76449ad3abce71d5c1930f4070d103",
+        "family": "minus-forward",
+        "image": "14fb45d380de3a64eabda130eef8fd495e8fd881646408f6f8357a2f406b2cd9",
+        "index": 4,
+        "oracle": "8cac8b5b32a1dcf575f367cffd3418badf96195c846e251677d3d3063ac78041",
+        "public": false,
+        "queries": "4f65bddc74316eb68f3a32035473d2d97dabc055d0eacafc7ad6505a2ad29091"
+      },
+      {
+        "answers": "f4c433b45467cb799216dd078a1eeec784bee2a73606bc6bf327457fd328799f",
+        "family": "minus-forward",
+        "image": "eac269626f47387b82acc5b71779772a0780ad1c68eefbfdc4b8b8c90ec0532d",
+        "index": 5,
+        "oracle": "a6268a39c790e2e10f71dcea81da49a45209a52aea3104343c9c45b810d28acb",
+        "public": false,
+        "queries": "6d44fc97dbfd0a045bc3cc49a5a3898ae6e9a8fabd2f0120faea507101afedec"
+      },
+      {
+        "answers": "156ab76fee356f881284e1a7b05996a697583fd29c801966171bc22dcaf77678",
+        "family": "minus-forward",
+        "image": "bb4b9aa6c58bee90a1e86b1c97aaecb42d97b847c00c7eb109d7f2d3f3c775fe",
+        "index": 6,
+        "oracle": "c836fee981a9717f7510bb39696dc778e5f6ec46541e81035443ff28ead00151",
+        "public": false,
+        "queries": "cf67801f8f63ee356b8409aea520adbd0b4a5047b98f5b837d1f3e4a957b061a"
+      },
+      {
+        "answers": "cf6c1068fc21ab0dea0a89cb02fea7b99cbd951e4f6b6740e90546adf5a4699d",
+        "family": "minus-forward",
+        "image": "88d6e98421d5b6d503a81222baeee5f74c0f74e2f5cafd3a5d6e5b847312908e",
+        "index": 7,
+        "oracle": "12749dc0654db55f050efeff6ccf12d7a07e6d2f2ece4edc6f522c677e8d88dd",
+        "public": false,
+        "queries": "90d62ac9d291037ecd66d544708b027ced6609965c65e6829990bcbdbe031262"
+      },
+      {
+        "answers": "ede3684893648638ac071e78dbbedd8a4ff8191c7f903dd108406c780c81a60a",
+        "family": "plus-reverse",
+        "image": "cbe63f9a9fa27725b7cfe5c29e9adb436607135056c0a3ff545ea54d9eab4222",
+        "index": 0,
+        "oracle": "fe629b4865fa7ab8deceb83f633546f5687a8ffcd050ff68d911dabdcbeeae2e",
+        "public": false,
+        "queries": "1671a19067fa8a9aac88640112f11931771c881ae3d907260aa8c26e1b0382c1"
+      },
+      {
+        "answers": "574b0da20cf155e65c5985519c15961a57ca919f11a602f2772fabc115d4624f",
+        "family": "plus-reverse",
+        "image": "25f3916987f8dfbce971516ef67565c235bcfa95b95f9d9bf56902cd09d6673c",
+        "index": 1,
+        "oracle": "cd19252710921f97d1d568e2b0952d90ffeb87ba2cfd31254d11e47586fd6c82",
+        "public": false,
+        "queries": "dae2a06efce853bd36cfbbb24294fde83e5b79993aabf4662fa0ef0095c98313"
+      },
+      {
+        "answers": "670800eef703a69cf33cd04910fb6b878f0e5eb5766819b647f741a3b0926aeb",
+        "family": "plus-reverse",
+        "image": "0032e3c0fc5d5f8b91fa998a34488c4c1eca3df260592809e3ee08026f7a6bdc",
+        "index": 2,
+        "oracle": "1547062f27c235b34650ebb30e930e7c91678751f2bcfbfee1b6c597d93f1801",
+        "public": false,
+        "queries": "76123edb5ef77b98aea9ba74a127e53329c1f345e2379fedcbc4b495ca319a58"
+      },
+      {
+        "answers": "a0f7f37925382bf518bb5471c5bb3ae2019e55850ce7fee1d0c6a961bd7f46b9",
+        "family": "plus-reverse",
+        "image": "c21ace2956a1aa724c9cbad2dfe1b72421a517f2f80f2aaad561dba1b281e4c5",
+        "index": 3,
+        "oracle": "634778c7d777d3ea386e2a4010cbf12282ad235c0ab547aef06cf9018f5df6a4",
+        "public": false,
+        "queries": "2d28c5d42c4a5ee452fee3ff2040c307c008e430a510572cd050f42d201e9082"
+      },
+      {
+        "answers": "acf14e68f83a6f36cc90603226045c647b40e56f4eeccc8afdb8ce9fe710bf11",
+        "family": "plus-reverse",
+        "image": "c879b507009599f5708e71014352e10c38c30ff3f088d1f5565264b595ea151a",
+        "index": 4,
+        "oracle": "a4cc916cb8ddcd6547c9fc5c422580392710795a14f85423a03bd0c5e535ff82",
+        "public": false,
+        "queries": "a2f71c977fae8de24f111c0f396d043147f3a7c1c703a0629f22a2baa3684d52"
+      },
+      {
+        "answers": "ac0be9f63373a1de05694985415d9561f8721cb198744beb3e0a9248c919dce3",
+        "family": "plus-reverse",
+        "image": "7c20576714a439fe48f73c8f757b4d7b38afdc0704bf580d5f46bf6ab92b5acf",
+        "index": 5,
+        "oracle": "36984339302539b9755fe9a1ba79f66731e055d8d4a4861081582d57b64a0f8d",
+        "public": false,
+        "queries": "455fdb1affc18d317b56e85a933c76cf77f4d6949995bc6c4e11753fe3352a93"
+      },
+      {
+        "answers": "58ccc440e969b63ab8b0045b755a0cee0cbe2f3e8ef0a6d6f1f5dd9c9bcc6e01",
+        "family": "plus-reverse",
+        "image": "c193756f094dd323d6337a3a739da4a97b15534de42719f486c04dfc19fdb64e",
+        "index": 6,
+        "oracle": "71aa5283bc9888d8dfe2d2cacae1071dc2f936d26603ee5ba5ea293909c02b4e",
+        "public": false,
+        "queries": "f06242541c0bc3932497d05bbd3079b381d3092a54cbbf2d7421dc79de6fcbf5"
+      },
+      {
+        "answers": "291e3eb31137bdf239e0813334af1f177551e468b404dffa43c214009b1cd50a",
+        "family": "plus-reverse",
+        "image": "977310f8ebccd67bf2f742cdce06b5f9cb32db852ad335e7d4805e44f999a018",
+        "index": 7,
+        "oracle": "53858d5db7c34445e4c94db993ba1110169b4926cddadef10ce75d0a710b6d71",
+        "public": false,
+        "queries": "d6b2a1315fc7a1a2686fa4ca3b596a713aab15f35cc9c78d9c617f84dce1d6a9"
+      },
+      {
+        "answers": "e3f6ae25ff9c56957da28289e759a42e46983cc91c020123ad086801ed649536",
+        "family": "minus-reverse",
+        "image": "0dcea5e437ee4fda24e60a426bf704d2f4acb00dfbe0432a20dc94255c247667",
+        "index": 0,
+        "oracle": "2b8538ad7a40e08493b672249423e3dd8ce047e43c1e91c84ae360145651fe92",
+        "public": false,
+        "queries": "2c139ec9475087ad663e39edc2a89bb667179bf35553b5b58bece57988e733a7"
+      },
+      {
+        "answers": "e8fb91eb076bfcaed5828641141b27cadba094a441ceb9b99f308f3aafb5d896",
+        "family": "minus-reverse",
+        "image": "9c4eb681b7fd3975a2c403863cd924b6489861ecb293501a794b20e6036f7515",
+        "index": 1,
+        "oracle": "6dd80077e4b7686aca651c95abfbc920bfa37a22c506456a13452dc6c9a482f3",
+        "public": false,
+        "queries": "c418ab4d548664a04c02886e8b4a2fab25109df5b3d608b31c7e56ab29d0a9d1"
+      },
+      {
+        "answers": "6fc852ada48e27e091aef5b3a9c62776b08d1e81de08d4c99e3d28c99e55ebff",
+        "family": "minus-reverse",
+        "image": "a85dadd113bb6a2c05389429a01fa12208b166709c949efb4f271ad1e117c4d6",
+        "index": 2,
+        "oracle": "6c60133a4c2472ff1fe96f70640d15aca2e76c7046e956898e82bf6d7d3de4e7",
+        "public": false,
+        "queries": "b11568763b6083a9d55b56895124b0018934fc7d95537a00d859e2e7d15f0766"
+      },
+      {
+        "answers": "4902b6c0407a7edfc647b380449fc618ca6fb3c453c924191bb0191cc5358a95",
+        "family": "minus-reverse",
+        "image": "3b57aae3f72c260b6a47fd5efb2666b26c265812ee1bc8b2764a73c8150b25d3",
+        "index": 3,
+        "oracle": "7cbe6f6a151c30a19e9f2722cc5dcf477a18eb0f9d95f134e1a53accf3747b76",
+        "public": false,
+        "queries": "e5d7c3c2822b7096385a4fd87836426d52ed186db0d495bf17ce7c9b30979c6d"
+      },
+      {
+        "answers": "c2b5e5ecbdcd8637f76a081fb5facb48264d05cc37e6263cc9718ede0f93c8df",
+        "family": "minus-reverse",
+        "image": "a79131c4233d4dd7c7900089a551fc53b2ac5908bda7cac7da3f0398d892468f",
+        "index": 4,
+        "oracle": "18d53edbbca15875ce86c91aef49fb1df1aa489fa6f972e78c1be22959a3f92a",
+        "public": false,
+        "queries": "a6084440ea533ce3969f4b46ae37caaf8b6b7acacc46bd21b72ee06a2fc04da7"
+      },
+      {
+        "answers": "d3a8877eef58d61ebe7544263ff1de56dcfcd83df37678dd03cedea49c4d4f53",
+        "family": "minus-reverse",
+        "image": "044125ed301950c0083759bb93456725c0b7ab3ce32ebf0f0f817cbc28f256f7",
+        "index": 5,
+        "oracle": "763cf45c0d20ea6905ccb67741d3e3132af8f2257fc07a61e72d9342b2079f57",
+        "public": false,
+        "queries": "77d9b553846f19603b5b3bbb81356e2bbcecb76651c4f86c0ca160085298901f"
+      },
+      {
+        "answers": "44a7c86c63a701abe9aa0a23acb33f46017ae171b82d9751890e9758ae3ee708",
+        "family": "minus-reverse",
+        "image": "dff9915974bb4fdc3c467d41f15d9ff5614b595e6fb20bd77a26527cf21a7fac",
+        "index": 6,
+        "oracle": "af226eba83fae88f497a7e5ed8542a2189590454bddc5e007dbf07715d5459bf",
+        "public": false,
+        "queries": "744549d492ac4fb37eff06335def48c4d2253b9d763d5ade62681c3afd35272a"
+      },
+      {
+        "answers": "f2dd2af46c813835c9724cada1554b118f63869cfcdfeef9cf51b1eaa3630eb7",
+        "family": "minus-reverse",
+        "image": "48031fb4a1d21dcc9a87a48205b68c6edd276cba02ac6a86a5d3369a4731cf79",
+        "index": 7,
+        "oracle": "8fcc1e356f470499546c555433cc9b11188234d3ac0c564074d01e3ef1ca0903",
+        "public": false,
+        "queries": "85b762f5508a26df0e8f15fb8089bfdfbc691b81b4630c7e3a9af5be78b0bfd7"
+      }
+    ],
+    "seed": "2957c2201de59abd0345cecf5c5c6fa3d497b998d25c0ad6d9550dac810b4fe2",
+    "totals": {
+      "attempts": 4104,
+      "big_refused": 384,
+      "deadline": 0,
+      "direct": 32,
+      "dispatch_ticks": 6752,
+      "histories": 32,
+      "interior_big": 1368,
+      "interior_number": 1368,
+      "interior_wide": 1368,
+      "matched": 3336,
+      "prefixes": 1368,
+      "profiles": 32,
+      "published": 0,
+      "quiet": 4104,
+      "refused_ambiguous first access": 268,
+      "refused_incoming register dependency": 64,
+      "refused_unowned RAM write": 158,
+      "refused_unowned wire destination": 140,
+      "refused_unrestored parameters": 138,
+      "scalar": 387688,
+      "shared": 4104,
+      "shared_prism": 2952,
+      "shared_weighted": 384,
+      "tails": 3224,
+      "ticks": 387408,
+      "unknown_phase": 0,
+      "via_prism": 2952,
+      "via_weighted": 384,
+      "wide_refused": 384
+    }
+  },
+  "draw": {
+    "records": [
+      {
+        "answers": "2ae6230742d0b017863a2e44e0d8b589535c6a057ffc4d7ee87e69a216443bf9",
+        "family": "plus-forward",
+        "image": "4d9dfbafd36f8ed7c115bc1a6fc2cbffd37b849136c0931c0ec53a3e878c5884",
+        "index": 0,
+        "oracle": "c28c8a6b6835a18f1d645919423a873b901aa564820a1f162a0a83065c45caa0",
+        "public": false,
+        "queries": "960bba6fa23c96098bf7730ad7676c62ed19f44975423e32149c70200ad361fb"
+      },
+      {
+        "answers": "13d14ad271e5fbfd2098e8c45216aab3ae736bb637f3c44adb48a00cc019aea1",
+        "family": "plus-forward",
+        "image": "4d9dfbafd36f8ed7c115bc1a6fc2cbffd37b849136c0931c0ec53a3e878c5884",
+        "index": 0,
+        "oracle": "d987c5235412631dcc82e6e729256ee43e5af925c0a2c0cf41b3b98a34e952a0",
+        "public": true,
+        "queries": "d71e45d8187dd2b3d96080119408aefe0b69d34d9e7f82718a905f8357e12a18"
+      },
+      {
+        "answers": "1b7f9db7372eeb1a5d6645c06c8b99f642c4a88f8dc01393b9c1587db1c00bf3",
+        "family": "plus-forward",
+        "image": "9802f2574d56ec49432bd7660786903d7cab45817c3d75c2b091094533ff2947",
+        "index": 1,
+        "oracle": "1f7ad3ec1a0fdee59aa8d245696bbaa374448bf44f15a337072401c5dbe367cf",
+        "public": false,
+        "queries": "f1863948aa7edb8474b09e21aa6df37d5168bc76e9d758dc1bd28273b44b0496"
+      },
+      {
+        "answers": "38e85b765dd28d21a9565385c7c454c3e6eb69ba94c7e2bad653c4c38d4bc2b0",
+        "family": "plus-forward",
+        "image": "9802f2574d56ec49432bd7660786903d7cab45817c3d75c2b091094533ff2947",
+        "index": 1,
+        "oracle": "2671f7e5638b9cdef68c74e89d94a1f2a113f7405a7b2a7ae3c3a81e50798772",
+        "public": true,
+        "queries": "5514903feeafd16193cb86ba3ef859783efa7bde3a9f78b967f946504c36605c"
+      },
+      {
+        "answers": "9ae1e99c81adaaf2ed949292179bd4928104112ce7d5815f2bbbddcb06a9d823",
+        "family": "plus-forward",
+        "image": "95f63cb7eb2c6dbd0b2205b2c833d9e9e59dab545609b524062150b767bc6ac3",
+        "index": 2,
+        "oracle": "8674f500ecbf7094791cd3272d28cde4d2863478f52aea80819da8e3b99c2fdd",
+        "public": false,
+        "queries": "0720debeaf3ed98a4a50769c9759870861bb090eb8de4383cac3affc50d61f01"
+      },
+      {
+        "answers": "e7304de9538dd4b6ab6396ad39e941d8cea093daa607093074dbfd5a91eacbae",
+        "family": "plus-forward",
+        "image": "95f63cb7eb2c6dbd0b2205b2c833d9e9e59dab545609b524062150b767bc6ac3",
+        "index": 2,
+        "oracle": "2fbdd1dec71a1cbf6120a91f35fdda09665f2d0d3f85fb4c4cc79b394861843d",
+        "public": true,
+        "queries": "5e912d47910ec0def4def98f7c3a341bfa51cc098caf83dc97a21f476ba4b07c"
+      },
+      {
+        "answers": "ce9cd046f6e298d9946a9e74694179646323f1b30ff5b7198d5d504b51447abb",
+        "family": "plus-forward",
+        "image": "3fcf1774b2bd9009201e9b50a39c0628c2a1d5d321cd05afea719012fb8f105c",
+        "index": 3,
+        "oracle": "e73d68a3754703870cd011f512dd28c4cef91e17571bd7f6aa2eda8e20c2df93",
+        "public": false,
+        "queries": "c770206135c3347ffb1c59d1fe3347b5a20f02f5d2a9148b78e7fa2bcf16d45b"
+      },
+      {
+        "answers": "bddfe2ccde5e3057071471fdc0045277e593fe6d465cf8898bc64b06f366a35d",
+        "family": "plus-forward",
+        "image": "3fcf1774b2bd9009201e9b50a39c0628c2a1d5d321cd05afea719012fb8f105c",
+        "index": 3,
+        "oracle": "9e90f61603f1959a237e90a477500f60f8a344970875b82ea7a3389e79af9b5d",
+        "public": true,
+        "queries": "4ebee6a9bc5b06d7b78c04348cc72967de7bd1b8bb055047f723df8561bb6f36"
+      },
+      {
+        "answers": "2fcbe786e88aac03858212b6bb5b748926a0fa5d078c4716b2710b7a00fc8688",
+        "family": "plus-forward",
+        "image": "975d3f95fab81069d27f7a961c3d8e688084ee80480e9f75446c0a3f2691eeab",
+        "index": 4,
+        "oracle": "a190f439f81aa49d4cdf1a862b52b951be7587daa16822b47086881725087945",
+        "public": false,
+        "queries": "7367b56c391966588cb104674a6a7a221cf5d7ab4823397a8e3624e3347d1063"
+      },
+      {
+        "answers": "35c471e341ea198678125bb383df14eec7e4f78e3753a218b5527d811ffb055b",
+        "family": "plus-forward",
+        "image": "975d3f95fab81069d27f7a961c3d8e688084ee80480e9f75446c0a3f2691eeab",
+        "index": 4,
+        "oracle": "0b79f64e424c6ba5925ac89348f4fa658316ee631cd74725ef7df758e9f05f02",
+        "public": true,
+        "queries": "d2c5dc87e6cc2e02d02caa62f44b678f9fc42bc15b8743bb378edc559cf87aa2"
+      },
+      {
+        "answers": "38fdfe9068e06606933914f2ce3d25729d4c19c4963eab1211aec65b017b778f",
+        "family": "plus-forward",
+        "image": "b2a3a3a64e4dfcd5ec2e805844d533b32097b1d6bf9b6f934f8b4109c6b1c31e",
+        "index": 5,
+        "oracle": "1993bd9f860b48c69c202ea3ac417bb9860d08ebed1e3324c4a29c340f6c7e9b",
+        "public": false,
+        "queries": "b252a99cca24ee3a9661fea1480eb5d42d175028505f6aff65ef1576aab9a1ad"
+      },
+      {
+        "answers": "e2ee0e5ed92eda244a7656754e41754c9e68729dd4deb8ec488bbcc386bd3afa",
+        "family": "plus-forward",
+        "image": "b2a3a3a64e4dfcd5ec2e805844d533b32097b1d6bf9b6f934f8b4109c6b1c31e",
+        "index": 5,
+        "oracle": "b4769341e42f24ad12e4728e94f3a9da8602a7821e8e34efa68eefa0305f0008",
+        "public": true,
+        "queries": "d3457c70bf8d8cac964dcbfdd61f9396691c900cbf9349419ff74065e0ddccdf"
+      },
+      {
+        "answers": "b07fe643b47f632b00ace3470921c6ca65c42c05287601af5a042b4a857ceda3",
+        "family": "plus-forward",
+        "image": "45986c575af313599c671fe1fbbcdd67f882d24b252fdbbb1d8b65e36b3ef99d",
+        "index": 6,
+        "oracle": "5a3a1983d15b9355135ceab3401fb0b7b009383bb501fb8dbce648d05e1276e1",
+        "public": false,
+        "queries": "7c7b93f374f207ec4c871fc194a60ba60d3a007c1c395be542b5adc3ac6cca02"
+      },
+      {
+        "answers": "52002823f6454d9f3f785e18e71b12a2a6f67bdbe88bbfa979916c641716d1f6",
+        "family": "plus-forward",
+        "image": "45986c575af313599c671fe1fbbcdd67f882d24b252fdbbb1d8b65e36b3ef99d",
+        "index": 6,
+        "oracle": "4fa0de07fc46e0aefb6a7d099a69a12fa30595570067b21ef493a9fe87737519",
+        "public": true,
+        "queries": "9a25cb45373c60eda2921d3d1cf788e9a4e1a34dc9a636251b2d90e89ed0ae61"
+      },
+      {
+        "answers": "d8c68f1026f601d915b3d7631e8f4777517687e355b177f20f12fd5c58f776bc",
+        "family": "plus-forward",
+        "image": "85e1676d1e635dcb0e50b27a10a3d3fba19738d66fb95173ed684f2e4ba65ed7",
+        "index": 7,
+        "oracle": "af1e94e67433aab90c3dfccc120a8a5c8c45a5b565e12b8b7e271385d686e81c",
+        "public": false,
+        "queries": "d1693728a64af3911236a000293345ea3cf36794454cef2ff782ea6983146a8e"
+      },
+      {
+        "answers": "113e8b4978f74d19016674d9f2c722b8719ec0f16385527827ad7674597b2ecf",
+        "family": "plus-forward",
+        "image": "85e1676d1e635dcb0e50b27a10a3d3fba19738d66fb95173ed684f2e4ba65ed7",
+        "index": 7,
+        "oracle": "3434f70c88cc1354aedf399328efbb91b66363d5d02601673e475787272206ae",
+        "public": true,
+        "queries": "93d4edd5eb3d38c30d670eb8dd720805917ce2bb20a2aa121d0483ac6b24c9b1"
+      },
+      {
+        "answers": "8925e05ca970d6f22a24ee1abc96ac69993a6c4b44fbf3e7504f2f28d7536e0b",
+        "family": "minus-forward",
+        "image": "947baaacd8a4d6ec0a972dd5426cb7eba7b7dbf9d7cb18c04774459277781605",
+        "index": 0,
+        "oracle": "97e467cfc3f44f4079227363dd41a60c26f78ac74230b32a64fbc92528786580",
+        "public": false,
+        "queries": "5942870c80c222f97c44571504a98ec5a43fe50ac95d8cb9f3b76818ef5ae036"
+      },
+      {
+        "answers": "24066680339869d38b53798fd80ae33aed9d3b6cb1b0defca8a0d81c28489aec",
+        "family": "minus-forward",
+        "image": "947baaacd8a4d6ec0a972dd5426cb7eba7b7dbf9d7cb18c04774459277781605",
+        "index": 0,
+        "oracle": "04f54b21621c157721ceafcc9d9ba8f77fc0aac55ef38d1a10ceb0d653648dba",
+        "public": true,
+        "queries": "a7e0754a63e08cd1dc79acb8b29d7e3662eec7a2aac56522310354a6b070ddc5"
+      },
+      {
+        "answers": "3d792844c6da0093d57c8db7d55c6d676b177c9f7864fafbe0bd98110fee7da1",
+        "family": "minus-forward",
+        "image": "4f784947ac1cafa9e9fd7a95a89248b3695b641eac8198c303ab1aa79fcdef21",
+        "index": 1,
+        "oracle": "35f9c3878dc4db09dd6fffacb6619fdb1e958f79bb68166632db57d2fbef5670",
+        "public": false,
+        "queries": "53fd72bbb8d8cac3fa259f17f5652c0353f9a281ad804db31632bc1712156c05"
+      },
+      {
+        "answers": "801d2b49d33f1a4743b3fa1ce4e3cebeb5792733857239408ec257ccc60b67bf",
+        "family": "minus-forward",
+        "image": "4f784947ac1cafa9e9fd7a95a89248b3695b641eac8198c303ab1aa79fcdef21",
+        "index": 1,
+        "oracle": "003e846e7c4144efc6cdc6480c41c3eb3531bd8561886c5e3f4a8aa4888f67a4",
+        "public": true,
+        "queries": "92699e1d1367b1c9b59415e9353afe9e637b6e40b6f0e3bf673f2b4daab23f42"
+      },
+      {
+        "answers": "595ef0f182675e65a52e268ac3e96eac4ea12520a80b88fa4aacf4251e9c7b48",
+        "family": "minus-forward",
+        "image": "840d7f5b2d362bbcbc4fc3f1dc792c9eca4d63f9697043ffee7b0ea61d2613e6",
+        "index": 2,
+        "oracle": "b3ce8feb9c7d42d2ff2749169e318af223983afa85b7215fd45fcc4694559ad3",
+        "public": false,
+        "queries": "8ec96505dda429432fa02044b37bbf9bce2a39e0dc5aa31ef6fe61dcba129fea"
+      },
+      {
+        "answers": "0bff0a065cdfc0c73d25164f1f86570025750499b5f51b9583545847613d14a8",
+        "family": "minus-forward",
+        "image": "840d7f5b2d362bbcbc4fc3f1dc792c9eca4d63f9697043ffee7b0ea61d2613e6",
+        "index": 2,
+        "oracle": "5a539793315f7248e8b230b778c020ce2e9a21b1c3ecfa6760b4ecdefcb20a62",
+        "public": true,
+        "queries": "708ff6d26e76744137907afdeedbf702c52dc5a222f3c2a4f3a25a3bbfafc569"
+      },
+      {
+        "answers": "7433ba5956147d529c2ebfbe24540ea21dac9abee46a6d4ef0e2b6a194c7945f",
+        "family": "minus-forward",
+        "image": "66b5f436978b56a34473a73ab9e408ad6722f9919de8cfdddbb5804e4d0bfff0",
+        "index": 3,
+        "oracle": "7526962763adc94c7289448853196269f6ad407ca7d92b9e604e49406ca7ada9",
+        "public": false,
+        "queries": "950d27f2c48aa85fd1640067881b4d92e9cdef19a942124ddce3a27b49612844"
+      },
+      {
+        "answers": "b5eed55e43d90cb1f96026ade4959342c8e31126b6ae638cab98cb5d418cdd9c",
+        "family": "minus-forward",
+        "image": "66b5f436978b56a34473a73ab9e408ad6722f9919de8cfdddbb5804e4d0bfff0",
+        "index": 3,
+        "oracle": "57edd6a835f32bb2313ebbba5a022beec05c33457a73ad7d72f5dc568333b7a2",
+        "public": true,
+        "queries": "ae97b5db36effc443be25618ee745ae77f4a9148dded1789d6589d6baefd2bc8"
+      },
+      {
+        "answers": "31d7c08b29dd530a7e4ce1ac6f0434c0143e3f68c59b73aca9d6283e3d8f535b",
+        "family": "minus-forward",
+        "image": "09a0e03c7eb4d5985c879d9b8c5ca61ce344ea752409e8a4b1d61c592a576e8a",
+        "index": 4,
+        "oracle": "50deb9e81b0344a69d79898ecf32a17ea250073f48632b66a6e31f85804f021b",
+        "public": false,
+        "queries": "80d3d4ead931afb6732b7c91c08e425b9d77390a14a65effa39e858485ab36e5"
+      },
+      {
+        "answers": "e068b2214da125b44e3a9a6670f6474f756ebac428e5d2278b1aa20da112b691",
+        "family": "minus-forward",
+        "image": "09a0e03c7eb4d5985c879d9b8c5ca61ce344ea752409e8a4b1d61c592a576e8a",
+        "index": 4,
+        "oracle": "ff35bd44ae088c543c65d2f8e1cd99b7958cc748ccb24700632b2f1d90de46e7",
+        "public": true,
+        "queries": "dae4c2694e6872356eae70f1a4722d71af98857f7b9cf1474daecaddb1da0eac"
+      },
+      {
+        "answers": "23ccbf12782e7d9f1180f62dddce9c9ffd8470ff0b12a9e63dc8a8f98cff408f",
+        "family": "minus-forward",
+        "image": "a44a15cf8651192fb7914e9e770d62a8e7decb2b167784880388bd48750fd881",
+        "index": 5,
+        "oracle": "b2adca4e5153e44c6489712d068a61f4970f128e266dc8f700944e11573558ff",
+        "public": false,
+        "queries": "58327b823781b94fd23cfd7dbcd07dd9b5a22ed513160d9385fa5048537afdbc"
+      },
+      {
+        "answers": "3952d303a16ca1f37ec6c0acd4a955c95095c97aeb00974f70198366d2e1470a",
+        "family": "minus-forward",
+        "image": "a44a15cf8651192fb7914e9e770d62a8e7decb2b167784880388bd48750fd881",
+        "index": 5,
+        "oracle": "1163cd3e20c963000809e95c1755c4cd44774fd79f7c64d71b08513c8d508874",
+        "public": true,
+        "queries": "ac896f999fa462f41e9b56c098591d85c8ab0b367b43dc6ad50381080577350a"
+      },
+      {
+        "answers": "9a87e2872928c1cd44b43c4888d686c6e60ae9252162893e9d869a4490b97519",
+        "family": "minus-forward",
+        "image": "d2dd68256f4371e14a0dcd824e412223cb2e9e5b40249b70fc0d0398ad7906bd",
+        "index": 6,
+        "oracle": "13acf244a5a0cb4ed9163e05ca3e75996a67a3a3bf275e1412249da40423a136",
+        "public": false,
+        "queries": "49fd7f4b6c5630ea2157ecb05e355910a4ee08ad7b4b9814bd80e895b2221f3c"
+      },
+      {
+        "answers": "900aa256140b19e8afa27fec2c2c86b4fb61387e2f3e510235815e0276ca5e1b",
+        "family": "minus-forward",
+        "image": "d2dd68256f4371e14a0dcd824e412223cb2e9e5b40249b70fc0d0398ad7906bd",
+        "index": 6,
+        "oracle": "010b8a200742a79a15c120539cf00a92563f52c7a48d4e9474a595077668b0bd",
+        "public": true,
+        "queries": "23332246e369c75568e76419a63207b1f1d450f6e8012b4e61f84201f4969a1f"
+      },
+      {
+        "answers": "a8fdcebe76f1320da9fc0c4f3e3d41a723b1f1984afc09505d2bc51b1ea20548",
+        "family": "minus-forward",
+        "image": "059574f981ba28a6b15ec76ce78cf41351dc33bcc55ff5ad9f9ec79a6ce13616",
+        "index": 7,
+        "oracle": "ce476c3e9ad399c8b50b981c21877f30276c966adec155340c313e859ab65e9c",
+        "public": false,
+        "queries": "a32b227eb721943a9d004ff691dbd3cf14629af352fae88fd2ed73f42fcbd5e4"
+      },
+      {
+        "answers": "c291d7f0e0f665db979a85d262481d8d4427dcf01ee2c23e355b811d021d3aba",
+        "family": "minus-forward",
+        "image": "059574f981ba28a6b15ec76ce78cf41351dc33bcc55ff5ad9f9ec79a6ce13616",
+        "index": 7,
+        "oracle": "fa37fc18c803d8d5eba0bbc66e68d5d55f5d7c3d9157722b5db70c4b9a5ed9a3",
+        "public": true,
+        "queries": "0669746021eddcfd17f3c3c3d004902913d7234ced4c9a3bcee78a1091a1941d"
+      },
+      {
+        "answers": "80c63de53f7764aa13dbb20d60adc87da1642d3da28f47c1670934c0a0c1513f",
+        "family": "plus-reverse",
+        "image": "a5cb2afedf5868d90bbe35e846524cb076a529c12026772c28b9818e1ccf7748",
+        "index": 0,
+        "oracle": "2ed90b56e2f85d348299bf281577ec98a1628fe53da2202ddf374d6619101da1",
+        "public": false,
+        "queries": "9425c8dac078b93b9e81f1406b0b2acc3754a38b304161631786bfea8b89b672"
+      },
+      {
+        "answers": "53c689d3785c6cba0b94cd70bdd2921f1a0562f4f5a55ba170537f1bcb335f90",
+        "family": "plus-reverse",
+        "image": "a5cb2afedf5868d90bbe35e846524cb076a529c12026772c28b9818e1ccf7748",
+        "index": 0,
+        "oracle": "e4fe71fa6e7e55b38b2ede22aaacf4941c3d3109640db44285533ad5ea9f70f7",
+        "public": true,
+        "queries": "959819df277d54896fbae9a52f87b3170d980083a193c5e53fd292c38dca1901"
+      },
+      {
+        "answers": "b816a1732b04494bb884188daadef6729d7e56ba1c789d035d1911c2eafbf66a",
+        "family": "plus-reverse",
+        "image": "eed89e968c65bb7377dee3f6190384ea0b39a0d116875e61d095fae9eea25466",
+        "index": 1,
+        "oracle": "36e452297bcba88fa0fec68d478b57113198fd70a142b9b4f6508a6770bc1b56",
+        "public": false,
+        "queries": "8a9a9188ec53bab05fd2696e8253aac34e073eceb302b65d68bb06d9456f81ae"
+      },
+      {
+        "answers": "49a0c0adc0b6bb07b663debfc88092af4602ffda672982c46fabfb8943321108",
+        "family": "plus-reverse",
+        "image": "eed89e968c65bb7377dee3f6190384ea0b39a0d116875e61d095fae9eea25466",
+        "index": 1,
+        "oracle": "f98b242e9e768ca0ee74a32ed9a10aae48746fa4761c6be8b80b7f3f38bd353f",
+        "public": true,
+        "queries": "c3d9e0ac54ce3d682191e7e36bc56d74784a905379837da39f7e7c1ea6f527f0"
+      },
+      {
+        "answers": "e333b064e2c71fa445c6b9e9e9dad6f90e9e8869dca9e249eb66ace054e51991",
+        "family": "plus-reverse",
+        "image": "d63bbe7f623df6bb54da128c46ab690625679c262e2acc76f0788c0815ee0b63",
+        "index": 2,
+        "oracle": "6c3677b99ab8b48f98494fd3fa2d44ca9930fea619b32368bf0de77e0f66f840",
+        "public": false,
+        "queries": "8918dfd62a9e4d666e5504dc03088c7b1d585d69ead42865fa41293ef774f7c9"
+      },
+      {
+        "answers": "3b4fb5fb2f1546067ebbf2248b059cfb02688388cdc9c1bfb03adf09237cafbf",
+        "family": "plus-reverse",
+        "image": "d63bbe7f623df6bb54da128c46ab690625679c262e2acc76f0788c0815ee0b63",
+        "index": 2,
+        "oracle": "83d018bdee30276dbfd27da195ec02e79e84cf8b38711cc398bd638478182a81",
+        "public": true,
+        "queries": "565533419f2db14d4fb881cdaed9d00688fc3179ec6eda437fab9c4332f72c6b"
+      },
+      {
+        "answers": "a2d98e99843b4682509cd99de31350038663f702e038a15de00e56904ef7c986",
+        "family": "plus-reverse",
+        "image": "f38bc153bdc6b7827a1541b8f0154c2870130df6bbc0443cbcceea75551fd09c",
+        "index": 3,
+        "oracle": "5a17a996fe2defd5a66a35ae033a8effb0aa8b2094766070593825366c35a80a",
+        "public": false,
+        "queries": "8b5417816315bb25779c34bb6e9236600279bd3fc8b8d42ebc6ddac304083509"
+      },
+      {
+        "answers": "b2645a72909a636d76a561615c86f372d041bdbf041a58dd5f08931993e70201",
+        "family": "plus-reverse",
+        "image": "f38bc153bdc6b7827a1541b8f0154c2870130df6bbc0443cbcceea75551fd09c",
+        "index": 3,
+        "oracle": "9431e3a3c7c2ef6e6d4f0a94096b2ddcb07f2eed05d5010e973add25fbe322ee",
+        "public": true,
+        "queries": "913c5938bd627481f8408cde288827a0dd47e354e52e7746576c632bf46a6fbc"
+      },
+      {
+        "answers": "e58a3d3337f65443e04bcf1b9a2a685f45edd79f0d0e2327f9a7ac27bfb9e7bb",
+        "family": "plus-reverse",
+        "image": "b6ec30f8e86d4535ead8ce8cc1491c5802df9f70bfe5907981795f04e20ea3a1",
+        "index": 4,
+        "oracle": "20ebee53d2ce769ffbb10565620c6ad7c9c64e42cec2d01df1db3e9b699de9a4",
+        "public": false,
+        "queries": "759b9848bb3f598568ef2a71e59f67c8e75ec29f352bce637d269ecf603b2955"
+      },
+      {
+        "answers": "458eebb069535af1ff48c2592bfd9f5f964ce08287f25a8ea4a8feb2c4ac20ac",
+        "family": "plus-reverse",
+        "image": "b6ec30f8e86d4535ead8ce8cc1491c5802df9f70bfe5907981795f04e20ea3a1",
+        "index": 4,
+        "oracle": "6a08236352605fc97b0c16a9033fc0715bdc5d790d5cf4fe2c12242cfda427cf",
+        "public": true,
+        "queries": "4622a9ab896d9a67c07ca84379d7dcffffd783bde8dd1e42d5280cbd1608e750"
+      },
+      {
+        "answers": "a19dc7f61ff48b6f51752b843be62bc75e402c034e44bc364a1973557149741b",
+        "family": "plus-reverse",
+        "image": "82d660ebfb27337cc0aa4736f38c596a4d21365192779549323105651a2c8793",
+        "index": 5,
+        "oracle": "6cb67f89dce05251528041a2403d4324f0f3aaa592d7189cf7e765f1df7cc73e",
+        "public": false,
+        "queries": "0a95cdbd4d72edf1d678f88c6a045dbf4c1a7a48ac80863df157cd76e7c47ec5"
+      },
+      {
+        "answers": "5c3fd96355a08595d867579a89f5f3b4b0df1645cc83f943e4afb60ac665a6d7",
+        "family": "plus-reverse",
+        "image": "82d660ebfb27337cc0aa4736f38c596a4d21365192779549323105651a2c8793",
+        "index": 5,
+        "oracle": "da6261e65f3baeb22d7122b1ba837eeb85d917241872b843318ca2e272bd07c6",
+        "public": true,
+        "queries": "1fc8e2ffb276c19b30e2ccacf4f64b0aa2197d3f1577a75c9199fa0da3994f7a"
+      },
+      {
+        "answers": "81b7811a1aff113d99233fb329b941356a3594093c568c543d5852bbe4cef9c1",
+        "family": "plus-reverse",
+        "image": "31c6b45452355010c38c993e34e76e6f73330e009e34ba2bb701842455a68de5",
+        "index": 6,
+        "oracle": "a21b69435e40d3074f89d0842db2e2c43799d82be27c9532e00f558b51e1e260",
+        "public": false,
+        "queries": "15cfcd48fee72a8024898fa1ed3d5eccf9c42fad1fffe014a77ddb7ed0322079"
+      },
+      {
+        "answers": "5c9f315b3894120bd72e3c279abac8667905fe0121f04d298e0e15a7a66b7ab5",
+        "family": "plus-reverse",
+        "image": "31c6b45452355010c38c993e34e76e6f73330e009e34ba2bb701842455a68de5",
+        "index": 6,
+        "oracle": "a2c84ea35243b3c0aacec704af290933ac5abda70efacad8e0af6ca3131777ba",
+        "public": true,
+        "queries": "26693ce78caa8d9f0304fb5ecaaecb7f7e0d07bd198470e8ec665467e433dec3"
+      },
+      {
+        "answers": "7aae95d0b6ede03b668806bba4d56f5f060251d55454a8a484aa753127224c38",
+        "family": "plus-reverse",
+        "image": "0124dd6631a304640099ca9207874311c984815f9636ba2c744030b278781b79",
+        "index": 7,
+        "oracle": "87ff10ed1db09d849a7620abece207a1b80c495b79fde41b8c7d037e70d7cd7f",
+        "public": false,
+        "queries": "2ce664022064c59ba912a1247cf5607e417aec20410539c0d6bf5bace345ff10"
+      },
+      {
+        "answers": "962d57f9c37ae8d7287a6dee47b952aada19dda282937e30ecfcaeba1a1962d6",
+        "family": "plus-reverse",
+        "image": "0124dd6631a304640099ca9207874311c984815f9636ba2c744030b278781b79",
+        "index": 7,
+        "oracle": "706c6371b40c55e58847bacc0f1c137e460f63a5598e194aea1e10ed87394bf0",
+        "public": true,
+        "queries": "fd5c2031b2ecdf75f6571845d29a660b726d90ba07c591e4cb4356acf001eeae"
+      },
+      {
+        "answers": "5795fc669273cb459f971c5ccaffa588057d63f92beb7270fb0f9af2ff14b14f",
+        "family": "minus-reverse",
+        "image": "2b9e7178b1e20a8ca4d29dc37f6484abfa801b2b01f45a11e3a3f5d631d47a99",
+        "index": 0,
+        "oracle": "8a4f1f536c59ab221d3e8e69de2077f7246f9ce1ab63eaa085ec973dfaff4360",
+        "public": false,
+        "queries": "ea616a2d983fe7afa1bcd4ee8d5b3e099ecb7c0e647887a1af7f569c8609c2a9"
+      },
+      {
+        "answers": "66cb7692da202603e90e6700d53f8e6fc7182944231facb65653461eba7a2e9a",
+        "family": "minus-reverse",
+        "image": "2b9e7178b1e20a8ca4d29dc37f6484abfa801b2b01f45a11e3a3f5d631d47a99",
+        "index": 0,
+        "oracle": "621b01cca51d84f7560eaf1e09ff35f288466712de62678fe4735922f3ac4b73",
+        "public": true,
+        "queries": "5f62af6145bd88d6fee4bb1f437d3bb6947337249cc49bd61dc7af23baaab866"
+      },
+      {
+        "answers": "9521eff47405471f5573679e5bff253621402c7b5f405e08eeac35964aa8d15c",
+        "family": "minus-reverse",
+        "image": "d892d30a1154c2058572d087e926c2aada4a2526f561277d77d97ddabf5ef1b7",
+        "index": 1,
+        "oracle": "ec7654970b751f9179dfda29b3351a056a25588b0f57f8907e8e92cd939b0425",
+        "public": false,
+        "queries": "4e717ec95e818272ad2074c2ab56a45e1c2272f6056861510b3de9172d39b30e"
+      },
+      {
+        "answers": "88ee7bc0aba525955c61ff4e8a8be9511838a4223f51fdbf3bf3144f04d78b46",
+        "family": "minus-reverse",
+        "image": "d892d30a1154c2058572d087e926c2aada4a2526f561277d77d97ddabf5ef1b7",
+        "index": 1,
+        "oracle": "a6357b275fe79230c4b364cd3c5d90fa9b776ae2aa1d6f8fda5f552e4630af4e",
+        "public": true,
+        "queries": "4032191ebaffc9da3b17809d220af7308fcdf2e02727d2f291dc4c6c275a7da3"
+      },
+      {
+        "answers": "3b17b54ccc8d9ca75f419008128e5ed0f3b99d7f96cc1dfaff0bae9ee0b73b39",
+        "family": "minus-reverse",
+        "image": "6beb27ad42b15901dcc6b488c5fea752f455cf6032dabf3bd4c1ac599efad21d",
+        "index": 2,
+        "oracle": "5e733d10fc57b82d8afb42b8ea65b8349163c0890f34101f217d568367fcdb4c",
+        "public": false,
+        "queries": "dbd7eb8a8d0369a298321f08de19de391e94696bea9306494dfbd140efb6af33"
+      },
+      {
+        "answers": "fec6df1f72016af3c1fa635c5e050653d9c4ab1f27b09608b6b1b56f0e9e083a",
+        "family": "minus-reverse",
+        "image": "6beb27ad42b15901dcc6b488c5fea752f455cf6032dabf3bd4c1ac599efad21d",
+        "index": 2,
+        "oracle": "23a39e6343db50730bcabaec1ed37350bd15e56b02aa85914e449b534091fc57",
+        "public": true,
+        "queries": "59600f8050f1ce6162414616daddeb4455becba9797baa8004c9a12233a31cce"
+      },
+      {
+        "answers": "80c4b4eb5555d1509090b512f216d1db2e3b403ac9f96baa03fd81cb8907879d",
+        "family": "minus-reverse",
+        "image": "b5b043d5dffd74d79500c1d89cb89951671ef1ecf03234e5e13f6695c6a0c5da",
+        "index": 3,
+        "oracle": "24abd619924c20f3c75b946856dff5baf04b5c21776b5933cd9b028554bb8f43",
+        "public": false,
+        "queries": "fa1eb906007dc12241c4a221ccc7c9005de332f1eec60e40aec5adf01ccca1b5"
+      },
+      {
+        "answers": "ed686eec7f3338a849411bc37c947f897b7ee233727e59d9e3e8faa1479c7183",
+        "family": "minus-reverse",
+        "image": "b5b043d5dffd74d79500c1d89cb89951671ef1ecf03234e5e13f6695c6a0c5da",
+        "index": 3,
+        "oracle": "5113b85fcd4bcf21830b2702fecad2ee1e4d4373f9321ae8455423e3f63cf0f1",
+        "public": true,
+        "queries": "a80053f9c586f2ba2dfa44a5fd6c43374ef295097cd2092d1d0ddc92967bfe52"
+      },
+      {
+        "answers": "b9bdbd84c9638c5ecfa4f7c9af97a0db16ad0435746413508d9030ec7198ae85",
+        "family": "minus-reverse",
+        "image": "a04132094ab3746ad20d3a96078a9e12b7fbd28ec3d3391dc12aa44b1efb785d",
+        "index": 4,
+        "oracle": "54a28d07acee854636a6a1210d314cd396dceba8da236611af4cef1ccb215224",
+        "public": false,
+        "queries": "8f62704a26fab02040b90a9209db76f2c1b06250cf4642fdd43fdc29b662f1c6"
+      },
+      {
+        "answers": "83f74951bdd62f48fb311df7539f155380e07795f0536d904852bd695e913c31",
+        "family": "minus-reverse",
+        "image": "a04132094ab3746ad20d3a96078a9e12b7fbd28ec3d3391dc12aa44b1efb785d",
+        "index": 4,
+        "oracle": "eb43f69121e53fe6eb7ee4aab79c281c904c7d4f591618d1fafc3bff98e8b837",
+        "public": true,
+        "queries": "35400bccb943eab87309f56c1b0267e7ecc4cb9051e6741de6c6a60f3a09875d"
+      },
+      {
+        "answers": "fdc59dda45efbcdcf88f1887c7455a806453268a015236160334a68511dab2e4",
+        "family": "minus-reverse",
+        "image": "029b47e555e0c1c29aec08abbd96b8b372b5db27f31281914f99447794b4cf58",
+        "index": 5,
+        "oracle": "fd070c9a44a116e068987e469a13ac30d0d3df16a5d0deded3a098851e5a4c07",
+        "public": false,
+        "queries": "d0d883953ee6d1e8645faeba8ad84c430cb326dd0b63634101b6dd7545644b89"
+      },
+      {
+        "answers": "35e48a5fd8714b1415fce7cf3ed019aec09f23fcd91f0f5563e2778d09ef666d",
+        "family": "minus-reverse",
+        "image": "029b47e555e0c1c29aec08abbd96b8b372b5db27f31281914f99447794b4cf58",
+        "index": 5,
+        "oracle": "876250a120e10e23e8dec65cd434eb66978895d313063f6b7f1c6ba34efb8e71",
+        "public": true,
+        "queries": "f672ef774de420c73944d111fb0165031bcfa6f78037d96a2198641537d8666b"
+      },
+      {
+        "answers": "e2144938ca829add96f141e80cabaf4b2e522c0fabd315a289f541c80912530e",
+        "family": "minus-reverse",
+        "image": "e6f5f1c91f94c73fdf450697b4760b4a2df489a5caaf30026c5223f7cf20b3ba",
+        "index": 6,
+        "oracle": "ddb2671af2e4f06729863929f6f1e14e01a8abe941a00be3537706179a0ea2f4",
+        "public": false,
+        "queries": "ee93ccdf1e967c1e0af352d92a719eebf09128399a19b80c221e2ab4c37c5b9b"
+      },
+      {
+        "answers": "2cd3b68a57969690b1964a8d776baaf62eb97a36c82128bea89bd13eb0826c08",
+        "family": "minus-reverse",
+        "image": "e6f5f1c91f94c73fdf450697b4760b4a2df489a5caaf30026c5223f7cf20b3ba",
+        "index": 6,
+        "oracle": "2820ae0105dd93b2cf6e02b8785cf2fe66d7bc36ae5d4b53ce5e0b55d84fc07b",
+        "public": true,
+        "queries": "2f6fbf600185fb55269dc05f74cd05614533aa073d403cc3bbae7cf2e976fa89"
+      },
+      {
+        "answers": "1bdd6a664d4532c29a255391b903ed49783f016ccb68d039fdb3b934a19a82e7",
+        "family": "minus-reverse",
+        "image": "19bfa31041a2f6a1df93e7e6d9eb27084c1cd6a89a2b9bff9cc5153df3f2b192",
+        "index": 7,
+        "oracle": "f0dd5e6cf75b944d34f10d2a9d905851ddb3c3435691f0e5adc7d134ab97238f",
+        "public": false,
+        "queries": "6aa0cb259bcc307f1339eb8319a7588219c4d78ec97ad2f26b6eca8ffe1ea134"
+      },
+      {
+        "answers": "0172863a6d8d2cc902ec10bdb6a5adef090cfd79542faf8b2285901876f129fe",
+        "family": "minus-reverse",
+        "image": "19bfa31041a2f6a1df93e7e6d9eb27084c1cd6a89a2b9bff9cc5153df3f2b192",
+        "index": 7,
+        "oracle": "743ecbfefedc6d3d78b96c659092859563e17de49eab44a2f16d5352c64290fb",
+        "public": true,
+        "queries": "30f5923bce4eec257cff17f1f3db63fcef557a875264756b37dc739d53f17bb0"
+      }
+    ],
+    "seed": "7730a3c1450703356978e05fe5b4a3bc106d42da3387a5596a405ba6213fec2f",
+    "totals": {
+      "attempts": 6799,
+      "corruptions": 256,
+      "deadline": 384,
+      "direct": 64,
+      "dispatch_ticks": 32773,
+      "fresh": 1733,
+      "fresh_bridge": 358,
+      "fresh_dense": 576,
+      "fresh_prism": 799,
+      "histories": 192,
+      "interior_big": 1358,
+      "interior_number": 1358,
+      "interior_wide": 1358,
+      "late": 192,
+      "matched": 6799,
+      "prefixes": 1646,
+      "profiles": 64,
+      "public": 1024,
+      "publicEdit": 512,
+      "published": 1152,
+      "quiet": 4815,
+      "quietEdit": 256,
+      "scalar": 402951,
+      "shared": 5066,
+      "shared_bridge": 4444,
+      "shared_dense": 619,
+      "shared_prism": 3,
+      "tails": 4709,
+      "ticks": 1207905,
+      "unknown_phase": 4802,
+      "via_bridge": 4802,
+      "via_dense": 1195,
+      "via_prism": 802
+    }
+  },
+  "published": {
+    "records": [
+      {
+        "answers": "36ee436322a1a5c35d5d5e17fe8e4768718dcf7e29ea82e59fece4c34f3dd3d8",
+        "family": "plus-forward",
+        "image": "038333030aa1b2bb8c2a1e5d2543133164e23e8977b13de2534b06f94a99c956",
+        "index": 0,
+        "oracle": "61817cf6d84798f0a3de909ba6579652d5b300d192b07c32eacb9c2fac4860d1",
+        "public": false,
+        "queries": "84cb5bf678a98da2785f022dee67c93ebec10ddab40ac29205e51a60da205478"
+      },
+      {
+        "answers": "cdc7afc6a70207a872163d7aad2b20d8546fe46ba99368cde1e65ae6f93f82ed",
+        "family": "plus-forward",
+        "image": "038333030aa1b2bb8c2a1e5d2543133164e23e8977b13de2534b06f94a99c956",
+        "index": 0,
+        "oracle": "427a20e7eb2c7960944c5ea6cd17fcb87005839c2a7971ecb53033e4965ddf9f",
+        "public": true,
+        "queries": "f07a759fb962a3807fbf8d7ce292fa222e9221bd4daf508f550e350d1b16226a"
+      },
+      {
+        "answers": "9d2f9ce9f481cd3b5317f4d12d706f55fad076222a023af49aa12a900f461671",
+        "family": "plus-forward",
+        "image": "156d1cc315bfe5359c08d3cfea89184da6e3537fbe9a7e858c9b4cdaa35cca88",
+        "index": 1,
+        "oracle": "3027f8413d9488e6ec0f0dd17940becee76b195e51d81f130c2b64e941a77af0",
+        "public": false,
+        "queries": "3af1c48833ecf6578551495737088cd95e4b65d801b3520b1531da76a49ba767"
+      },
+      {
+        "answers": "06f1c236498d13eb3b0ebb763d4449182e83ca6e483457d83a176a30f058ffd6",
+        "family": "plus-forward",
+        "image": "156d1cc315bfe5359c08d3cfea89184da6e3537fbe9a7e858c9b4cdaa35cca88",
+        "index": 1,
+        "oracle": "933ef968f32bd44aadb7f4872bad4af4842b197f69217926e2b54e2dcb5153e3",
+        "public": true,
+        "queries": "fa2beb7ed4695fd669331c98879550c195d9c3c6932a00bb8b0340f5dc4e0972"
+      },
+      {
+        "answers": "10d1ea17e58d713bc60a312a17cd80d6cd0ced6a1177a535713e6b2c42e9c131",
+        "family": "plus-forward",
+        "image": "6f0528f2ec99a4b2b7566c7cd7cb606955bd6aebcb4b5a435a0c9b4bbfd17494",
+        "index": 2,
+        "oracle": "a4e4dc75cca1cd8a8cfba28d33fcdfaab0a80a030cb96cac3d337865233645dc",
+        "public": false,
+        "queries": "b6d01437d563c7c9114adba44714020f22e92df594409ea37aa577dacd9c0f1e"
+      },
+      {
+        "answers": "9dd94a2aa51bfeeaeb64a1780e15a811cb9ef1503bd35709d4113528e44e03b3",
+        "family": "plus-forward",
+        "image": "6f0528f2ec99a4b2b7566c7cd7cb606955bd6aebcb4b5a435a0c9b4bbfd17494",
+        "index": 2,
+        "oracle": "cd9194f95787b4f2ce4ad0cbfde03b57b6e4502d6bacfaa5f6cb9a4c3032021d",
+        "public": true,
+        "queries": "b9ff3c9d711fbb108365062206b432e1fe9ffb550cd62dc4804687758e1b6ca2"
+      },
+      {
+        "answers": "21c708062ece836c58b7ef31f7a162b1c7c7f0d2265236ce447db90a29901a3e",
+        "family": "plus-forward",
+        "image": "5d9255a7261f9bf042dcce95417a776304d50060c3fceabf53c983ec4a5af0cf",
+        "index": 3,
+        "oracle": "d2a12360a4534a80e22c91c568a6bf1abbb9816bf8fccf1949cc665965484cc2",
+        "public": false,
+        "queries": "6100ce664eae88ddac1df279f2fc4ac2d78156795afbd0c488ae3a6e866884bd"
+      },
+      {
+        "answers": "cb5fddc07a59b9d0ade9510f967c9cfa6749e05de21c7c7bccdf1330a263832f",
+        "family": "plus-forward",
+        "image": "5d9255a7261f9bf042dcce95417a776304d50060c3fceabf53c983ec4a5af0cf",
+        "index": 3,
+        "oracle": "46003e8df0e10efbf509d7e190411db94eeec38b1fc3b43029e9620dad5a29a0",
+        "public": true,
+        "queries": "080fc4bbd1278cf89c358fb4e626d11808d557c28214fadd754d8696e42d6fa7"
+      },
+      {
+        "answers": "2ba33b12d1339a00566f47572db5a33978fbab466a31de5e322f0e7447a5c3ec",
+        "family": "plus-forward",
+        "image": "802a0004528bdf75c64b8c01bb1ededf10ed33b7a4e4e44d42d8a650e45a888b",
+        "index": 4,
+        "oracle": "bd4e92f730f93931ec9b3b022fa62e350d5ac18e4bfccf4986a375c8b22a2bc3",
+        "public": false,
+        "queries": "70e97b32fe5aa5c1c22c2a0b0441dc7d16891686aac63339c199e5020859239e"
+      },
+      {
+        "answers": "4a9db78e0789f8d5497bf344bc90370562cba0054dcac317bdad2e81e5dec771",
+        "family": "plus-forward",
+        "image": "802a0004528bdf75c64b8c01bb1ededf10ed33b7a4e4e44d42d8a650e45a888b",
+        "index": 4,
+        "oracle": "ce7b7afb9cd42065f2e65489ef4ce9a02709c3c9109e8a8b32970e4e56f88a52",
+        "public": true,
+        "queries": "7a72b0f9ebc191ff59375321804871dc8303d1b8994ea078e32bafe666e47c11"
+      },
+      {
+        "answers": "6b81fdf034736d5bb33427c666378cf7083fa1874d4805febb1e0a1830cde9df",
+        "family": "plus-forward",
+        "image": "35f9883ef713edddc6634eff3d4c3b45b9f2d965b8bb878b1bbbae72ca751001",
+        "index": 5,
+        "oracle": "34ea73fc22e1177c765e4ce7a00920c39a1030b1fe3b8662f3b2d46eee706541",
+        "public": false,
+        "queries": "6a89d594719f27581874df6f2d22ede4d1f9c7e61622f0fb8112f82b6b34adc0"
+      },
+      {
+        "answers": "bf4531feb31e297202f9ede7c3029b533640b7a82bcf7de0458474951b7dec90",
+        "family": "plus-forward",
+        "image": "35f9883ef713edddc6634eff3d4c3b45b9f2d965b8bb878b1bbbae72ca751001",
+        "index": 5,
+        "oracle": "3fbfbf0644d886f059d5db53774d40e26e537a17ce8e5d6a85d08854a05630a5",
+        "public": true,
+        "queries": "e50fed9d5ee626e25537412499b51213b7bab40c49b641fc63bf5ab9743bae20"
+      },
+      {
+        "answers": "18ec4f8a08b74a88a4a9b5d3195f7c8ffcb84cddbff44e85489b457d5bf93412",
+        "family": "plus-forward",
+        "image": "879332fb967aaee0d90f0b94a13266dc23300bd4935e23963614b08cd972fba9",
+        "index": 6,
+        "oracle": "735a9f7412bdb252ad4fa0945f997839ca78f736dec2d804ea235af5f42867ab",
+        "public": false,
+        "queries": "68871b2fb53e405b5c9f45c3a935ea6f9ee0384ff003ff2a98da2dc3d2826676"
+      },
+      {
+        "answers": "b58f901407de8439333f8ce4bc375c954751c344e2e29b80ab3d001593051dc1",
+        "family": "plus-forward",
+        "image": "879332fb967aaee0d90f0b94a13266dc23300bd4935e23963614b08cd972fba9",
+        "index": 6,
+        "oracle": "5f5300b33dd6b53f2b66b2ec3a1b6fcd19d20866cf7eea8080d48ba49a634a2b",
+        "public": true,
+        "queries": "64098f88f0ffd1d7af734f4c5907a6056089dc481f5e1f821976e30e4b0aa344"
+      },
+      {
+        "answers": "d8d10c3d2ed7507e223307e5e8747320bf22ddee43be114bbb803f7bd567e449",
+        "family": "plus-forward",
+        "image": "1e8893fa767281bddbf7e1e4f266731789bb24c07020a7777aad4f9c15979090",
+        "index": 7,
+        "oracle": "ca2168330a3571f69aa83757a0f42892cb0c2ead841e0e1c2de6d8ca23699062",
+        "public": false,
+        "queries": "821eb11210ee680a7b0a3f259f94cecf94b3dc1793cdb5ea73d7d1be2d76c3b8"
+      },
+      {
+        "answers": "c1b600f072896ffc7dc6827e97ae9a5951452cf7c6f9e4c6f64dacb3dcf32dcb",
+        "family": "plus-forward",
+        "image": "1e8893fa767281bddbf7e1e4f266731789bb24c07020a7777aad4f9c15979090",
+        "index": 7,
+        "oracle": "39b48e5b5331f79da6cbfe1932867b7e15bdf099c28b40f2b793fd1d2ef1b7b3",
+        "public": true,
+        "queries": "cf43de80eec6dbf819a593e5e16204fa464035a40b1052383656f0bb36d67a08"
+      },
+      {
+        "answers": "abe46dc5c07564747398e642cff8c1a641ca2ff58592b0ed93bd19b5f81894ba",
+        "family": "minus-forward",
+        "image": "b6824051bc9e3012e8b185f6acea1e88c5adcb701c09ed24a1c871168faf4816",
+        "index": 0,
+        "oracle": "7bffb024c37420949ba6cfe1352a6bc4b469841ac4d297488598a720b940604b",
+        "public": false,
+        "queries": "196db5627bad1f18bb93f650d2598ac9b8c0c2e0ef02be24922fd7593071dfda"
+      },
+      {
+        "answers": "3cc8ac68e31a780056e800129faa1d020251e686d324ae8c3cf647d33d1fe2df",
+        "family": "minus-forward",
+        "image": "b6824051bc9e3012e8b185f6acea1e88c5adcb701c09ed24a1c871168faf4816",
+        "index": 0,
+        "oracle": "09ac0d18e2c00f3686a45c055fbf09c326d6844bc403bb938eae2942aa1bc4e9",
+        "public": true,
+        "queries": "9077374189e7a9d209e311a9217a716a3d609b64de7406b133994e3151486ba8"
+      },
+      {
+        "answers": "a06865f666d0ed3362555ec2d5cab14bc60174c9b5debd3ea0fcc665c3f8d123",
+        "family": "minus-forward",
+        "image": "ea234bff7eff6257facd3f917d7488ff51f97fcc168acc3d4e8044d3ae3cb376",
+        "index": 1,
+        "oracle": "de29c0d4129b11bc753c3d5b37f12c89b99603d5f12d81e04ff1a86c7a772e36",
+        "public": false,
+        "queries": "7ffd9c2d25f7b2491164f81f578a15a6e2e95bc62659c48a0ab28305aeef9db1"
+      },
+      {
+        "answers": "9f20ed7df1da688047a3ae5537bdb2fcaf411b799f3f3bf2bcd0456fdc14c5a8",
+        "family": "minus-forward",
+        "image": "ea234bff7eff6257facd3f917d7488ff51f97fcc168acc3d4e8044d3ae3cb376",
+        "index": 1,
+        "oracle": "d39fa23f86ce2b9c12ab13083d0e4074b225e80f6f77a8d15856bef6f802b67b",
+        "public": true,
+        "queries": "e5c52df2ce25a155913991b17cae2a7b00f8a2f524b278ad212d6b8ac9f11c40"
+      },
+      {
+        "answers": "a940831a788df0d7424b52e3c3057a89a6b7f6a9c0742b3e316a9da19456cfc3",
+        "family": "minus-forward",
+        "image": "6ed523469c6b4c86b89e6160ecd4f17f66929a549590cc56164c0f9eae46e751",
+        "index": 2,
+        "oracle": "44b0025c00877ca29e1635b3e20155c674ef3a5f64a897692c73e709e2cbdf11",
+        "public": false,
+        "queries": "4f1e3e04f6590f5f96aa68a2773162d9e4aaf25ffef85c3a943fab5dba94a7b4"
+      },
+      {
+        "answers": "a6e88ff419a90694d57bc320dea8773cb4c0da2f72cffaf7df60fc4e305ab7a2",
+        "family": "minus-forward",
+        "image": "6ed523469c6b4c86b89e6160ecd4f17f66929a549590cc56164c0f9eae46e751",
+        "index": 2,
+        "oracle": "1a2d011fb97bba467fe8db8ee2caa52022562d48cb26574cbdd8834cbc2e7e70",
+        "public": true,
+        "queries": "808ea18aecd716351df77cd06914841f8779fed84e4d228e3b992c50846c1378"
+      },
+      {
+        "answers": "246ff0dee244e02e6977ec8582735a973295cd50f555f3480463c3ca1f3f03b5",
+        "family": "minus-forward",
+        "image": "62a8fe9475f99753f519db285adf7da5b589cec426eb01337e2ff249956be2b4",
+        "index": 3,
+        "oracle": "72939473e8f4b709a1ecf7563ccc536a709419a4b0f0dcdb74406e56c6798958",
+        "public": false,
+        "queries": "d5f24d1d608c70f4fcd1b284cdf2d674a15f59c2181d8188e955495c441f28bb"
+      },
+      {
+        "answers": "ab4bac98bdb8cb27e4babd7e81a5b431e841208ba903dd317e47cc54db8b191d",
+        "family": "minus-forward",
+        "image": "62a8fe9475f99753f519db285adf7da5b589cec426eb01337e2ff249956be2b4",
+        "index": 3,
+        "oracle": "579f6c10daf52e8f21a3ff263f4334f20cf7404b6350a9d76ace6068dd8d7e95",
+        "public": true,
+        "queries": "4db67c7f507790e712b2adf0fa1627c75257752687a682dab9a7a25af69f065f"
+      },
+      {
+        "answers": "365c431a0d55c3e29d777658b83686ae1caaf4564b812ae857c65e70db79f1ed",
+        "family": "minus-forward",
+        "image": "14fb45d380de3a64eabda130eef8fd495e8fd881646408f6f8357a2f406b2cd9",
+        "index": 4,
+        "oracle": "fe8f18f20419ea4d3fd269312598f4d4640b467faa61f6843260804abe36e807",
+        "public": false,
+        "queries": "7bcbb4c62dd629c5178d08ba05abf776da5afb7e3750b9aaef66ab0d30e1591e"
+      },
+      {
+        "answers": "65670305b962460fe0f981f4f0f5e0769b75c1e86c521aa9539683d399f10364",
+        "family": "minus-forward",
+        "image": "14fb45d380de3a64eabda130eef8fd495e8fd881646408f6f8357a2f406b2cd9",
+        "index": 4,
+        "oracle": "67421da73a5edbd8958d9303783c1e68e1050570848fcfa81faac29f16eedd67",
+        "public": true,
+        "queries": "a0792637b3f886479747e69d336abf705aea6c99150104cb5532c31a23468435"
+      },
+      {
+        "answers": "4861db1921e350ed2466c302caa140bc5a1f0ca761ad20e9b67d451185cb4df2",
+        "family": "minus-forward",
+        "image": "eac269626f47387b82acc5b71779772a0780ad1c68eefbfdc4b8b8c90ec0532d",
+        "index": 5,
+        "oracle": "095dc839bd30decccfe71caa04cb5b6525eccc5bbd8ca9e8848c67dd379a3047",
+        "public": false,
+        "queries": "cc98d1cc10941aa9ed34e36576efd699fba3f7b534ee1ddc08a435a427795ee2"
+      },
+      {
+        "answers": "444f682e6858318eed0af3fdc26276723496d6cc9faca69cc0504426f31654f9",
+        "family": "minus-forward",
+        "image": "eac269626f47387b82acc5b71779772a0780ad1c68eefbfdc4b8b8c90ec0532d",
+        "index": 5,
+        "oracle": "b98fb37d1f81defa95ece1d02b6dff734fe71465006a145e755ea139ff563a60",
+        "public": true,
+        "queries": "ed88ff28f27a34013175b4048511a4171049cff0a6efae7bb1cb42c33f4b7e4b"
+      },
+      {
+        "answers": "e6b47577fd92a93c9171c5f52ca5081d94dea07292b65a226164cea2c3ff5042",
+        "family": "minus-forward",
+        "image": "bb4b9aa6c58bee90a1e86b1c97aaecb42d97b847c00c7eb109d7f2d3f3c775fe",
+        "index": 6,
+        "oracle": "d36a4e5be70d49042b7e4e638ce74c4d28ded87b7323571a52f119ccc62c5429",
+        "public": false,
+        "queries": "a281f8e2bc53d9eea47cfb78ae4c9d1267bd77b6e9f6595010d3045fd27651f5"
+      },
+      {
+        "answers": "8f7a4148b7f623be61d3cc14e71217cc20390f6b880a07df5490c3cbd81eb37c",
+        "family": "minus-forward",
+        "image": "bb4b9aa6c58bee90a1e86b1c97aaecb42d97b847c00c7eb109d7f2d3f3c775fe",
+        "index": 6,
+        "oracle": "7b68de31ba120d023f7f2e234059db604994074ee40ea9f558ec6a04588c0241",
+        "public": true,
+        "queries": "71a132d63fd26c3a9695c80d1a6cf0a86f0ac629977c3ab6ed8147940356ec0e"
+      },
+      {
+        "answers": "58a01df11f4a4fcbd22181ec83defa6ffdf1bf72cfe94bef680e0818900b8641",
+        "family": "minus-forward",
+        "image": "88d6e98421d5b6d503a81222baeee5f74c0f74e2f5cafd3a5d6e5b847312908e",
+        "index": 7,
+        "oracle": "30ef2d536ee938ebc66f02b33f35c622430f87f060a513acf5c1c307698e706b",
+        "public": false,
+        "queries": "48af6bec34b20717d94448f13f6669c09a9907519b7a889b3b800d74d0f049ab"
+      },
+      {
+        "answers": "b466540b283614a5d6855b27763a09a7450445acb7353065d395150cde462cd6",
+        "family": "minus-forward",
+        "image": "88d6e98421d5b6d503a81222baeee5f74c0f74e2f5cafd3a5d6e5b847312908e",
+        "index": 7,
+        "oracle": "d448de57f16e90d2fc43e467bb748742bb95d3c64a8aea5a5ba2f2c883543283",
+        "public": true,
+        "queries": "da3fb6d0af8d4e4ee91de0a74cac1f3b4cd665e6c92a28244a8a90f8656f6b46"
+      },
+      {
+        "answers": "b7ddea3c77bd48e357bebedf76234894c2113638a7aacc1a1cd089f73e80aa22",
+        "family": "plus-reverse",
+        "image": "cbe63f9a9fa27725b7cfe5c29e9adb436607135056c0a3ff545ea54d9eab4222",
+        "index": 0,
+        "oracle": "9e022646212bf381cb5f9cc07316691a1c50598803c1eb2742c4560338d2060f",
+        "public": false,
+        "queries": "9706caf95bb59b73af82dcabfcc0a315b3c06d890512b0ba91a2939c73bac8ee"
+      },
+      {
+        "answers": "2b31b334794893bb87e685fc14f93c5deeeafa285fb0ee679d9e48589aa14aa3",
+        "family": "plus-reverse",
+        "image": "cbe63f9a9fa27725b7cfe5c29e9adb436607135056c0a3ff545ea54d9eab4222",
+        "index": 0,
+        "oracle": "7a06e06ff29715ce33b07510c6f5c8ded5ffd5d39d7a67490acabb1945366653",
+        "public": true,
+        "queries": "12eeaab72669e47ef08b1b2c435c55a7d0d5288fe95119071af6e8a7b448ff62"
+      },
+      {
+        "answers": "fd514bb80b321c94653213a66e49c8e81f089d41be59dc6824d2024913ca045d",
+        "family": "plus-reverse",
+        "image": "25f3916987f8dfbce971516ef67565c235bcfa95b95f9d9bf56902cd09d6673c",
+        "index": 1,
+        "oracle": "5406475bf3314e8c552f20eef7e62dba8faea632bd729ea022524d13f9c70e96",
+        "public": false,
+        "queries": "4dda5d1778d1add0150416770d5942347d9a9ad721e0760a166d430ac254fc49"
+      },
+      {
+        "answers": "53df361faa7a2d13796d11c7e027af8e3c81995c270ff264773ca556c9efaaaf",
+        "family": "plus-reverse",
+        "image": "25f3916987f8dfbce971516ef67565c235bcfa95b95f9d9bf56902cd09d6673c",
+        "index": 1,
+        "oracle": "5cb7fbc5f5b3cc6c24c89c11586a49fc6a05e16f7215111011a3758b4157fe70",
+        "public": true,
+        "queries": "18b5b902fea1797f609be831bb25966841f295b7ccd15c5d5c3670a52cb57b89"
+      },
+      {
+        "answers": "b0454a382736b1357c66ee1579cf9462eff744832e35dd966e3f964ea0fd9b1d",
+        "family": "plus-reverse",
+        "image": "0032e3c0fc5d5f8b91fa998a34488c4c1eca3df260592809e3ee08026f7a6bdc",
+        "index": 2,
+        "oracle": "7f1f5ad2919bdf3ea4c81b948219360a62d5eff924a2f6357826d35e502a7167",
+        "public": false,
+        "queries": "75a09c642cdc732b72e0b21c74d85799d7084ecd89607658f271e47324fba998"
+      },
+      {
+        "answers": "ea3a865cd84228b37948349a0cef9cfd73b7ed9a6faedc5559a98b009c073e28",
+        "family": "plus-reverse",
+        "image": "0032e3c0fc5d5f8b91fa998a34488c4c1eca3df260592809e3ee08026f7a6bdc",
+        "index": 2,
+        "oracle": "33107ab1bca862fa86296e4a80370f88b3eeda3403a7b72fbe8116e03fb997a5",
+        "public": true,
+        "queries": "222e11be656996533150694d47f138a23ea4e5dbcd0cea1de15a5e4c2c130c08"
+      },
+      {
+        "answers": "3777b20868f723f8840f25ea7a20aae537d93cfe71e7315dbb2d1d294a5962ca",
+        "family": "plus-reverse",
+        "image": "c21ace2956a1aa724c9cbad2dfe1b72421a517f2f80f2aaad561dba1b281e4c5",
+        "index": 3,
+        "oracle": "a81efe3c09fb7cb02af116b749865872c1b54b3dccf60d5644f2d678c8d9ff6e",
+        "public": false,
+        "queries": "58e41488b926f89571b6cf3267769fc50ae78c1619e7a48d3b8fa245974420c5"
+      },
+      {
+        "answers": "f7839a4ec54907a6bea4cd7b80616a6952aa305ade8e61456743340244b6e135",
+        "family": "plus-reverse",
+        "image": "c21ace2956a1aa724c9cbad2dfe1b72421a517f2f80f2aaad561dba1b281e4c5",
+        "index": 3,
+        "oracle": "b927cfa17102b7e29699665d4140e0510031736f1ee86d0be2b0a9f7bfc4e910",
+        "public": true,
+        "queries": "da17ae16da4cdeb27ba4dcc383520626b56a793b82d2d94d2070640ed2cbe72d"
+      },
+      {
+        "answers": "d940873301cb6210c26cb4dea203c404b53d6e3282281aef95964745b084278f",
+        "family": "plus-reverse",
+        "image": "c879b507009599f5708e71014352e10c38c30ff3f088d1f5565264b595ea151a",
+        "index": 4,
+        "oracle": "741f355893aa972890beef7b37bc34446690c1a8c5a30642442d38bd70561f0e",
+        "public": false,
+        "queries": "f40e820fd39b245f0826c01b1db8d82d17714191956536649bc274a077cb6016"
+      },
+      {
+        "answers": "0cf35e2ca3f2833c900aa4e7c9b8a990cfff7a87533ef6e9ead948a886733bf1",
+        "family": "plus-reverse",
+        "image": "c879b507009599f5708e71014352e10c38c30ff3f088d1f5565264b595ea151a",
+        "index": 4,
+        "oracle": "a5451b2bd257e88e0ad0f0bd86fa93cf74d08e900d0b19eef27fe5978a51f2d2",
+        "public": true,
+        "queries": "ff3f21f09818ba47bf92c55ee3cbbff886547a2154b0ede628f66597ecf1ebbd"
+      },
+      {
+        "answers": "0d223dd07edfa770323fe16551ccfdfc3c76b2aa4e4f5ea5e326abc9e972a82b",
+        "family": "plus-reverse",
+        "image": "7c20576714a439fe48f73c8f757b4d7b38afdc0704bf580d5f46bf6ab92b5acf",
+        "index": 5,
+        "oracle": "a5352bd25038a0fa8c0c00a0595150b7ff4eb1579cfda83cb6ebb288d2e4ee79",
+        "public": false,
+        "queries": "e8cd803cb1bc6543d88db8d8fcbd3969fbbfccd1875623d11c02d5d2daef724c"
+      },
+      {
+        "answers": "0244f38044988fa864f4019646edf05f70c8c5f98cd98b88f6a89d44dc3523b1",
+        "family": "plus-reverse",
+        "image": "7c20576714a439fe48f73c8f757b4d7b38afdc0704bf580d5f46bf6ab92b5acf",
+        "index": 5,
+        "oracle": "1a739bb01e3cf623d2080dc7f4fd616f01a524bf0071ab0ed31cc8d379b33971",
+        "public": true,
+        "queries": "c1967c7ea20d7b5ce3dd392d1e3be4a92434b6658ae3b6354aaf43907f30b29b"
+      },
+      {
+        "answers": "71d66bb93abe7b8b549411d8d89334300f33c253482aedde48cb95daff12a698",
+        "family": "plus-reverse",
+        "image": "c193756f094dd323d6337a3a739da4a97b15534de42719f486c04dfc19fdb64e",
+        "index": 6,
+        "oracle": "db38ffb97623f054119ce3f1afefe726e39d5850bd2357d3943565fd647b861d",
+        "public": false,
+        "queries": "d1071ad9ba88ba95479fde4bbecd4efbc30f2c80798aa0a4d6a905e045a152cc"
+      },
+      {
+        "answers": "45cf8351a0bb23002a6b477280e255968a0e186574d0533dfdb6849a28d44505",
+        "family": "plus-reverse",
+        "image": "c193756f094dd323d6337a3a739da4a97b15534de42719f486c04dfc19fdb64e",
+        "index": 6,
+        "oracle": "88f908f697bc9f441232be6f0e077cd4122ad13749539a44ea97ad55f8984d58",
+        "public": true,
+        "queries": "f20c2f96128b08b63b0a83ad1096e7214eedd02318f2d77a979dd3943eec1548"
+      },
+      {
+        "answers": "353c7ca0cb15afcb1b920d379eceff5a9e3fb2aeeb53362cdc3bfa36e50292fb",
+        "family": "plus-reverse",
+        "image": "977310f8ebccd67bf2f742cdce06b5f9cb32db852ad335e7d4805e44f999a018",
+        "index": 7,
+        "oracle": "748b87553603cadf09e6e16ed21cbbfb5063d40d7f2779f06672e64576a7357c",
+        "public": false,
+        "queries": "21b95e65e5cfb258e0d067824140df8758f80ae08684693c6fe32423377db1e3"
+      },
+      {
+        "answers": "c35b3e9f04f593546342ba21b162d432f109f595a5f02d893c5c1257eb196976",
+        "family": "plus-reverse",
+        "image": "977310f8ebccd67bf2f742cdce06b5f9cb32db852ad335e7d4805e44f999a018",
+        "index": 7,
+        "oracle": "f45ffe9b1a6cc13367031225662a8872dfbcda20ae186dd43fdbebe3907d1861",
+        "public": true,
+        "queries": "211083f04a48bb244efe4b75bc491fec11aaa1265348166ad69b9fd22d3c2b3b"
+      },
+      {
+        "answers": "9e816fc32e719e91c6f02d29a5debf47a61f3e7fca17fd202a4fddbd2be8765d",
+        "family": "minus-reverse",
+        "image": "0dcea5e437ee4fda24e60a426bf704d2f4acb00dfbe0432a20dc94255c247667",
+        "index": 0,
+        "oracle": "0ac59a5432bb60546279aaa0c3ddeeef471e57f1f43b93f34b5a4822c5438648",
+        "public": false,
+        "queries": "0c5385eddc91e1fe892d51519140d7a0cb55e372afca8ae6717be28ee257daf2"
+      },
+      {
+        "answers": "dc0137de67c925b03e13e8239b1bd2d913d62d4cbfc3dbdbccf16cf85b2c06ad",
+        "family": "minus-reverse",
+        "image": "0dcea5e437ee4fda24e60a426bf704d2f4acb00dfbe0432a20dc94255c247667",
+        "index": 0,
+        "oracle": "1205aea16c7a74a5a0d6de55bfd84509536e027707339fa4f10d9fa1df20c78a",
+        "public": true,
+        "queries": "a692b686af258afe758e68cabbf94814366825fffe50f39e232b60ec0641a82f"
+      },
+      {
+        "answers": "0c727e4b16526c76899c131c634ea2350c6967fdf1cb2b02b00ed358d8ea2895",
+        "family": "minus-reverse",
+        "image": "9c4eb681b7fd3975a2c403863cd924b6489861ecb293501a794b20e6036f7515",
+        "index": 1,
+        "oracle": "d622f8b28f30fdf7514624589311fc9868f1fa226452516fa7bd8803ed3daf44",
+        "public": false,
+        "queries": "2a8174422a800e947446cca905f6eb09808d9b1663d1381913e7f8e319035baa"
+      },
+      {
+        "answers": "c5ce7e0493085592c167b2200381f9cd553c63a8a8db4d22770abf6ae663618e",
+        "family": "minus-reverse",
+        "image": "9c4eb681b7fd3975a2c403863cd924b6489861ecb293501a794b20e6036f7515",
+        "index": 1,
+        "oracle": "e365374a871c791fcc6580160fc7d4a188a28c631bb8a723b2b1e9b427ad1921",
+        "public": true,
+        "queries": "2017cdb983a0d3e81907905f6e56ea6f065ad50828ee65808e2443e76b280ea3"
+      },
+      {
+        "answers": "a7f2c26f38287fe0c1c660f40cc44b0327aae5e0b19fe3d8ea604f0ec676832d",
+        "family": "minus-reverse",
+        "image": "a85dadd113bb6a2c05389429a01fa12208b166709c949efb4f271ad1e117c4d6",
+        "index": 2,
+        "oracle": "bb7f2dda83c6d44a8978a49513dc9bd05260f3b2bb584c816c2b28fd7ba0e502",
+        "public": false,
+        "queries": "aefbe99e68aaa4b3641ffccebf2c9d83b3c03c5ec77a81fcdda2d4340520dbb0"
+      },
+      {
+        "answers": "d42f4437e22a1d54bb7078908443e82130c3cd5bfbc027a0b231a21f2dc9f382",
+        "family": "minus-reverse",
+        "image": "a85dadd113bb6a2c05389429a01fa12208b166709c949efb4f271ad1e117c4d6",
+        "index": 2,
+        "oracle": "745c26fc66e163a911dd6b4efef8e5f8d2e352a5baf02328aa17cc5ebed8f1ae",
+        "public": true,
+        "queries": "760c383abe83e29100f40e9ae1093976ce5fbce7806115e6253cf98de9f39ebf"
+      },
+      {
+        "answers": "9f8245d331481828ef3850fce2877f26315b1aafa5b1af4f854666681f213522",
+        "family": "minus-reverse",
+        "image": "3b57aae3f72c260b6a47fd5efb2666b26c265812ee1bc8b2764a73c8150b25d3",
+        "index": 3,
+        "oracle": "50f517eb614fcc7bf95f41a69c35c1d1291be06e13a1b20bc9e5de2d6c343cff",
+        "public": false,
+        "queries": "e305e89cc644ddf786c41d6546251df100732b9cac04d0b7b7fd47a77ce79618"
+      },
+      {
+        "answers": "ae4bda848612b7f345c4e4c9aada995fd7d494b3216c5afeee825840d512655e",
+        "family": "minus-reverse",
+        "image": "3b57aae3f72c260b6a47fd5efb2666b26c265812ee1bc8b2764a73c8150b25d3",
+        "index": 3,
+        "oracle": "88a8be54fed58230ebcc008248e57feaa402e461481f813bf286e73eab86cd96",
+        "public": true,
+        "queries": "765e1b626f6f55ae102ea7fc31286ce68b58b6a01818dbb77f590d75048158bf"
+      },
+      {
+        "answers": "ec60f4af24bff8d2a0a85aea93839b2d1ef3c405b512737312d29bfce62078c5",
+        "family": "minus-reverse",
+        "image": "a79131c4233d4dd7c7900089a551fc53b2ac5908bda7cac7da3f0398d892468f",
+        "index": 4,
+        "oracle": "669046e0dab36b57879cf05701733c7f64ee32a96f26c853779dcca88470d155",
+        "public": false,
+        "queries": "e3e6fa8bf358feea1db4c43623b63dcee814d17baaa5655b11f52347b709bf87"
+      },
+      {
+        "answers": "42a86c431c6400d676341a12c67db57bb203dad95e9dc3f3c2457cf1e2932e16",
+        "family": "minus-reverse",
+        "image": "a79131c4233d4dd7c7900089a551fc53b2ac5908bda7cac7da3f0398d892468f",
+        "index": 4,
+        "oracle": "9514fe7d4e93a4bedf19b0027229968a24a4651e86e95d5b274daef4bb968de2",
+        "public": true,
+        "queries": "aee8ea82eff87101c12c2e4ff13378a74b07718d7e03e56e61c271ac36b6bd99"
+      },
+      {
+        "answers": "85cb34c2d2d955b1094192aa49c6e3df1ae51de62efa1bc6fdb8b699760a0bb4",
+        "family": "minus-reverse",
+        "image": "044125ed301950c0083759bb93456725c0b7ab3ce32ebf0f0f817cbc28f256f7",
+        "index": 5,
+        "oracle": "c09d946a236881fb24f8824ac517da52926fb05bc88906746cc3eb9e46716950",
+        "public": false,
+        "queries": "4ee9f565f65a5a69239f0df9db65e1d5906e16c9952e7e1095cff50e48dc5a8e"
+      },
+      {
+        "answers": "d09b492d8b8b395113bc0d07f0bcf49c305885279acf2c21cc4273b6701e00e1",
+        "family": "minus-reverse",
+        "image": "044125ed301950c0083759bb93456725c0b7ab3ce32ebf0f0f817cbc28f256f7",
+        "index": 5,
+        "oracle": "5677b26d3ad3a21d30dabf8a405e7a518db396b98f9a59e68a06dc093da4acf3",
+        "public": true,
+        "queries": "4e5966ea072a0251c010060d2ea12d9c9a9bf177ca76d1cf4da81a2e0c74ed70"
+      },
+      {
+        "answers": "55f9881f74a6ce8fc14cdbed6d57f415f71e69727975525170396152931d676b",
+        "family": "minus-reverse",
+        "image": "dff9915974bb4fdc3c467d41f15d9ff5614b595e6fb20bd77a26527cf21a7fac",
+        "index": 6,
+        "oracle": "d93b25166c2a1e082fd185c7da174a88b8dbca807d176dca8db911ce687e633c",
+        "public": false,
+        "queries": "96714c63ea869595a4ab2d120f1172378c0567e7852abcb01483d2e3a50bd2be"
+      },
+      {
+        "answers": "bb90024e5e5ed27e7643efbc1f61671540e09836fe0cf76fb2f04282dfdc50f8",
+        "family": "minus-reverse",
+        "image": "dff9915974bb4fdc3c467d41f15d9ff5614b595e6fb20bd77a26527cf21a7fac",
+        "index": 6,
+        "oracle": "d9255a07f5d63fd4f4ab18452fcb96d11b3c681f07c0d24cbf5df182d18a4177",
+        "public": true,
+        "queries": "0821c0340637cf077d33185aa7075564eed4a80f64dd853520b79d5321d9ffe5"
+      },
+      {
+        "answers": "038880fae3691421f82aa87189073468b1b7b4f2cb293e70f551ba4c43ad3fcd",
+        "family": "minus-reverse",
+        "image": "48031fb4a1d21dcc9a87a48205b68c6edd276cba02ac6a86a5d3369a4731cf79",
+        "index": 7,
+        "oracle": "a2aecb1708afb943b980d5ecfdf17b92a53447ea659128c2d3c76a6f8bbb83e2",
+        "public": false,
+        "queries": "29bba9c31b120fae933676d643ae59dff6c84635cdf257c0501cb356924ccf47"
+      },
+      {
+        "answers": "d7ed305da735bc962a3a8ff479fbec128eb8a0cfb30f362dcbcadda7289551e0",
+        "family": "minus-reverse",
+        "image": "48031fb4a1d21dcc9a87a48205b68c6edd276cba02ac6a86a5d3369a4731cf79",
+        "index": 7,
+        "oracle": "a9a1c612e48e389be8d505dbc4253fcc78cee009eb6567b1041d6e2ab15f00e0",
+        "public": true,
+        "queries": "4036c6c5079b28434fc5ff8220b15de92cd0daaa9651d2e58e1252e4c5ccb7c6"
+      }
+    ],
+    "seed": "2957c2201de59abd0345cecf5c5c6fa3d497b998d25c0ad6d9550dac810b4fe2",
+    "totals": {
+      "attempts": 6829,
+      "corruptions": 256,
+      "deadline": 384,
+      "direct": 64,
+      "dispatch_ticks": 32425,
+      "fresh": 1733,
+      "fresh_bridge": 389,
+      "fresh_dense": 576,
+      "fresh_prism": 768,
+      "histories": 192,
+      "interior_big": 1368,
+      "interior_number": 1368,
+      "interior_wide": 1368,
+      "late": 192,
+      "matched": 6829,
+      "prefixes": 1656,
+      "profiles": 64,
+      "public": 1024,
+      "publicEdit": 512,
+      "published": 1152,
+      "quiet": 4845,
+      "quietEdit": 256,
+      "scalar": 392590,
+      "shared": 5096,
+      "shared_bridge": 4471,
+      "shared_dense": 619,
+      "shared_prism": 6,
+      "tails": 4792,
+      "ticks": 1175753,
+      "unknown_phase": 4860,
+      "via_bridge": 4860,
+      "via_dense": 1195,
+      "via_prism": 774
+    }
+  }
+}
