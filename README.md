@@ -1,5 +1,9 @@
 # chip
 
+**Mosaic research branch** · [Results and replay](Hyper-ID4/experiments/mosaic/Results.md) · [SDK](Hyper-ID4/experiments/mosaic/) · [Feedback proof](Hyper-ID4/experiments/mosaic/sdk/Composition.md) · [Interactive applications](Hyper-ID4/experiments/mosaic/sdk/Applications.md)
+
+Mosaic composes timed machines and Cadence sorters with feedback. It checks event-rate, commutation and independence claims and can advance changing payloads over recurring control schedules. The release includes a factory and a demand-response simulation, two independent C++ performance controls and a separately designed transfer test.
+
 **Cadence research branch** · [Results and replay](Hyper-ID4/experiments/cadence/Results.md) · [SDK](Hyper-ID4/experiments/cadence/) · [Scheduling proof](Hyper-ID4/experiments/cadence/sdk/Coordination.md) · [Multi-cell follow-up](Hyper-ID4/experiments/cadence/aligned/Protocol.md)
 
 Cadence builds on frozen Foundry. It coordinates irregular arrival and service clocks, stops at the first observed event and accounts for the exact ID4 routine and instruction totals. The release includes separate comparisons against Chronicle and against the same native kernel with analytical projection disabled.
