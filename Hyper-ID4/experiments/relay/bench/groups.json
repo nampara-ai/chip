@@ -1,0 +1,197 @@
+{
+  "blind": {
+    "all": {
+      "episodes": 80,
+      "prior": 148785885.5,
+      "ratio": 4.115634506335435,
+      "relay": 36151384.5,
+      "wins": 44
+    },
+    "early-add.0.live": {
+      "episodes": 10,
+      "prior": 34269895.0,
+      "ratio": 6.82602234289245,
+      "relay": 5020478.0,
+      "wins": 7
+    },
+    "early-sub.5.live": {
+      "episodes": 10,
+      "prior": 35626136.0,
+      "ratio": 7.96768833588869,
+      "relay": 4471326.5,
+      "wins": 7
+    },
+    "nested-left.2.live": {
+      "episodes": 10,
+      "prior": 4164563.0,
+      "ratio": 1.0550744589579204,
+      "relay": 3947174.5,
+      "wins": 3
+    },
+    "nested-right.7.live": {
+      "episodes": 10,
+      "prior": 4848873.0,
+      "ratio": 1.0984834686254574,
+      "relay": 4414152.0,
+      "wins": 5
+    },
+    "omit_two": {
+      "episodes": 64,
+      "prior": 36503850.5,
+      "ratio": 1.4456442333938493,
+      "relay": 25250922.5,
+      "wins": 35
+    },
+    "outer-left.0.live": {
+      "episodes": 10,
+      "prior": 4935855.0,
+      "ratio": 1.174139716977867,
+      "relay": 4203805.5,
+      "wins": 4
+    },
+    "outer-right.5.live": {
+      "episodes": 10,
+      "prior": 5102674.0,
+      "ratio": 1.240428243703446,
+      "relay": 4113639.0,
+      "wins": 6
+    },
+    "split-add.2.live": {
+      "episodes": 10,
+      "prior": 27765418.0,
+      "ratio": 5.656847147221484,
+      "relay": 4908285.0,
+      "wins": 6
+    },
+    "split-sub.7.live": {
+      "episodes": 10,
+      "prior": 32072471.5,
+      "ratio": 6.3227835886040165,
+      "relay": 5072524.0,
+      "wins": 6
+    }
+  },
+  "episodes": {
+    "churn": {
+      "episodes": 8,
+      "prior": 13575548.5,
+      "ratio": 2.0397672430372746,
+      "relay": 6655440.0,
+      "wins": 8
+    },
+    "flight": {
+      "episodes": 8,
+      "prior": 6383033.5,
+      "ratio": 0.8740831196236656,
+      "relay": 7302547.5,
+      "wins": 2
+    },
+    "fork": {
+      "episodes": 8,
+      "prior": 6548951.0,
+      "ratio": 1.031846220517854,
+      "relay": 6346828.5,
+      "wins": 3
+    },
+    "live": {
+      "episodes": 8,
+      "prior": 6137727.0,
+      "ratio": 3.3172446836195246,
+      "relay": 1850248.5,
+      "wins": 8
+    },
+    "original": {
+      "episodes": 40,
+      "prior": 43102593.5,
+      "ratio": 1.4658741231343835,
+      "relay": 29404021.0,
+      "wins": 29
+    },
+    "pressure": {
+      "episodes": 8,
+      "prior": 15507892.0,
+      "ratio": 2.035137067265436,
+      "relay": 7620072.5,
+      "wins": 8
+    },
+    "rewind": {
+      "episodes": 8,
+      "prior": 8524990.0,
+      "ratio": 1.356548452944183,
+      "relay": 6284324.0,
+      "wins": 8
+    }
+  },
+  "known": {
+    "add-left.0.live": {
+      "episodes": 10,
+      "prior": 23534906.5,
+      "ratio": 5.306088577649228,
+      "relay": 4435453.0,
+      "wins": 5
+    },
+    "add-left.4.live": {
+      "episodes": 10,
+      "prior": 30804109.0,
+      "ratio": 5.623458193659393,
+      "relay": 5477787.5,
+      "wins": 4
+    },
+    "add-right.1.live": {
+      "episodes": 10,
+      "prior": 48484745.5,
+      "ratio": 9.060271161127917,
+      "relay": 5351357.0,
+      "wins": 6
+    },
+    "add-right.5.live": {
+      "episodes": 10,
+      "prior": 31816472.5,
+      "ratio": 6.132993244092436,
+      "relay": 5187756.0,
+      "wins": 4
+    },
+    "all": {
+      "episodes": 80,
+      "prior": 326294792.5,
+      "ratio": 6.9759073051956415,
+      "relay": 46774531.0,
+      "wins": 40
+    },
+    "omit_two": {
+      "episodes": 64,
+      "prior": 53468239.0,
+      "ratio": 1.6142774759332044,
+      "relay": 33122087.0,
+      "wins": 24
+    },
+    "sub-left.2.live": {
+      "episodes": 10,
+      "prior": 57497082.5,
+      "ratio": 9.789537671158532,
+      "relay": 5873319.5,
+      "wins": 6
+    },
+    "sub-left.6.live": {
+      "episodes": 10,
+      "prior": 51118126.5,
+      "ratio": 8.198197485168489,
+      "relay": 6235288.5,
+      "wins": 4
+    },
+    "sub-right.3.live": {
+      "episodes": 10,
+      "prior": 46286667.0,
+      "ratio": 6.695823394597272,
+      "relay": 6912767.0,
+      "wins": 6
+    },
+    "sub-right.7.live": {
+      "episodes": 10,
+      "prior": 36752683.0,
+      "ratio": 5.034060707709871,
+      "relay": 7300802.5,
+      "wins": 5
+    }
+  }
+}

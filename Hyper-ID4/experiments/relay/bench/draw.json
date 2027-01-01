@@ -1,0 +1,62 @@
+{
+  "calibration_grids": 36,
+  "inputs": "b0a2386f77436c12cdb17a149f10c9941a384e127516b91d4289f36d07a8a274",
+  "prior": 308,
+  "records": [
+    {
+      "family": "early-add",
+      "index": 0,
+      "rom": "c65b4a5017d390f3cd9ed64f13528f2810985980804738733272e20c56b1e41e",
+      "scenarios": "50d11c04b939f69bdc248026c4d269ae3583e3dab358d7ccc5319a0b496e6e33"
+    },
+    {
+      "family": "outer-left",
+      "index": 0,
+      "rom": "b082a7c728ae894e3460d653f53210708dca0acc5e4003076b5b12a243f90def",
+      "scenarios": "a7404431f33bcbf44e0d3e2af840876f0977d3a44d316ceada67a0bc0a70d55b"
+    },
+    {
+      "family": "early-sub",
+      "index": 5,
+      "rom": "f4cc0754a57c2cf0718b49c8df1d517bb015e6985f9e5d0bdf6dd0318185ee26",
+      "scenarios": "ce7f469858336762709a0a7e71635dffa795e582766a7b4a0906d020df9c5017"
+    },
+    {
+      "family": "outer-right",
+      "index": 5,
+      "rom": "5f891258587c82a503625c5cd12bad14ada609d086869cb03743e85f2613e6b6",
+      "scenarios": "bb70fa7d15a5bed75776dc3e41663fa376885307dd19315934dc1796d6b70ddd"
+    },
+    {
+      "family": "split-add",
+      "index": 2,
+      "rom": "182cbd87317908e34618275f09ee7bb55018bd1b8bddc640850297a13cead226",
+      "scenarios": "fb3714c115c796307368d169ce2df2676ef953bc3b4ecb6bb87ebd571c8ccbc1"
+    },
+    {
+      "family": "nested-left",
+      "index": 2,
+      "rom": "580c78796803a25cc5b19a69b173071e407d3b6428e619e57638fec30fb1ac8a",
+      "scenarios": "e766042726c9e43e8f4ef1cf658d7f040f78289aa93f3a9fd12a0ae5b268cdd7"
+    },
+    {
+      "family": "split-sub",
+      "index": 7,
+      "rom": "42a545b91fcc990816e258842c390e7f2e731000b08cd4d53ae9ca42f3a2f93d",
+      "scenarios": "7b3bc4d0efcc2c76302f740718ac8ba25f549a65ec181959c132a3b5d6be08bf"
+    },
+    {
+      "family": "nested-right",
+      "index": 7,
+      "rom": "2982f95636a4f27073e5d41cb9065c99322848aaa550d992bb089243b851b2d9",
+      "scenarios": "bcb9524afa3f98a4607911ae9588411f14b54e1b4de3b18b206086e023d01eac"
+    }
+  ],
+  "seed": "cdb5195c33f8359338c2767614bebcbe64e699261ad819b963d751ab44e83c1b",
+  "stats": {
+    "profiles": 640,
+    "scalar": 2593894,
+    "tails": 640
+  },
+  "unique_training": 34
+}
