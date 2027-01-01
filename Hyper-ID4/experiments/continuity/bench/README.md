@@ -1,5 +1,7 @@
 # Automatic selection on the known panel
 
+[Current results after the precision fix](../precision/README.md) · The measurements below describe the first freeze.
+
 [Protocol](Protocol.md) · [Raw observations](ledger.json) · [Scores](summary.json)
 
 One Node 24.24.0 process on AMD EPYC 9V74 logical CPU 3 ran both automatic selectors. Each episode uses a fresh plan and 24 calls. All 18,816 replies matched, with 16,128 timed replies contributing to the score. Each episode has six scored pairs with alternating order. Both selectors receive the same reuse hint. The prior panel uses the original eight programs. The added panel uses eight programs with deliveries in both directions. All sixteen were known during development.

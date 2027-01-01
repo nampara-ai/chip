@@ -1,5 +1,7 @@
 # Resumption results
 
+[Current results after the precision fix](../precision/README.md) · The measurements below describe the first freeze.
+
 [Design](Protocol.md) · [First draw](SEED) · [Records](results.json) · [Separate segment checks](../segments/results.json)
 
 The frozen Prism control made 4,104 continuation attempts across 1,368 pauses on the 32 published images. It answered 3,336 correctly. It refused 384 BigInt calls targeting 300,000 clocks and 384 targeting 2^64 clocks. All 384 corresponding ordinary calls at the shorter horizon delegated to Weighted. These were losses of coverage. Each accepted answer was correct.

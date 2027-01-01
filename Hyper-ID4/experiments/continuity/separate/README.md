@@ -1,5 +1,7 @@
 # Running the supplied eight-deep volatile loop
 
+[Current results after the precision fix](../precision/README.md) · The measurements below describe the first freeze.
+
 [Unchanged C](nested.c) · [Translation, counts and native probes](Lowering.md) · [Host](host.json) · [Guest JIT](measurements.json) · [Exact queries](evaluation.json) · [First arrival](arrival.json)
 
 The innermost body runs 6 × 15 × 16⁶ = 1,509,949,440 times. Across all levels there are 100,663,297 initializations and 1,711,276,033 condition evaluations. Each failed condition still decrements its unsigned byte from zero to 255. The 155-byte guest program first enters the terminal self-jump at clock **14,998,831,097**. PC is 20, packed registers are 31, flags are 4 and every RAM digit is 15.
