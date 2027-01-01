@@ -1,5 +1,9 @@
 # chip
 
+**Chronicle research branch** · [Results and replay](Hyper-ID4/experiments/chronicle/) · [Compiler SDK](Hyper-ID4/experiments/chronicle/sdk/Compiler.md) · [Factory simulator](Hyper-ID4/experiments/chronicle/sdk/Factory.md) · [Independent billion-clock control](Hyper-ID4/experiments/chronicle/stress/)
+
+Chronicle builds on frozen Continuity with checked mathematical descriptions of ID4 programs, exact clock decoding, scheduled communication, branching history and an interactive parcel sorter. The existing chips remain in their original directories.
+
 **Hyper-ID4 v3.8** · [Implementation](Hyper-ID4/layer4/) · [Proofs, measurements and replay](Hyper-ID4/experiments/v3.8/) · [Frozen v3.7](https://github.com/nampara-ai/chip/tree/fb72cf6ec830f4bfdc2bc706c31976e054eec779/Hyper-ID4) · [Frozen v3.6](https://github.com/nampara-ai/chip/tree/8cc4a73431d510ac86a4a8d9ff13f079e522d036/Hyper-ID4) · [Frozen v3.5](https://github.com/nampara-ai/chip/tree/cd58ffbe3cddf1823806f69948eed3bc0cc471c9/Hyper-ID4) · [Frozen v3.3](https://github.com/nampara-ai/chip/tree/ad2af97f830b40411d1b01784ee03451d6c10c92/Hyper-ID4) · [Published v3.2](https://github.com/nampara-ai/chip/tree/56cd0d320c10e3e0d09d50045c81a37996e36516/Hyper-ID4)
 
 This branch derives variable clock costs from the ROM. Hyper-ID4 v3.8 groups periodic states into low-dimensional blocks, computes their charges with integer transforms and reuses the generated packed query engine. Its planner uses graph structure, estimated setup work and expected demand. See the [study](Hyper-ID4/experiments/v3.8/) and the [query guide](Hyper-ID4/sdk/Exact.md). Measure native execution with `--jit-only --no-skip` and exact-state latency with `--exact`.
