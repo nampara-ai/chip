@@ -1,0 +1,417 @@
+{
+  "seed": 892601132,
+  "node": "v24.24.0",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "rows": [
+    {
+      "size": 1,
+      "requests": 1,
+      "horizon": 360000,
+      "irregular": false,
+      "ns": {
+        "advance": [
+          443111,
+          332262,
+          327856,
+          394757,
+          3367917,
+          258622,
+          1432709,
+          105940
+        ],
+        "reference": [
+          1530046,
+          174504,
+          361537,
+          157117,
+          148475,
+          157068,
+          162226,
+          186091
+        ]
+      },
+      "advanceMedianNs": 363509.5,
+      "referenceMedianNs": 168365,
+      "pairedMedian": 0.5662632578278677,
+      "wins": 3,
+      "eventBatches": 7334,
+      "advanceBlocks": 199,
+      "routes": {
+        "scheduled": 0,
+        "epochs": 1,
+        "projected": 0
+      },
+      "records": 18,
+      "repeatedCellTicks": "339120"
+    },
+    {
+      "size": 4,
+      "requests": 1,
+      "horizon": 360000,
+      "irregular": false,
+      "ns": {
+        "advance": [
+          691637,
+          819390,
+          1782878,
+          332093,
+          191560,
+          153832,
+          166582,
+          201465
+        ],
+        "reference": [
+          911710,
+          5938137,
+          7743631,
+          3631436,
+          665617,
+          672047,
+          663564,
+          632257
+        ]
+      },
+      "advanceMedianNs": 266779,
+      "referenceMedianNs": 791878.5,
+      "pairedMedian": 4.16336976603321,
+      "wins": 8,
+      "eventBatches": 41762,
+      "advanceBlocks": 610,
+      "routes": {
+        "scheduled": 0,
+        "epochs": 4,
+        "projected": 0
+      },
+      "records": 56,
+      "repeatedCellTicks": "1394040"
+    },
+    {
+      "size": 16,
+      "requests": 1,
+      "horizon": 360000,
+      "irregular": false,
+      "ns": {
+        "advance": [
+          2738925,
+          2689420,
+          2938978,
+          827202,
+          837327,
+          2851946,
+          2378841,
+          5035661
+        ],
+        "reference": [
+          2600115,
+          2253861,
+          2658604,
+          3225131,
+          2593575,
+          2468797,
+          2633696,
+          5764794
+        ]
+      },
+      "advanceMedianNs": 2714172.5,
+      "referenceMedianNs": 2616905.5,
+      "pairedMedian": 1.0282268183396694,
+      "wins": 4,
+      "eventBatches": 149043,
+      "advanceBlocks": 2240,
+      "routes": {
+        "scheduled": 0,
+        "epochs": 16,
+        "projected": 0
+      },
+      "records": 207,
+      "repeatedCellTicks": "5571720"
+    },
+    {
+      "size": 64,
+      "requests": 1,
+      "horizon": 360000,
+      "irregular": false,
+      "ns": {
+        "advance": [
+          10997974,
+          5555798,
+          5666395,
+          16931654,
+          12869747,
+          6169859,
+          4075278,
+          3074072
+        ],
+        "reference": [
+          22463077,
+          10850261,
+          12731560,
+          30205115,
+          18458706,
+          10899917,
+          11852968,
+          12326134
+        ]
+      },
+      "advanceMedianNs": 5918127,
+      "referenceMedianNs": 12528847,
+      "pairedMedian": 1.9977179242162757,
+      "wins": 8,
+      "eventBatches": 645503,
+      "advanceBlocks": 9041,
+      "routes": {
+        "scheduled": 0,
+        "epochs": 64,
+        "projected": 0
+      },
+      "records": 829,
+      "repeatedCellTicks": "22335720"
+    },
+    {
+      "size": 1,
+      "requests": 1,
+      "horizon": 8640000,
+      "irregular": false,
+      "ns": {
+        "advance": [
+          77528,
+          32579,
+          62955,
+          35924,
+          106271,
+          36656,
+          110177,
+          32810
+        ],
+        "reference": [
+          2867931,
+          2730242,
+          2893049,
+          3577174,
+          4941879,
+          4912665,
+          3161214,
+          3721062
+        ]
+      },
+      "advanceMedianNs": 49805.5,
+      "referenceMedianNs": 3369194,
+      "pairedMedian": 65.15317492661144,
+      "wins": 8,
+      "eventBatches": 186354,
+      "advanceBlocks": 153,
+      "routes": {
+        "scheduled": 0,
+        "epochs": 1,
+        "projected": 0
+      },
+      "records": 14,
+      "repeatedCellTicks": "8625120"
+    },
+    {
+      "size": 4,
+      "requests": 8,
+      "horizon": 360000,
+      "irregular": false,
+      "ns": {
+        "advance": [
+          5710022,
+          7126686,
+          7276994,
+          1011431,
+          1229130,
+          1490026,
+          558845,
+          544715
+        ],
+        "reference": [
+          1347749,
+          1289732,
+          1337915,
+          881264,
+          880502,
+          909527,
+          932672,
+          910518
+        ]
+      },
+      "advanceMedianNs": 1359578,
+      "referenceMedianNs": 921595,
+      "pairedMedian": 0.6633860667641862,
+      "wins": 2,
+      "eventBatches": 39027,
+      "advanceBlocks": 10460,
+      "routes": {
+        "scheduled": 11,
+        "epochs": 21,
+        "projected": 0
+      },
+      "records": 97,
+      "repeatedCellTicks": "858240"
+    },
+    {
+      "size": 4,
+      "requests": 24,
+      "horizon": 360000,
+      "irregular": false,
+      "ns": {
+        "advance": [
+          1280137,
+          1203622,
+          1038331,
+          1401221,
+          1019673,
+          1302071,
+          1642606,
+          917980
+        ],
+        "reference": [
+          1200778,
+          1580291,
+          988375,
+          1033054,
+          1098904,
+          1569165,
+          911690,
+          1056008
+        ]
+      },
+      "advanceMedianNs": 1241879.5,
+      "referenceMedianNs": 1077456,
+      "pairedMedian": 1.0147952679154382,
+      "wins": 4,
+      "eventBatches": 34314,
+      "advanceBlocks": 34314,
+      "routes": {
+        "scheduled": 96,
+        "epochs": 0,
+        "projected": 0
+      },
+      "records": 0,
+      "repeatedCellTicks": "0"
+    },
+    {
+      "size": 4,
+      "requests": 128,
+      "horizon": 360000,
+      "irregular": false,
+      "ns": {
+        "advance": [
+          2874861,
+          1338345,
+          1554663,
+          1309753,
+          2696601,
+          1382773,
+          1267789,
+          1922530
+        ],
+        "reference": [
+          1167677,
+          1202801,
+          2318779,
+          1270964,
+          2391660,
+          1585199,
+          1190902,
+          1178623
+        ]
+      },
+      "advanceMedianNs": 1468718,
+      "referenceMedianNs": 1236882.5,
+      "pairedMedian": 0.9190380744990656,
+      "wins": 2,
+      "eventBatches": 22808,
+      "advanceBlocks": 22808,
+      "routes": {
+        "scheduled": 512,
+        "epochs": 0,
+        "projected": 0
+      },
+      "records": 0,
+      "repeatedCellTicks": "0"
+    },
+    {
+      "size": 4,
+      "requests": 512,
+      "horizon": 360000,
+      "irregular": false,
+      "ns": {
+        "advance": [
+          23320424,
+          10043691,
+          4180947,
+          11906600,
+          5953560,
+          13547845,
+          6895296,
+          8748480
+        ],
+        "reference": [
+          11896325,
+          10074748,
+          4289251,
+          3616543,
+          8238338,
+          3875566,
+          7950993,
+          19114770
+        ]
+      },
+      "advanceMedianNs": 9396085.5,
+      "referenceMedianNs": 8094665.5,
+      "pairedMedian": 1.0144981845190097,
+      "wins": 5,
+      "eventBatches": 20658,
+      "advanceBlocks": 20658,
+      "routes": {
+        "scheduled": 2048,
+        "epochs": 0,
+        "projected": 0
+      },
+      "records": 0,
+      "repeatedCellTicks": "0"
+    },
+    {
+      "size": 4,
+      "requests": 8,
+      "horizon": 360000,
+      "irregular": true,
+      "ns": {
+        "advance": [
+          1112984,
+          1004520,
+          1006784,
+          1004230,
+          963157,
+          1012703,
+          1176601,
+          994335
+        ],
+        "reference": [
+          1305185,
+          997079,
+          936647,
+          927453,
+          980404,
+          938430,
+          923157,
+          1001737
+        ]
+      },
+      "advanceMedianNs": 1005652,
+      "referenceMedianNs": 959417,
+      "pairedMedian": 0.9614640426244387,
+      "wins": 3,
+      "eventBatches": 37740,
+      "advanceBlocks": 37740,
+      "routes": {
+        "scheduled": 32,
+        "epochs": 0,
+        "projected": 0
+      },
+      "records": 0,
+      "repeatedCellTicks": "0"
+    }
+  ]
+}
