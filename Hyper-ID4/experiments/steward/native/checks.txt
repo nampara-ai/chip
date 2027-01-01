@@ -1,0 +1,1 @@
+boards=64 paths=960 plans=192 replies=35904 clocks=16704 returns=19200 wide=15936 over64=15936 direct=7581 public=12288 partial=21051 ticks=2793910

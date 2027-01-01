@@ -1,0 +1,367 @@
+{
+  "commits": [
+    "1cc0aa38a4166cfbd567400973e94e4f2d65a89e42b8cf22c91b9792dd046e0c",
+    "6cfe7ca42844fe60d8735a0454d317e28acbdbc121fa01bd5d75d6d00d04093c",
+    "92a43efab53dd734bbe380f294dfbb7aa248a665c6f221b395d460c3f3f34a59",
+    "8209ad777ec0bb5ae210066b135301ac15003051cd111e8dc8f2d93cef70990a",
+    "3702fb2cbef2ddab82ef7a01f32575e95dd72e8b2ca5e9e1db88e022a910e0c1",
+    "a4e383a2aeb5d269e891aa5c4744ae9ecd20f04d39f642de1dbc2d85527f28bc",
+    "741f473dc6b3d0e1f2e750f67c5dc674fe728578969afc6017971358fc657a3d",
+    "f14e9f3bbd6d8c193ef49d6f002be67ea762eb5ca1760f26beaf0bf9a85a447a",
+    "7150873d2d1833a4594ffc1443a9c662eb5dd19c539a6ddec5b232f90133ae83",
+    "50a3d19ff2ea7cda26b63b5ff2c8c16e3bf547930c2450f20d95050e0cc88573",
+    "09a5bb6ac6b62b7ce5644f0ab72b4deb49bbd19fc8b0c0429e0d436e87b1c6d5",
+    "ab030d5d0db6fb807bb7eb3c695c221f2a9d7ef908f6aef311dcd63eb34b5c88",
+    "b4029a549c1bb9c8a22e82d3bacd9dce5fdf6a83cf7b80b785078b8073d82a91",
+    "0b63703acd1344ffe31e2d07b3773f8734cb5d15f5b7d455f67cf52e59a41fad",
+    "85c2cf610fcd1ebc1b12b8267069b85d4c32b8c622ccac23c9b000ef4ef82ae7",
+    "ef7f0af477cf4421eaa2edc3b3111e52a9d555e0a61493c87b1f3e7eb5d692be",
+    "d387746d101acb2fa897dfccf2227bdda35c633510c62ba844fbb36937a3005e",
+    "9b4495382639f07415bb793e7cf9ec61cb2a0e3cee652e8cd8510c91399fefc0",
+    "35f6ea3ab368fdb223c4a291cb4b551ec5b8e52237f2bf2524f4d05b8e308df3",
+    "96be6bd56e785779c8cb15557f5e5e4cc240a477bf15e2a93db79e775d2c7937",
+    "d82942a8285fdb4fe4e7baf17c5923f9c179f6b64afb177142ae96cc651a4e2c",
+    "688fc8ebac09ad2db0eab1870851f1a04dad4cd2835ca7adfcf4bcce159e1cc5",
+    "4304c9f779bc70772cf2d2c49970ed461ac666882cdbb35bf162b9ac3dc77830",
+    "5e0b58999911e975636b5a79132b9935202cc602ac4ffea71aa59a31e2c0773c",
+    "ff818a37f0973f9ded183435bf3465918ea5fabd9a773b79e3e12ad25e5d68ef",
+    "c1fedab6b876188e573b0391db9ec2025867f6aa83d1d83cdf9562764707f01f",
+    "67df8fce9e2a9ba26231be39db855a064317d50270ac5efa683bba72dab8bba1",
+    "54ed5956dcccb1fe5cc31688e5a7058ad5b5a90be090388bab79e80525a95d19",
+    "dce387a3258a2fd0082e62b7e1e8fc79b0f5cda53c46747aa65ead05517e3ae7",
+    "44eef78d35e9ca38e8ae074c76fd301598110ff735765182263b824fe7da1077",
+    "e69c87122aa40cd01cae65a43461f4fc60b05fd18119ab2c4691f74887083230",
+    "3b4fc9c797f565284744c9676bdb72ece2e6b52ca9f0ce4b8d19e8d6579859a9",
+    "7c66ab6110a2bbf6047c1af5175d682e43c07ccb6f8a85eb831cc02fd28475d5",
+    "56b8b8900a95a2b04ce7c74e9eed37477c6cde273cf5d05661d53ed88de04a6a",
+    "fbf71ff080cfb7a5d371823eeb77006b50cc4ea00609c5c540e2e985c577898d",
+    "53a9eee41059f44b56574291753b4c91c33f5edea74a2e13cf7643216e240ad5",
+    "9cea6ec50c4a0d8959e89dc4b5ec9d73871d91cd0078d9e444528e35695b6172",
+    "918f73d065d78edfcf15eb7c773ef98686308d98507ab4063a9d3309a942d2d9",
+    "071330ccf73203e6af35aeba44985cb53709acdfc3cc8829634c7968b3e51825",
+    "769f9b38bab33a478aac1cd0501d41f7566d71938213dd1dc572969298cf2790",
+    "8293a8ea5348e64c510982fb722d41081917a53a201a3abd838113c2273c44d7",
+    "446bbed3a200053ac6977ecca5d99821083a80cd5be851275ade90cda35c8eca",
+    "ea3b70192df9607003d31457d12d2334b6ba209d8f5822d371b54c79b6b993f5",
+    "9e2b29f98034761fd13b42768ecae5f7f14dfed3a9abfd75dc6af48fd90045be",
+    "ae72e961f95f313696bbab5743016ee05d6c9c625eaed28359e3637a0382fcda",
+    "b9fba3b2fb447ac692592970d5d23d97867c424425a299dbb7332c4f8dedd293",
+    "f565e75a318ace3f10247dbd71a8cd54575a2af37f602fd6b81c1619d93082a3",
+    "a07cc33b18abb380389ce795e2377172b3f36a04438c4d577e29ef08fcc9fb9d",
+    "aa77f48977a089997089a5d2664125f35c5ec53d1d7783da0a15f6c9ea9bcc79",
+    "d69df4842064debf604a3ad5717e8ba9845924c6bedcf2cb0039d7141979e6be",
+    "b7b5773a647898bc37c81fa6690934a018c2e29ab5104384c58c338366f8d454",
+    "8970f9657473c083b1e9c9eb374094ac759741d13b3ff8985ce02f9e017299b9",
+    "945c4a756b61530f713dbdc0af4e7aa4cc6ae8ea690f944730cc53e852c14936",
+    "79d433cc058cada189e84969cd3167e5b51519da7d190be9b6f6badf07cf0107",
+    "d9b3209978728bdf17efa32c3d0c15f8f891ee22f49841c36ae92e95f79b0e70",
+    "ef986d41514eac1db89e0fa57a4ac98aec85a874e87c182baa7298b24b96fa26",
+    "a68fc77ecfd5728496bc61f8342489a3a0a365907110cf9b53af71b9b83ef253",
+    "f5a91b77585ab789b33003a764e3699c4aa1ce43dd17b6cd84e01485e869fb13",
+    "36a4706170f478cab29ca519460d1004b85e63222e796faff70032776a1c2e03",
+    "020dc97a77363de09b7d57e0a99deaa4c9c1de00fd44904c848c0846ce7a9616",
+    "32171e5abccdffadd0e53d02b82f84f6714287ab24e3aef315fe09e6fb2bf1cf",
+    "7bcdbebf084e16e086e5b72507193798df5eaa126120e217373b467b670a0916",
+    "9c9cb921f2f303f9facfec824bab90cf1b684b39edc063a10cce19fe9c349e1e",
+    "66b92c3d51c4188b9223c47e438fd649f1bd887fb95a93905208eab56b4acc80"
+  ],
+  "options": {
+    "room.adaptive.plain": {
+      "adaptive": true,
+      "project": false,
+      "roots": 16,
+      "slots": 4096
+    },
+    "room.adaptive.projected": {
+      "adaptive": true,
+      "project": true,
+      "roots": 16,
+      "slots": 4096
+    },
+    "room.fixed.plain": {
+      "adaptive": false,
+      "project": false,
+      "roots": 16,
+      "slots": 4096
+    },
+    "room.fixed.projected": {
+      "adaptive": false,
+      "project": true,
+      "roots": 16,
+      "slots": 4096
+    },
+    "roots.adaptive.plain": {
+      "adaptive": true,
+      "project": false,
+      "roots": 16,
+      "slots": 52
+    },
+    "roots.adaptive.projected": {
+      "adaptive": true,
+      "project": true,
+      "roots": 16,
+      "slots": 52
+    },
+    "roots.fixed.plain": {
+      "adaptive": false,
+      "project": false,
+      "roots": 16,
+      "slots": 52
+    },
+    "roots.fixed.projected": {
+      "adaptive": false,
+      "project": true,
+      "roots": 16,
+      "slots": 52
+    },
+    "slots.adaptive.plain": {
+      "adaptive": true,
+      "project": false,
+      "roots": 4,
+      "slots": 4096
+    },
+    "slots.adaptive.projected": {
+      "adaptive": true,
+      "project": true,
+      "roots": 4,
+      "slots": 4096
+    },
+    "slots.fixed.plain": {
+      "adaptive": false,
+      "project": false,
+      "roots": 4,
+      "slots": 4096
+    },
+    "slots.fixed.projected": {
+      "adaptive": false,
+      "project": true,
+      "roots": 4,
+      "slots": 4096
+    },
+    "tight.adaptive.plain": {
+      "adaptive": true,
+      "project": false,
+      "roots": 4,
+      "slots": 52
+    },
+    "tight.adaptive.projected": {
+      "adaptive": true,
+      "project": true,
+      "roots": 4,
+      "slots": 52
+    },
+    "tight.fixed.plain": {
+      "adaptive": false,
+      "project": false,
+      "roots": 4,
+      "slots": 52
+    },
+    "tight.fixed.projected": {
+      "adaptive": false,
+      "project": true,
+      "roots": 4,
+      "slots": 52
+    }
+  },
+  "totals": {
+    "room.adaptive.plain": {
+      "admit": 960,
+      "built": 9425,
+      "dense": 1888,
+      "evicted": 0,
+      "joined": 256,
+      "queries": 11968,
+      "resident": 9120,
+      "restored": 2368,
+      "searches": 5612,
+      "sum_slots": 1687013
+    },
+    "room.adaptive.projected": {
+      "admit": 704,
+      "built": 1712,
+      "dense": 1888,
+      "evicted": 0,
+      "joined": 627,
+      "queries": 11968,
+      "resident": 9376,
+      "restored": 1920,
+      "searches": 543,
+      "sum_slots": 394501
+    },
+    "room.fixed.plain": {
+      "admit": 960,
+      "built": 8643,
+      "dense": 1888,
+      "evicted": 0,
+      "joined": 320,
+      "queries": 11968,
+      "resident": 9120,
+      "restored": 2368,
+      "searches": 896,
+      "sum_slots": 1557983
+    },
+    "room.fixed.projected": {
+      "admit": 704,
+      "built": 1662,
+      "dense": 1888,
+      "evicted": 0,
+      "joined": 633,
+      "queries": 11968,
+      "resident": 9376,
+      "restored": 1920,
+      "searches": 896,
+      "sum_slots": 386757
+    },
+    "roots.adaptive.plain": {
+      "admit": 1608,
+      "built": 65729,
+      "bypass": 3799,
+      "dense": 1888,
+      "evicted": 1246,
+      "joined": 880,
+      "queries": 11968,
+      "resident": 4673,
+      "restored": 1051,
+      "searches": 16850,
+      "sum_slots": 494511
+    },
+    "roots.adaptive.projected": {
+      "admit": 704,
+      "built": 1712,
+      "dense": 1888,
+      "evicted": 0,
+      "joined": 627,
+      "queries": 11968,
+      "resident": 9376,
+      "restored": 1920,
+      "searches": 543,
+      "sum_slots": 394501
+    },
+    "roots.fixed.plain": {
+      "admit": 2496,
+      "built": 21020,
+      "dense": 1888,
+      "evicted": 2051,
+      "joined": 997,
+      "queries": 11968,
+      "resident": 7584,
+      "restored": 832,
+      "searches": 2824,
+      "sum_slots": 467112
+    },
+    "roots.fixed.projected": {
+      "admit": 704,
+      "built": 1662,
+      "dense": 1888,
+      "evicted": 0,
+      "joined": 633,
+      "queries": 11968,
+      "resident": 9376,
+      "restored": 1920,
+      "searches": 896,
+      "sum_slots": 386757
+    },
+    "slots.adaptive.plain": {
+      "admit": 2690,
+      "built": 24496,
+      "bypass": 194,
+      "dense": 1888,
+      "evicted": 2434,
+      "joined": 1092,
+      "queries": 11968,
+      "resident": 7196,
+      "restored": 448,
+      "searches": 7877,
+      "sum_slots": 463787
+    },
+    "slots.adaptive.projected": {
+      "admit": 1736,
+      "built": 3638,
+      "bypass": 603,
+      "dense": 1888,
+      "evicted": 1480,
+      "joined": 2241,
+      "queries": 11968,
+      "resident": 7741,
+      "restored": 774,
+      "searches": 1986,
+      "sum_slots": 237871
+    },
+    "slots.fixed.plain": {
+      "admit": 2880,
+      "built": 21374,
+      "dense": 1888,
+      "evicted": 2624,
+      "joined": 1344,
+      "queries": 11968,
+      "resident": 7200,
+      "restored": 448,
+      "searches": 3808,
+      "sum_slots": 433339
+    },
+    "slots.fixed.projected": {
+      "admit": 1813,
+      "built": 2963,
+      "bypass": 7,
+      "dense": 1888,
+      "evicted": 1557,
+      "joined": 1742,
+      "queries": 11968,
+      "resident": 8260,
+      "restored": 804,
+      "searches": 3186,
+      "sum_slots": 227463
+    },
+    "tight.adaptive.plain": {
+      "admit": 2626,
+      "built": 39664,
+      "bypass": 1090,
+      "dense": 1888,
+      "evicted": 2370,
+      "joined": 1028,
+      "queries": 11968,
+      "resident": 6364,
+      "restored": 416,
+      "searches": 7823,
+      "sum_slots": 356398
+    },
+    "tight.adaptive.projected": {
+      "admit": 1736,
+      "built": 3638,
+      "bypass": 603,
+      "dense": 1888,
+      "evicted": 1480,
+      "joined": 2241,
+      "queries": 11968,
+      "resident": 7741,
+      "restored": 774,
+      "searches": 1986,
+      "sum_slots": 237871
+    },
+    "tight.fixed.plain": {
+      "admit": 2944,
+      "built": 22462,
+      "dense": 1888,
+      "evicted": 2688,
+      "joined": 1344,
+      "queries": 11968,
+      "resident": 7136,
+      "restored": 384,
+      "searches": 3808,
+      "sum_slots": 341811
+    },
+    "tight.fixed.projected": {
+      "admit": 1813,
+      "built": 2963,
+      "bypass": 7,
+      "dense": 1888,
+      "evicted": 1557,
+      "joined": 1742,
+      "queries": 11968,
+      "resident": 8260,
+      "restored": 804,
+      "searches": 3186,
+      "sum_slots": 227463
+    }
+  }
+}
