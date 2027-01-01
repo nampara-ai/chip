@@ -1,0 +1,862 @@
+{
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "node": "v24.24.0",
+  "platform": "linux",
+  "arch": "x64",
+  "cases": [
+    {
+      "name": "short",
+      "spec": [
+        {
+          "period": 90,
+          "phase": 24,
+          "lanes": [
+            {
+              "period": 180,
+              "phase": 61,
+              "capacity": 7
+            },
+            {
+              "period": 225,
+              "phase": 5,
+              "capacity": 6
+            },
+            {
+              "period": 300,
+              "phase": 93,
+              "capacity": 5
+            }
+          ]
+        }
+      ],
+      "delta": "1800",
+      "requests": 1,
+      "edits": [
+        null
+      ],
+      "images": 13,
+      "rows": 716,
+      "compileNs": [
+        20491007,
+        7404534,
+        2783141,
+        2377367,
+        12386223,
+        9132240,
+        3916316,
+        5548706,
+        2434634
+      ],
+      "constructNs": [
+        26340,
+        24967,
+        11858,
+        9404,
+        28413,
+        10275,
+        8783,
+        9925,
+        8693
+      ],
+      "compileMedianNs": 5548706,
+      "hostMedianNs": 10275,
+      "queryNs": {
+        "advance": [
+          571696,
+          178129,
+          150597,
+          143647,
+          833331,
+          112630,
+          116686,
+          116126
+        ],
+        "direct": [
+          708342,
+          2759555,
+          339504,
+          306043,
+          2846627,
+          274595,
+          336860,
+          1214668
+        ],
+        "automatic": [
+          42434,
+          75204,
+          23666,
+          22274,
+          26961,
+          17907,
+          16705,
+          67603
+        ],
+        "scalar": [
+          4273226,
+          922105,
+          615431,
+          4523174,
+          537633,
+          528410,
+          867633,
+          535340
+        ]
+      },
+      "medianQueryNs": {
+        "advance": 147122,
+        "direct": 523923,
+        "automatic": 25313.5,
+        "scalar": 741532
+      },
+      "work": {
+        "scalar": {
+          "blocks": 1800,
+          "repeatedCellTicks": "0",
+          "records": 0,
+          "scheduled": 0,
+          "projected": 0,
+          "epochs": 0
+        },
+        "advance": {
+          "blocks": 44,
+          "repeatedCellTicks": "0",
+          "records": 45,
+          "evictions": 0,
+          "laneHits": 31,
+          "reusedCalls": 103,
+          "calls": "303",
+          "clocks": "6003",
+          "steps": 0,
+          "lookups": 200
+        },
+        "direct": {
+          "blocks": 44,
+          "repeatedCellTicks": "0",
+          "records": 0,
+          "evictions": 0,
+          "laneHits": 0,
+          "reusedCalls": 0,
+          "calls": "303",
+          "clocks": "6003",
+          "steps": 6003,
+          "lookups": 0
+        },
+        "automatic": {
+          "blocks": 44,
+          "repeatedCellTicks": "0",
+          "records": 0,
+          "scheduled": 1,
+          "projected": 0,
+          "epochs": 0
+        }
+      }
+    },
+    {
+      "name": "steady",
+      "spec": [
+        {
+          "period": 90,
+          "phase": 24,
+          "lanes": [
+            {
+              "period": 180,
+              "phase": 61,
+              "capacity": 7
+            },
+            {
+              "period": 225,
+              "phase": 5,
+              "capacity": 6
+            },
+            {
+              "period": 300,
+              "phase": 93,
+              "capacity": 5
+            }
+          ]
+        }
+      ],
+      "delta": "180000",
+      "requests": 1,
+      "edits": [
+        null
+      ],
+      "images": 13,
+      "rows": 716,
+      "compileNs": [
+        3787160,
+        8375503,
+        12104987,
+        10871710,
+        5890123,
+        2467173,
+        2244025,
+        2057383,
+        2031274
+      ],
+      "constructNs": [
+        8813,
+        10746,
+        8122,
+        11237,
+        209988,
+        6189,
+        5198,
+        4958,
+        4336
+      ],
+      "compileMedianNs": 3787160,
+      "hostMedianNs": 8122,
+      "queryNs": {
+        "advance": [
+          890798,
+          912971,
+          1014415,
+          2898035,
+          355648,
+          390982,
+          392113,
+          395458
+        ],
+        "direct": [
+          37522909,
+          208710198,
+          24164636,
+          24083733,
+          24232278,
+          23132103,
+          22363600,
+          24350657
+        ],
+        "automatic": [
+          253413,
+          1360488,
+          165791,
+          186382,
+          981325,
+          457082,
+          225982,
+          346485
+        ],
+        "scalar": [
+          94284721,
+          67908639,
+          60638137,
+          58259488,
+          59201563,
+          57153945,
+          59034862,
+          59283808
+        ]
+      },
+      "medianQueryNs": {
+        "advance": 643128,
+        "direct": 24198457,
+        "automatic": 299949,
+        "scalar": 59242685.5
+      },
+      "work": {
+        "scalar": {
+          "blocks": 180000,
+          "repeatedCellTicks": "0",
+          "records": 0,
+          "scheduled": 0,
+          "projected": 0,
+          "epochs": 0
+        },
+        "advance": {
+          "blocks": 264,
+          "repeatedCellTicks": "169200",
+          "records": 258,
+          "evictions": 0,
+          "laneHits": 233,
+          "reusedCalls": 745,
+          "calls": "30399",
+          "clocks": "601400",
+          "steps": 0,
+          "lookups": 1078
+        },
+        "direct": {
+          "blocks": 4400,
+          "repeatedCellTicks": "0",
+          "records": 0,
+          "evictions": 0,
+          "laneHits": 0,
+          "reusedCalls": 0,
+          "calls": "30399",
+          "clocks": "601400",
+          "steps": 601400,
+          "lookups": 0
+        },
+        "automatic": {
+          "blocks": 120,
+          "repeatedCellTicks": "169200",
+          "records": 12,
+          "scheduled": 0,
+          "projected": 0,
+          "epochs": 1
+        }
+      }
+    },
+    {
+      "name": "edits",
+      "spec": [
+        {
+          "period": 90,
+          "phase": 24,
+          "lanes": [
+            {
+              "period": 180,
+              "phase": 61,
+              "capacity": 7
+            },
+            {
+              "period": 225,
+              "phase": 5,
+              "capacity": 6
+            },
+            {
+              "period": 300,
+              "phase": 93,
+              "capacity": 5
+            }
+          ]
+        },
+        {
+          "period": 90,
+          "phase": 31,
+          "lanes": [
+            {
+              "period": 180,
+              "phase": 66,
+              "capacity": 7
+            },
+            {
+              "period": 225,
+              "phase": 18,
+              "capacity": 6
+            },
+            {
+              "period": 300,
+              "phase": 112,
+              "capacity": 5
+            }
+          ]
+        },
+        {
+          "period": 90,
+          "phase": 38,
+          "lanes": [
+            {
+              "period": 180,
+              "phase": 71,
+              "capacity": 7
+            },
+            {
+              "period": 225,
+              "phase": 31,
+              "capacity": 6
+            },
+            {
+              "period": 300,
+              "phase": 131,
+              "capacity": 5
+            }
+          ]
+        },
+        {
+          "period": 90,
+          "phase": 45,
+          "lanes": [
+            {
+              "period": 180,
+              "phase": 76,
+              "capacity": 7
+            },
+            {
+              "period": 225,
+              "phase": 44,
+              "capacity": 6
+            },
+            {
+              "period": 300,
+              "phase": 150,
+              "capacity": 5
+            }
+          ]
+        }
+      ],
+      "delta": "22500",
+      "requests": 8,
+      "edits": [
+        null,
+        {
+          "cell": 0,
+          "lane": 0,
+          "enabled": false
+        },
+        {
+          "cell": 1,
+          "lane": 0,
+          "enabled": false
+        },
+        {
+          "cell": 2,
+          "lane": 0,
+          "enabled": false
+        },
+        {
+          "cell": 3,
+          "lane": 0,
+          "enabled": false
+        },
+        {
+          "cell": 0,
+          "lane": 0,
+          "enabled": true
+        },
+        {
+          "cell": 1,
+          "lane": 0,
+          "enabled": true
+        },
+        {
+          "cell": 2,
+          "lane": 0,
+          "enabled": true
+        }
+      ],
+      "images": 13,
+      "rows": 716,
+      "compileNs": [
+        3107182,
+        2081820,
+        4194337,
+        7367708,
+        5573455,
+        4475983,
+        6383890,
+        1557617,
+        2141942
+      ],
+      "constructNs": [
+        7892,
+        7481,
+        8282,
+        8673,
+        7812,
+        8223,
+        10275,
+        6270,
+        33040
+      ],
+      "compileMedianNs": 4194337,
+      "hostMedianNs": 8223,
+      "queryNs": {
+        "advance": [
+          5556267,
+          15488161,
+          5948653,
+          4967469,
+          4419008,
+          4302502,
+          8967182,
+          10940339
+        ],
+        "direct": [
+          88202837,
+          117204685,
+          154943448,
+          89642750,
+          85156375,
+          110978982,
+          105572615,
+          246119873
+        ],
+        "automatic": [
+          5903864,
+          557413,
+          395759,
+          445264,
+          1025943,
+          400946,
+          401618,
+          422830
+        ],
+        "scalar": [
+          250680511,
+          286929248,
+          357646224,
+          250592443,
+          298885559,
+          230709430,
+          279357579,
+          256439111
+        ]
+      },
+      "medianQueryNs": {
+        "advance": 5752460,
+        "direct": 108275798.5,
+        "automatic": 434047,
+        "scalar": 267898345
+      },
+      "work": {
+        "scalar": {
+          "blocks": 720000,
+          "repeatedCellTicks": "0",
+          "records": 0,
+          "scheduled": 0,
+          "projected": 0,
+          "epochs": 0
+        },
+        "advance": {
+          "blocks": 3521,
+          "repeatedCellTicks": "574200",
+          "records": 2831,
+          "evictions": 0,
+          "laneHits": 3005,
+          "reusedCalls": 9749,
+          "calls": "120439",
+          "clocks": "2356891",
+          "steps": 0,
+          "lookups": 14782
+        },
+        "direct": {
+          "blocks": 17400,
+          "repeatedCellTicks": "0",
+          "records": 0,
+          "evictions": 0,
+          "laneHits": 0,
+          "reusedCalls": 0,
+          "calls": "120439",
+          "clocks": "2356891",
+          "steps": 2356891,
+          "lookups": 0
+        },
+        "automatic": {
+          "blocks": 15500,
+          "repeatedCellTicks": "0",
+          "records": 0,
+          "scheduled": 32,
+          "projected": 0,
+          "epochs": 0
+        }
+      }
+    },
+    {
+      "name": "irregular",
+      "spec": [
+        {
+          "period": 97,
+          "phase": 6,
+          "lanes": [
+            {
+              "period": 103,
+              "phase": 45,
+              "capacity": 17
+            },
+            {
+              "period": 139,
+              "phase": 11,
+              "capacity": 4096
+            },
+            {
+              "period": 223,
+              "phase": 90,
+              "capacity": 65535
+            }
+          ]
+        }
+      ],
+      "delta": "180000",
+      "requests": 1,
+      "edits": [
+        null
+      ],
+      "images": 13,
+      "rows": 716,
+      "compileNs": [
+        7039104,
+        1583237,
+        2694699,
+        2131476,
+        1594072,
+        1934978,
+        1950762,
+        1984133,
+        1948910
+      ],
+      "constructNs": [
+        11197,
+        6329,
+        8373,
+        6600,
+        6280,
+        5328,
+        7812,
+        5027,
+        5639
+      ],
+      "compileMedianNs": 1950762,
+      "hostMedianNs": 6329,
+      "queryNs": {
+        "advance": [
+          6413587,
+          7590588,
+          6706750,
+          6615613,
+          6568502,
+          6673901,
+          6592007,
+          7810050
+        ],
+        "direct": [
+          62377969,
+          59252258,
+          57963729,
+          60104168,
+          56441634,
+          57165951,
+          57545034,
+          56619273
+        ],
+        "automatic": [
+          149807,
+          149417,
+          147674,
+          148525,
+          149837,
+          247634,
+          148294,
+          148805
+        ],
+        "scalar": [
+          60923988,
+          62128762,
+          60126752,
+          62177736,
+          67195270,
+          59851736,
+          58235250,
+          61529395
+        ]
+      },
+      "medianQueryNs": {
+        "advance": 6644757,
+        "direct": 57754381.5,
+        "automatic": 149111,
+        "scalar": 61226691.5
+      },
+      "work": {
+        "scalar": {
+          "blocks": 180000,
+          "repeatedCellTicks": "0",
+          "records": 0,
+          "scheduled": 0,
+          "projected": 0,
+          "epochs": 0
+        },
+        "advance": {
+          "blocks": 5641,
+          "repeatedCellTicks": "0",
+          "records": 0,
+          "evictions": 0,
+          "laneHits": 3971,
+          "reusedCalls": 33706,
+          "calls": "79254",
+          "clocks": "1635453",
+          "steps": 0,
+          "lookups": 45548
+        },
+        "direct": {
+          "blocks": 5641,
+          "repeatedCellTicks": "0",
+          "records": 0,
+          "evictions": 0,
+          "laneHits": 0,
+          "reusedCalls": 0,
+          "calls": "79254",
+          "clocks": "1635453",
+          "steps": 1635453,
+          "lookups": 0
+        },
+        "automatic": {
+          "blocks": 5641,
+          "repeatedCellTicks": "0",
+          "records": 0,
+          "scheduled": 1,
+          "projected": 0,
+          "epochs": 0
+        }
+      }
+    },
+    {
+      "name": "wide",
+      "spec": [
+        {
+          "period": 90,
+          "phase": 24,
+          "lanes": [
+            {
+              "period": 180,
+              "phase": 61,
+              "capacity": 7
+            },
+            {
+              "period": 225,
+              "phase": 5,
+              "capacity": 6
+            },
+            {
+              "period": 300,
+              "phase": 93,
+              "capacity": 5
+            }
+          ]
+        },
+        {
+          "period": 90,
+          "phase": 31,
+          "lanes": [
+            {
+              "period": 180,
+              "phase": 66,
+              "capacity": 7
+            },
+            {
+              "period": 225,
+              "phase": 18,
+              "capacity": 6
+            },
+            {
+              "period": 300,
+              "phase": 112,
+              "capacity": 5
+            }
+          ]
+        },
+        {
+          "period": 90,
+          "phase": 38,
+          "lanes": [
+            {
+              "period": 180,
+              "phase": 71,
+              "capacity": 7
+            },
+            {
+              "period": 225,
+              "phase": 31,
+              "capacity": 6
+            },
+            {
+              "period": 300,
+              "phase": 131,
+              "capacity": 5
+            }
+          ]
+        },
+        {
+          "period": 90,
+          "phase": 45,
+          "lanes": [
+            {
+              "period": 180,
+              "phase": 76,
+              "capacity": 7
+            },
+            {
+              "period": 225,
+              "phase": 44,
+              "capacity": 6
+            },
+            {
+              "period": 300,
+              "phase": 150,
+              "capacity": 5
+            }
+          ]
+        }
+      ],
+      "delta": "1000000000000",
+      "requests": 1,
+      "edits": [
+        null
+      ],
+      "images": 13,
+      "rows": 716,
+      "compileNs": [
+        2509498,
+        1546831,
+        2175062,
+        2460154,
+        2263245,
+        1408632,
+        1928049,
+        1396944,
+        1560753
+      ],
+      "constructNs": [
+        7431,
+        4798,
+        5098,
+        5098,
+        5288,
+        638457,
+        4867,
+        3685,
+        5528
+      ],
+      "compileMedianNs": 1928049,
+      "hostMedianNs": 5098,
+      "queryNs": {
+        "advance": [
+          1273017,
+          1727535,
+          1941479,
+          2295154,
+          1342732,
+          1751451,
+          1171373,
+          1371065
+        ],
+        "automatic": [
+          1863641,
+          610364,
+          3705148,
+          232903,
+          155445,
+          101944,
+          142175,
+          97708
+        ]
+      },
+      "medianQueryNs": {
+        "advance": 1549300,
+        "automatic": 194174
+      },
+      "work": {
+        "automatic": {
+          "blocks": 532,
+          "repeatedCellTicks": "3999999952800",
+          "records": 48,
+          "scheduled": 0,
+          "projected": 0,
+          "epochs": 4
+        },
+        "advance": {
+          "blocks": 1135,
+          "repeatedCellTicks": "3999999952800",
+          "records": 1018,
+          "evictions": 0,
+          "laneHits": 1024,
+          "reusedCalls": 3264,
+          "calls": "675555555516",
+          "clocks": "13361111110902",
+          "steps": 0,
+          "lookups": 4668
+        }
+      }
+    }
+  ]
+}
