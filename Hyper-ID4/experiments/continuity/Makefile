@@ -63,3 +63,10 @@ replay: verify tests separate-check lab-check bench-check segments-check referen
 
 race: frozen
 	$(MAKE) -C bench race CPU=$(CPU)
+
+.PHONY: precision-check
+
+precision-check: verify separate-check
+	$(MAKE) -C precision check
+
+replay: precision-check

@@ -90,5 +90,5 @@ if(process.argv[2]==="race"){
   const samples=race();
   const data={samples,checks:verify(),node:process.version};
   audit(data);console.log(JSON.stringify(data,null,2));
-}else if(process.argv[2]==="check")audit(require("./evaluation.json"));
+}else if(process.argv[2]==="check")audit(require(process.argv[3]||"./evaluation.json"));
 else console.log(verify());

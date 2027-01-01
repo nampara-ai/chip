@@ -30,7 +30,7 @@ Pass a state per device with an 8-bit pc, 16-bit regs, four-bit flags and sixtee
 | certificate(states) | Detached symbolic specialization, including unconditional publication flag halt and per-component completeness |
 | info() | Request, specialization, current bank and live profile diagnostics |
 
-A successful call supplies complete, status, elapsed, states, counts, hits and work. Status is deadline on completion or published on the first public tick, including simultaneous deliveries. Counts follow wire order. Hit masks are BigInt. Time and delivery counts use the request numeric type. A zero budget leaves state unchanged. A requested return can be impossible. Catch the exported Refusal for unsupported execution. Invalid arguments or violated internal invariants raise errors. The certificate method can refuse independently of other execution modes.
+A successful call supplies complete, status, elapsed, states, counts, hits and work. Status is deadline on completion or published on the first public tick, including simultaneous deliveries. Counts follow wire order. Hit masks are BigInt. Time and delivery counts use the request numeric type. A zero budget leaves state unchanged. A requested return can be impossible. A Number request whose elapsed, delivery or work counts would exceed the safe integer range raises Refusal. For very long returns use measureBig even when the requested count fits in a Number. Catch the exported Refusal for unsupported execution. Invalid arguments or violated internal invariants raise errors. The certificate method can refuse independently of other execution modes.
 
 ## Policies and costs
 

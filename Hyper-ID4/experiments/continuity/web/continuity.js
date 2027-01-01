@@ -58,6 +58,7 @@ const Continuity=(()=>{
     if((round&&w.cuts&&!hit)||(!hit&&(round?w.rounds:q.elapsed)==null)||
       (!hit&&BigInt(round?w.rounds:q.elapsed)!==t)||BigInt(q.elapsed)>t&&!round)
       reject("incomplete request");
+    if(unit===Number&&!Number.isSafeInteger(Number(q.elapsed)))reject("elapsed exceeds safe integer range, use "+(round?"measureBig":"runBig"));
     if(w.cuts){w.backendCuts=w.cuts;w.cuts=0}
     if(!round&&(w.switches||w.rounds==null||w.partial==null)){
       w.backendRounds=w.rounds;w.backendPartial=w.partial;
@@ -78,6 +79,9 @@ const Continuity=(()=>{
       w.steps+=unit(w.compiled||0);
       if(w.steps+w.folded!==q.elapsed)throw Error("clock accounting");
     }
+    if(unit===Number&&(!Number.isSafeInteger(w.steps)||
+      !Number.isSafeInteger(w.folded)||(w.deviceTicks!=null&&!Number.isSafeInteger(w.deviceTicks))||
+      !q.counts.every(Number.isSafeInteger)))reject("result exceeds safe integer range, use "+(round?"measureBig":"runBig"));
     q.complete=true;q.status=hit?"published":"deadline";
     return q;
   }

@@ -72,3 +72,32 @@ assert.equal(q.runBig(s,huge).states[0].pc,2);
 assert.throws(()=>q.measure(s,1),Refusal);
 assert.throws(()=>p.run(s,1n),RangeError);assert.throws(()=>p.runBig(s,1),RangeError);
 console.log(JSON.stringify({directOrbitChecks:orbits,untruncated:true}));
+let precision=0;
+for(let extra=0;extra<=6;extra++){
+  const rom=[145,172,144,19,210,254,23,210,251,27,210,248,...Array(extra).fill(0),255-extra];
+  const d=devices(rom,[{}]),initial=state(4096);
+  initial[0].pc=12;initial[0].flags=3;
+  const wires=[{source:0,target:0,mode:"add",trigger:1n,digit:0,field:"ram",index:0,scale:0,bias:0}];
+  const plan=compile(d,wires),dense=dispatch.compile(d,wires,"dense");
+  const period=3*16**3+2*16**2+2*16+1+extra;
+  const lap=dense.run(initial,period);
+  assert.deepEqual(lap.states,initial);
+  assert.deepEqual(lap.counts,[period]);
+  assert.notEqual(dense.run(initial,period-1).states[0].pc,12);
+  const last=BigInt(Number.MAX_SAFE_INTEGER)/BigInt(period);
+  for(const n of [last,last+1n,...Array.from({length:8},(_,i)=>(1n<<40n)-BigInt(i))]){
+    const t=n*BigInt(period),wide=plan.measureBig(initial,n);
+    assert.equal(wide.elapsed,t);
+    assert.equal(wide.work.rounds,n);
+    assert.equal(wide.work.steps+wide.work.folded,t);
+    assert.deepEqual(wide.counts,[t]);
+    assert.deepEqual(wide.states,initial);
+    if(n===last){
+      const result=plan.measure(initial,Number(n));
+      assert.equal(BigInt(result.elapsed),t);
+      assert.deepEqual(result.counts,[Number(t)]);
+    }else assert.throws(()=>plan.measure(initial,Number(n)),e=>e instanceof Refusal&&/measureBig/.test(e.message));
+    precision++;
+  }
+}
+console.log(JSON.stringify({precision}));
