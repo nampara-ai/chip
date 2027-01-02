@@ -1,5 +1,9 @@
 # chip
 
+**Invariant research branch** · [Results and replay](Hyper-ID4/experiments/invariant/Results.md) · [SDK](Hyper-ID4/experiments/invariant/) · [Persistence proof](Hyper-ID4/experiments/invariant/sdk/Observer.md) · [Weighted clocks](Hyper-ID4/experiments/invariant/sdk/Floors.md) · [Simultaneous writes](Hyper-ID4/experiments/invariant/batch/) · [Timing](Hyper-ID4/experiments/invariant/review/Timing.md)
+
+Invariant calculates persistent receiver coordinates across independent clocks, reconstructs the remaining payload from a bounded suffix and chooses between scheduling methods. Batch checks exact replacements for simultaneous actions on a single digit. Both releases include full-state comparisons, frozen protocols and raw measurements of exact requests at one quintillion ticks.
+
 **Residue research branch** · [Results and replay](Hyper-ID4/experiments/residue/Results.md) · [SDK](Hyper-ID4/experiments/residue/) · [Suffix proof](Hyper-ID4/experiments/residue/sdk/Series.md) · [Phase study](Hyper-ID4/experiments/residue/phase/)
 
 Residue builds on frozen Spectrum. It proves when a short suffix recovers the entire payload, offers exact low-bit observations separately and prices changing input conditions. Phase tests reusable coordinate laws across changes of pulse phase on a separately frozen draw.
