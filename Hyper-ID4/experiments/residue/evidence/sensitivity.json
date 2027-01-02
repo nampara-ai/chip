@@ -1,0 +1,1 @@
+{"comparisons": 50, "faults": ["extra tick", "lost event", "payload coefficient", "late completion", "forgotten offset", "count twice", "wrong XOR", "unselected pulse", "forgotten phase", "clock drift"]}
