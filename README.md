@@ -1,5 +1,9 @@
 # chip
 
+**Concord research branch** · [Results](Hyper-ID4/experiments/concord/Results.md) · [SDK](Hyper-ID4/experiments/concord/) · [Lift](Hyper-ID4/experiments/concord/lift/) · [Cancellation proof](Hyper-ID4/experiments/concord/sdk/Signal.md) · [Phase comparison](Hyper-ID4/experiments/concord/review/Timing.md) · [Full-state latency](Hyper-ID4/experiments/concord/review/Prices.md)
+
+Concord advances Mosaic machines with interacting clocks. The compiler finds small sets of state that govern nonlinear writes, preserves their order and cancels duplicate effects where those sets overlap. Lift adds a proven upper bound on nonlinear lap periods and compiles phase-dependent affine transformations. The release includes both compiler freezes, independent references, blind trials, refusals and raw single-CPU measurements.
+
 **Invariant research branch** · [Results and replay](Hyper-ID4/experiments/invariant/Results.md) · [SDK](Hyper-ID4/experiments/invariant/) · [Persistence proof](Hyper-ID4/experiments/invariant/sdk/Observer.md) · [Weighted clocks](Hyper-ID4/experiments/invariant/sdk/Floors.md) · [Simultaneous writes](Hyper-ID4/experiments/invariant/batch/) · [Timing](Hyper-ID4/experiments/invariant/review/Timing.md)
 
 Invariant calculates persistent receiver coordinates across independent clocks, reconstructs the remaining payload from a bounded suffix and chooses between scheduling methods. Batch checks exact replacements for simultaneous actions on a single digit. Both releases include full-state comparisons, frozen protocols and raw measurements of exact requests at one quintillion ticks.
