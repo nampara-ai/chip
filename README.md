@@ -1,5 +1,9 @@
 # chip
 
+**Axis research branch** · [Results and replay](Hyper-ID4/experiments/axis/Results.md) · [SDK](Hyper-ID4/experiments/axis/) · [Coordinate discovery](Hyper-ID4/experiments/axis/sdk/Coordinates.md) · [Ordered calendars](Hyper-ID4/experiments/axis/sdk/Calendar.md) · [Online selection](Hyper-ID4/experiments/axis/sdk/Policy.md)
+
+Axis builds on frozen Lattice. It discovers invariant coordinates that can change with receiver phase, composes overlapping input histories, and learns from the measured cost of earlier queries. The release includes a separate moving-port experiment, paid and steady timings, and a study of when the selector begins to build the law.
+
 **Lattice research branch** · [Results and replay](Hyper-ID4/experiments/lattice/Results.md) · [SDK](Hyper-ID4/experiments/lattice/) · [Receiver clocks](Hyper-ID4/experiments/lattice/sdk/Clocks.md) · [Nonlinear compilation and rank theorem](Hyper-ID4/experiments/lattice/sdk/Split.md) · [Selector](Hyper-ID4/experiments/lattice/sdk/Policy.md)
 
 Lattice builds on frozen Helix. It schedules each receiver independently, compiles nonlinear payloads through repeating scalar observations and bounds transients by binary rank. The release includes held-out networks, an independent reset experiment and measurements with changing inputs and disabled endpoint reuse.
