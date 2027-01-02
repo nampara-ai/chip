@@ -1,5 +1,9 @@
 # chip
 
+**Residue research branch** · [Results and replay](Hyper-ID4/experiments/residue/Results.md) · [SDK](Hyper-ID4/experiments/residue/) · [Suffix proof](Hyper-ID4/experiments/residue/sdk/Series.md) · [Phase study](Hyper-ID4/experiments/residue/phase/)
+
+Residue builds on frozen Spectrum. It proves when a short suffix recovers the entire payload, offers exact low-bit observations separately and prices changing input conditions. Phase tests reusable coordinate laws across changes of pulse phase on a separately frozen draw.
+
 **Spectrum research branch** · [Results and replay](Hyper-ID4/experiments/spectrum/Results.md) · [SDK](Hyper-ID4/experiments/spectrum/) · [Coordinates](Hyper-ID4/experiments/spectrum/sdk/Basis.md) · [Feedback](Hyper-ID4/experiments/spectrum/sdk/Interactions.md) · [Timing](Hyper-ID4/experiments/spectrum/review/Timing.md) · [Memory bound](Hyper-ID4/experiments/spectrum/review/Memory.md)
 
 Spectrum builds on frozen Axis. It discovers smaller receiver coordinates, follows drifting clocks in changing bases, bounds nonlinear interactions and prices discovery separately from execution. The release includes held-out workloads, independent transfer checks and a separate finite-memory experiment.
