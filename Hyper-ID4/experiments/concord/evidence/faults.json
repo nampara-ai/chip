@@ -1,0 +1,1 @@
+{"beforeAndAfter": ["forget", "kernel", "paired", "signal", "words"], "rejected": ["duplicateOrigin", "lostBias", "lostPhase", "lostTie", "liftOffset", "transpose", "order", "shiftedPeriod", "lostCount", "watch", "forgetEarly", "suffixTime", "pulse", "stale", "lostResidue"]}
