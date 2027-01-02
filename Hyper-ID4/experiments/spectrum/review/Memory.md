@@ -1,0 +1,25 @@
+# A finite-memory experiment after the main freeze
+
+The transfer author designed [scrambled shift registers](../transfer/Protocol.md) using a triangularity argument. That motivated a question about the public matrices alone. Can we detect uniform loss of dependence on the starting payload without recovering the original coordinates? This is a separate experiment, created with knowledge of the transfer family. The registered Spectrum compiler and its score remain fixed.
+
+## A physical criterion
+
+Consider machine payload digits modulo sixteen, the same controls and deliveries in two executions, and equal values modulo 2ʲ in all digits for some 0 ≤ j < 4. Divide their difference by 2ʲ and reduce modulo two to obtain a binary vector. The division is well defined at this precision. Every affine row transports this vector by its linear matrix M reduced modulo two. Common translations cancel. ADD preserves it. XOR toggles the same bits in each value and preserves their bit-j difference, since all lower bits agree. SET on digit i replaces component i by zero. Each operation preserves agreement below bit j. Pulse decisions are independent of payload.
+
+Let V₀ be the entire binary space of width w. Given Vₖ, form the span of all images M Vₖ from the allowed rows. Close this span under zeroing any subset of digits targeted by SET. Call the result Vₖ₊₁. For any image vector with bit i set, its difference with the same vector reset at i is exactly unit vector i. Thus adding those unit vectors during elimination suffices for closure even for simultaneous resets. The [experiment](memory.js) computes the chain by binary pivots. It takes the physical matrices and reset targets from the declaration.
+
+For the enlarged language allowing arbitrary row choices and arbitrary reset subsets after each row, induction proves that Vₖ is exactly the span of all possible images after k rows. The induction uses linearity of every row and every zeroing map on the difference vector. Each reachable image belongs to the next span. Each generator of the next span is a combination of reachable images. Resets before the first row can be absorbed into the entering vector.
+
+The chain descends since V₁ is a subspace of V₀ and the construction is monotone. A repeated space is a fixed point. A zero space first reached at depth d therefore has d ≤ w. Its vanishing is equivalent to every length-d product acting as zero on the binary difference. A positive fixed dimension means that for every length there exists a surviving difference under the enlarged scheduling language. Actual clocks can impose further restrictions.
+
+When the chain vanishes, any d consecutive completions force equality in the next bit plane. Start with j=0 where congruence modulo one holds universally. Applying the result four times yields complete equality modulo sixteen after at most 4d row completions. This bound holds with arbitrary admitted payload commands between completions. It is independent of the joint period of wire selectors. The hypothesis is a fact about the difference dynamics, so the test also works when the triangular coordinates are absent from the input.
+
+## Exact suffix
+
+The experimental driver handles one cyclic machine without control wires, an entering controller on its cycle, and an endpoint query. A controller lap starting at the same age preserves that age, completes r rows in L ticks and emits p pulses. Keep at least ceil(4d/r) complete laps and the final partial lap whenever that many are available. If there are n earlier complete laps, add nr rounds, np pulses and nL ticks. For each wire, increment its count by the difference of phase-adjusted pulse quotients. Replace the payload at the cut by zero and run the ordinary native scheduler over the retained interval. Its payload agrees at the deadline by the bound. Its counters and every selector use the actual entering control and pulse history. With no discarded laps, execute the original interval unchanged. The experiment uses the native horizon and event budget and has no watch interface.
+
+## Registration and falsification
+
+Register this file, the experiment and the transfer driver before drawing the transfer key. The development input is the word development. For each of the eighteen fresh declarations count a success when the criterion certifies a suffix and both short and long full states equal the separate transfer reference. Report refusals and any discrepancy. The solver receives the declaration, entering state and duration. The evaluator has no access to the generating basis, profile, gain, intended memory depth or expected endpoint. The test harness uses the exported generator and reference. It also records the rank sequence for the previous sixteen dense controls as a scope check.
+
+Test every ordered pair of two-dimensional binary row matrices under all four reset masks, 1,024 cases. Compare the computed minimum against direct image enumeration through two rounds, sufficient by the dimension bound. Record this study separately from compiler coverage and timings. Its results apply to this family and endpoint contract.
