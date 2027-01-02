@@ -1,0 +1,1 @@
+{"comparisons": 20, "faults": ["extra tick", "lost event", "payload coefficient", "late completion", "forgotten offset", "count twice", "wrong XOR", "unselected pulse", "clock drift"], "policy": ["payload guard", "cap escalation", "disabled reuse", "wire offsets", "tight floor"]}
