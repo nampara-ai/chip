@@ -1,0 +1,43 @@
+# Recurrent control with private receiver schedules
+
+[Source](../web/paired.js) · [Fixed tests](../tests/paired.js) · [Machine contract](../../mosaic/sdk/Machine.md) · [Lifting proof](../../helix/sdk/Feedback.md)
+
+The paired route separates a shared control period from the delivery period of each receiver. The control trace stores a delivery candidate each time its source emits. The compiler resolves digit selectors when constructing the individual receiver schedules. Different receivers can advance by different numbers of whole schedule repetitions over the same time interval.
+
+The session calls `build(p)` with a normalized machine program and a validated state copy operation. It requires at least one goto, up to sixteen machines, at most eight digits per machine and at most 128 wires. These limits price a bounded attempt. A structural refusal returns null. A dynamic refusal returns undefined to the selector. On success, `advance(s,dt,watch)` returns the full state through the requested duration or the first watched pulse, including the entire simultaneous batch. The work route is `paired`. Watch times are absolute. The state keeps the entering ID4 calls and clocks. Route bookkeeping assigns no native cuts or skip credit. This path has no exported proof format.
+
+## Clock reduction
+
+Let $S_i$ be a snapshot after the i-th occupied tick, including its wire actions. $S_0$ denotes the entering state. Keep each machine's row and age and, for every goto, the current source pulse count modulo its selector divisor. The minimum remaining row time gives the next positive gap. Every completing row determines its successor and possible pulse from the current controls. A command is due when the incremented source count plus its phase is divisible by its divisor. Gotos reset age and install the requested successor in declaration order. Payload data cannot affect completion, emission or any goto. Thus equal reduced snapshots determine equal gaps, completing rows, emitted pulses, goto decisions and next reduced snapshots. Induction gives recurrence of the future control path, including the complete ordered list of candidate digit writes.
+
+The implementation compares each new boundary to an anchor, replacing the anchor after 1, 2, 4 and successively doubled numbers of comparisons. A match at two boundaries supplies times H and H+L, where L is positive. The only needed property is equality. A valid period can exceed the least one, and discovery may refuse on hitting its budget. Since uninterrupted recurrent execution repeats all pulse marks, a watch with no pulse through H+L remains silent. Otherwise choose the first recorded pulse if due. Let T denote the resulting stop time relative to entry.
+
+For $T<H$ use $N=0$. Otherwise use $N=\lfloor(T-H)/L\rfloor$. Set $U=T-NL$. Fetch the last recorded boundary at or before U and add the remaining gap to each age. To its round and pulse increments, add N times the respective increments on $(H,H+L]$. For each wire of divisor a and phase h, with entering and final source pulse counts p and q, the delivery increment is
+
+$$
+\lfloor(q+h)/a\rfloor-\lfloor(p+h)/a\rfloor.
+$$
+
+Each source emits at most one pulse at a tick. The difference counts every qualifying ordinal, including simultaneous and idempotent writes. This recovers every counter even when its residue was absent from the shared clock search.
+
+## Lift each receiver separately
+
+For a digit wire j, let $b_j$ be its source's number of pulses during one shared period and $a_j$ its divisor. If its candidate occurs after H, the qualifying pattern repeats after $a_j/\gcd(a_j,b_j)$ laps, since adding that many multiples of $b_j$ restores the residue. For receiver i take $k_i$ to be the least common multiple of those factors on its recurring incoming digit wires, with empty product convention $k_i=1$. The compiler preserves the initial path through H and expands the ordered candidate schedule of this receiver over $k_i$ laps. For a candidate whose ordinal since entry is z in the first lap, test $(p+h+z+u b_j)\bmod a_j=0$ in copy u, using its actual entering source count p. Each row acts before the selected writes on its tick.
+
+Write $N=k_i m+r$. A receiver's complete transformation consists of its initial path, m consecutive copies of its own selected word, and the word prefix through the stored time $U+rL$. Time lookup includes all operations at the endpoint. When $T<H$, truncate the initial path at T. Each row transforms its own payload and each incoming digit action carries a constant, so the receiver needs no other payload. Induction over the scheduled operations proves the resulting complete network state. The work to construct the schedules depends on the sum of their separate sizes. The combined least common multiple across unrelated payload receivers can be much larger.
+
+The last control table is reusable for matching controls, ages and goto phases. The selected words additionally require matching phases of all data wires. Payload computation starts afresh from the supplied digits. A changed selector, intervention or expired guard can rebuild the relevant representation.
+
+## Local state and jumps
+
+Digit j occupies bits $8(j\bmod 4)+4\lfloor j/4\rfloor$ through that offset plus three. Four matrix output digits share one packed word with the nibbles in separate bytes. Since each coefficient and input digit is at most fifteen, each byte product is at most 225. A masked accumulator contributes at most fifteen, keeping each sum at most 240. No carry crosses bytes. The low four bits of each byte give the exact result modulo sixteen. The second packed result shifts into the high nibbles. Every digit write changes a single masked nibble. Signed Int32 intermediates compare injectively because every operation produces a canonical packed bit pattern with all unused bits zero.
+
+Let F denote one full selected receiver word. Exact repeated packed values at local iteration indices a and b imply $F^{a+j}(x)=F^{b+j}(x)$ for every nonnegative j. The implementation compares to a fixed anchor over a doubling window. After equality, apply the remaining exponent modulo the positive distance b−a. For each query the orbit search has a shared 65536-operation budget. A receiver initially gets at most 2048 iterations and at most half the remaining budget divided by its word length, leaving room for the remainder after a match.
+
+At an unresolved cap, the remaining exponent uses [Helix's fiber algorithm](../../helix/web/fiber.js) on the current payload. An affine word powers directly. For nonlinear XOR the two low bits evolve independently of the two high bits. Within an equal-low class, the high two bits of a digit transform under XOR by a fixed affine map modulo four. For a high mask h the multiplier is $(-1)^{h\bmod 2}$ and the offset is h. Differences divisible by four therefore evolve under a constant linear map through the entire word. A repeated low vector permits an affine power over this high class. [Feedback](../../helix/sdk/Feedback.md) proves the displacement correction, exponent reduction and low-period reconstruction. Concord gives the lift 8192 visited low vectors and four million estimated work units across receivers. An exhausted grant delegates the request without returning any partial state.
+
+## Bounds and checks
+
+A control certificate closes within 256 occupied ticks or the route declines. Each gap is at most a billion ticks. The budget charges the length of each receiver's entire candidate tape times its private expansion factor and caps their sum at 16384. Each tentative least common multiple calculation multiplies integers bounded by 16384 and a billion. Every stored expanded time is at most $256\cdot 10^9\cdot 16384<2^{52}$. Candidate pulse ordinals and phase tests have smaller bounds. All unreduced durations, absolute times, accumulated counters and large exponents remain BigInts.
+
+From Concord run `node tests/paired.js`. A separate tick interpreter and the original Strata worker check complete bounded states, ties, changed origins, interfering commands and watched batches. Larger tests detect repeated full control and payload states in an independent interpreter, extrapolate the counter deltas and compare through legal 4096-bit request boundaries. A long nonlinear word forces the lifting path and checks it against a separately powered sixteen-entry permutation. A 127-row clock with billion-tick delays checks exact division and wire phases. Other cases require structural, calendar, lift and control refusals, split execution equality, invalid input rejection and time overflow rejection.
